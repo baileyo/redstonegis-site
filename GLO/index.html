@@ -1177,7 +1177,7 @@ async function initMap(){
     let k; try { k=await loadNames(P); } catch(e){ $('srSub').textContent=''; $('srList').innerHTML='<p class="ppnote">The name index could not be loaded.</p>'; return; }
     let keys=Object.keys(k).filter(x=>x===q.sur), how='exact';
     if (!keys.length){ keys=Object.keys(k).filter(x=>x.startsWith(q.sur)).sort(); how='prefix'; }
-    let rows=[]; for (const key of keys) for (const r of k[key]) if (q.given.every(g=>r[0].split(/\s+/).some(t=>t.startsWith(g)))) rows.push(r);
+    let rows=[]; for (const key of keys) for (const r of k[key]) if (q.given.every(g=>r[0].toUpperCase().replace(/'/g,'').split(/[^A-Z]+/).some(t=>t.startsWith(g)))) rows.push(r);
     EGFARMS.lots.forEach((l,i)=>{ if(l[7]!=='n') return; if(!l[6].some(x=>how==='exact'&&keys.length?x===q.sur:x.startsWith(q.sur))) return;
       const tk=l[1].toUpperCase().split(/[^A-Z]+/); if(!q.given.every(g=>tk.some(t=>t.startsWith(g)))) return;
       const cy_=(l.bb[1]+l.bb[3])/2, cx_=(l.bb[0]+l.bb[2])/2, r=[l[1],EGFARMS.y*10000,'RI',`${Math.floor((cy_+90)*10)}_${Math.floor((cx_+180)*10)}`,0,5,l[0],1]; r.farm=i; rows.push(r); });
