@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<script defer src="/analytics/rs.js"></script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Americans Live Abroad</title>
+<meta name="description" content="Interactive map of where US citizens live abroad, by country and, for selected countries, by state, province or district.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: atlas sheet. Map plate on the left, a register-style side panel on the right; stacks on phones. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #18222e; --ink-2: #4a5868; --ink-3: #7b8796;
+  --rule: #d9dfe6; --land: #e6e9ed; --land-stroke: #ffffff; --sea: #eef2f6;
+  --accent: #b0412e; --gap: #c9cfd6; --gap-hatch: #a9b1ba;
+  --s0: #cde2fb; --s1: #9ec5f4; --s2: #6da7ec; --s3: #3987e5; --s4: #256abf; --s5: #184f95; --s6: #0d366b;
+  --chip-hi: #e2f1e2; --chip-hi-ink: #1d6b1d; --chip-md: #fdf1d6; --chip-md-ink: #7a5508; --chip-lo: #fbe3dc; --chip-lo-ink: #8f2f1c;
+  --f-head: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f151c; --surface: #161e27; --ink: #e6ebf0; --ink-2: #a9b4c0; --ink-3: #7a8694;
+  --rule: #2a3542; --land: #222c37; --land-stroke: #0f151c; --sea: #121a22;
+  --accent: #ef8a73; --gap: #34404d; --gap-hatch: #5a6774;
+  --s0: #1f4270; --s1: #1c4a85; --s2: #2366b8; --s3: #3987e5; --s4: #6da7ec; --s5: #a6caf5; --s6: #e1eefd;
+  --chip-hi: #17331a; --chip-hi-ink: #8fd88f; --chip-md: #3a2f12; --chip-md-ink: #f2c66b; --chip-lo: #3d1f18; --chip-lo-ink: #f3a491;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f151c; --surface: #161e27; --ink: #e6ebf0; --ink-2: #a9b4c0; --ink-3: #7a8694;
+  --rule: #2a3542; --land: #222c37; --land-stroke: #0f151c; --sea: #121a22;
+  --accent: #ef8a73; --gap: #34404d; --gap-hatch: #5a6774;
+  --s0: #1f4270; --s1: #1c4a85; --s2: #2366b8; --s3: #3987e5; --s4: #6da7ec; --s5: #a6caf5; --s6: #e1eefd;
+  --chip-hi: #17331a; --chip-hi-ink: #8fd88f; --chip-md: #3a2f12; --chip-md-ink: #f2c66b; --chip-lo: #3d1f18; --chip-lo-ink: #f3a491;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.45; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 28px; max-width: 1480px; margin: 0 auto; display: grid; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.lede { color: var(--ink-2); margin: 4px 0 0; max-width: 70ch; }
+.crumbs { display: flex; gap: 8px; align-items: center; font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); }
+.crumbs button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.plate { position: relative; background: var(--sea); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; min-width: 0; }
+.plate svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9.4; touch-action: none; }
+@media (max-width: 600px) { .plate svg { aspect-ratio: 4 / 3.6; } }
+.plate .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); font-family: var(--f-mono); font-size: 12px; }
+.ctx { fill: var(--land); stroke: var(--land-stroke); stroke-width: 0.5; vector-effect: non-scaling-stroke; }
+.area { stroke: var(--land-stroke); stroke-width: 0.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+.area:hover, .area.sel { stroke: var(--ink); stroke-width: 1.5; }
+.area.drill { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; }
+.area.drill:hover { stroke-width: 2; stroke-dasharray: none; }
+.parent { fill: none; stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.marker { stroke: var(--surface); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
+.marker:hover, .marker.sel { stroke: var(--ink); }
+.zoomctl { position: absolute; right: 10px; top: 10px; display: grid; gap: 4px; }
+.zoomctl button { width: 30px; height: 30px; border-radius: 4px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: 600 16px/1 var(--f-body); cursor: pointer; }
+.zoomctl button:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.legend { background: var(--surface); border-top: 1px solid var(--rule); padding: 10px 12px; font-size: 11px; color: var(--ink-2); display: grid; gap: 6px; }
+.legend .t { font-family: var(--f-head); font-weight: 600; font-size: 12px; color: var(--ink); }
+.ramp { display: flex; gap: 2px; }
+.ramp div { flex: 1 1 0; min-width: 0; max-width: 90px; }
+.ramp span { display: block; height: 10px; border-radius: 2px; }
+.ramp em { display: block; font-style: normal; font-family: var(--f-mono); font-size: 10px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; }
+.keys { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.keys i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.14); padding: 8px 10px; font-size: 12px; max-width: 260px; z-index: 5; }
+.tip b { font-family: var(--f-head); font-size: 14px; font-weight: 600; display: block; }
+.tip .n { font-family: var(--f-mono); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tip .m { color: var(--ink-2); }
+.tip .s { color: var(--ink-3); font-size: 11px; margin-top: 4px; }
+
+aside { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+aside h2 { font-family: var(--f-head); font-weight: 600; font-size: 20px; margin: 0; text-wrap: balance; }
+aside h3 { font-family: var(--f-head); font-weight: 600; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 6px; }
+.big { font-family: var(--f-mono); font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.sub { color: var(--ink-2); font-size: 12px; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+.facts dt { color: var(--ink-3); }
+.facts dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.gapbox { border: 1px dashed var(--accent); border-radius: 4px; padding: 10px 12px; font-size: 12.5px; color: var(--ink); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.gapbox strong { color: var(--accent); font-family: var(--f-head); letter-spacing: 0.04em; text-transform: uppercase; font-size: 11px; display: block; margin-bottom: 2px; }
+.note { font-size: 12px; color: var(--ink-2); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; max-height: 420px; overflow-y: auto; border-top: 1px solid var(--rule); }
+.list li { border-bottom: 1px solid var(--rule); }
+.list button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 4px; cursor: pointer; font-size: 13px; }
+.list button:hover, .list button.sel { background: var(--bg); }
+.list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.list .rk { font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); text-align: right; }
+.list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.list .bar { grid-column: 2 / 4; height: 3px; border-radius: 2px; background: var(--s3); margin-top: -2px; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 10px; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--rule); color: var(--ink-2); margin-left: 6px; vertical-align: 1px; }
+.conf { display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 10px; font-weight: 500; }
+.conf.high { background: var(--chip-hi); color: var(--chip-hi-ink); }
+.conf.medium { background: var(--chip-md); color: var(--chip-md-ink); }
+.conf.low { background: var(--chip-lo); color: var(--chip-lo-ink); }
+#q { width: 100%; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); font: inherit; }
+.detail { border-top: 1px solid var(--rule); padding-top: 12px; display: grid; gap: 6px; font-size: 12.5px; }
+.detail .nm { font-family: var(--f-head); font-weight: 600; font-size: 16px; }
+.detail a { color: var(--accent); word-break: break-word; }
+.btn { font: 500 13px var(--f-body); padding: 7px 12px; border-radius: 4px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; justify-self: start; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+footer { color: var(--ink-3); font-size: 12px; max-width: 110ch; display: grid; gap: 4px; }
+footer p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Where Americans Live Abroad</h1>
+      <p class="lede">People born in the US, or holding US nationality, counted by the country they live in. Click a country with a dashed outline to see its states, regions or districts.</p>
+    </div>
+    <nav class="crumbs" id="crumbs" aria-label="Map level"></nav>
+  </header>
+
+  <div class="grid">
+    <div class="plate" id="plate">
+      <svg id="map" role="img" aria-label="Choropleth map of US-born and US-national residents by country">
+        <defs>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" style="fill:var(--gap)"></rect>
+            <line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--gap-hatch)" stroke-width="2"></line>
+          </pattern>
+        </defs>
+        <g id="vp"></g>
+      </svg>
+      <div class="loading" id="loading">Loading map…</div>
+      <div class="zoomctl">
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+        <button id="zreset" aria-label="Reset view" title="Reset view">⟲</button>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside id="panel" aria-live="polite"></aside>
+  </div>
+
+  <footer>
+    <p><strong>Country layer:</strong> UN DESA International Migrant Stock 2024 (people born in the US, or US citizens where a country records only citizenship). It covers 156 places outside the US and its territories, about 3.0 million people. Four countries the UN does not cover (Pakistan, Saudi Arabia, Kosovo, Lebanon) use low-confidence press or Wikipedia figures.</p>
+    <p><strong>Local layers</strong> come from host-country censuses and registers, one measure per country, so areas are comparable within a country but not across countries. US-born counts include non-citizens and leave out Americans born abroad; registers of US nationals usually leave out dual citizens and always leave out US military.</p>
+    <p>Boundaries: Natural Earth (countries, admin-1), ONS LAD 2024 (UK), GADM-derived Kreise (Germany). Data built in step 3 of this project, 24 Nov 2026.</p>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+(async function () {
+  const fmt = d3.format(',');
+  const short = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(v);
+  const svg = d3.select('#map'), vp = d3.select('#vp'), tip = document.getElementById('tip');
+  const W = 1000, H = 588;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const RAMP = ['--s0', '--s1', '--s2', '--s3', '--s4', '--s5', '--s6'];
+
+  const [data, world] = await Promise.all([fetch('data.json').then(r => r.json()), fetch('geo/world.json').then(r => r.json())]);
+  const worldFeats = topojson.feature(world, world.objects[Object.keys(world.objects)[0]]).features;
+  const geoCache = {};
+  async function layer(name) {
+    if (!geoCache[name]) {
+      const t = await fetch('geo/' + name + '.json').then(r => r.json());
+      geoCache[name] = topojson.feature(t, t.objects[Object.keys(t.objects)[0]]).features;
+    }
+    return geoCache[name];
+  }
+  document.getElementById('loading').remove();
+
+  const C = data.countries, SUB = data.sub;
+  const WORLD_BREAKS = [100, 1000, 2500, 5000, 10000, 50000];
+
+  function niceBreaks(vals) {
+    vals = vals.filter(v => v > 0).sort(d3.ascending);
+    if (vals.length < 3) return [d3.max(vals) || 1];
+    const n = Math.min(6, vals.length - 1), out = [];
+    for (let i = 1; i <= n; i++) {
+      let q = d3.quantile(vals, i / (n + 1));
+      const p = Math.pow(10, Math.floor(Math.log10(q)) - 1);
+      q = Math.round(q / p) * p;
+      if (!out.length || q > out[out.length - 1]) out.push(q);
+    }
+    return out;
+  }
+  function colorFor(v, breaks) {
+    if (v == null) return null;
+    let i = 0; while (i < breaks.length && v >= breaks[i]) i++;
+    const step = Math.round(i * (RAMP.length - 1) / breaks.length);
+    return `var(${RAMP[step]})`;
+  }
+  function rampSwatches(breaks) {
+    const lab = ['<' + short(breaks[0])].concat(breaks.map(b => short(b) + '+'));
+    return lab.map((l, i) => {
+      const step = Math.round(i * (RAMP.length - 1) / breaks.length);
+      return `<div><span style="background:var(${RAMP[step]})"></span><em>${l}</em></div>`;
+    }).join('');
+  }
+
+  let proj = d3.geoEqualEarth(); const path = d3.geoPath(proj);
+  const zoom = d3.zoom().scaleExtent([1, 40]).on('zoom', e => {
+    vp.attr('transform', e.transform);
+    vp.selectAll('.marker').attr('r', function () { return this.__r / Math.sqrt(e.transform.k); });
+  });
+  svg.call(zoom).on('dblclick.zoom', null);
+  document.getElementById('zin').onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 1.6);
+  document.getElementById('zout').onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.6);
+  document.getElementById('zreset').onclick = () => svg.transition().duration(300).call(zoom.transform, d3.zoomIdentity);
+
+  const conf = c => c ? `<span class="conf ${c}">${c} confidence</span>` : '';
+  const measureOf = r => data.measures[r.measure_category] || r.measure_category;
+  function tipHTML(name, r, extra) {
+    if (!r) return `<b>${name}</b><div class="m">${extra || 'No figure in the dataset'}</div>`;
+    const val = r.estimate != null ? fmt(r.estimate) : (r.share != null ? (r.share * 100).toFixed(1) + '% of residents' : '–');
+    return `<b>${name}</b><div class="n">${val}</div><div class="m">${measureOf(r)}, ${r.year ?? ''}</div><div class="s">${r.source || ''}</div>${extra ? `<div class="s">${extra}</div>` : ''}`;
+  }
+  function showTip(ev, html) {
+    tip.innerHTML = html; tip.hidden = false;
+    const b = document.getElementById('plate').getBoundingClientRect();
+    let x = ev.clientX - b.left + 14, y = ev.clientY - b.top + 14;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    if (x + tw > b.width - 8) x = ev.clientX - b.left - tw - 14;
+    if (y + th > b.height - 8) y = ev.clientY - b.top - th - 14;
+    tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
+  }
+  const hideTip = () => { tip.hidden = true; };
+
+  function detailHTML(name, r, extra) {
+    if (!r) return `<div class="detail"><div class="nm">${name}</div><div class="note">${extra || 'No figure for this area in the dataset.'}</div></div>`;
+    const val = r.estimate != null ? fmt(r.estimate) : (r.share != null ? (r.share * 100).toFixed(2) + '% of residents' : '–');
+    return `<div class="detail">
+      <div class="nm">${name}</div>
+      <div class="big" style="font-size:22px">${val}</div>
+      <div>${r.measure_detail || measureOf(r)}</div>
+      <div class="sub">${r.year ?? ''} · ${r.value_basis ? r.value_basis.replace(/_/g, ' ') : ''} ${conf(r.confidence)}</div>
+      <div class="sub">Source: ${r.source_url ? `<a href="${r.source_url}" target="_blank" rel="noopener">${r.source}</a>` : r.source}</div>
+      ${r.notes ? `<div class="note">${r.notes}</div>` : ''}
+      ${extra ? `<div class="note">${extra}</div>` : ''}
+    </div>`;
+  }
+
+  // ---------- WORLD ----------
+  let current = null;
+  function crumbs(iso) {
+    const el = document.getElementById('crumbs');
+    el.innerHTML = iso ? `<button id="backw">World</button><span>/</span><span>${C[iso].country}</span>` : '<span>World · 160 places</span>';
+    if (iso) document.getElementById('backw').onclick = () => go(null);
+  }
+
+  function drawWorld() {
+    current = null; crumbs(null); hideTip();
+    vp.selectAll('*').remove();
+    svg.call(zoom.transform, d3.zoomIdentity);
+    proj = d3.geoEqualEarth(); path.projection(proj);
+    proj.fitExtent([[8, 8], [W - 8, H - 8]], { type: 'FeatureCollection', features: worldFeats.filter(f => f.id !== 'ATA') });
+    vp.selectAll('path').data(worldFeats).join('path')
+      .attr('d', path)
+      .attr('class', f => 'area' + (SUB[f.id] ? ' drill' : ''))
+      .style('fill', f => C[f.id] ? colorFor(C[f.id].estimate, WORLD_BREAKS) : 'var(--land)')
+      .on('mousemove', (ev, f) => showTip(ev, tipHTML(C[f.id]?.country || f.properties.name, C[f.id], SUB[f.id] ? 'Click to see local detail' : (C[f.id] ? '' : f.id === 'USA' ? 'Home country' : 'Not covered by UN DESA or any other source in the dataset'))))
+      .on('mouseleave', hideTip)
+      .on('click', (ev, f) => { if (SUB[f.id]) go(f.id); else selectCountry(f.id, f.properties.name); });
+    // Guadeloupe has no separate polygon in Natural Earth (it is part of France): draw a dot
+    const glp = C.GLP;
+    if (glp) {
+      const [x, y] = proj([-61.55, 16.25]);
+      vp.append('circle').attr('class', 'marker').attr('cx', x).attr('cy', y).property('__r', 3).attr('r', 3)
+        .style('fill', colorFor(glp.estimate, WORLD_BREAKS))
+        .on('mousemove', ev => showTip(ev, tipHTML('Guadeloupe', glp)))
+        .on('mouseleave', hideTip).on('click', () => selectCountry('GLP', 'Guadeloupe'));
+    }
+    document.getElementById('legend').innerHTML = `<div class="t">People per country</div><div class="ramp">${rampSwatches(WORLD_BREAKS)}</div>
+      <div class="keys"><span><i style="background:var(--land)"></i>No data</span><span><i style="background:transparent;border:1px dashed var(--ink)"></i>Has local detail</span></div>`;
+    worldPanel();
+  }
+
+  function worldPanel(selIso) {
+    const rows = Object.entries(C).map(([iso, r]) => ({ iso, ...r })).filter(r => r.estimate != null).sort((a, b) => b.estimate - a.estimate);
+    const unRows = rows.filter(r => r.source && r.source.startsWith('UN DESA'));
+    const total = d3.sum(unRows, r => r.estimate);
+    const max = rows[0].estimate;
+    const p = document.getElementById('panel');
+    p.innerHTML = `
+      <div><h3>All countries</h3>
+        <div class="big">${fmt(total)}</div>
+        <div class="sub">US-born or US-national residents in ${unRows.length} countries and territories, UN DESA mid-2024. The UN's own total of 3.19 million also counts Puerto Rico, Guam and the other US territories, which are left off this map. FVAP models 3.34 million US citizens abroad (2024), excluding the military.</div></div>
+      <div class="gapbox"><strong>Local detail</strong>9 countries have states, regions or districts: the UK, Germany, Australia, Canada, Italy, Japan, Spain, Mexico and the Philippines. Japan has 15 of 47 prefectures and Spain 9 of 52 provinces; gaps are hatched on the map.</div>
+      <div><h3>Countries, largest first</h3>
+        <input id="q" type="search" placeholder="Find a country" aria-label="Find a country" autocomplete="off">
+      </div>
+      <ul class="list" id="clist"></ul>
+      <div id="cdetail"></div>`;
+    const ul = document.getElementById('clist');
+    function render(filter) {
+      const f = (filter || '').toLowerCase();
+      ul.innerHTML = rows.map((r, i) => ({ r, i })).filter(({ r }) => !f || r.country.toLowerCase().includes(f))
+        .map(({ r, i }) => `<li><button data-iso="${r.iso}" class="${r.iso === selIso ? 'sel' : ''}"><span class="rk">${i + 1}</span><span class="nm">${r.country}${SUB[r.iso] ? '<span class="tag">local</span>' : ''}</span><span class="v">${fmt(r.estimate)}</span><span class="bar" style="width:${Math.max(1, 100 * r.estimate / max)}%"></span></button></li>`).join('');
+      ul.querySelectorAll('button').forEach(b => b.onclick = () => SUB[b.dataset.iso] ? go(b.dataset.iso) : selectCountry(b.dataset.iso));
+    }
+    render();
+    document.getElementById('q').oninput = e => render(e.target.value);
+    if (selIso) showCountryDetail(selIso);
+  }
+  function showCountryDetail(iso, name) {
+    const r = C[iso], el = document.getElementById('cdetail');
+    if (!el) return;
+    let extra = '';
+    if (r?.summary) {
+      const s = r.summary;
+      extra = `<dl class="facts">${s.un_desa_2024 != null ? `<dt>UN DESA 2024</dt><dd>${fmt(s.un_desa_2024)}</dd>` : ''}${s.fvap_2024 != null ? `<dt>FVAP 2024 (citizens)</dt><dd>${fmt(s.fvap_2024)}</dd>` : ''}${s.host_country_figure != null ? `<dt>Host figure ${s.host_country_year ?? ''}</dt><dd>${fmt(s.host_country_figure)}</dd>` : ''}</dl>`;
+    }
+    el.innerHTML = detailHTML(r?.country || name || iso, r, extra);
+  }
+  function selectCountry(iso, name) {
+    vp.selectAll('.area').classed('sel', f => f.id === iso);
+    document.querySelectorAll('#clist button').forEach(b => b.classList.toggle('sel', b.dataset.iso === iso));
+    showCountryDetail(iso, name);
+    const sel = document.querySelector('#clist button.sel'); if (sel) sel.scrollIntoView({ block: 'nearest' });
+  }
+
+  // ---------- COUNTRY DRILL-DOWN ----------
+  const DE_LAND = { 'Baden-Württemberg': 'DE-BW', 'Bayern': 'DE-BY', 'Hessen': 'DE-HE', 'Rheinland-Pfalz': 'DE-RP' };
+  async function drawCountry(iso) {
+    current = iso; crumbs(iso); hideTip();
+    const cfg = SUB[iso], cr = C[iso];
+    let feats = await layer(cfg.layer);
+    if (iso === 'GBR') feats = feats.filter(f => /^[EWSN]/.test(f.id));
+    if (current !== iso) return;
+    vp.selectAll('*').remove();
+    svg.call(zoom.transform, d3.zoomIdentity);
+    let fitFeats = feats;
+    if (iso === 'ESP') fitFeats = feats.filter(f => !['ES-TF', 'ES-GC'].includes(f.id)); // keep peninsula large; Canaries still drawn
+    const ctry = worldFeats.find(f => f.id === iso);
+    const [clon, clat] = d3.geoCentroid(ctry);
+    proj = d3.geoAzimuthalEqualArea().rotate([-clon, -clat]); path.projection(proj);
+    proj.fitExtent([[16, 16], [W - 16, H - 16]], iso === 'ESP' || iso === 'GBR' || iso === 'DEU' ? { type: 'FeatureCollection', features: fitFeats } : ctry);
+    vp.append('g').selectAll('path').data(worldFeats.filter(f => f.id !== iso)).join('path').attr('class', 'ctx').attr('d', path);
+
+    const vals = Object.values(cfg.areas).map(a => a.estimate);
+    const breaks = niceBreaks(vals.length > 2 ? vals : [1, 10, 100]);
+    const gapFill = 'url(#hatch)';
+    vp.append('g').selectAll('path').data(feats).join('path')
+      .attr('class', 'area').attr('d', path)
+      .style('fill', f => { const a = cfg.areas[f.id]; return a && a.estimate != null ? (vals.length > 2 ? colorFor(a.estimate, breaks) : 'var(--s4)') : gapFill; })
+      .on('mousemove', (ev, f) => showTip(ev, tipHTML(cfg.areas[f.id]?.place_name || f.properties.name, cfg.areas[f.id], gapText(iso, f))))
+      .on('mouseleave', hideTip)
+      .on('click', (ev, f) => { vp.selectAll('.area').classed('sel', g => g === f); areaDetail(iso, f); });
+    if (cfg.parent_layer) {
+      const pf = await layer(cfg.parent_layer);
+      vp.append('g').selectAll('path').data(pf).join('path').attr('class', 'parent').attr('d', path);
+    }
+    if (cfg.markers.length) {
+      const rs = d3.scaleSqrt().domain([0, d3.max(cfg.markers, m => m.estimate)]).range([0, 22]);
+      vp.append('g').selectAll('circle').data(cfg.markers.sort((a, b) => b.estimate - a.estimate)).join('circle')
+        .attr('class', 'marker')
+        .attr('cx', m => proj([m.lon, m.lat])[0]).attr('cy', m => proj([m.lon, m.lat])[1])
+        .each(function (m) { this.__r = Math.max(5, rs(m.estimate)); }).attr('r', function () { return this.__r; })
+        .style('fill', 'var(--accent)').attr('fill-opacity', 0.85)
+        .on('mousemove', (ev, m) => showTip(ev, tipHTML(m.place_name, m, 'Metro area (circle size = count)')))
+        .on('mouseleave', hideTip)
+        .on('click', (ev, m) => { document.getElementById('adetail').innerHTML = detailHTML(m.place_name, m); });
+    }
+    const measures = cfg.measure.map(m => data.measures[m]).join(', ');
+    document.getElementById('legend').innerHTML = `<div class="t">${measures}, by ${cfg.level}</div>
+      ${vals.length > 2 ? `<div class="ramp">${rampSwatches(breaks)}</div>` : `<div class="keys"><span><i style="background:var(--s4)"></i>Has a figure</span></div>`}
+      <div class="keys"><span><i style="background:url(#hatch);background:repeating-linear-gradient(45deg,var(--gap) 0 3px,var(--gap-hatch) 3px 5px)"></i>${iso === 'JPN' ? 'Grouped in source, not mapped' : 'Missing from dataset'}</span>${cfg.markers.length ? '<span><i style="background:var(--accent);border-radius:50%;width:10px"></i>Metro area</span>' : ''}</div>`;
+    countryPanel(iso);
+  }
+
+  function gapText(iso, f) {
+    const cfg = SUB[iso];
+    if (cfg.areas[f.id]) return '';
+    if (iso === 'JPN') return `One of 32 prefectures published only as a group (${fmt(cfg.grouped.estimate)} in total). Prefecture figure missing.`;
+    if (iso === 'DEU') {
+      const p = cfg.parents[DE_LAND[f.properties.land]];
+      return p ? `No district figure. ${p.place_name} state total: ${fmt(p.estimate)}.` : 'No figure for this state or district in the dataset.';
+    }
+    if (iso === 'GBR') return /^[SN]/.test(f.id) ? 'Scotland and Northern Ireland local figures are not in the dataset.' : '';
+    return 'Missing from the dataset.';
+  }
+  function areaDetail(iso, f) {
+    const cfg = SUB[iso];
+    document.getElementById('adetail').innerHTML = detailHTML(cfg.areas[f.id]?.place_name || f.properties.name, cfg.areas[f.id], gapText(iso, f));
+  }
+
+  function countryPanel(iso) {
+    const cfg = SUB[iso], r = C[iso], s = r.summary || {};
+    const items = Object.values(cfg.areas).concat(cfg.markers.map(m => ({ ...m, _metro: true }))).filter(a => a.estimate != null).sort((a, b) => b.estimate - a.estimate);
+    const max = items[0]?.estimate || 1;
+    const parents = Object.values(cfg.parents);
+    document.getElementById('panel').innerHTML = `
+      <div><h2>${r.country}</h2>
+        <div class="big">${fmt(r.estimate)}</div>
+        <div class="sub">${measureOf(r)}, UN DESA ${r.year}</div></div>
+      <dl class="facts">
+        ${s.fvap_2024 != null ? `<dt>FVAP 2024 (citizens)</dt><dd>${fmt(s.fvap_2024)}</dd>` : ''}
+        ${s.host_country_figure != null ? `<dt>Host figure ${s.host_country_year ?? ''}</dt><dd>${fmt(s.host_country_figure)}</dd>` : ''}
+        ${parents.map(p => `<dt>${p.place_name}</dt><dd>${fmt(p.estimate)}</dd>`).join('')}
+        ${iso === 'JPN' ? `<dt>Other 32 prefectures (grouped)</dt><dd>${fmt(cfg.grouped.estimate)}</dd>` : ''}
+      </dl>
+      <div class="gapbox"><strong>${/^All /.test(cfg.gap) ? 'Coverage' : 'Data gap'}</strong>${cfg.gap}</div>
+      ${cfg.note ? `<div class="note">${cfg.note}</div>` : ''}
+      <div class="note">Local layer: ${cfg.measure.map(m => data.measures[m]).join(', ')}. ${items.length} areas with figures.</div>
+      <div><h3>Areas, largest first</h3></div>
+      <ul class="list" id="alist">${items.map((a, i) => `<li><button data-code="${a.place_code}"><span class="rk">${i + 1}</span><span class="nm">${a.place_name}${a._metro ? '<span class="tag">metro</span>' : ''}</span><span class="v">${fmt(a.estimate)}</span><span class="bar" style="width:${Math.max(1, 100 * a.estimate / max)}%"></span></button></li>`).join('')}</ul>
+      <div id="adetail"></div>
+      <button class="btn" id="backbtn">Back to world map</button>`;
+    document.getElementById('backbtn').onclick = () => go(null);
+    document.querySelectorAll('#alist button').forEach(b => b.onclick = () => {
+      const code = b.dataset.code;
+      document.querySelectorAll('#alist button').forEach(x => x.classList.toggle('sel', x === b));
+      const m = cfg.markers.find(m => m.place_code === code);
+      if (m) { document.getElementById('adetail').innerHTML = detailHTML(m.place_name, m); return; }
+      vp.selectAll('.area').classed('sel', f => f.id === code);
+      document.getElementById('adetail').innerHTML = detailHTML(cfg.areas[code].place_name, cfg.areas[code]);
+    });
+  }
+
+  // ---------- routing ----------
+  function go(iso) {
+    const h = iso ? '#' + iso : '';
+    if (location.hash !== h) { history.replaceState(null, '', h || location.pathname + location.search); }
+    route();
+  }
+  function route() {
+    const iso = location.hash.slice(1).toUpperCase();
+    if (SUB[iso]) drawCountry(iso); else drawWorld();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})().catch(err => {
+  const l = document.getElementById('loading');
+  if (l) l.textContent = 'The map data did not load. Reload the page to try again.';
+  console.error(err);
+});
+</script>
+
+</body>
+</html>
