@@ -299,6 +299,10 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
         <button id="cDen" aria-pressed="true">Density</button>
         <button id="cTyp" aria-pressed="false">Patent type</button>
       </div>
+      <div class="seg" role="group" aria-label="Bar graph shows">
+        <button id="bPat" aria-pressed="true">Patents</button>
+        <button id="bAcr" aria-pressed="false">Acres</button>
+      </div>
       <div class="cats" id="cats"></div>
     </div>
     <canvas id="hist" aria-label="Patents per year by type; hover for totals"></canvas>
@@ -682,15 +686,27 @@ const go = v => { if (location.hash!=='#'+v) location.hash = v; route(); };
 // MAP
 // =====================================================================
 const MAP = { ready:false, pending:null }; window.GLO_MAP = MAP;
-const st = { year:1890, from:1862, mode:'cum', color:'density', mask:(1<<(NC-1))-1, playing:false, timer:null, k:1, x:0, y:0, focus:'' };
-try { const s = JSON.parse(localStorage.getItem('glo-ts2')||'{}'); if (s.mode) st.mode=s.mode; if (s.mask) st.mask=s.mask; } catch(e){}
-const save = () => { try { localStorage.setItem('glo-ts2', JSON.stringify({mode:st.mode,mask:st.mask})); } catch(e){} };
+const st = { year:1890, from:1862, mode:'cum', color:'density', mask:(1<<(NC-1))-1, playing:false, timer:null, k:1, x:0, y:0, focus:'', bar:'patents' };
+try { const s = JSON.parse(localStorage.getItem('glo-ts2')||'{}'); if (s.mode) st.mode=s.mode; if (s.mask) st.mask=s.mask; if (s.bar==='acres') st.bar='acres'; } catch(e){}
+const save = () => { try { localStorage.setItem('glo-ts2', JSON.stringify({mode:st.mode,mask:st.mask,bar:st.bar})); } catch(e){} };
 const range = () => st.mode==='cum' ? [Y0, st.year] : st.mode==='win' ? [st.year-9, st.year] : [Math.min(st.from,st.year), st.year];
 const GSTATES = META.states || [];                       // state order used in the grid file
 const focusIdx = () => st.focus ? GSTATES.indexOf(st.focus) : -1;
 // one place that changes the selected state, so map and timeline stay in step
 const FOCUS_HOOKS = [];
-function setFocus(name){ st.focus = name || ''; document.querySelectorAll('.stateSel').forEach(s=>s.value=st.focus); FOCUS_HOOKS.forEach(f=>f()); }
+function setFocus(name){ st.focus = name || ''; clampYears(); document.querySelectorAll('.stateSel').forEach(s=>s.value=st.focus); FOCUS_HOOKS.forEach(f=>f()); }
+// each state's active years, first to last year with a record; the slider, bar graph and Play keep to them when a state is selected
+const SPANS = {};
+function setSpan(n,a,b){ const p=SPANS[n]; if(p){ a=Math.min(a,p[0]); b=Math.max(b,p[1]); }
+  if (b-a<9){ b=Math.min(YB,a+9); a=Math.min(a,b-9); }       // at least ten years, so Decade still works
+  SPANS[n]=[a,b]; }
+NAMES.forEach(n=>{ let a=1e9,b=-1e9; for (const [y,k,v] of SDATA[n].years) if (v>0 && k<NC-1 && y>=YA && y<=YB){ if(y<a)a=y; if(y>b)b=y; } if(b>=a) setSpan(n,a,b); });   // patents only, not the non-patent records
+const span = () => (st.focus && SPANS[st.focus]) || [YA,YB];
+function clampYears(){ const [a,b]=span(); st.year=Math.max(a,Math.min(b,st.year)); st.from=Math.max(a,Math.min(st.year,st.from)); }
+function yearTicks(a,b){ const n=b-a, step=n<=30?5:n<=80?10:25, out=[]; for (let y=Math.ceil((a+1)/step)*step; y<=b-Math.ceil(step/2); y+=step) out.push(y); return out; }
+// acreage by year, type and state (glo_acres_v2.json), fetched the first time the bar graph is switched to acres
+const ACRES = { data:null, loading:null, failed:false, differ:{} };
+const NOACRES = NAMES.filter(n=>!SDATA[n].acres);          // states whose acreage is not totalled (see the States tab)
 
 NAMES.forEach(n=>{ document.querySelectorAll('.stateSel').forEach(s=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; s.appendChild(o); }); });
 document.querySelectorAll('.stateSel').forEach(s=>s.addEventListener('change',e=>setFocus(e.target.value)));
@@ -785,6 +801,26 @@ async function initMap(){
   const annual=new Float64Array((NS+1)*NY*NC), catTot=new Float64Array(NC);
   for (let i=0;i<T;i++){ annual[(NS*NY+tY[i])*NC+tK[i]]+=tC[i]; annual[(tS[i]*NY+tY[i])*NC+tK[i]]+=tC[i]; catTot[tK[i]]+=tC[i]; }
   const cellKey=new Map(); for (let i=0;i<N;i++) cellKey.set(lLa[i]*4000+lLo[i], i);
+  GSTATES.forEach((n,s)=>{ let a=1e9,b=-1e9; for (let y=YA;y<=YB;y++){ const o=(s*NY+y-Y0)*NC; let t=0; for (let k=0;k<NC-1;k++) t+=annual[o+k]; if(t){ if(y<a)a=y; b=y; } } if(b>=a) setSpan(n,a,b); });
+  clampYears();
+  // acreage, once loaded: same layout as annual (state index NS = all states that have an acreage total)
+  function loadAcres(){
+    if (ACRES.data || ACRES.loading) return ACRES.loading;
+    ACRES.loading = fetch('glo_acres_v2.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{
+      const A=new Float64Array((NS+1)*NY*NC);
+      for (const [name,rows] of Object.entries(j.states)){ const s=GSTATES.indexOf(name); if(s<0 || NOACRES.includes(name)) continue;
+        for (const [y,k,v] of rows){ if(y<Y0||y>YB) continue; A[(s*NY+y-Y0)*NC+k]+=v; A[(NS*NY+y-Y0)*NC+k]+=v; } }
+      ACRES.data=A; ACRES.differ=j.differ||{}; ACRES.loading=null; drawHist();
+    }).catch(()=>{ ACRES.failed=true; ACRES.loading=null; drawHist(); });
+    return ACRES.loading;
+  }
+  // the bar graph's numbers: patents from the grid, or acres
+  const barVal=(y,k)=>{ const fs=focusIdx(), s=fs<0?NS:fs; return st.bar==='acres' ? ACRES.data[(s*NY+y-Y0)*NC+k] : annual[(s*NY+y-Y0)*NC+k]; };
+  const barNote=()=>{ if(st.bar!=='acres') return '';
+    if (st.focus && NOACRES.includes(st.focus)) return `No acreage graph for ${st.focus}: its acres are not totalled (see About).`;
+    if (ACRES.failed) return 'The acreage data (glo_acres_v2.json) did not load.';
+    if (!ACRES.data){ loadAcres(); return 'Loading acreage…'; }
+    return ''; };
 
   const vc=new Float32Array(N*NC), vca=new Float32Array(N*NC), vals=new Float32Array(N), dom=new Uint8Array(N);
   function compute(rg){
@@ -951,30 +987,37 @@ async function initMap(){
   }
   let hoverYear=null;
   function drawHist(){
-    const w=hist.width, h=hist.height; if(!w) return; const n=YB-YA+1, bw=w/n, fs=focusIdx(), base=(fs<0?NS:fs)*NY;
+    const w=hist.width, h=hist.height; if(!w) return; const [S0,S1]=span(), n=S1-S0+1, bw=w/n;
     hctx.clearRect(0,0,w,h);
+    hist.setAttribute('aria-label', (st.bar==='acres'?'Acres':'Patents')+' per year by type; hover for totals');
+    const [a,b]=range(), top=14*DPR, note=barNote();
+    hctx.fillStyle=C.muted; hctx.font=`${10*DPR}px ${C.mono}`;
+    for (const y of yearTicks(S0,S1)){ const x=(y-S0)*bw; hctx.fillRect(x,0,1,4*DPR); hctx.fillText(y,x+2*DPR,11*DPR); }
+    if (note){ hctx.font=`${11*DPR}px ${C.mono}`; hctx.textAlign='center'; hctx.fillText(note,w/2,(top+h)/2+4*DPR); hctx.textAlign='start'; return; }
     const tot=new Float64Array(n);
-    for (let i=0;i<n;i++){ const o=(base+YA-Y0+i)*NC; for(let k=0;k<NC;k++) if(st.mask>>k&1) tot[i]+=annual[o+k]; }
-    const m=d3.max(tot)||1, [a,b]=range(), top=14*DPR;
-    for (let i=0;i<n;i++){ if(!tot[i]) continue; const y=YA+i, on=y>=a&&y<=b, bh=Math.sqrt(tot[i]/m)*(h-top), o=(base+y-Y0)*NC;
+    for (let i=0;i<n;i++) for(let k=0;k<NC;k++) if(st.mask>>k&1) tot[i]+=barVal(S0+i,k);
+    const m=d3.max(tot)||1;
+    for (let i=0;i<n;i++){ if(!tot[i]) continue; const y=S0+i, on=y>=a&&y<=b, bh=Math.sqrt(tot[i]/m)*(h-top);
       hctx.globalAlpha=on?1:.32; let yy=h;
-      for (let k=0;k<NC;k++){ if(!(st.mask>>k&1)) continue; const v=annual[o+k]; if(!v) continue; const sh=bh*v/tot[i];
+      for (let k=0;k<NC;k++){ if(!(st.mask>>k&1)) continue; const v=barVal(y,k); if(!v) continue; const sh=bh*v/tot[i];
         hctx.fillStyle=CAT[k]; hctx.fillRect(i*bw,yy-sh,Math.max(1,bw-.5*DPR),sh); yy-=sh; } }
-    hctx.globalAlpha=1; hctx.fillStyle=C.muted; hctx.font=`${10*DPR}px ${C.mono}`;
-    for (let y=1625;y<=2000;y+=25){ const x=(y-YA)*bw; hctx.fillRect(x,0,1,4*DPR); hctx.fillText(y,x+2*DPR,11*DPR); }
-    if (hoverYear!=null){ hctx.globalAlpha=.7; hctx.fillStyle=C.ink; hctx.fillRect((hoverYear-YA+.5)*bw-.5*DPR,top,1*DPR,h-top); hctx.globalAlpha=1; }
-    { const x0=(Math.max(a,YA)-YA)*bw, x1=(b-YA+1)*bw; hctx.fillStyle=C.ink; hctx.fillRect(x0,h-1.5*DPR,x1-x0,1.5*DPR); }
+    hctx.globalAlpha=1;
+    if (hoverYear!=null){ hctx.globalAlpha=.7; hctx.fillStyle=C.ink; hctx.fillRect((hoverYear-S0+.5)*bw-.5*DPR,top,1*DPR,h-top); hctx.globalAlpha=1; }
+    { const x0=(Math.max(a,S0)-S0)*bw, x1=(b-S0+1)*bw; hctx.fillStyle=C.ink; hctx.fillRect(x0,h-1.5*DPR,x1-x0,1.5*DPR); }
   }
   // hover on the bar chart: that year's totals by type, for the selected types and state
   const htip=$('htip'), dock=hist.parentElement;
   function histHover(e){
-    const r=hist.getBoundingClientRect(), n=YB-YA+1, y=YA+Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/(r.width/n))));
-    const fs=focusIdx(), base=(fs<0?NS:fs)*NY, ks=d3.range(NC).filter(k=>st.mask>>k&1);
-    const by=new Float64Array(NC); for (const k of ks) by[k]=annual[(base+y-Y0)*NC+k];
-    const [a,b]=range(); let per=0; for (let yy=Math.max(a,Y0);yy<=b;yy++) for (const k of ks) per+=annual[(base+yy-Y0)*NC+k];
+    if (barNote()){ htip.hidden=true; return; }
+    const [S0,S1]=span(), r=hist.getBoundingClientRect(), n=S1-S0+1, y=S0+Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/(r.width/n))));
+    const ks=d3.range(NC).filter(k=>st.mask>>k&1), ac=st.bar==='acres', unit=ac?'acres':'patents';
+    const by=new Float64Array(NC); for (const k of ks) by[k]=Math.round(barVal(y,k));
+    const [a,b]=range(); let per=0; for (let yy=Math.max(a,Y0);yy<=b;yy++) for (const k of ks) per+=barVal(yy,k);
     const where=st.focus||'All states';
     const label=st.mode==='cum'?`Cumulative through ${b}`:`${a}–${b}`;
-    htip.innerHTML=yearTipHTML(`${y} · ${where}`, by, ks, `<div class="sub">${label}: ${fmt(per)} patents</div>`);
+    const left=!ac?'' : !st.focus ? `<div class="pnote" style="max-width:260px;white-space:normal">Acres leave out ${NOACRES.join(', ')}, whose acres are not totalled.</div>`
+      : ACRES.differ[st.focus] ? `<div class="pnote" style="max-width:260px;white-space:normal">Acres as given on each record. They do not add up to the States tab figure for ${st.focus}, which is counted another way (see About).</div>` : '';
+    htip.innerHTML=yearTipHTML(`${y} · ${where}${ac?' · acres':''}`, by, ks, `<div class="sub">${label}: ${fmt(Math.round(per))} ${unit}</div>${left}`);
     const dr=dock.getBoundingClientRect(); placeTip(htip, dock, e.clientX-dr.left, r.top-dr.top);
     if (hoverYear!==y){ hoverYear=y; drawHist(); }
   }
@@ -983,30 +1026,34 @@ async function initMap(){
 
   // controls
   const yr=$('year'), yf=$('yearFrom');
-  function fillTrack(){ const [a,b]=range(), lo=st.mode==='cum'?YA:Math.max(a,YA), pct=y=>100*(y-YA)/(YB-YA);
+  function fillTrack(){ const [S0,S1]=span(), [a,b]=range(), lo=st.mode==='cum'?S0:Math.max(a,S0), pct=y=>100*(y-S0)/Math.max(1,S1-S0);
     $('fill').style.left=pct(lo)+'%'; $('fill').style.width=Math.max(0,pct(b)-pct(lo))+'%'; }
   yr.addEventListener('input',()=>{ st.year=+yr.value; if(st.mode==='cus' && st.from>st.year){ st.from=st.year; yf.value=st.from; } fillTrack(); draw(); });
   yf.addEventListener('input',()=>{ st.from=+yf.value; if(st.from>st.year){ st.year=st.from; yr.value=st.year; } fillTrack(); draw(); });
-  function syncUI(){ yr.value=st.year; yf.value=st.from; yf.hidden=st.mode!=='cus';
+  function syncUI(){ clampYears(); const [S0,S1]=span(); yr.min=yf.min=S0; yr.max=yf.max=S1;
+    yr.value=st.year; yf.value=st.from; yf.hidden=st.mode!=='cus';
+    $('bPat').setAttribute('aria-pressed',st.bar!=='acres'); $('bAcr').setAttribute('aria-pressed',st.bar==='acres');
     $('mCum').setAttribute('aria-pressed',st.mode==='cum'); $('mWin').setAttribute('aria-pressed',st.mode==='win'); $('mCus').setAttribute('aria-pressed',st.mode==='cus');
     $('cDen').setAttribute('aria-pressed',st.color==='density'); $('cTyp').setAttribute('aria-pressed',st.color==='type');
     yr.setAttribute('aria-label', st.mode==='cus'?'End year':'Year');
     CATS.forEach((_,j)=>$('cat'+j).setAttribute('aria-pressed',!!(st.mask>>j&1))); document.querySelectorAll('.stateSel').forEach(s=>s.value=st.focus); fillTrack(); }
-  const setMode=m=>{ if(m==='cus' && st.mode!=='cus'){ const [a]=range(); st.from=st.mode==='win'?a:Math.max(YA,st.year-27); }
+  const setMode=m=>{ if(m==='cus' && st.mode!=='cus'){ const [a]=range(); st.from=st.mode==='win'?a:Math.max(span()[0],st.year-27); }
     st.mode=m; save(); syncUI(); draw(); };
+  const setBar=v=>{ st.bar=v; save(); syncUI(); drawHist(); };
+  $('bPat').onclick=()=>setBar('patents'); $('bAcr').onclick=()=>setBar('acres');
   $('mCum').onclick=()=>{ showLaw(null); setMode('cum'); }; $('mWin').onclick=()=>{ showLaw(null); setMode('win'); }; $('mCus').onclick=()=>setMode('cus');
   const setColor=c=>{ st.color=c; save(); syncUI(); draw(); };
   $('cDen').onclick=()=>setColor('density'); $('cTyp').onclick=()=>setColor('type');
   // play advances the end year (and, for a custom period, the start with it); Repeat loops back to the beginning
   const width=()=>st.mode==='cus'?st.year-st.from:st.mode==='win'?9:0;
-  function rewind(){ const w=width(); st.year=YA+w; st.from=YA; }
+  function rewind(){ const [S0,S1]=span(), w=Math.min(width(),S1-S0); st.year=S0+w; st.from=S0; }
   function step(){
-    if (st.year>=YB){ if(!$('repeat').checked) return stop(); rewind(); }
+    if (st.year>=span()[1]){ if(!$('repeat').checked) return stop(); rewind(); }
     else { st.year++; if(st.mode==='cus') st.from++; }
     syncUI(); draw();
   }
   function stop(){ st.playing=false; clearInterval(st.timer); $('play').textContent='▶ Play'; $('play').setAttribute('aria-label','Play'); }
-  function play(){ if(st.year>=YB) rewind(); st.playing=true; $('play').textContent='❚❚ Pause'; $('play').setAttribute('aria-label','Pause');
+  function play(){ if(st.year>=span()[1]) rewind(); st.playing=true; $('play').textContent='❚❚ Pause'; $('play').setAttribute('aria-label','Pause');
     syncUI(); draw(); st.timer=setInterval(step, +$('speed').value); }
   $('play').onclick=()=>st.playing?stop():play();
   MAP.stop=stop;
@@ -1031,7 +1078,7 @@ async function initMap(){
     sel.transition().duration(dur).call(zoom.transform,t);
   }
   $('zreset').onclick=()=>{ setFocus(''); };
-  const mapFocusHook=()=>{ if(!$('v-map').hidden && MAP.ready){ draw(); zoomTo(st.focus); } }; FOCUS_HOOKS.push(mapFocusHook);
+  const mapFocusHook=()=>{ htip.hidden=true; hoverYear=null; if(!$('v-map').hidden && MAP.ready){ syncUI(); draw(); zoomTo(st.focus); } }; FOCUS_HOOKS.push(mapFocusHook);
   // tooltip
   const tip=$('tip');
   canvas.addEventListener('pointermove',e=>{
@@ -1561,12 +1608,12 @@ async function initOrigin(){
   }
   let hoverYear=null;
   function drawHist(){
-    const w=hist.width, h=hist.height; if(!w) return; const n=YB-YA+1, bw=w/n, fs=focusIdx(), base=(fs<0?NS:fs)*NY, m=on();
+    const w=hist.width, h=hist.height; if(!w) return; const [S0,S1]=span(), n=S1-S0+1, bw=w/n, fs=focusIdx(), base=(fs<0?NS:fs)*NY, m=on();
     hctx.clearRect(0,0,w,h);
     const tot=new Float64Array(n);
-    for (let i=0;i<n;i++){ const o=(base+YA-Y0+i)*NO; for (let k=0;k<NO;k++) if(m>>k&1) tot[i]+=annual[o+k]; }
+    for (let i=0;i<n;i++){ const o=(base+S0-Y0+i)*NO; for (let k=0;k<NO;k++) if(m>>k&1) tot[i]+=annual[o+k]; }
     const mx=d3.max(tot)||1, [a,b]=range(), top=14*DPR;
-    for (let i=0;i<n;i++){ if(!tot[i]) continue; const y=YA+i, inr=y>=a&&y<=b, bh=Math.sqrt(tot[i]/mx)*(h-top), o=(base+y-Y0)*NO;
+    for (let i=0;i<n;i++){ if(!tot[i]) continue; const y=S0+i, inr=y>=a&&y<=b, bh=Math.sqrt(tot[i]/mx)*(h-top), o=(base+y-Y0)*NO;
       hctx.globalAlpha=inr?1:.32; let yy=h;
       if (ost.color==='share'){   // chosen origin at the base, the rest in grey
         const sh=bh*annual[o+ost.origin]/tot[i];
@@ -1575,14 +1622,14 @@ async function initOrigin(){
       } else for (let k=0;k<NO;k++){ if(!(m>>k&1)) continue; const v=annual[o+k]; if(!v) continue; const sh=bh*v/tot[i];
         hctx.fillStyle=OCOL[k]; hctx.fillRect(i*bw,yy-sh,Math.max(1,bw-.5*DPR),sh); yy-=sh; } }
     hctx.globalAlpha=1; hctx.fillStyle=C.muted; hctx.font=`${10*DPR}px ${C.mono}`;
-    for (let y=1625;y<=2000;y+=25){ const x=(y-YA)*bw; hctx.fillRect(x,0,1,4*DPR); hctx.fillText(y,x+2*DPR,11*DPR); }
-    if (hoverYear!=null){ hctx.globalAlpha=.7; hctx.fillStyle=C.ink; hctx.fillRect((hoverYear-YA+.5)*bw-.5*DPR,top,1*DPR,h-top); hctx.globalAlpha=1; }
-    { const x0=(Math.max(a,YA)-YA)*bw, x1=(b-YA+1)*bw; hctx.fillStyle=C.ink; hctx.fillRect(x0,h-1.5*DPR,x1-x0,1.5*DPR); }
+    for (const y of yearTicks(S0,S1)){ const x=(y-S0)*bw; hctx.fillRect(x,0,1,4*DPR); hctx.fillText(y,x+2*DPR,11*DPR); }
+    if (hoverYear!=null){ hctx.globalAlpha=.7; hctx.fillStyle=C.ink; hctx.fillRect((hoverYear-S0+.5)*bw-.5*DPR,top,1*DPR,h-top); hctx.globalAlpha=1; }
+    { const x0=(Math.max(a,S0)-S0)*bw, x1=(b-S0+1)*bw; hctx.fillStyle=C.ink; hctx.fillRect(x0,h-1.5*DPR,x1-x0,1.5*DPR); }
   }
   const items=(get)=>{ const m=on(); return d3.range(NO).map(k=>({label:ORIG[k], color:OCOL[k], v:get(k), on:!!(m>>k&1), hi:ost.color==='share'&&k===ost.origin})); };
   const htip=$('ohtip'), dock=hist.parentElement;
   hist.addEventListener('pointermove',e=>{
-    const r=hist.getBoundingClientRect(), n=YB-YA+1, y=YA+Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/(r.width/n))));
+    const [S0,S1]=span(), r=hist.getBoundingClientRect(), n=S1-S0+1, y=S0+Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/(r.width/n))));
     const fs=focusIdx(), base=(fs<0?NS:fs)*NY;
     htip.innerHTML=pieTip(`${y} · ${st.focus||'All states'}`, items(k=>annual[(base+y-Y0)*NO+k]));
     const dr=dock.getBoundingClientRect(); placeTip(htip, dock, e.clientX-dr.left, r.top-dr.top);
@@ -1592,18 +1639,19 @@ async function initOrigin(){
 
   // controls (year, period and state are shared with the Map tab)
   const yr=$('oyear'), yf=$('oyearFrom');
-  function fillTrack(){ const [a,b]=range(), lo=st.mode==='cum'?YA:Math.max(a,YA), pct=y=>100*(y-YA)/(YB-YA);
+  function fillTrack(){ const [S0,S1]=span(), [a,b]=range(), lo=st.mode==='cum'?S0:Math.max(a,S0), pct=y=>100*(y-S0)/Math.max(1,S1-S0);
     $('ofill').style.left=pct(lo)+'%'; $('ofill').style.width=Math.max(0,pct(b)-pct(lo))+'%'; }
   yr.addEventListener('input',()=>{ st.year=+yr.value; if(st.mode==='cus' && st.from>st.year){ st.from=st.year; yf.value=st.from; } fillTrack(); draw(); });
   yf.addEventListener('input',()=>{ st.from=+yf.value; if(st.from>st.year){ st.year=st.from; yr.value=st.year; } fillTrack(); draw(); });
-  function syncUI(){ yr.value=st.year; yf.value=st.from; yf.hidden=st.mode!=='cus';
+  function syncUI(){ clampYears(); const [S0,S1]=span(); yr.min=yf.min=S0; yr.max=yf.max=S1;
+    yr.value=st.year; yf.value=st.from; yf.hidden=st.mode!=='cus';
     $('omCum').setAttribute('aria-pressed',st.mode==='cum'); $('omWin').setAttribute('aria-pressed',st.mode==='win'); $('omCus').setAttribute('aria-pressed',st.mode==='cus');
     $('ocShare').setAttribute('aria-pressed',ost.color==='share'); $('ocLead').setAttribute('aria-pressed',ost.color==='lead');
     $('oriBox').hidden=ost.color!=='share'; $('oriSel').value=ost.origin;
     yr.setAttribute('aria-label', st.mode==='cus'?'End year':'Year');
     const m=on(); ORIG.forEach((_,k)=>{ const c=$('ocat'+k); c.setAttribute('aria-pressed',!!(m>>k&1)); c.disabled=ost.color==='share'&&k===ost.origin; });
     document.querySelectorAll('.stateSel').forEach(s=>s.value=st.focus); fillTrack(); }
-  const setMode=m=>{ if(m==='cus' && st.mode!=='cus'){ const [a]=range(); st.from=st.mode==='win'?a:Math.max(YA,st.year-27); }
+  const setMode=m=>{ if(m==='cus' && st.mode!=='cus'){ const [a]=range(); st.from=st.mode==='win'?a:Math.max(span()[0],st.year-27); }
     st.mode=m; save(); syncUI(); draw(); };
   $('omCum').onclick=()=>setMode('cum'); $('omWin').onclick=()=>setMode('win'); $('omCus').onclick=()=>setMode('cus');
   const setColor=c=>{ ost.color=c; osave(); syncUI(); draw(); };
@@ -1611,14 +1659,14 @@ async function initOrigin(){
   ORIG.forEach((o,k)=>{ const op=document.createElement('option'); op.value=k; op.textContent=oLabel(k); $('oriSel').appendChild(op); });
   $('oriSel').onchange=e=>{ ost.origin=+e.target.value; osave(); syncUI(); draw(); };
   const width=()=>st.mode==='cus'?st.year-st.from:st.mode==='win'?9:0;
-  function rewind(){ const w=width(); st.year=YA+w; st.from=YA; }
+  function rewind(){ const [S0,S1]=span(), w=Math.min(width(),S1-S0); st.year=S0+w; st.from=S0; }
   function step(){
-    if (st.year>=YB){ if(!$('orepeat').checked) return stop(); rewind(); }
+    if (st.year>=span()[1]){ if(!$('orepeat').checked) return stop(); rewind(); }
     else { st.year++; if(st.mode==='cus') st.from++; }
     syncUI(); draw();
   }
   function stop(){ ost.playing=false; clearInterval(ost.timer); $('oplay').textContent='▶ Play'; $('oplay').setAttribute('aria-label','Play'); }
-  function play(){ if(st.year>=YB) rewind(); ost.playing=true; $('oplay').textContent='❚❚ Pause'; $('oplay').setAttribute('aria-label','Pause');
+  function play(){ if(st.year>=span()[1]) rewind(); ost.playing=true; $('oplay').textContent='❚❚ Pause'; $('oplay').setAttribute('aria-label','Pause');
     syncUI(); draw(); ost.timer=setInterval(step, +$('ospeed').value); }
   $('oplay').onclick=()=>ost.playing?stop():play();
   ORI.stop=stop;
@@ -1642,7 +1690,7 @@ async function initOrigin(){
     sel.transition().duration(dur).call(zoom.transform, d3.zoomIdentity.translate(W/2-k*(x0+x1)/2, padT/2+H/2-k*(y0+y1)/2).scale(k));
   }
   $('ozreset').onclick=()=>{ setFocus(''); };
-  FOCUS_HOOKS.push(()=>{ if(!$('v-origin').hidden && ORI.ready){ draw(); zoomTo(st.focus); } });
+  FOCUS_HOOKS.push(()=>{ htip.hidden=true; hoverYear=null; if(!$('v-origin').hidden && ORI.ready){ syncUI(); draw(); zoomTo(st.focus); } });
   // hover: pie of every group in the cell; groups switched off are grey
   const tip=$('otip');
   canvas.addEventListener('pointermove',e=>{
