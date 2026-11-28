@@ -468,7 +468,7 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
     <div class="prose">
       <p>Virginia was never federal public domain. Its land was patented by the colony's Secretary from 1623 to 1774, and granted by the Commonwealth's Land Office from 1779. The Northern Neck, between the Rappahannock and the Potomac, was granted separately by the Fairfax proprietors until the 1780s and then by the Commonwealth in its own series of books. There was no township-and-range survey: each tract was described by metes and bounds, usually from a stream or a neighbour's line. Virginia also granted the land that became Kentucky, until Kentucky became a state in 1792, and West Virginia, until it separated in 1863.</p>
       <p>The 146,479 patents and grants shown here are the entries of the Land Office index in the catalog of the Library of Virginia, read in November 2026: one entry for each patent or grant recorded in the Land Office books, with the grantee, date, county, acreage and a short description. They are shown under the state where the land lies today: 89,718 in Virginia, 47,251 in West Virginia and 9,510 in Kentucky, although Virginia issued them all. Because these patents begin in 1623, the timeline was extended back for them; federal patents still begin in 1785.</p>
-      <p>These records have no surveyed positions. Each is first placed in its county as that county's boundaries stood on the grant date. Where the description names a stream, and exactly one stream of that name lies in that county, the entry is drawn in the cell at the middle of the stream's course through the county (66,671 entries). In the Monongahela National Forest, 755 entries are drawn instead in the cell of their own tract, from the Forest Service's maps of the first grants there, drawn in the 1920s, matched to the index by grantee, acreage and date. The rest (76,015) are spread evenly over the cells of the county. Early counties were very large: Augusta County in 1750 reached far beyond the mountains, so a patent there with no stream to go by may sit anywhere in western Virginia. A cell's count shows roughly where granting happened, not where a tract lies, and each entry in a cell's list says which kind of placement it has. On a long river the middle of its course can be tens of kilometres from the tract.</p>
+      <p>These records have no surveyed positions. Each is first placed in its county as that county's boundaries stood on the grant date. Where the description names a stream, and exactly one stream of that name lies in that county, the entry is drawn in the cell at the middle of the stream's course through the county (67,077 entries). In West Virginia, where the stream named is missing from the gazetteer or shared by several streams in the county, the entry goes on the larger stream it is said to be a branch of when that one is unique there, or on the one of that name nearest it (406 of those 67,077); and an entry that names no usable stream but lies “adjoining” someone whose own grant in the same county, within 25 years, is placed on a stream is drawn in that grant's cell (826 entries). In the Monongahela National Forest, 755 entries are drawn instead in the cell of their own tract, from the Forest Service's maps of the first grants there, drawn in the 1920s, matched to the index by grantee, acreage and date. The rest (74,783) are spread evenly over the cells of the county. Early counties were very large: Augusta County in 1750 reached far beyond the mountains, so a patent there with no stream to go by may sit anywhere in western Virginia. A cell's count shows roughly where granting happened, not where a tract lies, and each entry in a cell's list says which kind of placement it has. On a long river the middle of its course can be tens of kilometres from the tract.</p>
       <p>The present state is the one the matched stream lies in; where no stream was matched it follows the Library's catalog headings, which go by the county named in the grant. The streams moved 1,718 entries from Virginia to West Virginia, such as old Augusta County patents on the South Branch of the Potomac and the Greenbrier, and 341 the other way; the Monongahela tract maps moved 47 more into West Virginia. An entry with no matched stream is still shown in Virginia when its county is a Virginia county today, even where the land itself is across the line.</p>
       <p>Three cautions. No acreage total is shown for these states: the stated acres sum to 40 million for Virginia, a state of about 25 million acres, and 27 million for West Virginia, a state of about 15 million, because Virginia granted the same ground more than once, and many patents re-granted or enlarged earlier ones. The index is not quite complete: about one entry in a hundred could not be read from the catalog. And a few hundred dates in the catalog are plainly wrong; a Land Office grant dated before 1779 is left off the timeline. Not on the map: 163 entries with no usable date and 2,875 dated entries with no county, many of them Kentucky grants located only in the military district. Also left out are 13,556 modern grants of escheated lots, dated 1950 or later and most of them from 1980 to 2000, which are not original title. All entries are counted as grants and claims. Grantees are in the name search, and the Surname Origin tab classifies each entry by its first-named grantee.</p>
     </div>
@@ -751,12 +751,12 @@ async function initMap(){
   const canvas = $('map'), ctx = canvas.getContext('2d'), hist = $('hist'), hctx = hist.getContext('2d');
   let buf;
   try {
-    const r = await fetch('glo_grid_v76.txt'); if (!r.ok) throw 0;
+    const r = await fetch('glo_grid_v77.txt'); if (!r.ok) throw 0;
     const bin = atob((await r.text()).trim()); const u8 = new Uint8Array(bin.length);
     for (let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i); buf = u8.buffer;
-  } catch(e){ $('loading').textContent = 'The map data (glo_grid_v76.txt) did not load. Check it sits next to this page, then reload.'; return; }
+  } catch(e){ $('loading').textContent = 'The map data (glo_grid_v77.txt) did not load. Check it sits next to this page, then reload.'; return; }
   const dv = new DataView(buf);
-  if (dv.getUint32(0,true)!==0x334F4C47){ $('loading').textContent='The map data file is out of date. Upload the glo_grid_v76.txt that came with this page.'; return; }  // "GLO3"
+  if (dv.getUint32(0,true)!==0x334F4C47){ $('loading').textContent='The map data file is out of date. Upload the glo_grid_v77.txt that came with this page.'; return; }  // "GLO3"
   // entries: one per (state, 0.1° cell); a cell on a state line has one entry per state
   const E = dv.getUint32(4,true);
   const eLa=new Uint16Array(E), eLo=new Uint16Array(E), eSt=new Uint8Array(E), eStart=new Uint32Array(E+1);
@@ -1418,7 +1418,7 @@ function drawTimeline(){
 // =====================================================================
 // SURNAME ORIGIN
 // =====================================================================
-// classes in glo_origin_v21.txt, in file order (k = index)
+// classes in glo_origin_v22.txt, in file order (k = index)
 const ORIG = ["English/Welsh","Irish","Scottish","German","Dutch","Scandinavian","French","Spanish/Portuguese","Italian","Eastern European","Other European","Asian","Middle Eastern/African","Uncertain","Native allottee","Spanish/Mexican/French-era claim","Organization/government"];
 const NO = ORIG.length, O_UNC = 13, O_NAT = 14, O_CLM = 15, O_ORG = 16;
 const ORI = { ready:false };
@@ -1434,7 +1434,7 @@ function oShareText(k){
        : "whose patentee's surname is "+ORIG[k];
 }
 
-// decode a GLO3 grid file (same layout as glo_grid_v76.txt)
+// decode a GLO3 grid file (same layout as glo_grid_v77.txt)
 function parseGLO2(txt, NK){
   const bin=atob(txt.trim()), u8=new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
   const dv=new DataView(u8.buffer); if (dv.getUint32(0,true)!==0x334F4C47) throw new Error('format');
@@ -1458,8 +1458,8 @@ function parseGLO2(txt, NK){
 async function initOrigin(){
   const canvas=$('omap'), ctx=canvas.getContext('2d'), hist=$('ohist'), hctx=hist.getContext('2d');
   let G;
-  try { const r=await fetch('glo_origin_v21.txt'); if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
-  catch(e){ $('oloading').textContent='The surname data (glo_origin_v21.txt) did not load. Check it sits next to this page, then reload.'; return; }
+  try { const r=await fetch('glo_origin_v22.txt'); if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
+  catch(e){ $('oloading').textContent='The surname data (glo_origin_v22.txt) did not load. Check it sits next to this page, then reload.'; return; }
   const {N,cLat,cLon,tK,tC,tLoc,tS,yStart,order,annual,kTot,cellKey,NY,NS}=G;
   const OBR=[.02,.05,.1,.2,.35,.5,.75];                  // share bins (lower edges after 0)
   const on=()=> ost.color==='share' ? (ost.omask|1<<ost.origin) : ost.omask;
