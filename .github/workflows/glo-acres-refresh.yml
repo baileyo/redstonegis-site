@@ -18,8 +18,10 @@ on:
         type: boolean
         default: false
 
+# Its own group: sharing the deploy group would let a queued rebuild cancel a queued deploy
+# (GitHub keeps only one pending run per group).
 concurrency:
-  group: deploy
+  group: glo-acres
   cancel-in-progress: false
 
 jobs:
