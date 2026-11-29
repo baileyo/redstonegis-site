@@ -1,0 +1,63 @@
+name: Rebuild GLO acreage files
+
+# After every deploy, rebuilds the GLO main map's acreage files from the live patent tiles
+# and uploads them straight to DreamHost (they are not kept in the repo):
+#   GLO/glo_acres.json       bar graph in acres (Patents / Acres switch)
+#   GLO/glo_acres_grid.txt   map shaded by acres
+# Does nothing when the live files already match the live grid and tile index.
+# The page checks that glo_acres_grid.txt was built for its grid, and shades by patents if not.
+
+on:
+  workflow_run:
+    workflows: ["Deploy to DreamHost"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Rebuild even if the live files look current'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Stops with an error (and uploads nothing) if the acreage does not line up with the grid.
+      - name: Build from the live site
+        run: python .github/glo-acres/build.py live tiles out ${{ inputs.force && '--force' || '' }}
+
+      - name: Check whether there is anything to upload
+        id: chk
+        run: |
+          if [ -f out/SKIP ]; then echo "upload=no" >> "$GITHUB_OUTPUT"; else echo "upload=yes" >> "$GITHUB_OUTPUT"; ls -la out; fi
+
+      - name: Set up SSH key
+        if: steps.chk.outputs.upload == 'yes'
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      # The map file first, then the bar graph file (which carries the record of what was built).
+      - name: Upload to DreamHost
+        if: steps.chk.outputs.upload == 'yes'
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
+          DEST="${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:redstonegis.com/GLO"
+          rsync -lz --checksum -e "$SSH" out/glo_acres_grid.txt "$DEST/glo_acres_grid.txt"
+          rsync -lz --checksum -e "$SSH" out/glo_acres.json "$DEST/glo_acres.json"
