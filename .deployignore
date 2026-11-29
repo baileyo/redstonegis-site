@@ -14,3 +14,8 @@ FireCost/data/
 FireCost/fires.json
 FireCost/asof.json
 FireCost/timeline.json
+
+# GLO acreage files: rebuilt after every deploy by the glo-acres-refresh workflow and
+# uploaded straight to the server, so the deploy must not overwrite them
+GLO/glo_acres.json
+GLO/glo_acres_grid.txt
