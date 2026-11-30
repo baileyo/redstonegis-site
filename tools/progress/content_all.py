@@ -44,8 +44,8 @@ STEPS = {
 }
 ACC = {
  "Texas": ("How Texas grants are placed", [("Inside their own survey polygon", 295506), ("At county level", 32515)], "From the Texas v2 build (27 Nov 2026)."),
- "North Carolina": ("How North Carolina grants are placed", [("On a named stream", 107280), ("Spread over the county", 99238)], "A point marks the stream's middle course in the county, not the tract."),
- "Virginia": ("How the Library of Virginia entries are placed (VA, WV and KY together)", [("On a named stream", 66671), ("On its own tract (Monongahela)", 755), ("Spread over the county", 76015)], "Before the West Virginia Phase 1 rebuild."),
+ "North Carolina": ("How North Carolina grants are placed", [("On a named stream", 109626), ("Spread over the county", 97223)], "A point marks the stream's middle course in the county, not the tract."),
+ "Virginia": ("How the Library of Virginia entries are placed (VA, WV and KY together)", [("On a named stream", 67713), ("On a parent stream, a neighbour's grant or its own tract", 4943), ("Spread over the county", 73823)], "After the Phase 1 rebuilds of 28–29 November."),
  "West Virginia": ("How West Virginia entries were placed before Phase 1", [("On a named stream", 23501), ("On its own tract", 755), ("Spread over the county", 23706)], "Phase 1 (published 28 Nov) moves more of the county-placed half onto tributaries and neighbours' grants."),
  "Georgia": ("Georgia's two systems", [("Lottery land lots on their own lot", 141840), ("Headright plats by stream or county", 37973)], "Lots are dated by lottery year, not grant."),
  "Tennessee": ("What is on the map for Tennessee", [("North Carolina grants on Tennessee land (mapped)", 10592), ("Ocoee entries drawn as parcels", 6687)], "Tennessee's own grants from 1806 are shown as six district blocks."),
@@ -55,13 +55,29 @@ ACC = {
  "New Hampshire": ("New Hampshire grants by authority", [("Provincial governor and council", 90), ("Massachusetts Bay", 37), ("Masonian Proprietors", 29), ("State of New Hampshire", 18), ("Council for New England", 2)], "About nine grants in ten have their authority named or confirmed from the charter text."),
  "Massachusetts": ("Root towns by government", [("Massachusetts Bay Colony", 48), ("Plymouth Colony", 17), ("Province, 1692–1780", 65), ("Commonwealth", 8), ("New York until 1692", 3)], "61 are dated by a grant read in the records; 80 by the town's establishment year."),
  "Rhode Island": ("Rhode Island entries", [("Purchase pieces by town", 46), ("Claims inside purchases", 4), ("Colony deeds and Pettaquamscutt lots", 110)], "Purchases overlapped; the map shows one holder for each piece of ground."),
- "Delaware": ("Delaware entries by source", [("Duke of York Record", 145), ("Maryland patents in Sussex", 211)], "Plus three NY Land Papers surveys; Penn-era warrants are not yet in."),
+ "Delaware": ("Delaware entries by source", [("Duke of York Record", 145), ("Maryland patents", 619), ("NY Land Papers surveys", 3)], "Penn-era warrants are not yet in."),
  "Kentucky": ("Jackson Purchase placement", [("On a quarter section", 8270), ("On a section", 178), ("On a township", 13)], "The other series are placed by stream or county."),
  "Maryland": ("Maryland index entries", [("Patents counted", 48873), ("Unpatented certificates (not counted)", 11823)], "All patents are spread over the present county; resurveys are counted."),
  "Connecticut": ("Connecticut original towns by origin", [("River towns of the 1630s", 3), ("New Haven and Saybrook colonies", 5), ("Massachusetts towns annexed 1749", 3), ("Auction townships 1737–38", 7), ("Hartford and Windsor lands", 8), ("Other colony towns", 36)], "Auction, Hartford/Windsor and Massachusetts classes checked against the colony records."),
  "New York": ("New York entries", [("Military Tract lots", 2665), ("Other patents, purchases and surveys", 9337)], "Total from the live map; big tracts fill their whole area."),
- "Pennsylvania": ("Warrants read so far", [("Dated", 91013), ("No usable year", 7757)], "Answer-key check (152 warrants): names about 95%, quantities 95%, years 85%."),
+ "Pennsylvania": ("How Pennsylvania warrants are placed", [("On its surveyed tract", 2297), ("In the township it names", 28758), ("In the register's county", 67128)], "Plus 8,515 tracts shown from the fitted warrantee maps whose warrant was not found in the registers as read."),
 }
+TERR_SEC = {"Puerto Rico": ("Puerto Rico and the U.S. Virgin Islands", 0), "U.S. Virgin Islands": ("Puerto Rico and the U.S. Virgin Islands", 1),
+            "Guam": ("Guam, the Northern Mariana Islands and American Samoa", 0), "Northern Mariana Islands": ("Guam, the Northern Mariana Islands and American Samoa", 0),
+            "American Samoa": ("Guam, the Northern Mariana Islands and American Samoa", 1)}
+TERR_BIB = {
+ "Puerto Rico": ["U.S. Census Bureau. <i>TIGER/Line Shapefiles, 2024</i>: county subdivisions (municipios). Washington, DC.",
+                 "Oficina de Gerencia y Presupuesto. Map of municipio founding years. In <i>Enciclopedia de Puerto Rico</i>. San Juan: Fundación Puertorriqueña de las Humanidades. [check title]",
+                 "“Municipalities of Puerto Rico.” Wikipedia, compared with the list at topuertorico.org. Accessed November 2026."],
+ "U.S. Virgin Islands": ["U.S. Census Bureau. <i>TIGER/Line Shapefiles, 2024</i>: estates (from the USVI Office of the Lieutenant Governor). Washington, DC.",
+                 "Rigsarkivet (Danish National Archives). <i>Estate Names on St. Croix during the Colonial Danish Period</i>. Copenhagen. Accessed November 2026.",
+                 "Rigsarkivet. Guides to the land registers (matrikler) of the Danish West Indies, 1755–1915. Copenhagen."],
+ "Guam": ["U.S. Census Bureau. <i>TIGER/Line Shapefiles, 2024</i>: county subdivisions (villages). Washington, DC."],
+ "Northern Mariana Islands": ["U.S. Census Bureau. <i>TIGER/Line Shapefiles, 2024</i>: municipalities. Washington, DC."],
+ "American Samoa": ["U.S. Census Bureau. <i>TIGER/Line Shapefiles, 2024</i>: counties. Washington, DC.",
+                    "Deed of Cession of Tutuila and Aunuu, 17 April 1900; Deed of Cession of Manu'a, 14 July 1904."],
+}
+TERR_STEPS = [("Find the series", "Present-day units from the Census Bureau; founding years or first-sale dates from published lists."), ("Tabulate", "One entry per municipio, estate, village or county."), ("Place", "Each entry in its own outline, in a true-size inset."), ("Check", "First pass; not yet checked against the land records."), ("Publish", "Their own map page, territories.html (since 30 Nov 2026).")]
 SCHEM = {"Texas": "town", "Georgia": "grid", "Connecticut": "town", "Massachusetts": "town", "New Hampshire": "town", "Rhode Island": "town",
          "Maine": "town", "Hawaii": "town", "New York": "town"}
 
@@ -103,6 +119,15 @@ def build(rows, sd_types):
         n, ab = r["name"], r["ab"]
         if ab in pages: continue
         kind = r["kind"]
+        if kind == "territory":
+            sec, i = TERR_SEC[n]; ps = ABOUT[sec]["p"]
+            pages[ab] = {"lede": first_sents(ps[i], 3), "steps": TERR_STEPS,
+             "method": [("", ps[i]), ("Checking.", ps[-1] + "[1]")],
+             "cautions": ["Entries are present-day units, not the first grants themselves.", "Dates are founding years or the start of sales, not each holding's first title.", "Nothing here is checked against the land records yet."],
+             "next": r["note"], "schematic": {"kind": "town", "fields": ["Unit", "Founding or first-sale year", "Authority"], "caption": "Redrawn diagram, not a scan. Each unit fills its own outline."},
+             "accuracy": {"title": "Entries", "bars": [("Units on the map", r["rec"][0])], "note": "A unit-level first pass."},
+             "bib": TERR_BIB[n], "credit_archives": ["Rigsarkivet (Danish National Archives)"] if "Virgin" in n else [], "credit_digit": ["U.S. Census Bureau"]}
+            continue
         bib = bib_for(n, kind)
         cr_a, cr_d = credits_for(bib)
         if kind == "federal":

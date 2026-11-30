@@ -1,5 +1,5 @@
 import json, html, math, re, os, sys
-from data import derived, THEMATIC
+from data import derived, THEMATIC, ALIAS
 from hours import model, RATES
 from biblio import GENERAL, TOOLS, STATE as BIB
 from content_all import build as build_pages
@@ -10,9 +10,10 @@ os.makedirs(OUT, exist_ok=True)
 DETAIL = json.load(open('/home/claude/work/state_detail.json'))
 OUTL = json.load(open('/home/claude/work/outlines.json'))
 VTCOV = json.load(open('/home/claude/work/vt_cov.json'))
-ROWS = derived(); HRS, TH, THS = model()
+ALL = derived(); HRS, TH, THS = model()
+ROWS = [r for r in ALL if r['kind'] != 'territory']; TERR = [r for r in ALL if r['kind'] == 'territory']
 SDT = {k: v['types'] for k, v in json.load(open('/home/claude/work/sdata.json')).items()}
-PAGES = build_pages(ROWS, SDT)
+PAGES = build_pages(ALL, SDT)
 for k, v in BIB.items(): PAGES[k].update(v)
 DATE = "30 November 2026"
 esc = html.escape
@@ -48,7 +49,7 @@ p{max-width:70ch} .lede{font-size:17px;color:var(--ink)} .muted{color:var(--mute
 .tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;max-width:900px;margin:8px 0 10px}
 .tile{position:relative;aspect-ratio:1;background:var(--panel);border:1px solid var(--rule);display:block;text-decoration:none;color:var(--ink);overflow:hidden}
 .tile .f{position:absolute;left:0;right:0;bottom:0;background:var(--fed);opacity:.55}.tile.st .f{background:var(--accent);opacity:.6}
-.tile .p{position:absolute;left:0;bottom:0;height:5px;background:var(--teal)}
+.tile .p{position:absolute;left:0;right:0;bottom:0;background:#34493f}.tile.st .p{background:#8a5419}
 .tile b{position:absolute;top:3px;left:5px;font-family:var(--mono);font-size:clamp(9px,1.3vw,13px);font-weight:500}
 .tile:hover{border-color:var(--ink)} .tile.zero{border-style:dashed}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}.key i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
@@ -88,7 +89,7 @@ def NAV(cur):
     base = "" if SITE else "https://redstonegis.com/GLO/"
     pre = "../" if (SITE and cur == "state") else ""
     return f"""<header class="top"><span class="brand">Public Domain to Private Hands</span><nav>
-<a href="{pre}{base}index.html">Main map</a><a href="{pre}{base}veterans.html">Veterans</a><a href="{pre}{base}states.html">State boundaries</a>
+<a href="{pre}{base}index.html">Main map</a><a href="{pre}{base}veterans.html">Veterans</a><a href="{pre}{base}states.html">State boundaries</a><a href="{pre}{base}territories.html">U.S. territories</a>
 <a href="{HOME if cur=='state' else '#'}" {'aria-current="page"' if cur=='home' else ''}>Progress &amp; methods</a></nav></header>"""
 
 AI_NOTE = """Much of this work was done with an AI assistant (Claude, by Anthropic) working in sessions directed by the author.
@@ -109,9 +110,9 @@ def tile_map():
             ab, x = t[:2], int(t[2:]); r = by[ab]
             cls = "tile" + ("" if r["kind"] == "federal" else " st") + (" zero" if r["area"] == 0 else "")
             href = page_href(ab) if r["page"] else f"#row-{ab}"
-            lab = f"{r['name']}: coarse {pct(r['area'])} of area, parcel {pct(r['parcel'])} of records, {r['status']}"
+            lab = f"{r['name']}: coarse {pct(r['area'])} of area, parcels {pct(r['parcel'])} of titles, {r['status']}"
             cells.append(f'<a class="{cls}" style="grid-column:{x+1};grid-row:{y+1}" href="{href}" aria-label="{esc(lab)}" title="{esc(lab)}">'
-                         f'<span class="f" style="height:{r["area"]:.0f}%"></span><span class="p" style="width:{min(100,r["parcel"]):.0f}%"></span><b>{ab}</b></a>')
+                         f'<span class="f" style="height:{r["area"]:.0f}%"></span><span class="p" style="height:{min(r["area"],r["parcel"]):.1f}%"></span><b>{ab}</b></a>')
     return f'<div class="tiles">{"".join(cells)}</div>'
 
 def dots(stg):
@@ -133,13 +134,14 @@ def summary():
     grp = lambda f, k: [sum(r[k][i] for r in ROWS if f(r)) for i in range(3)]
     mb = lambda r: r["kind"] in ("state", "texas", "hawaii", "dc") and r["ab"] not in ("VT", "NH", "MA", "CT", "RI", "ME")
     ne = lambda r: r["ab"] in ("VT", "NH", "MA", "CT", "RI", "ME")
-    rows = []
-    for r in ROWS:
+    rows = []; trows = []
+    for r in ROWS + TERR:
+        tgt = trows if r['kind'] == 'territory' else rows
         h = HRS[r["name"]]
-        rows.append(f"""<tr id="row-{r['ab']}"><td>{'<a href="'+page_href(r['ab'])+'">'+esc(r['name'])+'</a>' if r['page'] else esc(r['name'])}</td>
-<td>{ {'federal':'Federal public land','state':'State-land','texas':'Texas GLO','hawaii':'Kingdom of Hawaiʻi','dc':'Federal district'}[r['kind']]}</td>
+        tgt.append(f"""<tr id="row-{r['ab']}"><td>{'<a href="'+page_href(r['ab'])+'">'+esc(r['name'])+'</a>' if r['page'] else esc(r['name'])}</td>
+<td>{ {'federal':'Federal public land','state':'State-land','texas':'Texas GLO','hawaii':'Kingdom of Hawaiʻi','dc':'Federal district','territory':'Territory'}[r['kind']]}</td>
 <td><span class="chip {'pub' if r['status']=='published' else 'bld' if r['status']=='built' else ''}">{r['status']}</span></td>
-<td class="n" data-v="{r['area']}">{pct(r['area'])}</td><td class="n" data-v="{r['recp'][1]}">{pct(r['recp'][1])}{'' if r['recp'][0]==r['recp'][2] else f"<br><span class='muted small'>{pct(r['recp'][0])}–{pct(r['recp'][2])}</span>"}</td>
+<td class="n" data-v="{r['area']}">{pct(r['area'])}</td><td class="n" data-v="{-1 if r['recp'][1] is None else r['recp'][1]}">{pct(r['recp'][1])}{'' if r['recp'][0]==r['recp'][2] else f"<br><span class='muted small'>{pct(r['recp'][0])}–{pct(r['recp'][2])}</span>"}</td>
 <td class="small">{esc(r['acres'] or '–')}</td><td data-v="{r['stage']}">{dots(r['stages'])}</td><td class="n" data-v="{r['parcel']}">{pct(r['parcel'])}</td>
 <td class="n" data-v="{h['you'][1]+h['ai'][1]}">{f0(h['you'][1]+h['ai'][1])}</td><td class="n" data-v="{r['left_c'][1]}">{f0(r['left_c'][1])}</td><td class="n" data-v="{r['left_p'][1]}">{f0(r['left_p'][1])}</td>
 <td class="small muted nt">{esc(r['note'])}</td></tr>""")
@@ -167,8 +169,8 @@ About {100*par/mid:.0f}% of all original titles have their own drawn boundary. M
 </div>
 <h2>Coverage by state</h2>
 {tile_map()}
-<div class="key"><span><i style="background:var(--fed);opacity:.55"></i>Federal public land: fill = share of area covered</span><span><i style="background:var(--accent);opacity:.6"></i>State-land and others</span><span><i style="background:var(--teal);height:5px;vertical-align:2px"></i>Strip = share of titles with their own polygon</span><span><i style="border:1px dashed var(--border)"></i>Not yet on the map</span></div>
-<p class="small muted">Tap a state for its methods and sources page.</p>
+<div class="key"><span><i style="background:var(--fed);opacity:.55"></i>Federal public land: fill = share of area covered</span><span><i style="background:var(--accent);opacity:.6"></i>State-land and others</span><span><i style="background:#34493f"></i><i style="background:#8a5419;margin-left:-4px"></i>Darker fill = share of titles with their own polygon</span><span><i style="border:1px dashed var(--border)"></i>Not yet on the map</span></div>
+<p class="small muted">Tap a state for its methods and sources page. Territories are listed separately below.</p>
 </section>
 
 <section class="band">
@@ -187,6 +189,11 @@ Doing the same work by hand, abstracting each record and placing it on a dated c
 <div class="bars">{bar('Coarse, all states', lc[1], mb_lp[1])}{bar('Parcels, federal states', fed_lp[1], mb_lp[1], 'c')}{bar('Parcels, New England towns', ne_lp[1], mb_lp[1], 'b')}{bar('Parcels, metes and bounds', mb_lp[1], mb_lp[1])}</div>
 <p class="small">Federal parcels can be built by rule from the PLSS second division, about 20 hours a state. Metes-and-bounds grants have to be plotted one survey at a time, at 0.2 to 0.6 hours each unless someone has already drawn them; that is where the {f0(lp[1]/1000)}k hours sit. Finding existing tract maps (as in Pennsylvania's warrantee township maps or Frey's Maryland plats) is the largest saving available.</p></div>
 </div></section>
+
+<section class="band"><h2>Territories</h2>
+<p class="small">The five territories that never became states have their own map page, <a href="{"territories.html" if SITE else "https://redstonegis.com/GLO/territories.html"}">U.S. territories</a>, as a first pass: one entry per present-day municipio, estate, village or county, dated by founding or the start of sales. They are not counted in the totals above.</p>
+<div class="tiles" style="grid-template-columns:repeat(12,minmax(0,1fr))">{"".join(f'<a class="tile st" href="{page_href(r["ab"])}" aria-label="{esc(r["name"])}: unit-level first pass" title="{esc(r["name"])}"><span class="f" style="height:{r["area"]:.0f}%"></span><b>{r["ab"]}</b></a>' for r in TERR)}</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Territory</th><th>Kind</th><th>Status</th><th class="n">Area</th><th class="n">Records</th><th>Acreage</th><th>Stages</th><th class="n">Parcel</th><th class="n">Hours spent</th><th class="n">Left, coarse</th><th class="n">Left, parcel</th><th>Notes</th></tr></thead><tbody>{''.join(trows)}</tbody></table></div></section>
 
 <section class="band"><h2>Thematic pages</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Page</th><th>Status</th><th>Latest</th></tr></thead><tbody>{them}</tbody></table></div></section>
@@ -248,14 +255,14 @@ def short(entry):
     return (e[:110].rsplit(" ", 1)[0] + "…") if len(e) > 110 else e + "."
 
 def state_page(ab):
-    r = next(x for x in ROWS if x["ab"] == ab); c = PAGES[ab]; b = c; h = HRS[r["name"]]
-    det = DETAIL.get(r["name"], {"hist": {}, "cells": []}); outl = OUTL[r["name"]]
+    r = next(x for x in ALL if x["ab"] == ab); c = PAGES[ab]; b = c; h = HRS[r["name"]]
+    det = DETAIL.get(r["name"], {"hist": {}, "cells": []}); outl = OUTL.get(r["name"]) or OUTL[ALIAS[r["name"]]]
     if ab == "AK":
         outl = [[[x - 360 if x > 0 else x, y] for x, y in ring] for ring in outl]
         det = {"hist": det["hist"], "cells": [[la, lo - 3600 if lo > 1800 else lo, n] for la, lo, n in det["cells"]]}
     meters = "".join(f'<div class="meter{" p" if k=="Parcel" else ""}"><div class="l">{k}</div><div class="n">{pct(v)}</div><div class="t"><span style="width:{min(100,v or 0):.1f}%"></span></div><div class="small muted">{d}</div></div>'
                      for k, v, d in [("Area, coarse", r["area"], f"{r['cells']} cells in the state"),
-                                     ("Records", r["recp"][1], f"{f0(r['rec'][0])} of about {f0(r['rec'][2])}" + ("" if r["recp"][0]==r["recp"][2] else f" ({pct(r['recp'][0])}–{pct(r['recp'][2])})")),
+                                     ("Records", r["recp"][1], (f"{f0(r['rec'][0])} of about {f0(r['rec'][2])}" + ("" if r["recp"][0]==r["recp"][2] else f" ({pct(r['recp'][0])}–{pct(r['recp'][2])})")) if r["rec"][2] else f"{f0(r['rec'][0])} units; total titles not yet known"),
                                      ("Stages", r["stage"], "sources, harvest, place, check, publish"),
                                      ("Parcel", r["parcel"], "own drawn boundary")])
     steps = "".join(f"<li><b>{esc(a)}</b>{esc(d)}</li>" for a, d in c["steps"])
@@ -362,6 +369,6 @@ if __name__ == "__main__":
     name = "progress.html" if SITE else "index.html"
     open(f"{OUT}/{name}", "w").write(summary())
     if SITE: os.makedirs(f"{OUT}/states", exist_ok=True)
-    for ab in PAGES:
+    for ab in [r["ab"] for r in ALL]:
         open(f"{OUT}/{'states/' if SITE else ''}{ab.lower()}.html", "w").write(state_page(ab))
     print("built", os.listdir(OUT))
