@@ -19,3 +19,6 @@ FireCost/timeline.json
 # uploaded straight to the server, so the deploy must not overwrite them
 GLO/glo_acres.json
 GLO/glo_acres_grid.txt
+
+# Build scripts for the progress pages
+tools/
