@@ -14,6 +14,8 @@ Counting rules (same as the States tab where it has an acreage total):
 - each patent once per (state, id); undated records left out; acres as given on the record (tile field p[4]);
 - left out: records of 1,000,000 acres or more in AK, AZ, NM, ND, OR, SD, UT, WA (statehood grants to the
   state, two ANCSA conveyances, the Maxwell grant) and South Carolina entries of 10,000 acres or more;
+- a record's tile field p[11] says where an acreage came from when it is not on the record (Maine: A township land
+  area, AB area less a lottery share, G/L Greenleaf 1829); the share of A/AB acres goes into 'est';
 - on the map a patent's acres are shared equally among its location rows, so a tract that spans many
   cells is not counted in full in each of them.
 """
@@ -106,7 +108,7 @@ def main():
     for la, lo, st, p in tile_iter(): rows[(st, p[0])] += 1
     # pass 2
     seen = set(); bar = collections.defaultdict(float); cellac = collections.defaultdict(float)
-    dated = collections.Counter(); withac = collections.Counter()
+    dated = collections.Counter(); withac = collections.Counter(); estac = collections.Counter()
     for la, lo, st, p in tile_iter():
         key = (st, p[0]); first = key not in seen
         if first: seen.add(key)
@@ -115,7 +117,9 @@ def main():
         if first: dated[st] += 1
         ac = p[4] or 0
         if ac <= 0 or (st in CAPS and ac >= CAPS[st]): continue
-        if first: withac[st] += 1; bar[(st, y, p[8])] += ac
+        if first:
+            withac[st] += 1; bar[(st, y, p[8])] += ac
+            if len(p) > 11 and p[11] in ('A', 'AB'): estac[st] += ac   # an area standing in for a missing figure (Maine)
         cellac[(la, lo, st, y - Y0, p[8])] += ac / rows[key]
 
     # bar graph file
@@ -127,8 +131,9 @@ def main():
         if sd: ratio[st] = round(sum(x[2] for x in r) / sd, 3)
         else: cover[st] = round(withac[st] / max(1, dated[st]), 3)   # no States tab total: share of patents that state acres
     differ = {st: v for st, v in ratio.items() if abs(v - 1) > 0.03}
+    est = {st: round(v / sum(x[2] for x in states[st]), 3) for st, v in estac.items() if v > 0 and states.get(st)}
     bj = dict(v=3, src=src, note='acres per state, year and entry type, as given on each record; each patent once per state; undated left out',
-              caps=CAPS, differ=differ, cover=cover, states=states)
+              caps=CAPS, differ=differ, cover=cover, est=est, states=states)
 
     # map file: acres for each grid record, rounded to whole acres, in grid order
     A = bytearray(b'GLA1' + struct.pack('<II', T, H)); used = 0.0; tot = sum(cellac.values())
@@ -138,7 +143,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     json.dump(bj, open(os.path.join(out, 'glo_acres.json'), 'w'), separators=(',', ':'))
     open(os.path.join(out, 'glo_acres_grid.txt'), 'w').write(base64.b64encode(bytes(A)).decode())
-    print('states', len(states), 'differ', differ, 'cover', cover)
+    print('states', len(states), 'differ', differ, 'cover', cover, 'est', est)
     print('map acres placed on grid records: %.1f%% of %.0f' % (100 * used / max(1, tot), tot))
     # refuse to publish something clearly broken
     if used < 0.97 * tot or len(states) < 40: sys.exit('acreage did not line up with the grid; nothing written for upload')
