@@ -372,6 +372,7 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
         <thead><tr>
           <th data-k="name" tabindex="0">State</th>
           <th data-k="patents" class="r" tabindex="0">Patents</th>
+          <th data-k="macres" class="r" tabindex="0" title="Acres as the map counts them (the Acres switch and counter); hover a figure for how that state is counted">Acres on the map</th>
           <th data-k="acres" class="r" tabindex="0">Acres patented</th>
           <th data-k="peak" class="r" tabindex="0">Peak year</th>
           <th data-k="p10" class="r" tabindex="0">Main era</th>
@@ -382,7 +383,7 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
         <tbody></tbody>
       </table>
     </div>
-    <p class="small muted" style="margin-top:12px">Patents are distinct GLO patent documents with a usable date, counting every patent in the state's GeoPackage, including ones whose location could not be mapped. Main era is the span in which the middle 80% of a state's patents were signed. Acres are the sum of recorded patent acreage and are missing for some older documents. Counts cover 99.5% or more of each state's GLO patents, except Alaska (86%) and Ohio (99.2%), where some patents have no township or fall in special surveys the PLSS grid can't place.</p>
+    <p class="small muted" style="margin-top:12px">Patents are distinct GLO patent documents with a usable date, counting every patent in the state's GeoPackage, including ones whose location could not be mapped. Main era is the span in which the middle 80% of a state's patents were signed. Acres are the sum of recorded patent acreage and are missing for some older documents. Counts cover 99.5% or more of each state's GLO patents, except Alaska (86%) and Ohio (99.2%), where some patents have no township or fall in special surveys the PLSS grid can't place. <b>Acres on the map</b> is the acreage the map’s Acres switch and counter use: each patent once per state, as given on the record, with very large statehood and similar grants left out as in Acres patented. A * marks a state counted another way; hover the figure to see how.</p>
   </div>
 </section>
 
@@ -1484,21 +1485,31 @@ function initStates(){
   $('kpis').innerHTML=[
     [fmt(totP),'Dated patents'],
     [d3.format('.3~s')(totA).replace('G',' billion').replace('M',' million'),'Acres recorded'],
+    ['<span id="kpiMac">…</span>','Acres on the map'],
     [peakI+Y0,`Busiest year · ${fmt(all[peakI])} patents`]
   ].map(([v,k])=>`<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
   let sortK='patents', dir=-1;
   const tb=document.querySelector('#stab tbody');
+  // acres as the map counts them, from glo_acres.json (loaded once; the column fills in when it arrives)
+  SROWS.forEach(s=>s.macres=null);
+  acresRaw().then(j=>{ SROWS.forEach(s=>{ const r=j.states[s.name]; s.macres=r&&r.length?d3.sum(r,x=>x[2]):0; });
+    const t=d3.sum(SROWS,s=>s.macres||0); const k=document.getElementById('kpiMac'); if(k) k.textContent=d3.format('.3~s')(t).replace('G',' billion').replace('M',' million');
+    render(); }).catch(()=>{});
+  const macCell=s=>{ if(s.macres==null) return '<td class="r num muted">…</td>'; if(!s.macres) return '<td class="r num muted">—</td>';
+    const flag=ACRES.est[s.name]||ACRES.cover[s.name]!=null||ACRES.differ[s.name];
+    return `<td class="r num" title="${hEsc(acresNote(s.name))}">${fmtS(s.macres).replace('G','B')}${flag?' <span class="muted">*</span>':''}</td>`; };
   function render(){
-    const rows=SROWS.slice().sort((a,b)=>{ const x=a[sortK], y=b[sortK]; return (typeof x==='string'?x.localeCompare(y):x-y)*dir; });
+    const rows=SROWS.slice().sort((a,b)=>{ const x=a[sortK]??-1, y=b[sortK]??-1; return (typeof x==='string'?x.localeCompare(y):x-y)*dir; });
     tb.innerHTML=rows.map(s=>`<tr tabindex="0" data-n="${s.name}" title="Show ${s.name} on the map">
       <td class="st">${s.name}</td>
       <td class="r num">${fmt(s.patents)}</td>
+      ${macCell(s)}
       <td class="r num">${s.acres?fmtS(s.acres).replace('G','B'):'—'}</td>
       <td class="r num">${s.peak}</td>
       <td class="r num">${s.p10}–${s.p90}</td>
       <td><div class="bar" title="${CATS.slice(0,7).map((c,k)=>c+' '+d3.format('.0%')(s.cat[k]/s.patents)).join(', ')}">${d3.range(7).map(k=>`<span style="width:${100*s.cat[k]/s.patents}%;background:var(--c${k})"></span>`).join('')}</div></td>
       <td><canvas data-s="${s.name}" width="360" height="56"></canvas></td>
-      <td class="small">${s.topauth} <span class="muted num">${d3.format('.0%')(s.topN/s.patents)}</span></td></tr>${s.phases?`<tr class="phrow" data-n="${s.name}" title="Show ${s.name} on the map"><td></td><td colspan="7" class="small" style="padding-top:0">${s.phases.inline
+      <td class="small">${s.topauth} <span class="muted num">${d3.format('.0%')(s.topN/s.patents)}</span></td></tr>${s.phases?`<tr class="phrow" data-n="${s.name}" title="Show ${s.name} on the map"><td></td><td colspan="8" class="small" style="padding-top:0">${s.phases.inline
       ?`<span class="muted">By phase:</span> ${s.phases.rows.map(r=>`<span title="${hEsc(r[1])}${r[3]?' · '+fmt(r[3])+' acres':''}">${hEsc(r[0])} <span class="num">${fmt(r[2])}</span></span>`).join(' <span class="muted">·</span> ')} <span class="muted">· ${d3.format('.1%')(s.phases.before/s.patents)} before statehood</span>`
       :`<div class="muted">${s.phases.note}</div>${s.phases.rows.map(r=>`<div><span class="num">${fmt(r[2])}</span> grants · <span class="num">${fmtS(r[3]).replace('G','B')}</span> acres · ${r[0]} <span class="muted">(${r[1]}) · counted under ${r[4]}</span></div>`).join('')}`}</td></tr>`:''}`).join('');
     document.querySelectorAll('#stab th').forEach(th=>th.removeAttribute('aria-sort'));
