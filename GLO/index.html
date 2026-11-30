@@ -390,6 +390,7 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
     <h2>How the land was given out</h2>
     <p class="lede">Annual patents, stacked by the kind of entry. Each surge follows <span id="actsWho">a law from Congress</span> that opened a new way to claim public land.</p>
     <div class="tctl"><label class="sm" for="tState">State <select id="tState" class="stateSel"><option value="">All 50 states and DC</option></select></label>
+    <span class="seg" role="group" aria-label="Chart shows"><button id="tPat" aria-pressed="true">Patents</button><button id="tAcr" aria-pressed="false">Acres</button></span>
     <span class="tsum" id="tSum"></span></div>
     <div class="tlegend" id="tleg"></div>
     <label class="sm" style="margin:4px 0 8px"><input type="checkbox" id="tNon"> Include non-patent records (CDI, survey, LSR)</label>
@@ -726,7 +727,22 @@ function clampYears(){ const [a,b]=span(); st.year=Math.max(a,Math.min(b,st.year
 function yearTicks(a,b){ const n=b-a, step=n<=30?5:n<=80?10:25, out=[]; for (let y=Math.ceil((a+1)/step)*step; y<=b-Math.ceil(step/2); y+=step) out.push(y); return out; }
 // acreage by year, type and state (glo_acres.json), fetched the first time Acres is chosen; glo_acres_grid.txt shades the map by acres.
 // Both are rebuilt from the live tiles after every deploy by .github/workflows/glo-acres-refresh.yml.
-const ACRES = { data:null, loading:null, failed:false, differ:{}, cover:{} };
+const ACRES = { data:null, loading:null, failed:false, differ:{}, cover:{}, est:{}, raw:null, rawp:null, q:'' };
+// the glo_acres.json file itself, shared by the Map and Timeline tabs
+function acresRaw(){ return ACRES.rawp || (ACRES.rawp = fetch('glo_acres.json'+ACRES.q).then(r=>{ if(!r.ok) throw 0; return r.json(); })
+  .then(j=>{ ACRES.raw=j; ACRES.differ=j.differ||{}; ACRES.cover=j.cover||{}; ACRES.est=j.est||{}; return j; })
+  .catch(e=>{ ACRES.rawp=null; ACRES.failed=true; throw e; })); }
+// how a state's acres are counted, in one sentence (hover notes, counter, Timeline)
+function acresNote(n){
+  const pc=v=>Math.round(v*100)+'%';
+  if (!n){ const c=Object.keys(ACRES.cover), e=Object.keys(ACRES.est);
+    return 'Acres as given on each record.'+(c.length?` ${c.join(', ')} have no acreage total on the States tab; for them only the records that give acres are counted.`:'')
+      +(e.length?` For ${e.join(', ')}, most acres are present township land areas, not figures on the records.`:''); }
+  if (ACRES.est[n]) return `${pc(ACRES.est[n])} of ${n}'s acres are present township land areas (water left out), not figures on the records; the rest are as the records or Greenleaf's 1829 map give them.`;
+  if (ACRES.cover[n]!=null) return `Acres from the ${pc(ACRES.cover[n])} of ${n}'s patents that give them. The States tab has no acreage total for ${n}.`;
+  if (ACRES.differ[n]) return `Acres as given on each record. They do not add up to the States tab figure for ${n}, which is counted another way (see About).`;
+  return 'Acres as given on each record.';
+}
 let NOACRES = [];                                           // states with no acreage at all in glo_acres.json
 
 NAMES.forEach(n=>{ document.querySelectorAll('.stateSel').forEach(s=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; s.appendChild(o); }); });
@@ -824,18 +840,19 @@ async function initMap(){
   const annual=new Float64Array((NS+1)*NY*NC), catTot=new Float64Array(NC);
   for (let i=0;i<T;i++){ annual[(NS*NY+tY[i])*NC+tK[i]]+=tC[i]; annual[(tS[i]*NY+tY[i])*NC+tK[i]]+=tC[i]; catTot[tK[i]]+=tC[i]; }
   const cellKey=new Map(); for (let i=0;i<N;i++) cellKey.set(lLa[i]*4000+lLo[i], i);
-  let GH=0; for (let i=0;i<T;i++) GH=(Math.imul(GH,31)+tC[i]+tY[i]*7+tK[i]*13+tS[i]*17)>>>0;   // check value of this grid, matched by the acreage files
+  let GH=0; for (let i=0;i<T;i++) GH=(Math.imul(GH,31)+tC[i]+tY[i]*7+tK[i]*13+tS[i]*17)>>>0;
+  ACRES.q=`?t=${T}-${GH}`;   // check value of this grid, matched by the acreage files
   GSTATES.forEach((n,s)=>{ let a=1e9,b=-1e9; for (let y=YA;y<=YB;y++){ const o=(s*NY+y-Y0)*NC; let t=0; for (let k=0;k<NC-1;k++) t+=annual[o+k]; if(t){ if(y<a)a=y; b=y; } } if(b>=a) setSpan(n,a,b); });
   clampYears();
   // acreage, once loaded: same layout as annual (state index NS = all states that have an acreage total)
   function loadAcres(){
     if (ACRES.data || ACRES.loading) return ACRES.loading;
-    ACRES.loading = fetch(`glo_acres.json?t=${T}-${GH}`).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{
+    ACRES.loading = acresRaw().then(j=>{
       NOACRES = NAMES.filter(n=>!(j.states[n]&&j.states[n].length));
       const A=new Float64Array((NS+1)*NY*NC);
       for (const [name,rows] of Object.entries(j.states)){ const s=GSTATES.indexOf(name); if(s<0 || NOACRES.includes(name)) continue;
         for (const [y,k,v] of rows){ if(y<Y0||y>YB) continue; A[(s*NY+y-Y0)*NC+k]+=v; A[(NS*NY+y-Y0)*NC+k]+=v; } }
-      ACRES.data=A; ACRES.differ=j.differ||{}; ACRES.cover=j.cover||{}; ACRES.loading=null; draw();
+      ACRES.data=A; ACRES.loading=null; draw();
     }).catch(()=>{ ACRES.failed=true; ACRES.loading=null; draw(); });
     return ACRES.loading;
   }
@@ -1063,7 +1080,7 @@ async function initMap(){
       if (ok) for (let y=Math.max(a,Y0);y<=Math.min(b,YB);y++) for (let k=0;k<NC;k++) if (st.mask>>k&1) t+=ACRES.data[(s*NY+y-Y0)*NC+k];
       const part=st.focus ? ACRES.cover[st.focus]!=null : Object.keys(ACRES.cover).length>0;
       $('aLabel').textContent = ok ? fmt(Math.round(t))+' acres' : '';
-      $('aLabel').title = !ok ? '' : st.focus && ACRES.cover[st.focus]!=null ? `From the ${Math.round(ACRES.cover[st.focus]*100)}% of ${st.focus}'s patents that give acres` : ACRES.differ[st.focus] ? `Acres as given on each record; not the States tab figure for ${st.focus}` : 'Acres as given on each record';
+      $('aLabel').title = ok ? acresNote(st.focus) : '';
     }
     $('sLabel').textContent = st.focus || '';
     const ts=(lin?[0,vm/3,2*vm/3,vm]:[1,Math.expm1(L/3),Math.expm1(2*L/3),vm]).map(v=>Math.round(v));
@@ -1110,10 +1127,8 @@ async function initMap(){
     const [a,b]=range(); let per=0; for (let yy=Math.max(a,Y0);yy<=b;yy++) for (const k of ks) per+=barVal(yy,k);
     const where=st.focus||'All states';
     const label=st.mode==='cum'?`Cumulative through ${b}`:`${a}–${b}`;
-    const covd=Object.keys(ACRES.cover), pn=t=>`<div class="pnote" style="max-width:260px;white-space:normal">${t}</div>`;
-    const left=!ac?'' : !st.focus ? pn(`Acres as given on each record.${covd.length?` ${covd.join(', ')} have no acreage total on the States tab; for them only the records that give acres are counted.`:''}`)
-      : ACRES.cover[st.focus]!=null ? pn(`Acres from the ${Math.round(ACRES.cover[st.focus]*100)}% of ${st.focus}'s patents that give them. The States tab has no acreage total for ${st.focus}.`)
-      : ACRES.differ[st.focus] ? pn(`Acres as given on each record. They do not add up to the States tab figure for ${st.focus}, which is counted another way (see About).`) : '';
+    const pn=t=>`<div class="pnote" style="max-width:260px;white-space:normal">${t}</div>`;
+    const left=ac ? pn(acresNote(st.focus)) : '';
     htip.innerHTML=yearTipHTML(`${y} · ${where}${ac?' · acres':''}`, by, ks, `<div class="sub">${label}: ${fmt(Math.round(per))} ${unit}</div>${left}`);
     const dr=dock.getBoundingClientRect(); placeTip(htip, dock, e.clientX-dr.left, r.top-dr.top);
     if (hoverYear!==y){ hoverYear=y; drawHist(); }
@@ -1137,6 +1152,7 @@ async function initMap(){
   const setMode=m=>{ if(m==='cus' && st.mode!=='cus'){ const [a]=range(); st.from=st.mode==='win'?a:Math.max(span()[0],st.year-27); }
     st.mode=m; save(); syncUI(); draw(); };
   const setBar=v=>{ st.bar=v; save(); syncUI(); if (v==='acres'){ loadAcres(); loadAcresGrid(); } draw(); };
+  MAP.setBar=setBar;
   $('bPat').onclick=()=>setBar('patents'); $('bAcr').onclick=()=>setBar('acres');
   $('mCum').onclick=()=>{ showLaw(null); setMode('cum'); }; $('mWin').onclick=()=>{ showLaw(null); setMode('win'); }; $('mCus').onclick=()=>setMode('cus');
   const setColor=c=>{ st.color=c; save(); syncUI(); draw(); };
@@ -1535,6 +1551,8 @@ function initTimeline(){
   $('acts').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const [,,,f,to,ks]=ACTS[+b.dataset.i];
     MAP.show({mode:'cus', from:f, year:to, mask:ks.reduce((m,k)=>m|1<<k,0), law:+b.dataset.i}); });
   $('tNon').onchange=drawTimeline;
+  const tBar=v=>{ if (MAP.ready && MAP.setBar) MAP.setBar(v); else { st.bar=v; save(); } drawTimeline(); };
+  $('tPat').onclick=()=>tBar('patents'); $('tAcr').onclick=()=>tBar('acres');
   FOCUS_HOOKS.push(()=>{ renderActs(); if(!$('v-timeline').hidden) drawTimeline(); });
   themeHooks.push(()=>{ if(!$('v-timeline').hidden) drawTimeline(); });
   addEventListener('resize',()=>{ if(!$('v-timeline').hidden) drawTimeline(); });
@@ -1543,14 +1561,21 @@ function initTimeline(){
 function drawTimeline(){
   const el=$('tchart'); if(!el||$('v-timeline').hidden) return;
   ACTS=actsFor();
-  const non=$('tNon').checked, ks=d3.range(non?NC:7);
+  const ac=st.bar==='acres', non=!ac && $('tNon').checked, ks=d3.range(non?NC:7), where=st.focus||'All 50 states and DC';
+  $('tPat').setAttribute('aria-pressed',!ac); $('tAcr').setAttribute('aria-pressed',ac); $('tNon').disabled=ac;
   $('tl7').hidden=!non;
+  // acres come from glo_acres.json, fetched the first time
+  if (ac && !ACRES.raw){ $('tSum').textContent=''; el.innerHTML=`<p class="muted">${ACRES.failed?'The acreage data (glo_acres.json) did not load.':'Loading acreage…'}</p>`;
+    if (!ACRES.failed) acresRaw().then(drawTimeline,drawTimeline); return; }
   const years=d3.range(YA,YB+1);
   const data=years.map(y=>{ const o={y}; ks.forEach(k=>o[k]=0); return o; });
   const names=st.focus?[st.focus]:NAMES;
-  for (const name of names) for (const [y,k,v] of SDATA[name].years) if (k<ks.length && y>=YA) data[y-YA][k]+=v;
+  for (const name of names){ const rows=ac ? (ACRES.raw.states[name]||[]) : SDATA[name].years;
+    for (const [y,k,v] of rows) if (k<ks.length && y>=YA && y<=YB) data[y-YA][k]+=v; }
   const tot=d3.sum(data,d=>d3.sum(ks,k=>d[k])); const pk=data.reduce((a,d)=>{ const s=d3.sum(ks,k=>d[k]); return s>a[1]?[d.y,s]:a; },[0,0]);
-  $('tSum').textContent=`${st.focus||'All 50 states and DC'}: ${fmt(tot)} ${non?'records':'patents'} · busiest year ${pk[0]} (${fmt(pk[1])})`;
+  if (ac && !tot){ $('tSum').textContent=''; el.innerHTML=`<p class="muted">No acreage for ${where}: its records do not give acres.</p>`; return; }
+  $('tSum').textContent=`${where}: ${fmt(Math.round(tot))} ${ac?'acres':non?'records':'patents'} · busiest year ${pk[0]} (${fmt(Math.round(pk[1]))})`;
+  $('tSum').title = ac ? acresNote(st.focus) : '';
   const W=Math.max(320, el.clientWidth), small=W<640, m={t:16,r:8,b:26,l:46};
   const x=d3.scaleLinear([YA,YB],[m.l,W-m.r]);
   const lab=d=>`${d[0]} ${d[1].replace(' Act','').replace('Federal Land Policy and Management','FLPMA')}`;
@@ -1560,7 +1585,7 @@ function drawTimeline(){
   const stack=d3.stack().keys(ks)(data);
   const y=d3.scaleLinear([0,d3.max(stack[stack.length-1],d=>d[1])],[H-m.b,m.t]);
   const area=d3.area().x(d=>x(d.data.y)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveStepAfter);
-  const svg=d3.create('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',`Stacked chart of patents per year by entry type, 1521 to 2026, ${st.focus||'all states'}`);
+  const svg=d3.create('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',`Stacked chart of ${ac?'acres':'patents'} per year by entry type, ${YA} to ${YB}, ${st.focus||'all states'}`);
   svg.append('g').attr('class','grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y).attr('y2',y);
   svg.append('g').selectAll('path').data(stack).join('path').attr('d',area).attr('fill',d=>CAT[d.key]).attr('stroke','none');
   const ag=svg.append('g').attr('class','act'), AD=small?[]:ACTS;
@@ -1573,8 +1598,8 @@ function drawTimeline(){
   const tt=document.createElement('div'); tt.className='tipbox'; tt.hidden=true;
   svg.on('pointermove',e=>{ const [px]=d3.pointer(e); const yy=Math.round(x.invert(px)); if(yy<YA||yy>YB) return; const d=data[yy-YA];
     hl.attr('x1',x(yy)).attr('x2',x(yy)).attr('opacity',.5);
-    const by=new Float64Array(NC); ks.forEach(k=>by[k]=d[k]);
-    tt.innerHTML=yearTipHTML(`${yy} · ${st.focus||'All 50 states and DC'}`, by, ks);
+    const by=new Float64Array(NC); ks.forEach(k=>by[k]=Math.round(d[k]));
+    tt.innerHTML=yearTipHTML(`${yy} · ${where}${ac?' · acres':''}`, by, ks, ac?`<div class="pnote" style="max-width:260px;white-space:normal">${acresNote(st.focus)}</div>`:'');
     const er=el.getBoundingClientRect(), sr=svg.node().getBoundingClientRect(), sc=sr.width/W;
     placeTip(tt, el, e.clientX-er.left, (sr.top-er.top)+m.t*sc+60); })
     .on('pointerleave',()=>{ hl.attr('opacity',0); tt.hidden=true; });
