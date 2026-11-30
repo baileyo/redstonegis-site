@@ -8,7 +8,8 @@ Run by .github/workflows/glo-acres-refresh.yml after every deploy (and by hand):
   python build.py <GLO dir> <tiles dir> <out dir> [--force]
 An empty or missing GLO dir means: take index.html and its grid file from the live site.
 The tiles dir is filled from https://redstonegis.com/GLO/d/ (the repo holds only some tiles).
-Exits 0 without writing anything when the live files already match the grid and tile index.
+Exits 0 without writing anything when the live files already match the grid and the tiles (fingerprinted from
+their HTTP headers, so an edit inside a tile is noticed).
 
 Counting rules (same as the States tab where it has an acreage total):
 - each patent once per (state, id); undated records left out; acres as given on the record (tile field p[4]);
@@ -74,7 +75,18 @@ def main():
     assert off == len(b)
     T = len(recs); H = grid_hash(recs)
     tindex = get(SITE + 'd/index.json')
-    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5(tindex).hexdigest()}
+    names = list(json.loads(tindex)['tiles'])
+    # fingerprint of the live tiles from their headers (size, date, ETag), so a change inside a tile is noticed
+    def head(n):
+        for t in range(4):
+            try:
+                req = urllib.request.Request(SITE + 'd/' + n + '.json.gz', method='HEAD', headers={'User-Agent': 'redstonegis-acres-build'})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    return '%s|%s|%s|%s' % (n, r.headers.get('Content-Length'), r.headers.get('Last-Modified'), r.headers.get('ETag'))
+            except Exception:
+                if t == 3: raise
+    with ThreadPoolExecutor(16) as ex: heads = list(ex.map(head, names))
+    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5('\n'.join(heads).encode()).hexdigest()}
     print('grid', gridname, 'records', T, 'check', H, flush=True)
 
     if not force:
@@ -87,7 +99,6 @@ def main():
 
     # tiles from the live site
     os.makedirs(tiles, exist_ok=True)
-    names = list(json.loads(tindex)['tiles'])
     def fetch(n):
         p = os.path.join(tiles, n + '.json.gz')
         open(p, 'wb').write(get(SITE + 'd/' + n + '.json.gz'))
