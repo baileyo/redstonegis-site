@@ -10,3 +10,11 @@ Built in a cloud session on 30 Nov 2026. Repo-only: `tools/` is in `.deployignor
 
 Per-state judgments (record totals, parcel share, stages, hours left) are in `data.py`; hours rates in `hours.py`;
 Chicago bibliographies in `biblio.py` (SC, VT, OH) and `content2.py` (other state-land states, federal list).
+
+## Refresh in one step
+
+`pip install numpy shapely` then, from the repo root: `python tools/progress/refresh.py .`
+It reads `GLO/index.html`, `GLO/territories.html` and their grid files, rebuilds `GLO/progress.html` and
+`GLO/states/*.html` in place, and ends with `SUBSTANTIVE CHANGES: n file(s)` (dates ignored).
+A daily scheduled task runs this and publishes only when n > 0. The per-state judgments in `data.py`
+and the hand-written method text in `content.py` / `content2.py` are not refreshed by it.

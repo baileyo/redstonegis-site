@@ -15,7 +15,9 @@ ROWS = [r for r in ALL if r['kind'] != 'territory']; TERR = [r for r in ALL if r
 SDT = {k: v['types'] for k, v in json.load(open('/home/claude/work/sdata.json')).items()}
 PAGES = build_pages(ALL, SDT)
 for k, v in BIB.items(): PAGES[k].update(v)
-DATE = "30 November 2026"
+import datetime, zoneinfo
+_d = datetime.datetime.now(zoneinfo.ZoneInfo("America/Denver")).date()
+DATE = f"{_d.day} {_d.strftime('%B %Y')}"
 esc = html.escape
 f0 = lambda n: f"{n:,.0f}"
 def pct(v): return "–" if v is None else (f"{v:.0f}%" if v >= 10 or v == 0 else f"{v:.1f}%")
@@ -223,7 +225,7 @@ Doing the same work by hand, abstracting each record and placing it on a dated c
 <div><h2>Licence and citation</h2><p class="small">{LICENSE}</p>
 <p class="cite" id="cite">Bailey, Connor. “Public Domain to Private Hands: Project Progress and Methods.” Redstone GIS, {DATE}. https://redstonegis.com/GLO/progress.html.</p>
 <button class="copy" data-c="cite">Copy citation</button></div></div></section>
-</main><footer>Redstone GIS · DOI GLO + States Patent Mapping Project · Preview build, {DATE}. Figures are read from the published map data and the project's working notes.</footer>
+</main><footer>Redstone GIS · DOI GLO + States Patent Mapping Project · {"Built" if SITE else "Preview build"} {DATE}. Figures are read from the published map data and the project's working notes.</footer>
 <script>{{
 const t=document.getElementById('t');
 t.querySelectorAll('th').forEach((h,i)=>h.addEventListener('click',()=>{{const b=t.tBodies[0],rs=[...b.rows],d=h.dataset.d==='1'?-1:1;h.dataset.d=d===1?'1':'0';
@@ -343,7 +345,7 @@ Left to finish coarse: {rng(r['left_c'])} h (likely {f0(r['left_c'][1])}). Left 
 <button class="copy" data-c="cite">Copy citation</button>
 <p class="small muted">{LICENSE}</p>
 </section></main>
-<footer>Redstone GIS · DOI GLO + States Patent Mapping Project · Preview build, {DATE}. Items marked [check] still need a detail confirmed. </footer>
+<footer>Redstone GIS · DOI GLO + States Patent Mapping Project · {"Built" if SITE else "Preview build"} {DATE}. Items marked [check] still need a detail confirmed. </footer>
 <script>{{
 const D={data};
 const css=getComputedStyle(document.documentElement),A=css.getPropertyValue('--accent').trim(),M=css.getPropertyValue('--muted').trim(),R=css.getPropertyValue('--rule').trim(),I=css.getPropertyValue('--ink').trim();
@@ -371,4 +373,4 @@ if __name__ == "__main__":
     if SITE: os.makedirs(f"{OUT}/states", exist_ok=True)
     for ab in [r["ab"] for r in ALL]:
         open(f"{OUT}/{'states/' if SITE else ''}{ab.lower()}.html", "w").write(state_page(ab))
-    print("built", os.listdir(OUT))
+    print("built", OUT)
