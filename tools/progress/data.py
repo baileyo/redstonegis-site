@@ -62,13 +62,13 @@ st("Texas","texas","published","Texas GLO land grant file",
    note="Share = county-and-abstract surveys on the map, 296,131 of 397,983 (74.4%). 90% of mapped rows sit inside their own Railroad Commission survey polygon.")
 st("North Carolina","state","published","State Archives land grant file",
    [206518, 219791, 219791, 222000], 0, [1,1,1,.5,1], [10,20,40], [41000,62000,104000],
-   note="Placed by grant-date county and named stream (107,280) or spread over the county (99,238). Parcels would mean plotting each metes-and-bounds survey.")
+   note="Placed by grant-date county and named stream (109,626) or spread over the county; Wake County plat pilot under way. Parcels would mean plotting each metes-and-bounds survey.")
 st("Virginia","state","published","Land Office patent or grant (LVA index)",
    [87421, 89718, 89718, 91000], 0, [1,1,1,.5,1], [5,15,30], [18000,27000,45000],
    note="Library of Virginia index; land now in Virginia. 1 entry in 100 unreadable in the catalog.")
 st("West Virginia","state","published","Land Office grant; WV state grant",
    [47197, 55000, 62000, 75000], 1.2, [1,.5,1,.5,1], [60,120,250], [9000,14000,25000],
-   note="Phase 1 stream placement published 28 Nov. Post-1863 State of West Virginia grants (Sims Index) not yet harvested; total is an estimate. 755 Monongahela tracts drawn from Forest Service maps.")
+   note="Phase 1 stream placement published 28–29 Nov. Dyer's 1896 statewide index found. Post-1863 State of West Virginia grants (Sims Index) not yet harvested; total is an estimate. 755 Monongahela tracts drawn from Forest Service maps.")
 st("Kentucky","state","published","Land Office grant or sale",
    [135650, 137222, 140000, 145000], 6, [1,1,1,.5,1], [10,25,50], [22000,34000,55000],
    note="8,270 Jackson Purchase sales sit on their own quarter section; other series placed by stream and county.")
@@ -77,10 +77,10 @@ st("Maryland","state","published","Patent (MSA tract index)",
    note="Index-level completeness. 2,209 Frey plat polygons (Anne Arundel, Howard) are built but not published: reuse permission not yet given. Resurveys are counted.")
 st("Delaware","state","published","Duke of York record; Maryland patent",
    [359, 5000, 8000, 12000], 0, [1,.5,.5,.5,1], [20,40,80], [1500,2500,4500],
-   note="Partial first pass published 28 Nov 2026: Duke of York Record and Maryland patents in Sussex. Penn-era warrants need a FamilySearch sign-in. Total is an estimate.")
+   note="Duke of York Record and 619 Maryland patents from 62 patent books; Penn-era warrants still to come. Penn-era warrants need a FamilySearch sign-in. Total is an estimate.")
 st("Pennsylvania","state","built","Warrant (Land Office register)",
-   [0, 105000, 111000, 120000], 1.8, [1,1,1,.5,1], [40,90,200], [8000,13000,22000],
-   note="Warrant-register first pass on the map (read by OCR, placed by warrant-date county); some registers still being read. 2,034 tract polygons built in McKean, Warren and Elk (pilot pages only). Warrantee township maps cover about 43% of the state.")
+   [0, 105000, 111000, 120000], 9.7, [1,1,1,.5,1], [40,90,200], [8000,13000,22000],
+   note="98,183 warrants read from the registers by OCR, placed by township or warrant-date county; 10,812 tracts on surveyed lines from fitted warrantee maps in 14 counties. 2,034 tract polygons built in McKean, Warren and Elk (pilot pages only). Warrantee township maps cover about 43% of the state.")
 st("New Jersey","state","published","Proprietors' first title or survey",
    [40745, 42000, 46000, 50000], 0.4, [1,1,1,.5,1], [10,20,40], [7000,11000,18000],
    note="1664–1703 calendar plus 1704+ State Archives surveys. 146 tracts drawn in Bergen, Somerset and Newton.")
@@ -101,13 +101,13 @@ st("Vermont","state","published","Town charter (plus 244 NY surveys)",
    note="Unit of first title is the town. 13,539 proprietors' lots drawn in 76 towns (about 30% of the state's towns).", page=True)
 st("New Hampshire","state","published","First grant of a township",
    [176, 176, 178, 180], 2, [1,1,1,1,1], [5,10,20], [300,500,900],
-   note="176 grants cover 257 of 259 present places. 5 townships drawn lot by lot.")
+   note="177 grants cover 258 of 259 present places. 6 townships drawn lot by lot.")
 st("Massachusetts","state","published","Root town",
    [141, 141, 141, 141], 0.5, [1,1,1,.5,1], [5,15,30], [300,600,1200],
    note="All 141 root towns, each filling its present area. Becket lot pilot read, not yet traced.")
 st("Connecticut","state","published","Original town",
    [62, 62, 62, 62], 1, [1,1,1,1,1], [5,10,20], [300,600,1200],
-   note="62 original towns. Home lots drawn or listed for Hartford, Milford, Windsor, New Haven and Norwich. Fire Lands counted under Ohio.")
+   note="62 original towns; 2,844 lot-level holders in ten towns (Hartford, Milford, Windsor, New Haven, Norwich, Guilford, Stratford, Wethersfield, Norwalk, Fairfield).")
 st("Rhode Island","state","published","Purchase or colony deed",
    [160, 165, 170, 190], 1, [1,1,1,1,1], [5,10,20], [150,300,600],
    note="Purchases split by present town; 1709–12 vacant-land deeds and Pettaquamscutt lots. East Greenwich farms and Providence home lots drawn.")
@@ -116,7 +116,7 @@ st("Maine","state","published","Town or township first title",
    note="About 165 Massachusetts-era townships and the far north still undated.")
 st("Hawaii","hawaii","published","Ahupuaʻa of 1848",
    [725, 13000, 16000, 20000], 0, [1,.5,1,0,1], [100,200,400], [2500,4000,7000],
-   note="First pass at ahupuaʻa level. Land Commission awards (kuleana among them) and Royal Patent Grants not yet harvested; total is an estimate.")
+   note="Ahupuaʻa first pass live; 6,354 Royal Patent Grants and 7,133 Land Commission awards read and placed in a preview, not yet published.")
 st("District of Columbia","dc","not started","Maryland patent; 1791 federal city lot",
    [157, 160, 200, 300], 0, [1,1,1,.5,1], [10,20,40], [100,200,400],
    note="Colonial Maryland tracts and the 1791 federal city layer added 29 Nov 2026; the land was first patented by Maryland (Virginia for the retroceded part).")
@@ -135,6 +135,15 @@ THEMATIC = [
  ("Surname origin", "index.html", "published", "Tab on the main map"),
 ]
 
+for tn, tab, tun, tnote in [("Puerto Rico","PR","Municipio (founding year)","78 municipios dated by town founding; Spanish Crown grants not yet read."),
+    ("U.S. Virgin Islands","VI","Estate (Danish land register)","416 estates; St. Croix first-sale dates to read from the title-deed book."),
+    ("Guam","GU","Village","19 villages dated 1668; land records not yet read."),
+    ("Northern Mariana Islands","MP","Municipality","4 municipalities dated 1668; land records not yet read."),
+    ("American Samoa","AS","County (communal land)","14 counties dated by the deeds of cession; most land is still communal.")]:
+    AB[tn] = tab
+    st(tn, "territory", "published", tun, [0, None, None, None], 0, [.5,.5,1,0,1], [40,80,200], [500,1500,4000], note=tnote)
+ALIAS = {"U.S. Virgin Islands": "United States Virgin Islands", "Northern Mariana Islands": "Commonwealth of the Northern Mariana Islands"}
+
 def derived():
     out = []
     for n, d in S.items():
@@ -143,9 +152,9 @@ def derived():
             p = SD[n]["patents"]; d["rec"] = [p] + d["rec"][1:]
         ac = SD.get(n, {}).get("acres") or 0
         d["acres"] = ("not summed: grants overlap" if n in NOSUM else f"{ac/1e6:.1f}M acres" if ac >= 1e6 else f"{ac:,.0f} acres" if ac else "–")
-        a = AREA.get(n, {"pct": 0, "total": 0})
+        a = AREA.get(n) or AREA.get(ALIAS.get(n, ""), {"pct": 0, "total": 0})
         on, lo, mid, hi = d["rec"]
-        recp = [round(100*on/hi, 1) if hi else 0, round(100*on/mid, 1) if mid else 0, round(100*on/lo, 1) if lo else 0]
+        recp = [round(100*on/hi, 1) if hi else None, round(100*on/mid, 1) if mid else None, round(100*on/lo, 1) if lo else None]
         if d["name"] == "Texas": recp = [74.4, 74.4, 74.4]
         g = GRID.get(n, {})
         docs = DOCS.get(d["ab"], 0)
