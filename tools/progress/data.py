@@ -1,0 +1,158 @@
+"""State-by-state status table for the progress page.
+
+Every figure is either read from the live site (index.html META stats, glo_grid_v74.txt)
+or taken from the project's method and publish logs, or is a stated estimate.
+Fields marked est=True are judgments; their basis is given in `note`.
+"""
+import json
+
+AREA = json.load(open('/home/claude/work/area_cov.json'))
+GRID = json.load(open('/home/claude/work/grid_stats.json'))
+META = json.load(open('/home/claude/work/meta.json'))['stats']
+SD = json.load(open('/home/claude/work/sdata.json'))
+NOSUM = {'Virginia','West Virginia','Kentucky','Maryland','Georgia','Vermont','Maine','Hawaii','Tennessee','New York'}
+
+FED = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Florida","Idaho","Illinois",
+       "Indiana","Iowa","Kansas","Louisiana","Michigan","Minnesota","Mississippi","Missouri","Montana",
+       "Nebraska","Nevada","New Mexico","North Dakota","Ohio","Oklahoma","Oregon","South Dakota","Utah",
+       "Washington","Wisconsin","Wyoming"]
+AB = {"Alabama":"AL","Alaska":"AK","Arizona":"AZ","Arkansas":"AR","California":"CA","Colorado":"CO",
+ "Connecticut":"CT","Delaware":"DE","District of Columbia":"DC","Florida":"FL","Georgia":"GA","Hawaii":"HI",
+ "Idaho":"ID","Illinois":"IL","Indiana":"IN","Iowa":"IA","Kansas":"KS","Kentucky":"KY","Louisiana":"LA",
+ "Maine":"ME","Maryland":"MD","Massachusetts":"MA","Michigan":"MI","Minnesota":"MN","Mississippi":"MS",
+ "Missouri":"MO","Montana":"MT","Nebraska":"NE","Nevada":"NV","New Hampshire":"NH","New Jersey":"NJ",
+ "New Mexico":"NM","New York":"NY","North Carolina":"NC","North Dakota":"ND","Ohio":"OH","Oklahoma":"OK",
+ "Oregon":"OR","Pennsylvania":"PA","Rhode Island":"RI","South Carolina":"SC","South Dakota":"SD",
+ "Tennessee":"TN","Texas":"TX","Utah":"UT","Vermont":"VT","Virginia":"VA","Washington":"WA",
+ "West Virginia":"WV","Wisconsin":"WI","Wyoming":"WY"}
+
+# Project docs per state (count of claude/<ab>-*.md working-session docs, 10-28 Nov 2026)
+DOCS = {"WV":35,"CT":26,"VT":20,"ME":16,"PA":13,"OH":14,"NJ":11,"RI":9,"TN":8,"NY":8,"NH":8,"KY":8,
+        "MA":7,"GA":6,"VA":5,"DE":5,"SC":4,"HI":4,"MD":4,"NC":2,"TX":1}
+
+# rec: [on map, est. total low, likely, high]; parcel: % of records with their own polygon
+# stages: sources, harvested, placed, checked, published (0, .5, 1)
+# left_c / left_p: hours still needed for coarse / parcel scale [low, likely, high]
+S = {}
+def st(name, kind, status, unit, rec, parcel, stages, left_c, left_p, acres=None, note="", page=False, est=True):
+    S[name] = dict(name=name, ab=AB.get(name, "DC"), kind=kind, status=status, unit=unit, rec=rec,
+                   parcel=parcel, stages=stages, left_c=left_c, left_p=left_p, acres=acres, note=note,
+                   page=True, est=est)
+
+for n in FED:
+    if n == "Ohio": continue
+    pats = SD[n]["patents"]
+    share = 0.86 if n == "Alaska" else 0.995
+    st(n, "federal", "published", "BLM GLO patent", [pats, round(pats/share), round(pats/share), round(pats/share)],
+       0, [1,1,1,.5,1], [20,40,80] if n=="Alaska" else [2,4,8], [10,20,40],
+       acres="≈ record share",
+       note="Completeness is the GLO search count reported on the main map (99.5% or more; Alaska 86%). "
+            "Placed at section centroid, inside the real township in 17 western states. No aliquot or section polygons yet.",
+       est=False)
+
+st("Ohio","federal","published","GLO patent; company and Fire Lands partitions",
+   [META["Ohio"]["patents"], 134700, 140000, 150000], 60, [1,1,1,.5,1], [30,60,120], [40,80,160],
+   acres="≈ record share",
+   note="85,759 old-survey patents sit in their own ODNR section or lot; Donation Tract lots and Fire Lands sections are drawn. "
+        "State canal, school and road land sales still missing.", page=True)
+
+st("Texas","texas","published","Texas GLO land grant file",
+   [META["Texas"]["patents"], 289957, 397983, 397983], 67, [1,1,1,.5,1], [20,40,80], [40,100,200],
+   acres="164.7M acres mapped",
+   note="Share = county-and-abstract surveys on the map, 296,131 of 397,983 (74.4%). 90% of mapped rows sit inside their own Railroad Commission survey polygon.")
+st("North Carolina","state","published","State Archives land grant file",
+   [206518, 219791, 219791, 222000], 0, [1,1,1,.5,1], [10,20,40], [41000,62000,104000],
+   note="Placed by grant-date county and named stream (107,280) or spread over the county (99,238). Parcels would mean plotting each metes-and-bounds survey.")
+st("Virginia","state","published","Land Office patent or grant (LVA index)",
+   [87421, 89718, 89718, 91000], 0, [1,1,1,.5,1], [5,15,30], [18000,27000,45000],
+   note="Library of Virginia index; land now in Virginia. 1 entry in 100 unreadable in the catalog.")
+st("West Virginia","state","published","Land Office grant; WV state grant",
+   [47197, 55000, 62000, 75000], 1.2, [1,.5,1,.5,1], [60,120,250], [9000,14000,25000],
+   note="Phase 1 stream placement published 28 Nov. Post-1863 State of West Virginia grants (Sims Index) not yet harvested; total is an estimate. 755 Monongahela tracts drawn from Forest Service maps.")
+st("Kentucky","state","published","Land Office grant or sale",
+   [135650, 137222, 140000, 145000], 6, [1,1,1,.5,1], [10,25,50], [22000,34000,55000],
+   note="8,270 Jackson Purchase sales sit on their own quarter section; other series placed by stream and county.")
+st("Maryland","state","published","Patent (MSA tract index)",
+   [48678, 48873, 48873, 48873], 4.5, [1,1,1,.5,1], [20,40,80], [6000,9000,15000],
+   note="Index-level completeness. 2,209 Frey plat polygons (Anne Arundel, Howard) are built but not published: reuse permission not yet given. Resurveys are counted.")
+st("Delaware","state","published","Duke of York record; Maryland patent",
+   [359, 5000, 8000, 12000], 0, [1,.5,.5,.5,1], [20,40,80], [1500,2500,4500],
+   note="Partial first pass published 28 Nov 2026: Duke of York Record and Maryland patents in Sussex. Penn-era warrants need a FamilySearch sign-in. Total is an estimate.")
+st("Pennsylvania","state","built","Warrant (Land Office register)",
+   [0, 105000, 111000, 120000], 1.8, [1,1,1,.5,1], [40,90,200], [8000,13000,22000],
+   note="Warrant-register first pass on the map (read by OCR, placed by warrant-date county); some registers still being read. 2,034 tract polygons built in McKean, Warren and Elk (pilot pages only). Warrantee township maps cover about 43% of the state.")
+st("New Jersey","state","published","Proprietors' first title or survey",
+   [40745, 42000, 46000, 50000], 0.4, [1,1,1,.5,1], [10,20,40], [7000,11000,18000],
+   note="1664–1703 calendar plus 1704+ State Archives surveys. 146 tracts drawn in Bergen, Somerset and Newton.")
+st("New York","state","published","Patent, Military Tract lot or Land Papers survey",
+   [12920, 25000, 35000, 60000], 9, [1,.5,1,.5,1], [150,300,600], [5000,9000,16000],
+   note="Big tracts filled; 2,665 Military Tract lots drawn. Smaller colonial patents, Dutch ground-briefs and state sales still to come; total is a low-confidence estimate.")
+st("South Carolina","state","published","State grant (grant-book index line)",
+   [28992, 60000, 75000, 95000], 0, [1,.5,1,.5,1], [100,200,400], [15000,25000,45000],
+   note="1790–1874 indexes only. Colonial grants and the 1784–1789 state grants are missing, so the total is an estimate.", page=True)
+st("Georgia","state","published","Headright plat or lottery land lot",
+   [179776, 185000, 200000, 215000], 71, [1,1,1,.5,1], [20,40,80], [3000,6000,11000],
+   note="141,840 lottery lots drawn from the state's land-lot layer; 37,973 headright plats placed by stream or county.")
+st("Tennessee","state","published","NC grant on Tennessee land; Ocoee entry",
+   [18314, 80000, 110000, 140000], 6, [1,.5,.5,.5,1], [150,300,500], [20000,33000,55000],
+   note="Tennessee's own grants from 1806 are shown only as six district blocks; their total is a low-confidence estimate. 6,687 Ocoee entries drawn on a rebuilt survey grid.")
+st("Vermont","state","published","Town charter (plus 244 NY surveys)",
+   [479, 490, 500, 520], 30, [1,1,1,1,1], [5,15,30], [150,250,450],
+   note="Unit of first title is the town. 13,539 proprietors' lots drawn in 76 towns (about 30% of the state's towns).", page=True)
+st("New Hampshire","state","published","First grant of a township",
+   [176, 176, 178, 180], 2, [1,1,1,1,1], [5,10,20], [300,500,900],
+   note="176 grants cover 257 of 259 present places. 5 townships drawn lot by lot.")
+st("Massachusetts","state","published","Root town",
+   [141, 141, 141, 141], 0.5, [1,1,1,.5,1], [5,15,30], [300,600,1200],
+   note="All 141 root towns, each filling its present area. Becket lot pilot read, not yet traced.")
+st("Connecticut","state","published","Original town",
+   [62, 62, 62, 62], 1, [1,1,1,1,1], [5,10,20], [300,600,1200],
+   note="62 original towns. Home lots drawn or listed for Hartford, Milford, Windsor, New Haven and Norwich. Fire Lands counted under Ohio.")
+st("Rhode Island","state","published","Purchase or colony deed",
+   [160, 165, 170, 190], 1, [1,1,1,1,1], [5,10,20], [150,300,600],
+   note="Purchases split by present town; 1709–12 vacant-land deeds and Pettaquamscutt lots. East Greenwich farms and Providence home lots drawn.")
+st("Maine","state","published","Town or township first title",
+   [533, 700, 750, 800], 0, [1,1,.5,.5,1], [40,80,160], [400,800,1500],
+   note="About 165 Massachusetts-era townships and the far north still undated.")
+st("Hawaii","hawaii","published","Ahupuaʻa of 1848",
+   [725, 13000, 16000, 20000], 0, [1,.5,1,0,1], [100,200,400], [2500,4000,7000],
+   note="First pass at ahupuaʻa level. Land Commission awards (kuleana among them) and Royal Patent Grants not yet harvested; total is an estimate.")
+st("District of Columbia","dc","not started","Maryland patent; 1791 federal city lot",
+   [157, 160, 200, 300], 0, [1,1,1,.5,1], [10,20,40], [100,200,400],
+   note="Colonial Maryland tracts and the 1791 federal city layer added 29 Nov 2026; the land was first patented by Maryland (Virginia for the retroceded part).")
+
+THEMATIC = [
+ ("Native nation cessions", "treaties", "published", "Royce schedule; move years and reservation ends added"),
+ ("Acquisitions from other nations", "acquisitions.html", "published", "Acquisition tag on patent GeoPackages done"),
+ ("Federal lands over time", "", "published", "Reservations excluded once created"),
+ ("Protected lands", "protected.html", "published", "Agency colours added"),
+ ("Federal-to-state grants", "grants.html", "published", "Years checked"),
+ ("County boundaries", "counties.html", "published", "Extended past 2000 from Census change list"),
+ ("State boundaries", "states.html", "published", "Every state and territory labelled"),
+ ("Subsurface ownership", "subsurface.html", "published", "Colorado check"),
+ ("Water rights", "", "pilot", "Colorado pilot, not published"),
+ ("Bounty-land veterans", "veterans.html", "published", "NY French and Indian War surveys added 28 Nov"),
+ ("Surname origin", "index.html", "published", "Tab on the main map"),
+]
+
+def derived():
+    out = []
+    for n, d in S.items():
+        if n in SD and SD[n]["patents"]:
+            if d["status"] != "published": d["status"] = "published"; d["stages"] = [max(x, .5) if j < 3 else x for j, x in enumerate(d["stages"][:4])] + [1]
+            p = SD[n]["patents"]; d["rec"] = [p] + d["rec"][1:]
+        ac = SD.get(n, {}).get("acres") or 0
+        d["acres"] = ("not summed: grants overlap" if n in NOSUM else f"{ac/1e6:.1f}M acres" if ac >= 1e6 else f"{ac:,.0f} acres" if ac else "–")
+        a = AREA.get(n, {"pct": 0, "total": 0})
+        on, lo, mid, hi = d["rec"]
+        recp = [round(100*on/hi, 1) if hi else 0, round(100*on/mid, 1) if mid else 0, round(100*on/lo, 1) if lo else 0]
+        if d["name"] == "Texas": recp = [74.4, 74.4, 74.4]
+        g = GRID.get(n, {})
+        docs = DOCS.get(d["ab"], 0)
+        out.append({**d, "area": a["pct"], "cells": a["total"], "recp": recp, "y0": g.get("y0"), "y1": g.get("y1"),
+                    "stage": round(100*sum(d["stages"])/5), "docs": docs})
+    return sorted(out, key=lambda r: r["name"])
+
+if __name__ == "__main__":
+    import pprint
+    for r in derived(): print(r["ab"], r["area"], r["recp"], r["parcel"], r["stage"])
