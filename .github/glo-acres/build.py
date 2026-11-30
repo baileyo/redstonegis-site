@@ -15,6 +15,8 @@ Counting rules (same as the States tab where it has an acreage total):
 - each patent once per (state, id); undated records left out; acres as given on the record (tile field p[4]);
 - left out: records of 1,000,000 acres or more in AK, AZ, NM, ND, OR, SD, UT, WA (statehood grants to the
   state, two ANCSA conveyances, the Maxwell grant) and South Carolina entries of 10,000 acres or more;
+- a patent with no acreage but a plain PLSS aliquot description on every row gets the nominal acres of that
+  description (section = 640; not mineral or townsite patents); the share of such acres goes into 'desc';
 - a record's tile field p[11] says where an acreage came from when it is not on the record (Maine: A township land
   area, AB area less a lottery share, G/L Greenleaf 1829); the share of A/AB acres goes into 'est';
 - on the map a patent's acres are shared equally among its location rows, so a tract that spans many
@@ -35,6 +37,28 @@ def get(url, tries=4):
                 return r.read()
         except Exception:
             if t == tries - 1: raise
+
+
+QUART = ('NE', 'NW', 'SE', 'SW')
+
+
+def aliquot_acres(desc):
+    """Nominal acres of a PLSS aliquot description ('SWNE' 40, 'W 1/2SW' 80, 'NE' 160, 'S 1/2SE; S 1/2SW' 160),
+    taking a section as 640 acres. None when any part is not a plain aliquot (lots, metes and bounds, town lots...).
+    The page has the same rule (aliquotAcres) for the cell list."""
+    if not desc: return None
+    tot = 0.0
+    for part in str(desc).split(';'):
+        t = re.sub(r'\s+', '', part.upper().replace('½', '1/2'))
+        if not t: continue
+        f = 1.0; i = 0
+        while i < len(t):
+            if t[i] in 'NSEW' and t[i + 1:i + 4] == '1/2': f *= 0.5; i += 4
+            elif t[i:i + 2] in QUART: f *= 0.25; i += 2
+            else: return None
+        if f == 1.0: return None
+        tot += 640 * f
+    return tot or None
 
 
 def grid_hash(recs):
@@ -112,24 +136,31 @@ def main():
                 la, lo = map(int, key.split('_'))
                 for p in c['p']:
                     ab = c['l'][p[7]][0]
-                    if ab in NAME: yield la, lo, NAME[ab], p
+                    if ab in NAME: yield la, lo, NAME[ab], p, (d['a'][p[3]] if isinstance(p[3], int) and p[3] < len(d['a']) else '')
 
     # pass 1: rows per (state, id), so a patent's acres can be shared among its rows
-    rows = collections.Counter()
-    for la, lo, st, p in tile_iter(): rows[(st, p[0])] += 1
+    # and, for patents with no acreage, an estimate from the legal description of each row (None if any row has none)
+    rows = collections.Counter(); desc = {}
+    for la, lo, st, p, au in tile_iter():
+        key = (st, p[0]); rows[key] += 1
+        if (p[4] or 0) > 0 or p[8] == 3 or 'townsite' in au.lower(): desc[key] = None; continue
+        a = aliquot_acres(p[5]) if len(p) > 5 else None
+        desc[key] = None if a is None or (key in desc and desc[key] is None) else desc.get(key, 0) + a
     # pass 2
     seen = set(); bar = collections.defaultdict(float); cellac = collections.defaultdict(float)
-    dated = collections.Counter(); withac = collections.Counter(); estac = collections.Counter()
-    for la, lo, st, p in tile_iter():
+    dated = collections.Counter(); withac = collections.Counter(); estac = collections.Counter(); descac = collections.Counter()
+    for la, lo, st, p, au in tile_iter():
         key = (st, p[0]); first = key not in seen
         if first: seen.add(key)
         if not p[1]: continue
         y = p[1] // 10000
         if first: dated[st] += 1
-        ac = p[4] or 0
+        ac = p[4] or 0; fromdesc = False
+        if ac <= 0 and desc.get(key): ac = desc[key]; fromdesc = True     # estimated from the legal description
         if ac <= 0 or (st in CAPS and ac >= CAPS[st]): continue
         if first:
             withac[st] += 1; bar[(st, y, p[8])] += ac
+            if fromdesc: descac[st] += ac
             if len(p) > 11 and p[11] in ('A', 'AB'): estac[st] += ac   # an area standing in for a missing figure (Maine)
         cellac[(la, lo, st, y - Y0, p[8])] += ac / rows[key]
 
@@ -143,8 +174,9 @@ def main():
         else: cover[st] = round(withac[st] / max(1, dated[st]), 3)   # no States tab total: share of patents that state acres
     differ = {st: v for st, v in ratio.items() if abs(v - 1) > 0.03}
     est = {st: round(v / sum(x[2] for x in states[st]), 3) for st, v in estac.items() if v > 0 and states.get(st)}
+    fromdesc = {st: round(v / sum(x[2] for x in states[st]), 3) for st, v in descac.items() if states.get(st) and v / sum(x[2] for x in states[st]) >= 0.001}
     bj = dict(v=3, src=src, note='acres per state, year and entry type, as given on each record; each patent once per state; undated left out',
-              caps=CAPS, differ=differ, cover=cover, est=est, states=states)
+              caps=CAPS, differ=differ, cover=cover, est=est, desc=fromdesc, states=states)
 
     # map file: acres for each grid record, rounded to whole acres, in grid order
     A = bytearray(b'GLA1' + struct.pack('<II', T, H)); used = 0.0; tot = sum(cellac.values())
@@ -154,7 +186,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     json.dump(bj, open(os.path.join(out, 'glo_acres.json'), 'w'), separators=(',', ':'))
     open(os.path.join(out, 'glo_acres_grid.txt'), 'w').write(base64.b64encode(bytes(A)).decode())
-    print('states', len(states), 'differ', differ, 'cover', cover, 'est', est)
+    print('states', len(states), 'differ', differ, 'cover', cover, 'est', est, 'desc', fromdesc)
     print('map acres placed on grid records: %.1f%% of %.0f' % (100 * used / max(1, tot), tot))
     # refuse to publish something clearly broken
     if used < 0.97 * tot or len(states) < 40: sys.exit('acreage did not line up with the grid; nothing written for upload')
