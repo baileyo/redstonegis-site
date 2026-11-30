@@ -483,7 +483,7 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
       <p>After statehood in 1792 Kentucky granted its remaining land itself, in several series kept by the Land Office in Frankfort: the Old Kentucky grants, grants south of Green River, the Tellico grants, the Kentucky Land Warrants, and from 1835 the County Court Orders, by far the largest. West of the Tennessee River, in the Jackson Purchase bought from the Chickasaw in 1818, the state surveyed townships, ranges and sections and sold the land by the quarter section. 125,994 of these grants and sales are on the map, beside the Virginia grants described above.</p>
       <p>The County Court Orders, the Kentucky Land Warrants and the West of Tennessee River sales come from the Land Office's own databases, read in November 2026. The Land Warrant table gives each patent's grantee, acreage, county, grant book and survey date; for patents numbered above about 12,000 it gives no stream and no grant date, so those grants are dated by survey, and the stream is taken from Jillson's list where the same survey can be found there (9,680 grants). About 95 Land Warrant patents cannot be read from the site. The other three series come from Willard Rouse Jillson's <i>The Kentucky Land Grants</i> (1925), read by machine from a scan; checked against the Land Office's table for the series both cover, the county agrees for 99 rows in 100, the acreage for 98 and the year for 97. Those three series are dated by survey, the others by grant. 547 grants recorded without a date are given an estimated year: County Court Orders from their patent number, which rises steadily with the grant date, and Jillson's grants from the dated grants beside them in the same grant book. Their records say so. Jillson's Virginia Grants chapter is left out, because the Library of Virginia's entries already cover those grants.</p>
       <p>Outside the Jackson Purchase there was no survey grid. A grant is placed on the stream it names when its county, as drawn on the survey date, has only one stream of that name, or when the county has several and the grant also names the larger stream that only one of them flows into ("Trace Fork of Cutshin Creek"), or, failing that, nearby grants (the patents numbered just before and after it, or the same grantee's other grants) all point strongly to one of them (2,049 grants; checked against the larger streams the grants name, these choices are right 95 times in 100). The gazetteer's older names for streams are used too (169 grants). A grant on a longer stream or a river is spread along that stream's course inside the county, from the National Hydrography Dataset (42,106 grants). Any other grant is spread evenly over the cells of its county. A point marks the stream, not the tract. Where two independent wordings of the same grant exist, they land on the same stream 92 times in 100. In the Jackson Purchase each sale sits on its own quarter section, on a grid rebuilt from the state line, county lines and section-line roads, good to a few hundred metres.</p>
-      <p>Every patent number missing from the County Court Orders table was looked up one by one: most were never issued, or were surveys that were caveated, defective or never granted, and 21 grants were added. About 113 cannot be read from the Land Office site, of which 83 were recovered from Jillson. In Jillson's lists, names that the scan does not show are given as "(name not read)" and obvious misreadings of years and grant books were removed. The acreage total, 46.8 million acres on 128,566 grants with an acreage, Virginia's grants included, is close to twice Kentucky's 25.9 million acres: Virginia and Kentucky granted the same ground more than once, and some of Jillson's acreages are misread. Grantees are in the name search, and the Surname Origin tab classifies each grant by its first-named grantee.</p>
+      <p>Every patent number missing from the County Court Orders table was looked up one by one: most were never issued, or were surveys that were caveated, defective or never granted, and 21 grants were added. About 113 cannot be read from the Land Office site, of which 83 were recovered from Jillson. In Jillson's lists, names the first scan does not show were read from HathiTrust's two scans of the book (263 grants); the 105 still unreadable are given as "(name not read)" and obvious misreadings of years and grant books were removed. The acreage total, 46.8 million acres on 128,566 grants with an acreage, Virginia's grants included, is close to twice Kentucky's 25.9 million acres: Virginia and Kentucky granted the same ground more than once, and some of Jillson's acreages are misread. Grantees are in the name search, and the Surname Origin tab classifies each grant by its first-named grantee.</p>
       <p><b>Grants south of Walker's Line.</b> Walker's Line, run for Virginia in 1779–80, lay north of the true latitude of 36°30′. By the compact of 1820 it became the boundary east of the Tennessee River, so the strip between it and 36°30′ is in Tennessee; but Kentucky kept the right to grant the land still vacant there, and did so from 1825 to the 1920s. These 4,528 grants, from Jillson's chapter on them, are counted under Tennessee, where the land lies. 4,513 are on the map, in the strip beside the county Jillson names, or on the stream named where it runs through that piece of the strip.</p>
     </div>
     <h3>Connecticut</h3>
@@ -798,12 +798,12 @@ async function initMap(){
   const canvas = $('map'), ctx = canvas.getContext('2d'), hist = $('hist'), hctx = hist.getContext('2d');
   let buf;
   try {
-    const r = await fetch('glo_grid_v130.txt'); if (!r.ok) throw 0;
+    const r = await fetch('glo_grid_v131.txt'); if (!r.ok) throw 0;
     const bin = atob((await r.text()).trim()); const u8 = new Uint8Array(bin.length);
     for (let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i); buf = u8.buffer;
-  } catch(e){ $('loading').textContent = 'The map data (glo_grid_v130.txt) did not load. Check it sits next to this page, then reload.'; return; }
+  } catch(e){ $('loading').textContent = 'The map data (glo_grid_v131.txt) did not load. Check it sits next to this page, then reload.'; return; }
   const dv = new DataView(buf);
-  if (dv.getUint32(0,true)!==0x334F4C47){ $('loading').textContent='The map data file is out of date. Upload the glo_grid_v130.txt that came with this page.'; return; }  // "GLO3"
+  if (dv.getUint32(0,true)!==0x334F4C47){ $('loading').textContent='The map data file is out of date. Upload the glo_grid_v131.txt that came with this page.'; return; }  // "GLO3"
   // entries: one per (state, 0.1° cell); a cell on a state line has one entry per state
   const E = dv.getUint32(4,true);
   const eLa=new Uint16Array(E), eLo=new Uint16Array(E), eSt=new Uint8Array(E), eStart=new Uint32Array(E+1);
@@ -1584,7 +1584,7 @@ function drawTimeline(){
 // =====================================================================
 // SURNAME ORIGIN
 // =====================================================================
-// classes in glo_origin_v49.txt, in file order (k = index)
+// classes in glo_origin_v50.txt, in file order (k = index)
 const ORIG = ["English/Welsh","Irish","Scottish","German","Dutch","Scandinavian","French","Spanish/Portuguese","Italian","Eastern European","Other European","Asian","Middle Eastern/African","Uncertain","Native allottee","Spanish/Mexican/French-era claim","Organization/government"];
 const NO = ORIG.length, O_UNC = 13, O_NAT = 14, O_CLM = 15, O_ORG = 16;
 const ORI = { ready:false };
@@ -1600,7 +1600,7 @@ function oShareText(k){
        : "whose patentee's surname is "+ORIG[k];
 }
 
-// decode a GLO3 grid file (same layout as glo_grid_v130.txt)
+// decode a GLO3 grid file (same layout as glo_grid_v131.txt)
 function parseGLO2(txt, NK){
   const bin=atob(txt.trim()), u8=new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
   const dv=new DataView(u8.buffer); if (dv.getUint32(0,true)!==0x334F4C47) throw new Error('format');
@@ -1624,8 +1624,8 @@ function parseGLO2(txt, NK){
 async function initOrigin(){
   const canvas=$('omap'), ctx=canvas.getContext('2d'), hist=$('ohist'), hctx=hist.getContext('2d');
   let G;
-  try { const r=await fetch('glo_origin_v49.txt'); if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
-  catch(e){ $('oloading').textContent='The surname data (glo_origin_v49.txt) did not load. Check it sits next to this page, then reload.'; return; }
+  try { const r=await fetch('glo_origin_v50.txt'); if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
+  catch(e){ $('oloading').textContent='The surname data (glo_origin_v50.txt) did not load. Check it sits next to this page, then reload.'; return; }
   const {N,cLat,cLon,tK,tC,tLoc,tS,yStart,order,annual,kTot,cellKey,NY,NS}=G;
   const OBR=[.02,.05,.1,.2,.35,.5,.75];                  // share bins (lower edges after 0)
   const on=()=> ost.color==='share' ? (ost.omask|1<<ost.origin) : ost.omask;
