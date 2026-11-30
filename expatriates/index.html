@@ -68,7 +68,7 @@ h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(24px, 3vw, 3
 .ramp { display: flex; gap: 2px; }
 .ramp div { flex: 1 1 0; min-width: 0; max-width: 90px; }
 .ramp span { display: block; height: 10px; border-radius: 2px; }
-.ramp em { display: block; font-style: normal; font-family: var(--f-mono); font-size: 10px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; }
+.ramp em { display: block; font-style: normal; font-family: var(--f-mono); font-size: 10px; color: var(--ink-3); margin-top: 2px; line-height: 1.25; overflow-wrap: anywhere; }
 .keys { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .keys i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
 
@@ -165,7 +165,8 @@ footer p { margin: 0; }
   const W = 1000, H = 588;
   svg.attr('viewBox', `0 0 ${W} ${H}`);
   const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const RAMP = ['--s0', '--s1', '--s2', '--s3', '--s4', '--s5', '--s6'];
+  // Flipped ramp: lightest blue = most people, darkest = fewest.
+  const RAMP = ['--s6', '--s5', '--s4', '--s3', '--s2', '--s1', '--s0'];
 
   const [data, world] = await Promise.all([fetch('data.json').then(r => r.json()), fetch('geo/world.json').then(r => r.json())]);
   const worldFeats = topojson.feature(world, world.objects[Object.keys(world.objects)[0]]).features;
@@ -180,30 +181,44 @@ footer p { margin: 0; }
   document.getElementById('loading').remove();
 
   const C = data.countries, SUB = data.sub;
-  const WORLD_BREAKS = [100, 1000, 2500, 5000, 10000, 50000];
-
-  function niceBreaks(vals) {
-    vals = vals.filter(v => v > 0).sort(d3.ascending);
-    if (vals.length < 3) return [d3.max(vals) || 1];
-    const n = Math.min(6, vals.length - 1), out = [];
-    for (let i = 1; i <= n; i++) {
-      let q = d3.quantile(vals, i / (n + 1));
-      const p = Math.pow(10, Math.floor(Math.log10(q)) - 1);
-      q = Math.round(q / p) * p;
-      if (!out.length || q > out[out.length - 1]) out.push(q);
+  // Natural breaks (Jenks / Fisher optimal 1-D classification), computed per view from that view's own values.
+  // Returns { breaks, classes }: breaks are the lower bounds of classes 2..k; classes hold [min, max] for the legend.
+  function jenks(vals, kMax) {
+    const x = vals.filter(v => v != null).sort(d3.ascending), n = x.length;
+    const k = Math.max(1, Math.min(kMax, new Set(x).size));
+    const lower = Array.from({ length: n + 1 }, () => new Array(k + 1).fill(0));
+    const cost = Array.from({ length: n + 1 }, () => new Array(k + 1).fill(Infinity));
+    for (let j = 1; j <= k; j++) { lower[1][j] = 1; cost[1][j] = 0; }
+    for (let l = 2; l <= n; l++) {
+      let s1 = 0, s2 = 0, w = 0, ssd = 0;
+      for (let m = 1; m <= l; m++) {
+        const i3 = l - m + 1, v = x[i3 - 1];
+        s2 += v * v; s1 += v; w++;
+        ssd = s2 - (s1 * s1) / w;
+        if (i3 > 1) for (let j = 2; j <= k; j++) {
+          const c = ssd + cost[i3 - 1][j - 1];
+          if (c <= cost[l][j]) { lower[l][j] = i3; cost[l][j] = c; }
+        }
+      }
+      lower[l][1] = 1; cost[l][1] = ssd;
     }
-    return out;
+    const starts = []; let end = n;
+    for (let j = k; j >= 1; j--) { const st = lower[end][j]; starts.unshift(st); end = st - 1; }
+    const classes = starts.map((st, j) => [x[st - 1], x[(j + 1 < starts.length ? starts[j + 1] - 1 : n) - 1]]);
+    return { breaks: classes.slice(1).map(c => c[0]), classes };
   }
+  const classCount = n => Math.min(7, Math.max(2, Math.ceil(n / 2)));
+  const WORLD = jenks(Object.values(C).map(r => r.estimate), 7);
   function colorFor(v, breaks) {
     if (v == null) return null;
     let i = 0; while (i < breaks.length && v >= breaks[i]) i++;
-    const step = Math.round(i * (RAMP.length - 1) / breaks.length);
+    const step = breaks.length ? Math.round(i * (RAMP.length - 1) / breaks.length) : RAMP.length - 1;
     return `var(${RAMP[step]})`;
   }
-  function rampSwatches(breaks) {
-    const lab = ['<' + short(breaks[0])].concat(breaks.map(b => short(b) + '+'));
-    return lab.map((l, i) => {
-      const step = Math.round(i * (RAMP.length - 1) / breaks.length);
+  function rampSwatches(nb) {
+    return nb.classes.map(([lo, hi], i) => {
+      const step = nb.breaks.length ? Math.round(i * (RAMP.length - 1) / nb.breaks.length) : RAMP.length - 1;
+      const l = short(lo) === short(hi) ? short(lo) : short(lo) + '–<wbr>' + short(hi);
       return `<div><span style="background:var(${RAMP[step]})"></span><em>${l}</em></div>`;
     }).join('');
   }
@@ -267,7 +282,7 @@ footer p { margin: 0; }
     vp.selectAll('path').data(worldFeats).join('path')
       .attr('d', path)
       .attr('class', f => 'area' + (SUB[f.id] ? ' drill' : ''))
-      .style('fill', f => C[f.id] ? colorFor(C[f.id].estimate, WORLD_BREAKS) : 'var(--land)')
+      .style('fill', f => C[f.id] ? colorFor(C[f.id].estimate, WORLD.breaks) : 'var(--land)')
       .on('mousemove', (ev, f) => showTip(ev, tipHTML(C[f.id]?.country || f.properties.name, C[f.id], SUB[f.id] ? 'Click to see local detail' : (C[f.id] ? '' : f.id === 'USA' ? 'Home country' : 'Not covered by UN DESA or any other source in the dataset'))))
       .on('mouseleave', hideTip)
       .on('click', (ev, f) => { if (SUB[f.id]) go(f.id); else selectCountry(f.id, f.properties.name); });
@@ -276,11 +291,11 @@ footer p { margin: 0; }
     if (glp) {
       const [x, y] = proj([-61.55, 16.25]);
       vp.append('circle').attr('class', 'marker').attr('cx', x).attr('cy', y).property('__r', 3).attr('r', 3)
-        .style('fill', colorFor(glp.estimate, WORLD_BREAKS))
+        .style('fill', colorFor(glp.estimate, WORLD.breaks))
         .on('mousemove', ev => showTip(ev, tipHTML('Guadeloupe', glp)))
         .on('mouseleave', hideTip).on('click', () => selectCountry('GLP', 'Guadeloupe'));
     }
-    document.getElementById('legend').innerHTML = `<div class="t">People per country</div><div class="ramp">${rampSwatches(WORLD_BREAKS)}</div>
+    document.getElementById('legend').innerHTML = `<div class="t">People per country (natural breaks)</div><div class="ramp">${rampSwatches(WORLD)}</div>
       <div class="keys"><span><i style="background:var(--land)"></i>No data</span><span><i style="background:transparent;border:1px dashed var(--ink)"></i>Has local detail</span></div>`;
     worldPanel();
   }
@@ -348,7 +363,7 @@ footer p { margin: 0; }
     vp.append('g').selectAll('path').data(worldFeats.filter(f => f.id !== iso)).join('path').attr('class', 'ctx').attr('d', path);
 
     const vals = Object.values(cfg.areas).map(a => a.estimate);
-    const breaks = niceBreaks(vals.length > 2 ? vals : [1, 10, 100]);
+    const nb = jenks(vals, classCount(vals.filter(v => v != null).length)), breaks = nb.breaks;
     const gapFill = 'url(#hatch)';
     vp.append('g').selectAll('path').data(feats).join('path')
       .attr('class', 'area').attr('d', path)
@@ -372,8 +387,8 @@ footer p { margin: 0; }
         .on('click', (ev, m) => { document.getElementById('adetail').innerHTML = detailHTML(m.place_name, m); });
     }
     const measures = cfg.measure.map(m => data.measures[m]).join(', ');
-    document.getElementById('legend').innerHTML = `<div class="t">${measures}, by ${cfg.level}</div>
-      ${vals.length > 2 ? `<div class="ramp">${rampSwatches(breaks)}</div>` : `<div class="keys"><span><i style="background:var(--s4)"></i>Has a figure</span></div>`}
+    document.getElementById('legend').innerHTML = `<div class="t">${measures}, by ${cfg.level}${vals.length > 2 ? " (natural breaks)" : ""}</div>
+      ${vals.length > 2 ? `<div class="ramp">${rampSwatches(nb)}</div>` : `<div class="keys"><span><i style="background:var(--s4)"></i>Has a figure</span></div>`}
       <div class="keys"><span><i style="background:url(#hatch);background:repeating-linear-gradient(45deg,var(--gap) 0 3px,var(--gap-hatch) 3px 5px)"></i>${iso === 'JPN' ? 'Grouped in source, not mapped' : 'Missing from dataset'}</span>${cfg.markers.length ? '<span><i style="background:var(--accent);border-radius:50%;width:10px"></i>Metro area</span>' : ''}</div>`;
     countryPanel(iso);
   }
