@@ -554,10 +554,10 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
     <div class="prose">
       <p>New Jersey's land never belonged to the colony or the state. It was granted by two bodies of proprietors, East Jersey from Perth Amboy and West Jersey from Burlington, and in the Salem Tenth by John Fenwick. For the years to about 1703 the map uses William Nelson's printed calendar of the earliest record books in the Secretary of State's office (<i>New Jersey Archives</i>, first series, vol. 21, 1899), which abstracts each entry in a few lines. The calendar text was read by machine for this project and sorted into first titles and later dealings. Only first titles are used: East Jersey patents and confirmations, West Jersey returns of survey, and the Salem patents, 1,890 calendar entries in all, of which 1,802 are on the map. With the State Archives surveys from 1704 on, described below, New Jersey has 40,877 records on the map. The deeds, mortgages and leases between private owners that fill the rest of the books are left out, so that land is not counted twice.</p>
       <p>The calendar gives no survey position, only the words of the entry. 1,074 calendar entries are placed on the creek, river or town they name, in the map square that holds it, which is not the tract's own position; a long river such as the Raritan is one point. 207 more name only a county, or sit in a county's own record book, and are placed somewhere in that county as it is today. 284 say nothing about where the land is and are placed at the home of the grantee or of another person named; they are marked as such. Of the 325 calendar first titles that give no place closer than East or West Jersey (10 of them shares of a proprietary right that name no land), 229 are placed from the State Archives index entry for the same record (below), 86 of them only somewhere in the county it names, and 8 near the land of a neighbour they name, where that neighbour's own surveys are placed within 8 km of each other and the wording does not put the land in the Indian purchase (the land itself is not located); the other 88 are not on the map.</p>
-      <p>The books calendared stop about 1703. The earlier Dutch ground-briefs are missing except where an English confirmation repeats them. Dates are as written, in the Old Style calendar; an entry dated in January to March with two years is filed under the first. Quaker dates (“7th d. 9th m. (Nov.)”) are read by the month the calendar names beside them, and where the machine reading garbled the day only the month is kept. Names and figures were read by machine. Each calendar entry was then looked up in the State Archives' Early Land Records index by its book and page (or the page next to it, or, failing that, the same name with the same year and acreage in the same book or the same full date in another book, and 39 more checked by eye: the same person and acreage, with the same date or one close to it, in another book or another copy of the same survey), allowing for Dutch names given in a different order: 1,729 of the 1,802 on the map were found, and for those the grantee's name is taken from the index where the machine reading differed or gave none (416 names), the full date where the calendar gave only a year or a month (142 dates), and the record links to the Archives' scan of the page where there is one (1,340). The rest are as the machine read them; 15 entries show no grantee. A return of survey records land laid out to a holder of proprietary rights and was the usual first record of title in West Jersey.</p>
+      <p>The books calendared stop about 1703. The earlier Dutch ground-briefs are missing except where an English confirmation repeats them. Dates are as written, in the Old Style calendar; an entry dated in January to March with two years is filed under the first. Quaker dates (“7th d. 9th m. (Nov.)”) are read by the month the calendar names beside them, and where the machine reading garbled the day only the month is kept. Names and figures were read by machine. Each calendar entry was then looked up in the State Archives' Early Land Records index by its book and page (or the page next to it, or, failing that, the same name with the same year and acreage in the same book or the same full date in another book, and 47 more checked by eye: the same person and land, usually with the same date or one close to it, in another book, another copy of the same survey, or the survey behind a patent), allowing for Dutch names given in a different order: 1,737 of the 1,802 on the map were found, and for those the grantee's name is taken from the index where the machine reading differed or gave none (423 names), the full date where the calendar gave only a year or a month (142 dates), and the record links to the Archives' scan of the page where there is one (1,346). The rest are as the machine read them; 11 entries show no grantee. A return of survey records land laid out to a holder of proprietary rights and was the usual first record of title in West Jersey.</p>
       <p>From 1704 on the map uses the New Jersey State Archives' Early Land Records index instead, which the Archives and the Genealogical Society of New Jersey compiled from the proprietors' survey books and loose papers. Every return of survey and resurvey in those books with a grantee named and a date from 1704 on was taken from the online index: 39,342 in all, of which 39,054 are on the map, 21,774 from West Jersey books and 17,280 from East Jersey. 30,711 are placed at the township or village their abstract names, 3,620 on the creek or pond named and 1,051 on a longer river, at the middle of its course in the county; 3,672 name only a county and are placed somewhere in it as it is today, and 288 name no county and are not on the map. Places were matched by machine to present-day townships and streams, with a few old names read as their present ones (Nottingham as Hamilton, Dover Township as Toms River, Pompton Township as Pompton Lakes and its neighbours, the Little Egg Harbor River as the Mullica, the Ramapo Tract as Mahwah and its neighbours), so a survey sits in the square of the place it names, not on its own tract. 20,114 of the surveys are dated after 1789, the latest in 1996; half of those are of 50 acres or less, and about a quarter name a swamp, meadow, cedar or pine tract. Warrants, deeds and mortgages are left out. A resurvey may repeat land surveyed earlier, and a survey with no grantee in the index is missed. Where the Archives has scanned the page, the record links to it. An index date written with two years (“18 Mar 1705/1706”) is filed under the first, as the calendar's are; one that gives only a month and year keeps the month.</p>
       <p>Three places are also drawn tract by tract, from old maps and the Bergen Field Book of 1764, on separate pages: <a href="nj-tracts.html">New Jersey proprietors' tracts</a>.</p>
-      <p>All New Jersey entries, from both sources, are counted as grants and claims. New Jersey is in the Surname Origin view: 40,837 entries are classified from the first-named grantee's surname with the same lookup and rules as the other states (79% English/Welsh, 4% uncertain); the 15 calendar entries with no grantee are left out of that view.</p>
+      <p>All New Jersey entries, from both sources, are counted as grants and claims. New Jersey is in the Surname Origin view: 40,837 entries are classified from the first-named grantee's surname with the same lookup and rules as the other states (79% English/Welsh, 4% uncertain); the 11 calendar entries with no grantee are left out of that view.</p>
     </div>
     <h3>Delaware</h3>
     <div class="prose">
@@ -819,12 +819,12 @@ async function initMap(){
   const canvas = $('map'), ctx = canvas.getContext('2d'), hist = $('hist'), hctx = hist.getContext('2d');
   let buf;
   try {
-    const r = await fetch('glo_grid_v210.txt'); if (!r.ok) throw 0;
+    const r = await fetch('glo_grid_v211.txt'); if (!r.ok) throw 0;
     const bin = atob((await r.text()).trim()); const u8 = new Uint8Array(bin.length);
     for (let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i); buf = u8.buffer;
-  } catch(e){ $('loading').textContent = 'The map data (glo_grid_v210.txt) did not load. Check it sits next to this page, then reload.'; return; }
+  } catch(e){ $('loading').textContent = 'The map data (glo_grid_v211.txt) did not load. Check it sits next to this page, then reload.'; return; }
   const dv = new DataView(buf);
-  if (dv.getUint32(0,true)!==0x334F4C47){ $('loading').textContent='The map data file is out of date. Upload the glo_grid_v210.txt that came with this page.'; return; }  // "GLO3"
+  if (dv.getUint32(0,true)!==0x334F4C47){ $('loading').textContent='The map data file is out of date. Upload the glo_grid_v211.txt that came with this page.'; return; }  // "GLO3"
   // entries: one per (state, 0.1° cell); a cell on a state line has one entry per state
   const E = dv.getUint32(4,true);
   const eLa=new Uint16Array(E), eLo=new Uint16Array(E), eSt=new Uint8Array(E), eStart=new Uint32Array(E+1);
@@ -1657,7 +1657,7 @@ function drawTimeline(){
 // =====================================================================
 // SURNAME ORIGIN
 // =====================================================================
-// classes in glo_origin_v76.txt, in file order (k = index)
+// classes in glo_origin_v77.txt, in file order (k = index)
 const ORIG = ["English/Welsh","Irish","Scottish","German","Dutch","Scandinavian","French","Spanish/Portuguese","Italian","Eastern European","Other European","Asian","Middle Eastern/African","Uncertain","Native allottee","Spanish/Mexican/French-era claim","Organization/government"];
 const NO = ORIG.length, O_UNC = 13, O_NAT = 14, O_CLM = 15, O_ORG = 16;
 const ORI = { ready:false };
@@ -1673,7 +1673,7 @@ function oShareText(k){
        : "whose patentee's surname is "+ORIG[k];
 }
 
-// decode a GLO3 grid file (same layout as glo_grid_v210.txt)
+// decode a GLO3 grid file (same layout as glo_grid_v211.txt)
 function parseGLO2(txt, NK){
   const bin=atob(txt.trim()), u8=new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
   const dv=new DataView(u8.buffer); if (dv.getUint32(0,true)!==0x334F4C47) throw new Error('format');
@@ -1697,8 +1697,8 @@ function parseGLO2(txt, NK){
 async function initOrigin(){
   const canvas=$('omap'), ctx=canvas.getContext('2d'), hist=$('ohist'), hctx=hist.getContext('2d');
   let G;
-  try { const r=await fetch('glo_origin_v76.txt'); if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
-  catch(e){ $('oloading').textContent='The surname data (glo_origin_v76.txt) did not load. Check it sits next to this page, then reload.'; return; }
+  try { const r=await fetch('glo_origin_v77.txt'); if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
+  catch(e){ $('oloading').textContent='The surname data (glo_origin_v77.txt) did not load. Check it sits next to this page, then reload.'; return; }
   const {N,cLat,cLon,tK,tC,tLoc,tS,yStart,order,annual,kTot,cellKey,NY,NS}=G;
   const OBR=[.02,.05,.1,.2,.35,.5,.75];                  // share bins (lower edges after 0)
   const on=()=> ost.color==='share' ? (ost.omask|1<<ost.origin) : ost.omask;
