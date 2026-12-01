@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c100f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Women Patentees</title>
+<meta name="description" content="Land patents issued to women in the 30 federal public-land states, 1780s–2020s, by decade, state and land law.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script defer src="/analytics/rs.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+:root{
+  --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835;
+  --land:#161d1b; --border:#47554f; --accent:#e9a24a;
+  --display:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box} [hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;display:flex;flex-direction:column;overflow:hidden}
+.gut{padding-left:16px;padding-right:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding-block:10px 0;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:8px;min-width:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(20px,2.4vw,27px);margin:0;letter-spacing:.01em}
+h1 em{color:var(--accent)}
+.by{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+nav{display:flex;gap:2px;margin-left:auto;align-self:flex-end;overflow-x:auto;max-width:100%}
+nav a{color:var(--muted);text-decoration:none;padding:8px 12px 9px;font-weight:500;white-space:nowrap}
+nav a:hover{color:var(--ink)} nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--accent)}
+a{color:var(--accent)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px}
+#stage{position:relative;min-height:0;min-width:0}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#bigyear{position:absolute;left:16px;top:10px;font-family:var(--display);font-size:clamp(40px,6vw,72px);line-height:1;pointer-events:none;font-variant-numeric:tabular-nums}
+#sub{position:absolute;left:18px;top:clamp(52px,7.5vw,88px);font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+#status{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none}
+#tip{position:absolute;max-width:280px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:8px 10px;font-size:13px;line-height:1.45;pointer-events:none;z-index:3}
+#tip b{font-weight:600} #tip .d{color:var(--muted);font-family:var(--mono);font-size:12px}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:32px;height:32px;padding:0;font-size:18px;line-height:1}
+.legend{position:absolute;right:12px;bottom:12px;background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:8px 10px;font-size:12px;color:var(--muted);max-width:300px}
+.legend .bar{display:flex;margin:6px 0 2px}.legend .bar i{flex:1;height:14px}
+.legend .tk{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px}
+aside{border-left:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0;overflow-y:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.stat .n{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.opts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule);font-size:13px}
+h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600;padding:12px 16px 6px}
+#dec{display:block;width:100%;height:120px;padding:0 8px}
+.tbl{padding:0 16px 10px;font-size:13px}
+.tbl .r{display:grid;grid-template-columns:minmax(0,1fr) 60px 120px;gap:8px;align-items:center;padding:2px 0}
+.tbl .r span:nth-child(2){text-align:right;font-family:var(--mono);font-size:12px}
+.tbl .b{height:8px;background:var(--rule);position:relative}.tbl .b i{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+details{border-top:1px solid var(--rule);padding:10px 16px;font-size:13px;line-height:1.5;color:var(--muted)}
+details summary{cursor:pointer;color:var(--ink)} details p{margin:8px 0 0}
+footer{border-top:1px solid var(--rule);padding-block:8px 12px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.track{flex:1;min-width:220px}
+#year{display:block;width:100%;margin:0;accent-color:var(--accent)}
+.ticks{position:relative;height:14px;margin:0 8px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%)}
+button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0;margin-left:-1px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#play{min-width:76px;border-color:var(--accent);color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:820px){
+  body{overflow:auto;height:auto} html{height:auto}
+  main{display:contents} #stage{height:62vh;order:1} footer{order:2}
+  aside{order:3;border-left:0;border-top:1px solid var(--rule)}
+  .legend{left:12px;right:auto;bottom:8px;max-width:calc(100% - 24px)}
+}
+</style>
+</head>
+<body>
+<header class="gut">
+  <div class="brand">
+    <h1>Women on the <em>land patents</em></h1>
+    <span class="by">30 federal public-land states · first-listed patentee by given name · 1780s–2020s</span>
+  </div>
+  <nav aria-label="Site"><a href="holders.html">Large holders</a><a href="veterans.html">Veterans</a><a href="subsurface.html">Subsurface</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="map" role="img" aria-label="Map of the share of land patents whose first-listed patentee was a woman, per 0.1 degree cell"></canvas>
+    <div id="bigyear" aria-hidden="true"></div><div id="sub"></div>
+    <div id="status">Loading patents…</div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Show the whole country" title="Whole country">⌂</button></div>
+    <div class="legend"><div>Share of patents with a woman listed first</div><div class="bar" id="lbar"></div><div class="tk" id="ltk"></div><div style="margin-top:4px">Faded: fewer than 5 patents in the cell</div></div>
+    <div id="tip" hidden></div>
+  </div>
+  <aside>
+    <div class="opts">
+      <label for="stateSel" class="by">State</label>
+      <select id="stateSel"><option value="">All 30 states</option></select>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="s-f">–</div><div class="l">Patents, woman listed first</div></div>
+      <div class="stat"><div class="n" id="s-fs">–</div><div class="l">Share of patents</div></div>
+      <div class="stat"><div class="n" id="s-any">–</div><div class="l">Share naming any woman</div></div>
+      <div class="stat"><div class="n" id="s-ac">–</div><div class="l">Share of acres</div></div>
+    </div>
+    <h2>Share by decade</h2>
+    <canvas id="dec" aria-label="Share of patents with a woman listed first, by decade"></canvas>
+    <h2>By kind of entry</h2>
+    <div class="tbl" id="byType"></div>
+    <h2 id="byStateH">By state</h2>
+    <div class="tbl" id="byState"></div>
+    <details>
+      <summary>How this is counted</summary>
+      <p>Every patent in the BLM General Land Office records for the 30 federal public-land states, with cancelled patents left out. A patent counts as a woman's when its first-listed patentee has a woman's given name; "naming any woman" also counts patents where a woman is a co-patentee. Each patent counts once in every 0.1° square its land touches; the totals on this panel count each patent once.</p>
+      <p>Given names were sorted with the gender-guesser name dictionary and hand rules for nineteenth-century American usage: Scandinavian and German men's names, old biblical names, abbreviations such as Wm, Jno and Chas, and feminine endings such as -etta and -inda. Names that served both sexes (Marion, Leslie, Jean, Ollie) and patentees named only by initials are left unknown, about 7% of patents, so the shares are a floor. A random check of women's names found about one error in eighty.</p>
+      <p>Read the high shares with the law in mind. Indian allotments went to each member of a nation, women included, so allotment areas stand out. Military bounty warrants of the 1850s went to veterans' widows as well as to veterans. Homestead law let single women and widows file in their own name; married women generally could not.</p>
+      <p>The state-land states (the original thirteen, Texas, Kentucky, Tennessee and the rest) are not included here: their records name grantees in forms this count was not built for.</p>
+    </details>
+  </aside>
+</main>
+<footer class="gut">
+  <button id="play" aria-label="Play">▶ Play</button>
+  <div class="seg" role="group" aria-label="Period"><button id="mCum" aria-pressed="true">Cumulative</button><button id="mDec" aria-pressed="false">Decade</button></div>
+  <label><input type="checkbox" id="loop" checked> Repeat</label>
+  <div class="track">
+    <input type="range" id="year" min="0" max="24" step="1" aria-label="Decade">
+    <div class="ticks" id="ticks"></div>
+  </div>
+</footer>
+<script>
+const $=id=>document.getElementById(id), fmt=d3.format(','), pct=d3.format('.1%');
+const RAMP=['#3a4440','#5b3d2a','#8a4a26','#b65b22','#d9772a','#ecaa45','#f6dc8a'], BR=[.05,.10,.15,.20,.30,.45];
+const binOf=s=>{ if(!(s>0)) return 0; let b=1; while(b<=BR.length-1 && s>=BR[b-1]) b++; return Math.min(b,RAMP.length-1); };
+const st={dec:0, mode:'cum', focus:'', k:1, x:0, y:0, playing:false, timer:null};
+let D, TOPO, decs, NDEC;
+async function init(){
+  try { [D, TOPO]=await Promise.all([fetch('women.json').then(r=>r.json()), fetch('us_states_topo.json').then(r=>r.json())]); }
+  catch(e){ $('status').textContent='The data (women.json) did not load.'; return; }
+  decs=D.decades; NDEC=decs.length; st.dec=decs.indexOf(1910); if(st.dec<0) st.dec=NDEC-1;
+  $('year').max=NDEC-1;
+  const states=[...new Set(D.summary.map(r=>r[0]))].sort();
+  states.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; $('stateSel').appendChild(o); });
+  $('lbar').innerHTML=RAMP.map((c,i)=>`<i style="background:${c};${i===0?'opacity:.5':''}"></i>`).join('');
+  $('ltk').innerHTML=['0','5','10','15','20','30','45%+'].map(t=>`<span>${t}</span>`).join('');
+  for (let i=0;i<NDEC;i+=4){ const sp=document.createElement('span'); sp.style.left=(100*i/(NDEC-1))+'%'; sp.textContent=decs[i]; $('ticks').appendChild(sp); }
+  setupMap(); $('status').remove(); sync(); drawAll();
+}
+// ---------- map ----------
+let canvas, ctx, proj, W, H, DPR, nation, mesh, statesGeo, zoom, sel, cellIdx;
+const cellAgg=new Map();
+function setupMap(){
+  canvas=$('map'); ctx=canvas.getContext('2d');
+  statesGeo=topojson.feature(TOPO, TOPO.objects.states); nation=topojson.feature(TOPO, TOPO.objects.nation);
+  mesh=topojson.mesh(TOPO, TOPO.objects.states, (a,b)=>a!==b);
+  zoom=d3.zoom().scaleExtent([1,40]).on('zoom',e=>{ st.k=e.transform.k; st.x=e.transform.x; st.y=e.transform.y; $('tip').hidden=true; drawMap(); });
+  sel=d3.select(canvas).call(zoom).on('dblclick.zoom',null);
+  $('zin').onclick=()=>sel.transition().duration(250).call(zoom.scaleBy,2);
+  $('zout').onclick=()=>sel.transition().duration(250).call(zoom.scaleBy,.5);
+  $('zhome').onclick=()=>sel.transition().duration(400).call(zoom.transform,d3.zoomIdentity);
+  addEventListener('resize',()=>{ layout(); drawMap(); drawDec(); });
+  canvas.addEventListener('pointermove',hover); canvas.addEventListener('pointerleave',()=>$('tip').hidden=true);
+  layout();
+}
+function layout(){
+  const r=canvas.getBoundingClientRect(); DPR=devicePixelRatio||1; W=r.width; H=r.height; canvas.width=W*DPR; canvas.height=H*DPR;
+  proj=d3.geoAlbersUsa().fitExtent([[12,W<700?70:20],[W-12,H-(W<700?90:12)]], nation);
+}
+function aggregate(){
+  cellAgg.clear();
+  for (const [la,lo,di,n,f,ac,acf] of D.cells){
+    if (st.mode==='cum' ? di>st.dec : di!==st.dec) continue;
+    const k=la*4000+lo; let c=cellAgg.get(k); if(!c){ c=[la,lo,0,0]; cellAgg.set(k,c); } c[2]+=n; c[3]+=f;
+  }
+}
+function drawMap(){
+  if(!proj) return;
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+  ctx.setTransform(DPR*st.k,0,0,DPR*st.k,DPR*st.x,DPR*st.y);
+  const path=d3.geoPath(proj,ctx);
+  ctx.beginPath(); path(nation); ctx.fillStyle='#161d1b'; ctx.fill();
+  const B=Array.from({length:RAMP.length*2},()=>[]);
+  for (const c of cellAgg.values()){
+    const p=proj([c[1]/10-180,c[0]/10-90]), q=proj([c[1]/10-180+.1,c[0]/10-90+.1]); if(!p||!q) continue;
+    B[binOf(c[3]/c[2])*2+(c[2]<5?1:0)].push([Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1])]);
+  }
+  const mp=.9/st.k, seam=.5/st.k;
+  for (let b=0;b<RAMP.length;b++) for (let f=0;f<2;f++){ const L=B[b*2+f]; if(!L.length) continue;
+    ctx.fillStyle=RAMP[b]; ctx.globalAlpha=(b===0?.55:1)*(f?.4:1);
+    for (const [x,y,w,h] of L) ctx.fillRect(x,y,Math.max(w,mp)+seam,Math.max(h,mp)+seam); }
+  ctx.globalAlpha=1; ctx.lineWidth=.7/st.k; ctx.strokeStyle='#47554f';
+  ctx.beginPath(); path(mesh); ctx.stroke(); ctx.beginPath(); path(nation); ctx.stroke();
+  if (st.focus){ const f=statesGeo.features.find(d=>d.properties.name===st.focus); if(f){ ctx.lineWidth=2/st.k; ctx.strokeStyle='#e4e8e2'; ctx.beginPath(); path(f); ctx.stroke(); } }
+  $('bigyear').textContent = st.mode==='cum' ? 'to '+(decs[st.dec]+9) : decs[st.dec]+'s';
+  $('sub').textContent = st.mode==='cum' ? 'Cumulative' : 'One decade';
+}
+function hover(e){
+  const r=canvas.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  const ll=proj.invert([(mx-st.x)/st.k,(my-st.y)/st.k]); const tip=$('tip');
+  if(!ll){ tip.hidden=true; return; }
+  const c=cellAgg.get(Math.floor((ll[1]+90)*10)*4000+Math.floor((ll[0]+180)*10));
+  if(!c){ tip.hidden=true; return; }
+  tip.innerHTML=`<div class="d">${(c[0]/10-90).toFixed(1)}°N ${Math.abs(c[1]/10-180).toFixed(1)}°W · ${st.mode==='cum'?'to '+(decs[st.dec]+9):decs[st.dec]+'s'}</div><b>${pct(c[3]/c[2])}</b> of ${fmt(c[2])} patents had a woman listed first (${fmt(c[3])})`;
+  tip.hidden=false; const tw=tip.offsetWidth, th=tip.offsetHeight;
+  tip.style.left=(mx+14+tw>W-8?Math.max(8,mx-14-tw):mx+14)+'px'; tip.style.top=Math.max(8,Math.min(my+14,H-th-8))+'px';
+}
+// ---------- panel ----------
+const CATS=["Homestead","Cash sale","Warrant / scrip","Timber & desert","Mineral & coal","Grants & claims","Other patent"];
+function inPeriod(dec){ if(dec==null) return st.mode==='cum'; const i=decs.indexOf(dec); return st.mode==='cum' ? i<=st.dec : i===st.dec; }
+function drawPanel(){
+  let n=0,f=0,a=0,ac=0,acf=0; const T={}, S={};
+  for (const [s,dec,cat,pn,pf,pa,pac,pacf] of D.summary){
+    if (!inPeriod(dec)) continue;
+    (S[s]=S[s]||[0,0])[0]+=pn; S[s][1]+=pf;
+    if (st.focus && s!==st.focus) continue;
+    n+=pn; f+=pf; a+=pa; ac+=pac; acf+=pacf; (T[cat]=T[cat]||[0,0])[0]+=pn; T[cat][1]+=pf;
+  }
+  $('s-f').textContent=fmt(f); $('s-fs').textContent=n?pct(f/n):'–'; $('s-any').textContent=n?pct(a/n):'–'; $('s-ac').textContent=ac?pct(acf/ac):'–';
+  const row=(lab,v)=>`<div class="r"><span>${lab}</span><span>${v[0]?pct(v[1]/v[0]):'–'}</span><span class="b"><i style="width:${v[0]?Math.min(100,100*v[1]/v[0]/.3):0}%"></i></span></div>`;
+  $('byType').innerHTML=CATS.filter(c=>T[c]&&T[c][0]>=50).map(c=>row(c,T[c])).join('')||'<div class="r"><span>No patents</span></div>';
+  const ss=Object.entries(S).filter(([,v])=>v[0]>=100).sort((p,q)=>q[1][1]/q[1][0]-p[1][1]/p[1][0]);
+  $('byState').innerHTML=ss.map(([s,v])=>row(s===st.focus?`<b>${s}</b>`:s,v)).join('');
+}
+function drawDec(){
+  const c=$('dec'), r=c.getBoundingClientRect(), dpr=devicePixelRatio||1; c.width=r.width*dpr; c.height=r.height*dpr;
+  const g=c.getContext('2d'); g.scale(dpr,dpr); const w=r.width, h=r.height, pad=22;
+  const by=decs.map(()=>[0,0]);
+  for (const [s,dec,cat,pn,pf] of D.summary){ if(dec==null || (st.focus && s!==st.focus)) continue; const i=decs.indexOf(dec); if(i<0) continue; by[i][0]+=pn; by[i][1]+=pf; }
+  const sh=by.map(v=>v[0]>=200?v[1]/v[0]:null), mx=Math.max(.2,d3.max(sh)||0), bw=(w-16)/NDEC;
+  g.font='11px IBM Plex Mono, monospace'; g.fillStyle='#94a19a';
+  for (let i=0;i<NDEC;i++){ if(sh[i]==null) continue; const bh=(h-pad-6)*sh[i]/mx, on=st.mode==='cum'?i<=st.dec:i===st.dec;
+    g.fillStyle=on?'#e9a24a':'#2d3835'; g.fillRect(8+i*bw,h-pad-bh,Math.max(1,bw-2),bh); }
+  g.fillStyle='#94a19a'; for (let i=0;i<NDEC-1;i+=4) g.fillText(decs[i],8+i*bw,h-6);
+  g.fillText(d3.format('.0%')(mx),w-34,12);
+}
+function drawAll(){ aggregate(); drawMap(); drawPanel(); drawDec(); }
+// ---------- controls ----------
+function sync(){ $('year').value=st.dec; $('mCum').setAttribute('aria-pressed',st.mode==='cum'); $('mDec').setAttribute('aria-pressed',st.mode==='dec'); }
+$('year').addEventListener('input',e=>{ st.dec=+e.target.value; drawAll(); });
+$('mCum').onclick=()=>{ st.mode='cum'; sync(); drawAll(); }; $('mDec').onclick=()=>{ st.mode='dec'; sync(); drawAll(); };
+$('stateSel').onchange=e=>{ st.focus=e.target.value; drawAll(); };
+function stop(){ st.playing=false; clearInterval(st.timer); $('play').textContent='▶ Play'; }
+$('play').onclick=()=>{ if(st.playing) return stop(); if(st.dec>=NDEC-1) st.dec=0; st.playing=true; $('play').textContent='❚❚ Pause';
+  st.timer=setInterval(()=>{ if(st.dec>=NDEC-1){ if(!$('loop').checked) return stop(); st.dec=0; } else st.dec++; sync(); drawAll(); }, 700); };
+init();
+</script>
+</body>
+</html>
