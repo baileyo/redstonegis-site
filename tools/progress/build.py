@@ -252,7 +252,8 @@ def short(entry):
         return f"{au}, “{re.split(r'[:;]', t)[0]}.”"
     if ii >= 0:
         t = re.search(r"<i>(.*?)</i>", e).group(1)
-        return f"{au}, <i>{re.split(r'[:;]', t)[0]}</i>."
+        tt = re.split(r'[:;]', t)[0]
+        return f"{au}, <i>{tt}</i>" + ("" if tt.endswith(".") else ".")
     e = e.split(" (")[0].rstrip(". ")
     return (e[:110].rsplit(" ", 1)[0] + "…") if len(e) > 110 else e + "."
 
@@ -345,7 +346,7 @@ Left to finish coarse: {rng(r['left_c'])} h (likely {f0(r['left_c'][1])}). Left 
 <button class="copy" data-c="cite">Copy citation</button>
 <p class="small muted">{LICENSE}</p>
 </section></main>
-<footer>Redstone GIS · DOI GLO + States Patent Mapping Project · {"Built" if SITE else "Preview build"} {DATE}. Items marked [check] still need a detail confirmed. </footer>
+<footer>Redstone GIS · DOI GLO + States Patent Mapping Project · {"Built" if SITE else "Preview build"} {DATE}.</footer>
 <script>{{
 const D={data};
 const css=getComputedStyle(document.documentElement),A=css.getPropertyValue('--accent').trim(),M=css.getPropertyValue('--muted').trim(),R=css.getPropertyValue('--rule').trim(),I=css.getPropertyValue('--ink').trim();
