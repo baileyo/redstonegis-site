@@ -252,7 +252,8 @@ def short(entry):
         return f"{au}, “{re.split(r'[:;]', t)[0]}.”"
     if ii >= 0:
         t = re.search(r"<i>(.*?)</i>", e).group(1)
-        return f"{au}, <i>{re.split(r'[:;]', t)[0]}</i>."
+        tt = re.split(r'[:;]', t)[0]
+        return f"{au}, <i>{tt}</i>" + ("" if tt.endswith(".") else ".")
     e = e.split(" (")[0].rstrip(". ")
     return (e[:110].rsplit(" ", 1)[0] + "…") if len(e) > 110 else e + "."
 
