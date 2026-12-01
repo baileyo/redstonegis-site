@@ -421,8 +421,8 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
     </ol>
     <h3>Surname origins</h3>
     <div class="prose">
-      <p>The <b>Surname Origin</b> tab groups patents by the presumed language or region of origin of the patentee's surname. It describes surnames, not people: a surname follows the paternal line, often several generations back, many were anglicized on arrival, and most nineteenth-century patentees were born in the United States. <i>Share of one origin</i> colours each cell by the share of its patents in the chosen group; <i>Leading origin</i> colours it by the most common group among those switched on, so switching off English/Welsh shows the next most common.</p>
-      <p>Each patent is classified from the first patentee listed. Companies, railroads, states, counties, churches and tribes are set aside as organizations. Patents issued under Indian allotment, trust and fee-patent authorities are shown as <i>Native allottee</i>, and Spanish and Mexican grants and private land claims as <i>Spanish/Mexican/French-era claim</i>, because there the patent authority says more than the surname. Every other surname was matched, in order, against a hand review of the most frequent GLO surnames, lexicons of Irish, Scottish, Dutch, Scandinavian, German and Welsh names, a few unambiguous endings and particles (-sson, -sen, -ski, -ini, -eau, O', Van), and finally a character-pattern model trained on about 62,000 labelled surnames. Names the model could not place with at least 40% confidence are <i>Uncertain</i> (about 5% of patents).</p>
+      <p>The <b>Surname Origin</b> tab groups the people named on patents and grants by the presumed language or region of origin of their surname. It describes surnames, not people: a surname follows the paternal line, often several generations back, many were anglicized on arrival, and most nineteenth-century patentees were born in the United States. <i>Share of one origin</i> colours each cell by the share of its patents in the chosen group; <i>Leading origin</i> colours it by the most common group among those switched on, so switching off English/Welsh shows the next most common.</p>
+      <p>In the 30 federal public-land states every person named on a patent is counted, so a patent issued to a husband and wife or to several heirs counts each of them (6.68 million people on 5.88 million patents; cancelled patents are left out). A second name that repeats the given names of the first, usually the same woman under a married name, is counted once. In the other states each grant is classified from the first grantee listed, as the records name them. Companies, railroads, states, counties, churches and tribes are set aside as organizations. Patents issued under Indian allotment, trust and fee-patent authorities are shown as <i>Native allottee</i>, and Spanish and Mexican grants and private land claims as <i>Spanish/Mexican/French-era claim</i>, because there the patent authority says more than the surname. Every other surname was matched, in order, against a hand review of about 1,650 surnames among the most frequent on the GLO patents, lexicons of Irish, Scottish, Dutch, Scandinavian, German and Welsh names, a few unambiguous endings and particles (-sson, -sen, -ski, -ini, -eau, O', Van), and finally a character-pattern model trained on about 62,000 labelled surnames. Names the model could not place with at least 40% confidence are <i>Uncertain</i> (about 4.4% of people), as are given names, Native names and fragments of company names that the records put where a surname belongs. Maryland is not yet included, because its tract index gives tract names rather than patentees, and Hawaii is left out because its 1848 land division assigns kingdom land classes and chiefs' lands, which a surname cannot describe.</p>
       <p>Treat the splits with care. English/Welsh is over-counted, since anglicized German, Irish and Dutch names such as Miller or Carpenter fall there. English, Scottish and Irish, and German and Dutch, are the least reliable distinctions. In a weighted spot check about 94% of confident labels were right; for rare surnames the model is right roughly two times in three. A cell where 30% of patentees carry German surnames is a reliable signal of German settlement; a single patent in a cell is not.</p>
     </div>
     <h3>Texas</h3>
@@ -1657,7 +1657,7 @@ function drawTimeline(){
 // =====================================================================
 // SURNAME ORIGIN
 // =====================================================================
-// classes in glo_origin_v78.txt, in file order (k = index)
+// classes in glo_origin_v79.txt, in file order (k = index)
 const ORIG = ["English/Welsh","Irish","Scottish","German","Dutch","Scandinavian","French","Spanish/Portuguese","Italian","Eastern European","Other European","Asian","Middle Eastern/African","Uncertain","Native allottee","Spanish/Mexican/French-era claim","Organization/government"];
 const NO = ORIG.length, O_UNC = 13, O_NAT = 14, O_CLM = 15, O_ORG = 16;
 const ORI = { ready:false };
@@ -1697,8 +1697,8 @@ function parseGLO2(txt, NK){
 async function initOrigin(){
   const canvas=$('omap'), ctx=canvas.getContext('2d'), hist=$('ohist'), hctx=hist.getContext('2d');
   let G;
-  try { const r=await fetch('glo_origin_v78.txt'); if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
-  catch(e){ $('oloading').textContent='The surname data (glo_origin_v78.txt) did not load. Check it sits next to this page, then reload.'; return; }
+  try { const r=await fetch('glo_origin_v79.txt'); if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
+  catch(e){ $('oloading').textContent='The surname data (glo_origin_v79.txt) did not load. Check it sits next to this page, then reload.'; return; }
   const {N,cLat,cLon,tK,tC,tLoc,tS,yStart,order,annual,kTot,cellKey,NY,NS}=G;
   const OBR=[.02,.05,.1,.2,.35,.5,.75];                  // share bins (lower edges after 0)
   const on=()=> ost.color==='share' ? (ost.omask|1<<ost.origin) : ost.omask;
@@ -1767,8 +1767,8 @@ async function initOrigin(){
     $('oyLabel').textContent = st.mode==='cum'? st.year : a===b ? String(a) : (Math.floor(a/100)===Math.floor(b/100) ? `${a}–${String(b).slice(-2)}` : `${a}–${b}`);
     $('omLabel').textContent = st.mode==='cum'? 'Cumulative through' : st.mode==='win' ? 'Ten years ending '+b : `Custom period · ${b-a+1} year${b>a?'s':''}`;
     $('onLabel').textContent = ost.color==='share'
-      ? `${fmt(pick)} of ${fmt(total)} patents · ${total?d3.format('.1%')(pick/total):'0%'}`
-      : fmt(total)+(st.focus?' patents':' patents, all states');
+      ? `${fmt(pick)} of ${fmt(total)} named patentees · ${total?d3.format('.1%')(pick/total):'0%'}`
+      : fmt(total)+(st.focus?' named patentees':' named patentees, all states');
     $('osLabel').textContent = st.focus || '';
     drawLegend(vm,L); drawHist();
   }
