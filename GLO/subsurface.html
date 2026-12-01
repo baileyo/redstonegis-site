@@ -14,7 +14,7 @@
 :root{
   --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835;
   --land:#161d1b; --border:#47554f; --accent:#e9a24a; --changed:#4fc4b5;
-  --g0:#4b6a8f; --g1:#e9a24a; --g2:#d4574a; --g3:#b98fd9; --g4:#4fc4b5; --g5:#8e9a44; --g6:#8a8f8c;
+  --g0:#4b6a8f; --g1:#e9a24a; --g2:#d4574a; --g3:#b98fd9; --g4:#4fc4b5; --g5:#8e9a44; --g6:#5fa8e8; --g7:#e87fb0; --g8:#8a8f8c;
   --display:"IM Fell English","Iowan Old Style",Georgia,serif;
   --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -88,15 +88,15 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
   main{display:contents} #stage{height:62vh;order:1} footer{order:2;grid-template-columns:1fr} .ctl{grid-row:auto}
   aside{order:3;border-left:0;border-top:1px solid var(--rule)} #list{max-height:60vh} details{max-height:none}
 }
-</style>
+aside{overflow-y:auto}#list{min-height:150px}.legend small{font-size:11px;line-height:1.25}.legend{gap:3px}</style>
 </head>
 <body>
 <header class="gut">
   <div class="brand">
     <h1>Who kept the minerals <em>through time</em></h1>
-    <span class="by">United States · federal land patents and the subsurface · 1785–2025</span>
+    <span class="by">United States · land patents and the subsurface · 1785–2025</span>
   </div>
-  <nav aria-label="Site"><a href="states.html">State boundaries</a><a href="acquisitions.html">Acquisitions</a><a href="offshore.html">Offshore</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
+  <nav aria-label="Site"><a href="states.html">State boundaries</a><a href="acquisitions.html">Acquisitions</a><a href="federal.html">Federal lands</a><a href="offshore.html">Offshore</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
 </header>
 <main>
   <div id="stage">
@@ -124,8 +124,9 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
       <summary>About this map</summary>
       <p>Until 1909 a federal patent passed the land whole, surface and minerals together; land known to hold minerals was kept out of farm entry and sold under the mining and coal laws. From 1909 Congress began to keep what lay underneath, and from 1920 it leased those minerals. The result is split estate: private or state surface over minerals the United States still owns.</p>
       <p>Each square is a tenth of a degree. It is coloured for full title unless at least 5% of the acres patented in it by the selected year carry a mineral reservation; then it takes the colour of the largest kind of reservation, in three strengths (5–20%, 20–50%, over 50%). Click a legend entry to switch a kind off.</p>
-      <p>Source: the Bureau of Land Management's General Land Office records for the 30 public-land states, 5.94 million patents. The index has a yes-or-no field, "Subsurface Reserved". It does not say which minerals or under which law, so the kinds here are read from each patent's authority and date. "Coal or named minerals" is a presumption: the patent itself says whether coal, or oil, gas, phosphate and potash, were kept. Flags on patents dated before 1909 are shown as not explained.</p>
-      <p>Not shown: minerals a private seller kept in a later deed, which sit in county records; the 13 original states, Texas and the other state-land states; mineral rights sold back to surface owners since 1976; and about 10,500 patents with no usable date. Acres are the index acreage, placed at the patent's mapped locations, so a large grant can exceed the square it sits in. The law notes are from general knowledge and have not been checked against the statute texts.</p>
+      <p>Sources: the Bureau of Land Management's General Land Office records for the 30 public-land states, 5.94 million patents; for Texas, the Texas General Land Office land grant database, Railroad Commission survey outlines and the Permanent School Fund Lands layer. The index has a yes-or-no field, "Subsurface Reserved". It does not say which minerals or under which law, so the kinds here are read from each patent's authority and date. "Coal or named minerals" is a presumption: the patent itself says whether coal, or oil, gas, phosphate and potash, were kept. Flags on patents dated before 1909 are shown as not explained.</p>
+      <p>Texas kept its own public land, so its grants come from the Texas General Land Office. The State's Permanent School Fund layer marks the tracts where it sold the surface and kept the minerals (land types 07, 15 and 16) or a free royalty (08). That layer gives no sale date: each tract is dated from its school file number, which runs in order of sale, set against the earliest patents in the same run of numbers, and held inside the years the law gives for its class. Tracts sold since 1973 mostly have no date and are placed at the middle year of those that do. Every other Texas grant with a mapped survey and a patent date is shown as full title; the State released the minerals under land it sold before 1895.</p>
+      <p>Not shown: minerals a private seller kept in a later deed, which sit in county records; the 13 original states and the other state-land states; mineral rights sold back to surface owners since 1976; and about 10,500 patents with no usable date. Acres are the index acreage, placed at the patent's mapped locations, so a large grant can exceed the square it sits in. The law notes are from general knowledge and have not been checked against the statute texts.</p>
       <p>Alaska is an inset at about a third of its true size.</p>
     </details>
   </aside>
@@ -174,7 +175,7 @@ for(let i=0;i<N;i++){const a=Math.abs(cV[4*i]*cV[4*i+3]-cV[4*i+1]*cV[4*i+2])*4*2
 const NS=meta.states.length, ser=new Float64Array((NS+1)*NG*NY);
 for(let i=0;i<N;i++){const s=cS[i]; for(let e=cOff[i];e<cOff[i+1];e++){const o=eG[e]*NY+eYr[e]-Y0; ser[s*NG*NY+o]+=acres[e]; ser[NS*NG*NY+o]+=acres[e]}}
 const cum=new Float64Array(ser.length); for(let b=0;b<(NS+1)*NG;b++){let t=0;for(let y=0;y<NY;y++){t+=ser[b*NY+y];cum[b*NY+y]=t}}
-const RES=[1,2,3,4];
+const RES=[1,2,3,4,6], BACK=5;
 const ringN=meta.rings, ringOff=new Uint32Array(ringN.length+1); for(let i=0;i<ringN.length;i++) ringOff[i+1]=ringOff[i]+ringN[i];
 function mk(r0,rn){const o={r0,rn,path:null,x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   for(let v=ringOff[r0]*2,e=ringOff[r0+rn]*2;v<e;v+=2){const x=xy[v],y=xy[v+1];if(x<o.x0)o.x0=x;if(x>o.x1)o.x1=x;if(y<o.y0)o.y0=y;if(y>o.y1)o.y1=y} return o}
@@ -236,7 +237,7 @@ const sIdx=()=>selState>=0?selState:NS;
 const cumAt=(g,y)=>cum[(sIdx()*NG+g)*NY+y-Y0];
 function drawSpark(){
   const w=sp.width,h=sp.height,pad=8*dpr; if(!w) return; sx.clearRect(0,0,w,h);
-  const gs=[1,2,3,4,5,6].filter(g=>on[g]); let max=0; for(const g of gs) max+=cumAt(g,Y1); max=max||1;
+  const gs=G.map((_,g)=>g).filter(g=>g>0&&on[g]); let max=0; for(const g of gs) max+=cumAt(g,Y1); max=max||1;
   const X=y=>pad+(y-Y0)/(Y1-Y0)*(w-2*pad), Yc=c=>h-2-(c/max)*(h-16*dpr);
   const base=new Float64Array(NY);
   for(const g of gs){ sx.beginPath(); sx.moveTo(X(Y0),Yc(base[0])); const top=new Float64Array(NY);
@@ -244,15 +245,15 @@ function drawSpark(){
     for(let y=NY-1;y>=0;y--) sx.lineTo(X(Y0+y),Yc(base[y])); sx.closePath(); sx.fillStyle=GCOL[g]; sx.globalAlpha=0.85; sx.fill(); sx.globalAlpha=1; base.set(top) }
   const x=X(year),c=base[year-Y0]; sx.strokeStyle=C.ink; sx.lineWidth=dpr; sx.beginPath(); sx.moveTo(x,h); sx.lineTo(x,Yc(c)); sx.stroke();
   sx.font=(11*dpr)+'px '+css('--mono'); sx.fillStyle=C.muted; sx.textAlign='left'; sx.textBaseline='top';
-  sx.fillText('Million acres patented with the flag set, by kind'+(selState>=0?' · '+ST[selState].name:''),pad,2);
+  sx.fillText('Million acres with minerals kept back, by kind'+(selState>=0?' · '+ST[selState].name:''),pad,2);
   sx.fillStyle=C.ink; sx.textAlign=x>w*0.8?'right':'left'; sx.textBaseline='bottom'; sx.fillText(M(c),x+(x>w*0.8?-7:7)*dpr,Math.max(Yc(c)+4*dpr,26*dpr));
 }
 function setYear(y){
   year=Math.max(Y0,Math.min(Y1,Math.round(y)));
   $('year').value=year; if(document.activeElement!==$('yearnum'))$('yearnum').value=year; $('bigyear').textContent=year;
-  let pat=0,res=0; for(let g=0;g<NG;g++){ if(g!==5) pat+=cumAt(g,year) } for(const g of RES) res+=cumAt(g,year);
-  const b=sIdx()*NG; let yp=0,yr=0; for(let g=0;g<NG;g++){ if(g===5)continue; const v=ser[(b+g)*NY+year-Y0]; yp+=v; if(RES.includes(g))yr+=v }
-  $('s-pat').textContent=M(pat); $('s-res').textContent=M(res); $('s-yr').textContent=yp>0?Math.round(yr/yp*100)+'%':'–'; $('s-back').textContent=M(cumAt(5,year));
+  let pat=0,res=0; for(let g=0;g<NG;g++){ if(g!==BACK) pat+=cumAt(g,year) } for(const g of RES) res+=cumAt(g,year);
+  const b=sIdx()*NG; let yp=0,yr=0; for(let g=0;g<NG;g++){ if(g===BACK)continue; const v=ser[(b+g)*NY+year-Y0]; yp+=v; if(RES.includes(g))yr+=v }
+  $('s-pat').textContent=M(pat); $('s-res').textContent=M(res); $('s-yr').textContent=yp>0?Math.round(yr/yp*100)+'%':'–'; $('s-back').textContent=M(cumAt(BACK,year));
   recolor(); renderList(); drawSpark();
 }
 function cellHTML(i,full){ const b=i*NG; let tot=0; for(let g=0;g<NG;g++)tot+=cT[b+g];
@@ -263,7 +264,7 @@ function renderList(){ const L=$('list');
     delete L.dataset.sig;
     for(let e=cOff[selCell];e<cOff[selCell+1];e++) if(eG[e]>0) ev.push([eYr[e],meta.classes[eC[e]],acres[e]]);
     ev.sort((a,b)=>a[0]-b[0]);
-    L.innerHTML=`<div class="card">${cellHTML(selCell,true)}<p class="d">Square is about ${Math.round(cArea[selCell]).toLocaleString()} acres. Acres are index acreage and can exceed it.</p>`+(ev.length?`<hr><div class="who">Patents with the flag set, all years</div>`+ev.slice(0,200).map(r=>`<div class="${r[0]>year?'row later':'row'}"><span class="d">${r[0]}</span> ${Math.round(r[2]).toLocaleString()} acres · ${esc(r[1])}</div>`).join(''):'<p>No patent in this square has the flag set.</p>')+`</div>`; return }
+    L.innerHTML=`<div class="card">${cellHTML(selCell,true)}<p class="d">Square is about ${Math.round(cArea[selCell]).toLocaleString()} acres. Acres are index acreage and can exceed it.</p>`+(ev.length?`<hr><div class="who">Grants with minerals kept back, all years</div>`+ev.slice(0,200).map(r=>`<div class="${r[0]>year?'row later':'row'}"><span class="d">${r[0]}</span> ${Math.round(r[2]).toLocaleString()} acres · ${esc(r[1])}</div>`).join(''):'<p>No grant in this square has minerals kept back.</p>')+`</div>`; return }
   $('clear').hidden=true; $('list-h').textContent='Laws and rulings';
   const sig=meta.laws.map(d=>d[0]===year?'n':d[0]>year?'l':'p').join(''); if(L.dataset.sig===sig) return; L.dataset.sig=sig;
   L.innerHTML=meta.laws.map((d,i)=>`<button class="row${d[0]===year?' new':''}${d[0]>year?' later':''}" data-i="${i}"><span class="d">${d[0]}</span> <b>${esc(d[1])}</b><br>${esc(d[2])}</button>`).join('');

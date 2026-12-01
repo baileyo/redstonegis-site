@@ -28,7 +28,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding-block
 h1{font-family:var(--display);font-weight:400;font-size:clamp(20px,2.4vw,27px);margin:0;letter-spacing:.01em;text-wrap:balance}
 h1 em{color:var(--accent)}
 .by{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-nav{display:flex;gap:2px;margin-left:auto;align-self:flex-end}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto;align-self:flex-end}
 nav a{color:var(--muted);text-decoration:none;padding:8px 12px 9px;font-weight:500;white-space:nowrap}
 nav a:hover{color:var(--ink)}
 a{color:var(--accent)}
@@ -96,7 +96,7 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
     <h1>Territorial Acquisitions <em>through time</em></h1>
     <span class="by">United States · treaties, purchases and annexations · 1783–2025</span>
   </div>
-  <nav aria-label="Site"><a href="states.html">State boundaries</a><a href="counties.html">County boundaries</a><a href="subsurface.html">Subsurface</a><a href="offshore.html">Offshore</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
+  <nav aria-label="Site"><a href="states.html">State boundaries</a><a href="counties.html">County boundaries</a><a href="subsurface.html">Subsurface</a><a href="federal.html">Federal lands</a><a href="offshore.html">Offshore</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
 </header>
 <main>
   <div id="stage">
@@ -123,12 +123,12 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
     <div id="list"></div>
     <details>
       <summary>About this map</summary>
-      <p>Each area is land the United States took from another established nation by treaty, purchase, act of Congress or occupation. Outlines are from the National Atlas of the United States, "Territorial Acquisitions of the United States" (U.S. Geological Survey; a federal work in the public domain). Texas and West Florida are divided here along present state lines.</p>
+      <p>Each area is land the United States took from another established nation by treaty, purchase, act of Congress or occupation. Two are different in kind: American Samoa came by deeds of cession from its chiefs, and the Northern Mariana Islands, already under United States administration as a United Nations trust territory, by a covenant with their people. Outlines are from the National Atlas of the United States, "Territorial Acquisitions of the United States" (U.S. Geological Survey; a federal work in the public domain). Guam, the Northern Marianas and American Samoa are not in that layer and were added separately. Texas and West Florida are divided here along present state lines.</p>
       <p>The map shows who had passed what to the United States by 31 December of the selected year. Each area is drawn from the date its instrument was signed or enacted, as on the <a href="states.html">state boundaries</a> page; the dates it came into force and the land changed hands are in the panel. An area is marked gold for five years.</p>
       <p>These instruments passed sovereignty and the government's claim between nations. They did not end Native title, which was taken separately by treaties with Native nations, and most of them promised to respect private grants already made by the earlier power. The notes on property are summaries that have not yet been checked against the treaty texts.</p>
       <p>Acres are measured from the outlines. "BLM" figures are from the Bureau of Land Management's <i>Public Land Statistics</i>, Table 1-1, which counts only land that became federal public domain. The acres drawn for an instrument count every area it covered, including claims later given up.</p>
-      <p>Not drawn, because the source has no outline for them: the state cessions of western land (1781–1802); the Jay Treaty (1794); the Treaty of San Lorenzo (1795), which settled the 31st parallel; the Webster–Ashburton Treaty (1842), which settled the Maine boundary; later boundary awards; and Guam, American Samoa, the Northern Marianas and the Philippines. Treaty texts: <a href="https://www.loc.gov/collections/united-states-treaties-and-other-international-agreements/about-this-collection/">Bevans, <i>Treaties and Other International Agreements of the United States, 1776–1949</i></a> (Library of Congress).</p>
-      <p>Outlines are simplified to about 400 metres. Alaska is an inset at about a third of its true size; Hawaii, Puerto Rico and the Virgin Islands, Guam and the Northern Marianas, and American Samoa are insets at true size; Swains Island and Rose Atoll are left out. The Philippines, held 1898–1946, are not drawn.</p>
+      <p>Not drawn, because the source has no outline for them: the state cessions of western land (1781–1802); the Jay Treaty (1794); the Treaty of San Lorenzo (1795), which settled the 31st parallel; the Webster–Ashburton Treaty (1842), which settled the Maine boundary; later boundary awards; and the Philippines, held 1898–1946. Treaty texts: <a href="https://www.loc.gov/collections/united-states-treaties-and-other-international-agreements/about-this-collection/">Bevans, <i>Treaties and Other International Agreements of the United States, 1776–1949</i></a> (Library of Congress).</p>
+      <p>Outlines are simplified to about 400 metres. Alaska is an inset at about a third of its true size; Hawaii, Puerto Rico and the Virgin Islands, Guam and the Northern Marianas, and American Samoa are insets at true size; Swains Island and Rose Atoll are left out.</p>
     </details>
   </aside>
 </main>
