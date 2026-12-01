@@ -149,7 +149,7 @@ const col2cl={};CL.forEach((c,i)=>c.cols.forEach(x=>col2cl[x]=i));
 const Y0=1800,Y1=1975,S={};D.states.forEach(s=>{s.ev=[];S[s.id]=s});
 D.events.forEach(e=>S[e[0]].ev.push(e));
 D.states.forEach(s=>{s.scrip=s.ev.length>0&&s.adm==null;s.ev.sort((a,b)=>a[1]-b[1])});
-const RAMP=["#104281","#1c5cab","#3987e5","#86b6ef","#cde2fb"],ZERO="#1a211f";
+const RAMP=["#cde2fb","#86b6ef","#3987e5","#1c5cab","#104281"],ZERO="#1a211f";
 const BINS={share:[5,10,20,40],acres:[.5e6,2e6,5e6,10e6]};
 const BINLAB={share:["under 5%","5–10%","10–20%","20–40%","over 40%"],acres:["under 0.5M","0.5–2M","2–5M","5–10M","over 10M"]};
 let year=1975,mode="share",sel=null,timer=null,showTable=false;
@@ -223,7 +223,7 @@ function render(){$("year").textContent=year;document.querySelectorAll(".yr").fo
     if(t){if(mode==="share"&&s.scrip)f="url(#hatch)";else{b=bin(val,mode);f=RAMP[b]}}
     s.el.setAttribute("fill",f);s.el.classList.toggle("sel",sel===s.id);s.el.classList.toggle("new",s.ev.some(e=>e[1]===year));
     s.el.setAttribute("stroke-dasharray",s.scrip&&t?"14 10":"");
-    if(s.lab)s.lab.setAttribute("fill",b>=3?"#0b0b0b":t?"#f0efec":"#6b6a64");
+    if(s.lab)s.lab.setAttribute("fill",(b===0||b===1)?"#0b0b0b":t?"#f0efec":"#6b6a64");
     if(t&&!s.scrip){const sh=100*t/s.acres;if(!best||sh>best.sh)best={s,sh}}});
   $("t-total").textContent=fmtM(tot)+" acres";$("t-total-n").textContent=tot?(100*tot/2.27e9).toFixed(1)+"% of all U.S. land":"";
   $("t-states").textContent=n;$("t-states-n").textContent=scr?(n-scr)+" with land in place, "+scr+" with land located in other states":"";
