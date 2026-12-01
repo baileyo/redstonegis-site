@@ -345,7 +345,7 @@ Left to finish coarse: {rng(r['left_c'])} h (likely {f0(r['left_c'][1])}). Left 
 <button class="copy" data-c="cite">Copy citation</button>
 <p class="small muted">{LICENSE}</p>
 </section></main>
-<footer>Redstone GIS · DOI GLO + States Patent Mapping Project · {"Built" if SITE else "Preview build"} {DATE}. Items marked [check] still need a detail confirmed. </footer>
+<footer>Redstone GIS · DOI GLO + States Patent Mapping Project · {"Built" if SITE else "Preview build"} {DATE}.</footer>
 <script>{{
 const D={data};
 const css=getComputedStyle(document.documentElement),A=css.getPropertyValue('--accent').trim(),M=css.getPropertyValue('--muted').trim(),R=css.getPropertyValue('--rule').trim(),I=css.getPropertyValue('--ink').trim();

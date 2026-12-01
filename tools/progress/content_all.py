@@ -67,7 +67,7 @@ TERR_SEC = {"Puerto Rico": ("Puerto Rico and the U.S. Virgin Islands", 0), "U.S.
             "American Samoa": ("Guam, the Northern Mariana Islands and American Samoa", 1)}
 TERR_BIB = {
  "Puerto Rico": ["U.S. Census Bureau. <i>TIGER/Line Shapefiles, 2024</i>: county subdivisions (municipios). Washington, DC.",
-                 "Oficina de Gerencia y Presupuesto. Map of municipio founding years. In <i>Enciclopedia de Puerto Rico</i>. San Juan: Fundación Puertorriqueña de las Humanidades. [check title]",
+                 "Puerto Rico. Oficina de Gerencia y Presupuesto, Sistemas de Información Geográfica. “Municipios: años aproximados de fundación.” Map, [2011]. Source: <i>Enciclopedia de Puerto Rico</i> (Fundación Puertorriqueña de las Humanidades). https://gis.pr.gov/seccioneducativa/Documents/Municipios_fundacion.pdf.",
                  "“Municipalities of Puerto Rico.” Wikipedia, compared with the list at topuertorico.org. Accessed November 2026."],
  "U.S. Virgin Islands": ["U.S. Census Bureau. <i>TIGER/Line Shapefiles, 2024</i>: estates (from the USVI Office of the Lieutenant Governor). Washington, DC.",
                  "Rigsarkivet (Danish National Archives). <i>Estate Names on St. Croix during the Colonial Danish Period</i>. Copenhagen. Accessed November 2026.",
