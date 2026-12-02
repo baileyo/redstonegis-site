@@ -585,6 +585,11 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
 
       <p>Not shown yet: the Old Rights of Bucks, Chester and Philadelphia before 1733; and the separate series for the Last Purchase, the New Purchase applications of 1769, and the Donation and Depreciation Lands of the north-west. A warrant is not a patent, and many warrants were never surveyed, returned or patented. No acreage total is counted. Warrants issued before 4 July 1776 are counted as proprietary (25,309), later ones as the Commonwealth's (87,613). All entries are counted as grants and claims. Warrantees are in the name search, under the surname as read, and in the Surname Origin view, classed with the same lookup and rules as the other states: 56% English/Welsh, 11% German, 8% Scottish, 3% Irish and 15% uncertain. Misreadings push names into the uncertain class and some into unlikely ones, so these shares are rough.</p>
     </div>
+    <h3>How acres are counted</h3>
+    <div class="prose">
+      <p>The Acres switch on the time slider, the acres counter and the acres shading count each patent once, at the acreage written on the record. Where a record gives none, three things stand in: for a plain section description with no acreage (for example the SW¼ of the NE¼), its nominal size, a quarter-quarter being 40 acres; for a Colorado mining claim, the area of its mineral survey in the BLM's cadastral layer; and for a Maine township, Greenleaf's 1829 figure or else the present township's land area. Town lots and claims whose survey has not been digitized have no acreage and are not counted. A patent spread over several cells is shared among them on the map.</p>
+      <p>Land counted once is not counted again when it changed hands later. Left out of the acre totals, though still listed in the cells: the Holland Land Company's and Phelps and Gorham's deeds in western New York, and the tracts later sold inside Macomb's Purchase (about 4.2 million acres); the Ohio Company's division among its shares, its Donation Tract lots and John Cleves Symmes's deeds, all inside the federal patents of 1792 and 1794 (about 1.2 million); New Jersey proprietors' resurveys of a tract already surveyed for the same holder (about 260,000); and the 176 Maine townships assigned to Massachusetts or Maine in the divisions of 1822–1827, which stayed public (about 4.1 million). Very large statehood and settlement grants are also left out in the western states. Because of all this, a state's acres here can differ from the figure on the States tab; hovering over the acres counter says why.</p>
+    </div>
     <h3>Reading it carefully</h3>
     <div class="prose">
       <p><b>Year</b> is the patent's signature date, or its search date where no signature date was recorded. That date marks when title passed, which can lag settlement by five years or more under the Homestead Act.</p>
@@ -738,8 +743,12 @@ function acresRaw(){ return ACRES.rawp || (ACRES.rawp = fetch('glo_acres.json'+A
   .then(j=>{ ACRES.raw=j; ACRES.differ=j.differ||{}; ACRES.cover=j.cover||{}; ACRES.est=j.est||{}; ACRES.desc=j.desc||{}; return j; })
   .catch(e=>{ ACRES.rawp=null; ACRES.failed=true; throw e; })); }
 // how a state's acres are counted, in one sentence (hover notes, counter, Timeline)
-function acresNote(n){ const b=acresNote0(n), d=n?ACRES.desc[n]:0;
-  return d>=0.005 ? `${b} About ${Math.round(d*100)}% of ${n}'s acres are estimated from the legal description where the record gives no acreage (a quarter-quarter section = 40 acres).` : b; }
+function acresNote(n){ const b=acresNote0(n), d=n?ACRES.desc[n]:0, r=n&&ACRES.resale?ACRES.resale[n]:0, u=n&&ACRES.public?ACRES.public[n]:0;
+  const big=v=>v>=1e6?(Math.round(v/1e5)/10)+' million':fmt(Math.round(v/1e3)*1e3);
+  let t = d>=0.005 ? `${b} About ${Math.round(d*100)}% of ${n}'s acres are estimated from the legal description where the record gives no acreage (a quarter-quarter section = 40 acres).` : b;
+  if (r) t+=` About ${big(r)} acres already counted in an earlier grant or survey (later sales or resurveys of the same land) are left out.`;
+  if (u) t+=` About ${big(u)} acres of townships assigned to Massachusetts or Maine in the 1822–27 divisions are left out: they stayed public.`;
+  return t; }
 function acresNote0(n){
   const pc=v=>Math.round(v*100)+'%';
   if (!n){ const c=Object.keys(ACRES.cover), e=Object.keys(ACRES.est);
