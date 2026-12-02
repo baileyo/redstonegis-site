@@ -110,7 +110,7 @@ def main():
             except Exception:
                 if t == 3: raise
     with ThreadPoolExecutor(16) as ex: heads = list(ex.map(head, names))
-    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5('\n'.join(heads).encode()).hexdigest()}
+    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5('\n'.join(heads).encode()).hexdigest(), 'rule': 2}
     print('grid', gridname, 'records', T, 'check', H, flush=True)
 
     if not force:
@@ -175,8 +175,9 @@ def main():
     differ = {st: v for st, v in ratio.items() if abs(v - 1) > 0.03}
     est = {st: round(v / sum(x[2] for x in states[st]), 3) for st, v in estac.items() if v > 0 and states.get(st)}
     fromdesc = {st: round(v / sum(x[2] for x in states[st]), 3) for st, v in descac.items() if states.get(st) and v / sum(x[2] for x in states[st]) >= 0.001}
+    differ_n = {st: [withac[st], (SDATA.get(st) or {}).get('acres_n') or 0] for st in differ}   # patents with acres on the map vs. on the States tab
     bj = dict(v=3, src=src, note='acres per state, year and entry type, as given on each record; each patent once per state; undated left out',
-              caps=CAPS, differ=differ, cover=cover, est=est, desc=fromdesc, states=states)
+              caps=CAPS, differ=differ, differ_n=differ_n, cover=cover, est=est, desc=fromdesc, states=states)
 
     # map file: acres for each grid record, rounded to whole acres, in grid order
     A = bytearray(b'GLA1' + struct.pack('<II', T, H)); used = 0.0; tot = sum(cellac.values())
