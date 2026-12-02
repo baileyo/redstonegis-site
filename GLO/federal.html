@@ -44,7 +44,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}
 .dot{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:1px}
 .zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
 .zoom button{width:32px;height:32px;padding:0;font-size:18px;line-height:1}
-aside{border-left:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+aside{border-left:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0;overflow-y:auto}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:10px 16px;border-bottom:1px solid var(--rule)}
 .stat .n{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
 .stat .n small{font-size:12px;color:var(--muted)}
@@ -94,7 +94,7 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
     <h1>Federal Lands <em>through time</em></h1>
     <span class="by">United States · 1783–2025</span>
   </div>
-  <nav aria-label="Site"><a href="states.html">State boundaries</a><a href="counties.html">County boundaries</a><a href="protected.html">Protected lands</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
+  <nav aria-label="Site"><a href="states.html">State boundaries</a><a href="counties.html">County boundaries</a><a href="protected.html">Protected lands</a><a href="offshore.html">Offshore</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
 </header>
 <main>
   <div id="stage">
@@ -118,7 +118,9 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
       <label for="zoomto">Zoom to</label>
       <select id="zoomto"><option value="0">United States</option></select>
       <label><input type="checkbox" id="o-lines" checked> State lines</label>
+      <label><input type="checkbox" id="o-sea"> Seabed, lakes and rivers</label>
     </div>
+    <div class="note" id="offnote" hidden style="padding:0 16px 10px;font-size:12.5px;line-height:1.45;color:var(--muted)"></div>
     <h2><span id="list-h">This year</span><button id="clear" hidden>Back to the year</button></h2>
     <div id="list"></div>
     <details>
@@ -363,7 +365,43 @@ function setYear(y){
   $('year').value=year; if(document.activeElement!==$('yearnum'))$('yearnum').value=year; $('bigyear').textContent=year;
   compute(); stats(); renderList(); drawSpark(); need=true;
 }
+// ---- offshore seabed (optional layer; same date rules as offshore.html — keep the two in step)
+const OFFR={ORIG13:new Set(["NH","MA","RI","CT","NY","NJ","PA","DE","MD","VA","NC","SC","GA"]),
+ ADM:{AL:1819,AK:1959,AZ:1912,AR:1836,CA:1850,CO:1876,FL:1845,HI:1959,ID:1890,IL:1818,IN:1816,IA:1846,KS:1861,KY:1792,LA:1812,ME:1820,MI:1837,MN:1858,MS:1817,MO:1821,MT:1889,NE:1867,NV:1864,NM:1912,ND:1889,OH:1803,OK:1907,OR:1859,SD:1889,TN:1796,TX:1845,UT:1896,VT:1791,WA:1889,WV:1863,WI:1848,WY:1890},
+ ACQ:{AK:1867,HI:1898}, FEDONLY:{UMID:1867}};
+function offCls(code,b,l,g,y){ const R=OFFR;
+ if(l&&b===7){ const a=R.ORIG13.has(code)?1776:R.ADM[code]; if(!a||y<a) return null; return g===3?"fedlake":(g&1?"tribal":(g&2?"resv":"lake")) }
+ const inl=g&2; g=g&1;
+ if(!code||code==="DC") return b?(y>=1945?"fed":null):null;
+ if(l){const a=R.ORIG13.has(code)?1776:R.ADM[code]; return a&&y>=a?"lake":null}
+ if(R.FEDONLY[code]){const a=R.FEDONLY[code]; if(y<a)return null; return b<=1?"fedterr":(y>=Math.max(1945,a)?"fed":null)}
+ const wide=(code==="TX"||g)&&y>=1960?3:1;
+ if(b<=wide){ if(code==="AK"||code==="HI") return y>=1959?(inl?"inland":"state"):(y>=R.ACQ[code]?"fedterr":null);
+  const a=R.ORIG13.has(code)?1776:R.ADM[code]; if(!a||y<a) return null; if(inl) return "inland";
+  return y<1947?"assumed":(y<1953?"para":"state") }
+ if((code==="AK"||code==="HI")&&y<R.ACQ[code]) return null;
+ if(y>=1978&&b===wide+1&&!inl) return "g8";
+ return y>=1945?"fed":null }
+const OFF_STATE=new Set(["state","inland","assumed","lake"]);
+var OFF=null, offLoading=false;
+function offColour(c){ if(!c) return null; if(c==='tribal') return 'rgba(220,122,62,.75)'; if(c==='fedlake') return V===VIEWS.group?'rgba(216,181,72,.6)':'#4a6c8f'; if(c==='resv') return 'rgba(220,122,62,.4)'; const st=OFF_STATE.has(c);
+ if(V===VIEWS.group) return st?'rgba(230,224,194,.42)':'rgba(216,181,72,.34)';
+ return st?'rgba(230,224,194,.42)':(c==="g8"?'#45577c':'#2e4864') }
+async function offLoad(){ if(OFF||offLoading) return; offLoading=true;
+ try{ const j=await getJSON('offshore_fed.json'); const paths=j.keys.map(()=>new Path2D());
+  for(const p of j.polys){ const P=paths[p[0]]; for(let r=1;r<p.length;r++){ const d=p[r]; let x=0,y=0; for(let i=0;i<d.length;i+=2){ x+=d[i]; y+=d[i+1]; i?P.lineTo(x,y):P.moveTo(x,y) } P.closePath() } }
+  const rv=(j.rivers||[]).map(([c,d,cl,yr])=>{ const P=new Path2D(); let x=0,y=0; for(let i=0;i<d.length;i+=2){ x+=d[i]; y+=d[i+1]; i?P.lineTo(x,y):P.moveTo(x,y) } return [c,P,cl,yr] });
+  OFF={keys:j.keys,paths,areas:j.areas,code:j.codes,rivers:rv}; }
+ catch(e){ $('o-sea').checked=false; $('offnote').hidden=false; $('offnote').textContent='The offshore file did not load (offshore_fed.json).'; }
+ offLoading=false; offNote(); need=true }
+function offNote(){ const on=$('o-sea').checked&&OFF; const el=$('offnote'); if(!on){ if(OFF||!$('o-sea').checked) el.hidden=true; return }
+ let st=0,fe=0,tr=0;
+ for(const r in OFF.areas) for(const a of OFF.areas[r]){ const c=offCls(OFF.code[a[0]],a[1],a[2],a[3],year); if(!c) continue; if(OFF_STATE.has(c)) st+=a[4]; else if(c==='tribal'||c==='resv') tr+=a[4]; else fe+=a[4] }
+ const sq=x=>Math.round(x/2.589988).toLocaleString();
+ el.hidden=false; el.innerHTML=`<b>Seabed and lakebeds in ${year}</b> (not counted above): state ${sq(st)} sq mi · federal ${sq(fe)} sq mi${tr?` · tribal or within a reservation ${sq(tr)} sq mi`:''}. Rivers are lines, not counted. Hawaii shown to 12 nm; the rest is on the <a href="offshore.html">Offshore</a> page.` }
+$('o-sea').onchange=async()=>{ if($('o-sea').checked) await offLoad(); offNote(); need=true };
 function stats(){
+  if(OFF) offNote();
   const s=focus; let ag=0; for(const c of [1,2,3,5,6]) ag+=ser(s,year,c);
   const pdA=ser(s,year,0), left=ser(s,year,NC)+ser(s,year,NC+2), tot=ser(s,year,NC+1);
   const M=' <small>M ac</small>';
@@ -375,6 +413,7 @@ function stats(){
 function draw(){
   need=false; ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=C.bg; ctx.fillRect(0,0,cv.width,cv.height);
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
+  if(OFF&&$('o-sea').checked){ for(let i=0;i<OFF.keys.length;i++){ const K=OFF.keys[i], col=offColour(offCls(K[0],K[1],K[2],K[3],year)); if(!col) continue; ctx.fillStyle=col; ctx.fill(OFF.paths[i],'evenodd') } }
   ctx.fillStyle=C.land; for(const s of LANDF) ctx.fill(spath(s));
   ctx.fillStyle=C.inus; for(const f of active) if(f.name!=='Oregon Country'&&f.name!=='Uncert. Bound. Area'&&f.name!=='Texas Republic') ctx.fill(spath(f),'evenodd');
   const movedView=lk!==k||ltx!==tx||lty!==ty, now=performance.now();
@@ -382,6 +421,8 @@ function draw(){
   if(stale||(movedView&&(pts.size===0&&now-moveT>140))){ paintLayer(); moveT=0 }
   { const s=k/lk; ctx.setTransform(s,0,0,s,dpr*(tx-ltx*s),dpr*(ty-lty*s)); ctx.drawImage(layer,0,0); ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty) }
   if(lk!==k||ltx!==tx||lty!==ty) need=true;
+  if(OFF&&$('o-sea').checked&&OFF.rivers.length){ ctx.lineWidth=1.4/k; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.strokeStyle='rgba(230,224,194,.75)';
+    for(const [c,P,cl,yr] of OFF.rivers){ const a=cl==='t'?yr:(OFFR.ORIG13.has(c)?1776:OFFR.ADM[c]); if(!a||year<a) continue; ctx.strokeStyle=cl==='t'?'rgba(220,122,62,.95)':'rgba(230,224,194,.75)'; ctx.stroke(P) } }
   if($('o-lines').checked){ ctx.lineJoin='round'; ctx.lineWidth=0.9/k; ctx.strokeStyle='rgba(228,232,226,.38)'; for(const f of active){ if(f.type===3)ctx.setLineDash([5/k,4/k]); ctx.stroke(spath(f)); ctx.setLineDash([]) } }
   for(const [i,w,col] of [[hover,1.6,C.ink],[sel,2.4,'#fff']]) if(i>=0){ const o=i*8; ctx.beginPath(); ctx.moveTo(quad[o],quad[o+1]); for(let j=2;j<8;j+=2)ctx.lineTo(quad[o+j],quad[o+j+1]); ctx.closePath(); ctx.lineWidth=w/k; ctx.strokeStyle=col; ctx.stroke() }
 }
