@@ -1,14 +1,14 @@
 {
- "base_md5": "725af22f68cce5fb8e4bdaa47c3c2052",
+ "base_md5": "75f56a1438861fdae0afac63346c181e",
  "Y0": 1600,
- "base_grid": 271,
- "new_grid": "glo_grid_v272.txt",
- "records": 14938,
+ "base_grid": 273,
+ "new_grid": "glo_grid_v274.txt",
+ "records": 14977,
  "ahupuaa": 725,
  "awards": 7720,
- "grants": 6323,
- "grant_acres": 757248,
- "grid_cells": 214,
+ "grants": 6362,
+ "grant_acres": 766134,
+ "grid_cells": 215,
  "tiles": [
   "18_-156",
   "19_-155",
@@ -25,7 +25,7 @@
   "22_-160",
   "22_-161"
  ],
- "page_md5": "d4f93428675a53a46163b46ccbc03e85",
+ "page_md5": "3a92f8d8cda068b04c76dd9b8da390e2",
  "award_stat": {
   "placed: district": 3304,
   "placed: ahupuaʻa": 4795,
@@ -34,10 +34,19 @@
   "award book not read": 18
  },
  "grant_stat": {
-  "placed: district": 3304,
+  "placed: district": 3310,
   "cancelled": 109,
-  "placed: ahupuaʻa": 3019,
-  "no ahupuaʻa or district matched": 45
+  "placed: ahupuaʻa": 3052,
+  "no ahupuaʻa or district matched": 7
  },
+ "grant_unplaced": [
+  "1119 / ",
+  "2040 /Koolau Honolulu-iki",
+  "2704 / Koloalu",
+  "3543 / ",
+  "3737 / ",
+  "5158 / ",
+  "5372 / "
+ ],
  "repeat_rows": 46
 }
