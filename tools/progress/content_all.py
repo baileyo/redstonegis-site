@@ -139,7 +139,7 @@ def build(rows, sd_types):
                        ("Place", "Legal description parsed and placed at its section centroid."), ("Correct", "Positions moved into the real township or the named county."), ("Publish", "Main map, timeline, Surname Origin and veterans page.")],
              "method": [("", p) for p in ab_secs] + [("Sources.", "Patent records, survey grid and meridian codes are from BLM; dated territory outlines from the Newberry atlas.[1][2][3][4]")],
              "cautions": cautions(ABOUT["Reading it carefully"]["p"]) or ["Positions are section centroids, not the patented aliquot parts."],
-             "next": "Quarter-quarter (aliquot) parcels and real section polygons from the PLSS second division; links to each GLO record; refresh from the GLO.",
+             "next": "Put the patent parcels (built 1 Dec 2026 from the PLSS second division) on the main map and offer them for download; place the township-only patents where another record gives the section; links to each GLO record; refresh from the GLO.",
              "schematic": {"kind": "plss", "fields": ["Meridian", "Township", "Range", "Section", "Aliquot part"], "caption": "Redrawn diagram, not a scan. The legal description is placed at its section."},
              "accuracy": {"title": f"{n} patents by kind of entry", "bars": [(CATS[int(t)], v) for t, v in sorted(sd_types.get(n, {}).items(), key=lambda x: -x[1]) if v and int(t) != 7],
                           "note": "Grouped from the GLO authority field. In 17 western states each section sits inside its real township polygon; elsewhere a per-meridian correction moves points into the named county (North Dakota median error cut from 35 km to 8 km)."},

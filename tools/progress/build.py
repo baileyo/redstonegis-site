@@ -157,7 +157,7 @@ def summary():
     return HEAD("Project progress and methods") + NAV("home") + f"""
 <main>
 <section class="band">
-<h1>The coarse map is nearly whole; the parcel map has barely begun</h1>
+<h1>The coarse map is nearly whole; most federal titles now have their own parcel</h1>
 <p class="byline">Connor Bailey, Redstone GIS · status as of {DATE} · estimates, with their basis given below</p>
 <p class="lede">{on_map} of 51 states and districts are on the main map at a coarse scale, covering {100*cov/cells:.0f}% of the country's land in 0.1° cells.
 About {100*par/mid:.0f}% of all original titles have their own drawn boundary. Most of what is left is metes-and-bounds land in the eastern states, where each parcel has to be plotted from its survey.</p>
@@ -189,7 +189,7 @@ About {100*par/mid:.0f}% of all original titles have their own drawn boundary. M
 Doing the same work by hand, abstracting each record and placing it on a dated county map, would take about <b>{f0(man[1])}</b> hours ({rng(man)}), roughly {man[1]/2000:.0f} working years.</p></div>
 <div><h2>Hours left</h2>
 <div class="bars">{bar('Coarse, all states', lc[1], mb_lp[1])}{bar('Parcels, federal states', fed_lp[1], mb_lp[1], 'c')}{bar('Parcels, New England towns', ne_lp[1], mb_lp[1], 'b')}{bar('Parcels, metes and bounds', mb_lp[1], mb_lp[1])}</div>
-<p class="small">Federal parcels can be built by rule from the PLSS second division, about 20 hours a state. Metes-and-bounds grants have to be plotted one survey at a time, at 0.2 to 0.6 hours each unless someone has already drawn them; that is where the {f0(lp[1]/1000)}k hours sit. Finding existing tract maps (as in Pennsylvania's warrantee township maps or Frey's Maryland plats) is the largest saving available.</p></div>
+<p class="small">Federal parcels were built by rule on 1 December 2026: each GLO land description matched to BLM's PLSS second division (CadNSDI quarter-quarters and lots), or cut from BLM's section outline where BLM has the section undivided. 87% of the 7.4 million patents in the 30 federal states now have their own parcel polygon; most of the rest name only a township (above all in Alaska). Metes-and-bounds grants have to be plotted one survey at a time, at 0.2 to 0.6 hours each unless someone has already drawn them; that is where the {f0(lp[1]/1000)}k hours sit. Finding existing tract maps (as in Pennsylvania's warrantee township maps or Frey's Maryland plats) is the largest saving available.</p></div>
 </div></section>
 
 <section class="band"><h2>Territories</h2>
@@ -256,6 +256,29 @@ def short(entry):
         return f"{au}, <i>{tt}</i>" + ("" if tt.endswith(".") else ".")
     e = e.split(" (")[0].rstrip(". ")
     return (e[:110].rsplit(" ", 1)[0] + "…") if len(e) > 110 else e + "."
+
+def parcel_block(name):
+    """Federal states: how the patents were matched to BLM parcels (tools/progress/parcels_federal.csv)."""
+    import csv, os
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parcels_federal.csv")
+    row = next((x for x in csv.DictReader(open(f)) if x["name"] == name), None)
+    if not row: return ""
+    I = lambda k: int(row[k]); live = I("patents") - I("cancelled")
+    parts = [("On the BLM quarter-quarter or lot named", I("exact_qq_or_lot")),
+             ("Cut from the BLM section outline (section undivided in BLM's layer)", I("aliquot_cut")),
+             ("By position where BLM numbers the quarter-quarter as a lot", I("by_position")),
+             ("Other parcel level (lot shown by its aliquot; smaller than a quarter-quarter)", I("parcel_level") - I("exact_qq_or_lot") - I("aliquot_cut") - I("by_position")),
+             ("Whole section only (no aliquot, or lot not in BLM's layer)", I("section")),
+             ("Estimated from the township grid (township laid out in tracts)", I("grid_estimate")),
+             ("Partly placed", I("with_polygon") - I("parcel_level") - I("section") - I("grid_estimate")),
+             ("Township only: not placed", I("none"))]
+    bars = "".join(f'<div class="bar"><span>{esc(l)}</span><span class="t"><span style="width:{100*v/live:.1f}%"></span></span><span class="v">{f0(v)} · {100*v/live:.0f}%</span></div>'
+                   for l, v in parts if v > 0)
+    return (f"<h3>Parcels</h3><div class=\"bars\">{bars}</div>"
+            f"<p class=\"cap\">{f0(live)} patents (cancelled patents left out). Each land description in the GLO record (aliquot such as NW¼SE¼, or a government lot) was matched to "
+            f"the BLM Cadastral National Spatial Data Infrastructure second division; one patent's descriptions are joined into one polygon. "
+            f"{row['parcel_pct']}% have their own parcel polygon, covering {I('unique_parcel_acres')/1e6:.1f} million acres of ground once overlaps are counted once. "
+            f"Built 1 December 2026; one GeoPackage per state (patent_parcels layer, with each patent's matching level).</p>")
 
 def state_page(ab):
     r = next(x for x in ALL if x["ab"] == ab); c = PAGES[ab]; b = c; h = HRS[r["name"]]
@@ -327,7 +350,7 @@ def state_page(ab):
 <h3>From record to map</h3><div class="schem">{left}<span class="arrow" aria-hidden="true">→</span>{right}</div><p class="cap">{esc(sch['caption'])} Public-domain page images will replace these drawings on the website.</p>
 <h3>{esc(acc['title'])}</h3><div class="bars">{accb}</div><p class="cap">{esc(acc['note'])}</p>
 <h3>Cautions</h3><ul>{cau}</ul>
-</section>
+{parcel_block(r['name'])}</section>
 
 <section class="band"><div class="two">
 <div><h2>What is left</h2><p>{esc(c['next'])}</p>

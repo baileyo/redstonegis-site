@@ -39,22 +39,44 @@ def st(name, kind, status, unit, rec, parcel, stages, left_c, left_p, acres=None
                    parcel=parcel, stages=stages, left_c=left_c, left_p=left_p, acres=acres, note=note,
                    page=True, est=est)
 
+# Federal patent parcels (1 Dec 2026): each patent's land description matched to BLM CadNSDI
+# quarter-quarters and lots, or cut from the BLM section outline where BLM has the section undivided.
+# Built on Connor's PC (data\Extract from GLO\Parcels, gpkg\<ST>_parcels.gpkg); figures in parcels_federal.csv.
+import csv as _csv, os as _os
+PARC = {r["name"]: r for r in _csv.DictReader(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "parcels_federal.csv")))}
+def _pnote(n):
+    r = PARC[n]; I = lambda k: int(r[k])
+    live = I("patents") - I("cancelled")
+    cut = I("aliquot_cut"); exact = I("exact_qq_or_lot")
+    how = (f"{exact:,} on the BLM quarter-quarter or lot they name"
+           + (f", {cut:,} cut from the BLM section outline (BLM has the section undivided)" if cut > 0.02 * live else "")
+           + (f", {I('by_position'):,} placed by position where BLM numbers the quarter-quarter as a lot" if I('by_position') > 0.02 * live else ""))
+    rest = (f"Whole section only (no aliquot given, or lot not found): {I('section'):,}. "
+            f"Estimated from the township grid (no BLM sections, e.g. tracts): {I('grid_estimate'):,}. "
+            f"Township only, not placed: {I('none'):,}.")
+    return (f"Parcels: {r['parcel_pct']}% of {live:,} patents have their own parcel polygon ({how}); "
+            f"{r['polygon_pct']}% have some polygon. {rest} "
+            f"Unique ground at parcel level: {I('unique_parcel_acres')/1e6:.1f} million acres.")
+
 for n in FED:
     if n == "Ohio": continue
     pats = SD[n]["patents"]
     share = 0.86 if n == "Alaska" else 0.995
+    pp = float(PARC[n]["parcel_pct"])
     st(n, "federal", "published", "BLM GLO patent", [pats, round(pats/share), round(pats/share), round(pats/share)],
-       0, [1,1,1,.5,1], [20,40,80] if n=="Alaska" else [2,4,8], [10,20,40],
+       pp, [1,1,1,.5,1], [20,40,80] if n=="Alaska" else [2,4,8],
+       [40,80,160] if n == "Alaska" else ([2,5,10] if pp >= 85 else [5,10,20]),
        acres="≈ record share",
        note="Completeness is the GLO search count reported on the main map (99.5% or more; Alaska 86%). "
-            "Placed at section centroid, inside the real township in 17 western states. No aliquot or section polygons yet.",
+            "On the main map placed at section centroid, inside the real township in 17 western states. " + _pnote(n),
        est=False)
 
 st("Ohio","federal","published","GLO patent; company and Fire Lands partitions",
-   [META["Ohio"]["patents"], 134700, 140000, 150000], 60, [1,1,1,.5,1], [30,60,120], [40,80,160],
+   [META["Ohio"]["patents"], 134700, 140000, 150000], round(100 * int(PARC["Ohio"]["parcel_level"]) / META["Ohio"]["patents"]),
+   [1,1,1,.5,1], [30,60,120], [20,40,80],
    acres="≈ record share",
    note="85,759 old-survey patents sit in their own ODNR section or lot; Donation Tract lots and Fire Lands sections are drawn. "
-        "State canal, school and road land sales still missing.", page=True)
+        "State canal, school and road land sales still missing. " + _pnote("Ohio"), page=True)
 
 st("Texas","texas","published","Texas GLO land grant file",
    [META["Texas"]["patents"], 289957, 397983, 397983], 67, [1,1,1,.5,1], [20,40,80], [40,100,200],
