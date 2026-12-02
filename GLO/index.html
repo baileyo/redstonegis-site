@@ -743,7 +743,11 @@ function acresNote0(n){
       +(e.length?` For ${e.join(', ')}, most acres are present township land areas, not figures on the records.`:''); }
   if (ACRES.est[n]) return `${pc(ACRES.est[n])} of ${n}'s acres are present township land areas (water left out), not figures on the records; the rest are as the records or Greenleaf's 1829 map give them.`;
   if (ACRES.cover[n]!=null) return `Acres from the ${pc(ACRES.cover[n])} of ${n}'s patents that give them. The States tab has no acreage total for ${n}.`;
-  if (ACRES.differ[n]) return `Acres as given on each record. They do not add up to the States tab figure for ${n}, which is counted another way (see About).`;
+  if (ACRES.differ[n]){ const m=(ACRES.differ_n||{})[n]; let why='which is counted another way (see About)';
+    if (m&&m[1]){ if (m[1]<m[0]*0.9) why=`which counts only the ${fmt(m[1])} records that state acres; the map counts ${fmt(m[0])}`;
+      else if (m[1]>m[0]*1.05) why=`which also counts about ${fmt(m[1]-m[0])} records that have no place on the map`;
+      else if (ACRES.desc[n]) why='because the map adds acres estimated from legal descriptions'; }
+    return `Acres as given on each record: ${Math.round(ACRES.differ[n]*100)}% of the States tab figure for ${n}, ${why}.`; }
   return 'Acres as given on each record.';
 }
 let NOACRES = [];                                           // states with no acreage at all in glo_acres.json
