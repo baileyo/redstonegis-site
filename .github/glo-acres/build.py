@@ -19,6 +19,8 @@ Counting rules (same as the States tab where it has an acreage total):
   description (section = 640; not mineral or townsite patents); the share of such acres goes into 'desc';
 - a record's tile field p[11] says where an acreage came from when it is not on the record (Maine: A township land
   area, AB area less a lottery share, G/L Greenleaf 1829); the share of A/AB acres goes into 'est';
+- left out: resales by a private seller (New York: Holland Land Company and Phelps and Gorham deeds), whose land was
+  already counted when the state granted it; the acres left out go into 'resale';
 - on the map a patent's acres are shared equally among its location rows, so a tract that spans many
   cells is not counted in full in each of them.
 """
@@ -26,6 +28,7 @@ import base64, collections, gzip, hashlib, json, os, re, struct, sys, urllib.req
 from concurrent.futures import ThreadPoolExecutor
 
 SITE = 'https://redstonegis.com/GLO/'
+RESALE = re.compile(r'^(Holland Land Company|Phelps and Gorham|Private conveyance)', re.I)   # a private seller: land already out of public hands
 CAPS = {'Oregon': 1e6, 'Alaska': 1e6, 'Washington': 1e6, 'Arizona': 1e6, 'Utah': 1e6, 'New Mexico': 1e6,
         'North Dakota': 1e6, 'South Dakota': 1e6, 'South Carolina': 1e4}
 
@@ -110,7 +113,7 @@ def main():
             except Exception:
                 if t == 3: raise
     with ThreadPoolExecutor(16) as ex: heads = list(ex.map(head, names))
-    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5('\n'.join(heads).encode()).hexdigest(), 'rule': 2}
+    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5('\n'.join(heads).encode()).hexdigest(), 'rule': 3}
     print('grid', gridname, 'records', T, 'check', H, flush=True)
 
     if not force:
@@ -148,7 +151,7 @@ def main():
         desc[key] = None if a is None or (key in desc and desc[key] is None) else desc.get(key, 0) + a
     # pass 2
     seen = set(); bar = collections.defaultdict(float); cellac = collections.defaultdict(float)
-    dated = collections.Counter(); withac = collections.Counter(); estac = collections.Counter(); descac = collections.Counter()
+    resale = collections.Counter(); dated = collections.Counter(); withac = collections.Counter(); estac = collections.Counter(); descac = collections.Counter()
     for la, lo, st, p, au in tile_iter():
         key = (st, p[0]); first = key not in seen
         if first: seen.add(key)
@@ -158,6 +161,9 @@ def main():
         ac = p[4] or 0; fromdesc = False
         if ac <= 0 and desc.get(key): ac = desc[key]; fromdesc = True     # estimated from the legal description
         if ac <= 0 or (st in CAPS and ac >= CAPS[st]): continue
+        if RESALE.match(au or ''):
+            if first: resale[st] += ac
+            continue
         if first:
             withac[st] += 1; bar[(st, y, p[8])] += ac
             if fromdesc: descac[st] += ac
@@ -177,7 +183,7 @@ def main():
     fromdesc = {st: round(v / sum(x[2] for x in states[st]), 3) for st, v in descac.items() if states.get(st) and v / sum(x[2] for x in states[st]) >= 0.001}
     differ_n = {st: [withac[st], (SDATA.get(st) or {}).get('acres_n') or 0] for st in differ}   # patents with acres on the map vs. on the States tab
     bj = dict(v=3, src=src, note='acres per state, year and entry type, as given on each record; each patent once per state; undated left out',
-              caps=CAPS, differ=differ, differ_n=differ_n, cover=cover, est=est, desc=fromdesc, states=states)
+              caps=CAPS, resale={k: round(v) for k, v in resale.items()}, differ=differ, differ_n=differ_n, cover=cover, est=est, desc=fromdesc, states=states)
 
     # map file: acres for each grid record, rounded to whole acres, in grid order
     A = bytearray(b'GLA1' + struct.pack('<II', T, H)); used = 0.0; tot = sum(cellac.values())
