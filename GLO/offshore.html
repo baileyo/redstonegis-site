@@ -14,7 +14,7 @@
 :root{
   --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835;
   --land:#161d1b; --border:#47554f; --accent:#e9a24a; --changed:#4fc4b5;
-  --state:#4fc4b5; --inland:#2f9e91; --assumed:#2c6f67; --para:#8fb3e0; --lake:#a8e3da; --terr:#d4574a; --fedterr:#7b97c2; --fed:#4b6a8f; --g8:#8a78b8;
+  --state:#4fc4b5; --inland:#2f9e91; --assumed:#2c6f67; --para:#8fb3e0; --lake:#a8e3da; --terr:#d4574a; --fedterr:#7b97c2; --fed:#4b6a8f; --g8:#8a78b8; --tribal:#dc7a3e; --resv:#9a6a4c; --river:#8fe3d6;
   --sea:#080b0a; --usl:#34403c; --fl:#1a211f;
   --display:"IM Fell English","Iowan Old Style",Georgia,serif;
   --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
@@ -115,6 +115,7 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
     <details>
       <summary>About this map</summary>
       <p>The land story ends at the shore; this one starts there. The original states took the tidelands and bay bottoms from the Crown, and later states took the beds of their navigable waters at admission. In 1947 the Supreme Court held that the marginal sea off the coast belonged to the United States, not the states. Congress answered in 1953: the Submerged Lands Act gave each coastal state the seabed out 3 geographical miles (3 marine leagues off Texas and Florida's Gulf coast, as the Court held in 1960), and the Outer Continental Shelf Lands Act kept the rest for the United States. Guam, the Virgin Islands and American Samoa got their 3 miles in 1974, the Northern Marianas in 2014; Puerto Rico had held its waters since 1917, confirmed to 3 marine leagues in 1980. The minor outlying islands have no local government, so their seabed is federal throughout.</p>
+      <p><b>Inland waters.</b> A state takes the beds of the lakes and rivers that were navigable when it was admitted. Natural lakes (Natural Earth, 1:10m) are drawn as state lakebeds from admission; reservoirs are left out, since a dammed lake’s bed stays with whoever owned the land. Where a court has held a bed for a tribe it is shown as tribal: the south half of Flathead Lake (<i>Montana Power Co. v. Rochester</i>, 1942; <i>Confederated Salish &amp; Kootenai Tribes v. Namen</i>, 1982). The southern part of Lake Coeur d’Alene was held for the Coeur d’Alene Tribe in <i>Idaho v. United States</i> (2001), but the lake is too small for this map. Red Lake (the reservation’s part) and Pyramid Lake lie within reservations set apart before statehood and are marked as unsettled here. Major rivers are drawn as lines in the states where their commercial navigation is well established; navigability is decided river by river in court, and this list has not been checked reach by reach. The split lines across Flathead Lake and Upper Red Lake are approximate.</p>
       <p>Coloured areas are seabed title. The dashed lines are national limits, which are sovereignty and resource rights, not ownership: the territorial sea (3 nautical miles until 1988, then 12), the contiguous zone (24 nm, from 1999) and the 200 nm Exclusive Economic Zone (1983). Federal seabed is drawn out to 200 nm from 1945; the true edge of the continental shelf is not drawn.</p>
       <p><b>How it is drawn.</b> The outer edge of U.S. waters and the boundaries with Canada (through the Great Lakes), Mexico, Russia, Cuba, the British islands, Venezuela, the Cook Islands, Tokelau, Niue and Japan are NOAA Office of Coast Survey's U.S. Maritime Limits and Boundaries. The official baseline is not in that file, so it is worked back from NOAA's 12 nm territorial-sea line: water more than 12 nm inside that line lies behind the baseline (inland waters such as Chesapeake Bay and Long Island Sound), and the state line falls 9 nm inside it (3 nm inside it off Texas, Florida's Gulf coast and Puerto Rico). Land is the Natural Earth 1:10m coastline, gridded on equal-area projections at 1–2.5 km, so lines are approximate to a pixel or two. Navassa Island, which NOAA does not map, uses median lines from the coastline. The original thirteen states are dated 1776. Checked against BOEM's official Submerged Lands Act boundary where BOEM maps it (the Lower 48, Alaska, Hawaii, Puerto Rico and the Virgin Islands): the median gap is under half a nautical mile in every state, less than one grid cell. The 8(g) zone is drawn 3 nm beyond the state line. Not shown: Lake St. Clair; the waters off the leased parts of Tinian and Farallon de Medinilla, also held back in 2014, and inland rivers and lakes.</p>
       <p>Sources: Submerged Lands Act, 22 May 1953 (67 Stat. 29); Outer Continental Shelf Lands Act, 7 Aug 1953 (67 Stat. 462); Proclamation 2667 (1945); <i>United States v. California</i>, 332 U.S. 19 (1947); <i>United States v. Louisiana</i>, 363 U.S. 1, and <i>United States v. Florida</i>, 363 U.S. 121 (1960); 48 U.S.C. 749 (1917, amended 1980); Territorial Submerged Lands Act, P.L. 93-435 (1974), amended P.L. 113-34 (2013); Outer Continental Shelf Lands Act Amendments of 1978 (P.L. 95-372); Proclamations 5030 (1983), 5564 (1986), 5928 (1988), 7219 (1999); U.S. Department of the Interior, Office of Insular Affairs, acquisition of insular areas. Limits and boundaries: NOAA Office of Coast Survey, U.S. Maritime Limits and Boundaries; BOEM, OCS Offshore Boundary Lines. Coastline: Natural Earth.</p>
@@ -141,7 +142,7 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
 {
 const Y0=1776,Y1=2026;
 const ORIG13=new Set(["NH","MA","RI","CT","NY","NJ","PA","DE","MD","VA","NC","SC","GA"]);
-const ADM={ME:1820,FL:1845,AL:1819,MS:1817,LA:1812,TX:1845,CA:1850,OR:1859,WA:1889,AK:1959,HI:1959,OH:1803,MI:1837,IN:1816,IL:1818,WI:1848,MN:1858};
+const ADM={AL:1819,AK:1959,AZ:1912,AR:1836,CA:1850,CO:1876,FL:1845,HI:1959,ID:1890,IL:1818,IN:1816,IA:1846,KS:1861,KY:1792,LA:1812,ME:1820,MI:1837,MN:1858,MS:1817,MO:1821,MT:1889,NE:1867,NV:1864,NM:1912,ND:1889,OH:1803,OK:1907,OR:1859,SD:1889,TN:1796,TX:1845,UT:1896,VT:1791,WA:1889,WV:1863,WI:1848,WY:1890};
 const TERR={PR:{acq:1898,own:1917,w:3},GU:{acq:1898,own:1974,w:1},AS:{acq:1900,own:1974,w:1},VI:{acq:1917,own:1974,w:1},MP:{acq:1986,own:2014,w:1},MPN:{acq:1986,own:2016,w:1}};
 const ACQ={AK:1867,HI:1898};
 const FEDONLY={UNAV:1857,UHOW:1857,UJAR:1858,UJOH:1858,UMID:1867,UPAL:1898,UWAK:1899,UKIN:1922};
@@ -150,12 +151,14 @@ const CLS=[
  {k:"inland",c:"--inland",t:"State inland waters",s:"Bays and sounds behind the baseline, from admission; untouched by the 1947 ruling"},
  {k:"assumed",c:"--assumed",t:"State, as held before 1947",s:"From admission until United States v. California"},
  {k:"para",c:"--para",t:"Federal paramount rights",s:"1947 until the 1953 act"},
- {k:"lake",c:"--lake",t:"State lakebed",s:"Great Lakes, from admission"},
+ {k:"lake",c:"--lake",t:"State lakebed",s:"Great Lakes and natural inland lakes, from admission"},
+ {k:"tribal",c:"--tribal",t:"Tribal lakebed",s:"Held in trust for a tribe by court ruling: south half of Flathead Lake"},
+ {k:"resv",c:"--resv",t:"Lakebed within a reservation",s:"Red Lake and Pyramid Lake: reservation set apart before statehood; ownership of the bed not settled here"},
  {k:"terr",c:"--terr",t:"Territory title",s:"Puerto Rico 1917; Guam, Virgin Islands, American Samoa 1974; Northern Marianas 2014 (northern islands 2016)"},
  {k:"fedterr",c:"--fedterr",t:"Federal, near shore",s:"Territories before transfer; minor outlying islands"},
  {k:"g8",c:"--g8",t:"Federal 8(g) zone",s:"First 3 nm beyond the state line; revenue shared with the state from 1978 (27% from 1986)"},
  {k:"fed",c:"--fed",t:"Federal seabed",s:"Shelf claim 1945; OCS Lands Act 1953; drawn to 200 nm"}];
-const LIM=[{k:"ts",c:"#e4e8e2",t:"Territorial sea",s:"3 nm until 1988, then 12 nm"},{k:"cz",c:"#e9a24a",t:"Contiguous zone, 24 nm",s:"From 1999"},{k:"ez",c:"#b98fd9",t:"200 nm Exclusive Economic Zone",s:"From 1983"}];
+const LIM=[{k:"riv",c:"#8fe3d6",t:"Navigable river beds",s:"Major rivers, state from admission; drawn as lines, not counted in the areas"},{k:"ts",c:"#e4e8e2",t:"Territorial sea",s:"3 nm until 1988, then 12 nm"},{k:"cz",c:"#e9a24a",t:"Contiguous zone, 24 nm",s:"From 1999"},{k:"ez",c:"#b98fd9",t:"200 nm Exclusive Economic Zone",s:"From 1983"}];
 const EV=[[1776,"Independence","The original states succeed to the Crown's tidelands and bay bottoms"],
 [1845,"Pollard v. Hagan","New states hold the beds of navigable waters on an equal footing with the old"],
 [1857,"Guano Islands Act claims","Navassa (19 Sep), Howland and Baker (Baker first claimed 1855)"],
@@ -189,6 +192,7 @@ const LCOL={};LIM.forEach(c=>LCOL[c.k]=rgb(c.c));
 const on={};CLS.forEach(c=>on[c.k]=true);LIM.forEach(c=>on[c.k]=true);
 let META,ALL,units={},year=Y1,region="conus",cur=null,off=document.createElement("canvas"),offx=off.getContext("2d"),img=null;
 function cls(code,b,l,g,y){
+ if(l&&b===7){ const a=ORIG13.has(code)?1776:ADM[code]; if(!a||y<a) return null; return g&1?"tribal":(g&2?"resv":"lake") }
  const inl=g&2;g=g&1;
  if(!code||code==="DC")return b?(y>=1945?"fed":null):null;
  if(l){const a=ORIG13.has(code)?1776:ADM[code];return a&&y>=a?"lake":null}
@@ -216,7 +220,10 @@ function totals(y){const t={};for(const k in META.regions)for(const [u,b,l,g,km]
 const cv=$("map"),ctx=cv.getContext("2d");let view={s:1,x:0,y:0},dpr=1;
 function size(){dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
 function fit(){if(!cur||!META)return;size();const R=cur.R,s=Math.min(cv.width/R.w,cv.height/R.h)*0.96;view={s,x:(cv.width-R.w*s)/2,y:(cv.height-R.h*s)/2};paint()}
-function paint(){if(!cur)return;ctx.fillStyle="#080b0a";ctx.fillRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=view.s<1;ctx.drawImage(off,view.x,view.y,cur.R.w*view.s,cur.R.h*view.s)}
+function paint(){if(!cur)return;ctx.fillStyle="#080b0a";ctx.fillRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=view.s<1;ctx.drawImage(off,view.x,view.y,cur.R.w*view.s,cur.R.h*view.s);
+ const RV=cur.R.rivers||[];if(on.riv&&RV.length){ctx.strokeStyle="#8fe3d6";ctx.lineWidth=Math.max(1.2,Math.min(3,view.s*0.9))*dpr;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
+  for(const [u,nm,c] of RV){const code=units[u]?units[u].code:null,a=ORIG13.has(code)?1776:ADM[code];if(!a||year<a)continue;
+   for(let i=0;i<c.length;i+=2){const x=view.x+(c[i]+.5)*view.s,y=view.y+(c[i+1]+.5)*view.s;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}}ctx.stroke()}}
 function zoomAt(f,px,py){const ns=Math.max(0.2,Math.min(40,view.s*f)),k=ns/view.s;view.x=px-(px-view.x)*k;view.y=py-(py-view.y)*k;view.s=ns;paint()}
 function setRegion(k){region=k;const R=META.regions[k];cur={R,a:ALL.subarray(R.offset,R.offset+R.w*R.h*2)};off.width=R.w;off.height=R.h;img=offx.createImageData(R.w,R.h);$("o-reg").value=k;$("rname").textContent=R.name;render();fit()}
 function render(){if(!cur)return;const {R,a}=cur,d=img.data,n=R.w*R.h,y=year,memo=new Map();
@@ -248,7 +255,7 @@ cv.addEventListener("mousemove",e=>{if(!cur||drag)return;const r=cv.getBoundingC
  const x=Math.floor((px-view.x)/view.s),y=Math.floor((py-view.y)/view.s);if(x<0||y<0||x>=cur.R.w||y>=cur.R.h){tip.hidden=true;return}
  const i=y*cur.R.w+x,u=cur.a[2*i],f=cur.a[2*i+1],b=f&7,l=(f>>3)&1;if(f&48||(!b&&!l)){tip.hidden=true;return}
  const code=units[u]?units[u].code:null,c=cls(code,b,l,((f>>6)&1)|((f>>7)<<1),year),band=["","0–3 nm","3–6 nm","6–9 nm","9–12 nm","12–24 nm","24–200 nm"][b];
- tip.innerHTML="";const bb=document.createElement("b");bb.textContent=units[u]?units[u].name:"—";const d=document.createElement("div");d.className="d";d.textContent=l?"Great Lakes":(f&128?"Inland waters, behind the baseline":band+" from the baseline");
+ tip.innerHTML="";const bb=document.createElement("b");bb.textContent=units[u]?units[u].name:"—";const d=document.createElement("div");d.className="d";d.textContent=l?((f&7)===7?"Inland lake":"Great Lakes"):(f&128?"Inland waters, behind the baseline":band+" from the baseline");
  const k=document.createElement("div");k.textContent=(c?CLS.find(z=>z.k===c).t:"No U.S. claim")+" in "+year;tip.append(bb,d,k);tip.hidden=false;
  const sr=stage.getBoundingClientRect();tip.style.left=Math.min(e.clientX-sr.left+14,sr.width-310)+"px";tip.style.top=(e.clientY-sr.top+14)+"px"});
 cv.addEventListener("mouseleave",()=>tip.hidden=true);
