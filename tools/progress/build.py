@@ -189,7 +189,7 @@ About {100*par/mid:.0f}% of all original titles have their own drawn boundary. M
 Doing the same work by hand, abstracting each record and placing it on a dated county map, would take about <b>{f0(man[1])}</b> hours ({rng(man)}), roughly {man[1]/2000:.0f} working years.</p></div>
 <div><h2>Hours left</h2>
 <div class="bars">{bar('Coarse, all states', lc[1], mb_lp[1])}{bar('Parcels, federal states', fed_lp[1], mb_lp[1], 'c')}{bar('Parcels, New England towns', ne_lp[1], mb_lp[1], 'b')}{bar('Parcels, metes and bounds', mb_lp[1], mb_lp[1])}</div>
-<p class="small">Federal parcels were built by rule on 1 December 2026: each GLO land description matched to BLM's PLSS second division (CadNSDI quarter-quarters and lots), or cut from BLM's section outline where BLM has the section undivided. 92% of the 5.9 million patents in the 30 federal states now have their own parcel polygon and 98% have at least a section; most of the rest are private land claims and other surveys outside the grid (Missouri above all). Metes-and-bounds grants have to be plotted one survey at a time, at 0.2 to 0.6 hours each unless someone has already drawn them; that is where the {f0(lp[1]/1000)}k hours sit. Finding existing tract maps (as in Pennsylvania's warrantee township maps or Frey's Maryland plats) is the largest saving available.</p></div>
+<p class="small">Federal parcels were built by rule on 1 December 2026: each GLO land description matched to BLM's PLSS second division (CadNSDI quarter-quarters and lots), or cut from BLM's section outline where BLM has the section undivided. 92% of the 5.9 million patents in the 30 federal states now have their own parcel polygon and 99% have at least a quarter or section (old-survey lots in Missouri and Illinois are shown by their quarter); the rest give no section. Metes-and-bounds grants have to be plotted one survey at a time, at 0.2 to 0.6 hours each unless someone has already drawn them; that is where the {f0(lp[1]/1000)}k hours sit. Finding existing tract maps (as in Pennsylvania's warrantee township maps or Frey's Maryland plats) is the largest saving available.</p></div>
 </div></section>
 
 <section class="band"><h2>Territories</h2>
@@ -268,9 +268,10 @@ def parcel_block(name):
              ("Cut from the BLM section outline (section undivided in BLM's layer)", I("aliquot_cut")),
              ("By position where BLM numbers the quarter-quarter as a lot", I("by_position")),
              ("Other parcel level (lot shown by its aliquot; smaller than a quarter-quarter)", I("parcel_level") - I("exact_qq_or_lot") - I("aliquot_cut") - I("by_position")),
+             ("Quarter section only (old-survey lot numbered within its quarter, e.g. 2NW)", I("quarter_for_lot")),
              ("Whole section only (no aliquot, or lot not in BLM's layer)", I("section")),
              ("Estimated from the township grid (township laid out in tracts)", I("grid_estimate")),
-             ("Partly placed", I("with_polygon") - I("parcel_level") - I("section") - I("grid_estimate")),
+             ("Partly placed", I("with_polygon") - I("parcel_level") - I("quarter_for_lot") - I("section") - I("grid_estimate")),
              ("Not placed (no section given)", I("none"))]
     bars = "".join(f'<div class="bar"><span>{esc(l)}</span><span class="t"><span style="width:{100*v/live:.1f}%"></span></span><span class="v">{f0(v)} · {100*v/live:.0f}%</span></div>'
                    for l, v in parts if v > 0)
