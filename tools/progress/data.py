@@ -53,7 +53,7 @@ def _pnote(n):
            + (f", {I('by_position'):,} placed by position where BLM numbers the quarter-quarter as a lot" if I('by_position') > 0.02 * live else ""))
     rest = (f"Whole section only (no aliquot given, or lot not found): {I('section'):,}. "
             f"Estimated from the township grid (no BLM sections, e.g. tracts): {I('grid_estimate'):,}. "
-            f"Township only, not placed: {I('none'):,}.")
+            f"Not placed (no section, e.g. private land claims): {I('none'):,}.")
     return (f"Parcels: {r['parcel_pct']}% of {live:,} patents have their own parcel polygon ({how}); "
             f"{r['polygon_pct']}% have some polygon. {rest} "
             f"Unique ground at parcel level: {I('unique_parcel_acres')/1e6:.1f} million acres.")

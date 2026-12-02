@@ -189,7 +189,7 @@ About {100*par/mid:.0f}% of all original titles have their own drawn boundary. M
 Doing the same work by hand, abstracting each record and placing it on a dated county map, would take about <b>{f0(man[1])}</b> hours ({rng(man)}), roughly {man[1]/2000:.0f} working years.</p></div>
 <div><h2>Hours left</h2>
 <div class="bars">{bar('Coarse, all states', lc[1], mb_lp[1])}{bar('Parcels, federal states', fed_lp[1], mb_lp[1], 'c')}{bar('Parcels, New England towns', ne_lp[1], mb_lp[1], 'b')}{bar('Parcels, metes and bounds', mb_lp[1], mb_lp[1])}</div>
-<p class="small">Federal parcels were built by rule on 1 December 2026: each GLO land description matched to BLM's PLSS second division (CadNSDI quarter-quarters and lots), or cut from BLM's section outline where BLM has the section undivided. 87% of the 7.4 million patents in the 30 federal states now have their own parcel polygon; most of the rest name only a township (above all in Alaska). Metes-and-bounds grants have to be plotted one survey at a time, at 0.2 to 0.6 hours each unless someone has already drawn them; that is where the {f0(lp[1]/1000)}k hours sit. Finding existing tract maps (as in Pennsylvania's warrantee township maps or Frey's Maryland plats) is the largest saving available.</p></div>
+<p class="small">Federal parcels were built by rule on 1 December 2026: each GLO land description matched to BLM's PLSS second division (CadNSDI quarter-quarters and lots), or cut from BLM's section outline where BLM has the section undivided. 92% of the 5.9 million patents in the 30 federal states now have their own parcel polygon and 98% have at least a section; most of the rest are private land claims and other surveys outside the grid (Missouri above all). Metes-and-bounds grants have to be plotted one survey at a time, at 0.2 to 0.6 hours each unless someone has already drawn them; that is where the {f0(lp[1]/1000)}k hours sit. Finding existing tract maps (as in Pennsylvania's warrantee township maps or Frey's Maryland plats) is the largest saving available.</p></div>
 </div></section>
 
 <section class="band"><h2>Territories</h2>
@@ -271,11 +271,11 @@ def parcel_block(name):
              ("Whole section only (no aliquot, or lot not in BLM's layer)", I("section")),
              ("Estimated from the township grid (township laid out in tracts)", I("grid_estimate")),
              ("Partly placed", I("with_polygon") - I("parcel_level") - I("section") - I("grid_estimate")),
-             ("Township only: not placed", I("none"))]
+             ("Not placed (no section given)", I("none"))]
     bars = "".join(f'<div class="bar"><span>{esc(l)}</span><span class="t"><span style="width:{100*v/live:.1f}%"></span></span><span class="v">{f0(v)} · {100*v/live:.0f}%</span></div>'
                    for l, v in parts if v > 0)
     return (f"<h3>Parcels</h3><div class=\"bars\">{bars}</div>"
-            f"<p class=\"cap\">{f0(live)} patents (cancelled patents left out). Each land description in the GLO record (aliquot such as NW¼SE¼, or a government lot) was matched to "
+            f"<p class=\"cap\">{f0(live)} patents (GLO document type Patent; cancelled patents, survey plats, land status records and control-document entries left out). Each land description in the GLO record (aliquot such as NW¼SE¼, or a government lot) was matched to "
             f"the BLM Cadastral National Spatial Data Infrastructure second division; one patent's descriptions are joined into one polygon. "
             f"{row['parcel_pct']}% have their own parcel polygon, covering {I('unique_parcel_acres')/1e6:.1f} million acres of ground once overlaps are counted once. "
             f"Built 1 December 2026; one GeoPackage per state (patent_parcels layer, with each patent's matching level).</p>")
