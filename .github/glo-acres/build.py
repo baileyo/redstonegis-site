@@ -19,7 +19,8 @@ Counting rules (same as the States tab where it has an acreage total):
   description (section = 640; not mineral or townsite patents); the share of such acres goes into 'desc';
 - a record's tile field p[11] says where an acreage came from when it is not on the record (Maine: A township land
   area, AB area less a lottery share, G/L Greenleaf 1829); the share of A/AB acres goes into 'est';
-- left out: resales by a private seller (New York: Holland Land Company and Phelps and Gorham deeds), whose land was
+- left out: resales by a private seller (New York: Holland Land Company and Phelps and Gorham deeds; the tracts sold
+  inside Macomb's Purchase after its Great Tracts were patented), whose land was
   already counted when the state granted it; the acres left out go into 'resale';
 - on the map a patent's acres are shared equally among its location rows, so a tract that spans many
   cells is not counted in full in each of them.
@@ -113,7 +114,7 @@ def main():
             except Exception:
                 if t == 3: raise
     with ThreadPoolExecutor(16) as ex: heads = list(ex.map(head, names))
-    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5('\n'.join(heads).encode()).hexdigest(), 'rule': 3}
+    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5('\n'.join(heads).encode()).hexdigest(), 'rule': 4}
     print('grid', gridname, 'records', T, 'check', H, flush=True)
 
     if not force:
@@ -161,7 +162,7 @@ def main():
         ac = p[4] or 0; fromdesc = False
         if ac <= 0 and desc.get(key): ac = desc[key]; fromdesc = True     # estimated from the legal description
         if ac <= 0 or (st in CAPS and ac >= CAPS[st]): continue
-        if RESALE.match(au or ''):
+        if RESALE.match(au or '') or (len(p) > 10 and "part of Macomb's Purchase" in str(p[10] or '')):   # a later sale inside Macomb's Great Tracts, already patented
             if first: resale[st] += ac
             continue
         if first:
