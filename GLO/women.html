@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0c100f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Women Patentees</title>
-<meta name="description" content="Land patents issued to women in the 30 federal public-land states, 1780s–2020s, by decade, state and land law.">
+<meta name="description" content="Land patents and grants issued to women in 47 states, 1630s–2020s, by decade, state and land law.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script defer src="/analytics/rs.js"></script>
@@ -82,7 +82,7 @@ button:hover{border-color:var(--muted)}
 <header class="gut">
   <div class="brand">
     <h1>Women on the <em>land patents</em></h1>
-    <span class="by">30 federal public-land states · first-listed patentee by given name · 1780s–2020s</span>
+    <span class="by">47 states · first-named grantee by given name · 1630s–2020s</span>
   </div>
   <nav aria-label="Site"><a href="holders.html">Large holders</a><a href="veterans.html">Veterans</a><a href="subsurface.html">Subsurface</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
 </header>
@@ -98,7 +98,7 @@ button:hover{border-color:var(--muted)}
   <aside>
     <div class="opts">
       <label for="stateSel" class="by">State</label>
-      <select id="stateSel"><option value="">All 30 states</option></select>
+      <select id="stateSel"><option value="">All 47 states</option></select>
     </div>
     <div class="stats">
       <div class="stat"><div class="n" id="s-f">–</div><div class="l">Patents, woman listed first</div></div>
@@ -114,10 +114,11 @@ button:hover{border-color:var(--muted)}
     <div class="tbl" id="byState"></div>
     <details>
       <summary>How this is counted</summary>
-      <p>Every patent in the BLM General Land Office records for the 30 federal public-land states, with cancelled patents left out. A patent counts as a woman's when its first-listed patentee has a woman's given name; "naming any woman" also counts patents where a woman is a co-patentee. Each patent counts once in every 0.1° square its land touches; the totals on this panel count each patent once.</p>
+      <p>In the 30 federal public-land states: every patent in the BLM General Land Office records, with cancelled patents left out. A patent counts as a woman's when its first-listed patentee has a woman's given name; "naming any woman" also counts patents where a woman is a co-patentee. Each patent counts once in every 0.1° square its land touches; the totals on this panel count each patent once.</p>
       <p>Given names were sorted with the gender-guesser name dictionary and hand rules for nineteenth-century American usage: Scandinavian and German men's names, old biblical names, abbreviations such as Wm, Jno and Chas, and feminine endings such as -etta and -inda. Names that served both sexes (Marion, Leslie, Jean, Ollie) and patentees named only by initials are left unknown, about 7% of patents, so the shares are a floor. A random check of women's names found about one error in eighty.</p>
       <p>Read the high shares with the law in mind. Indian allotments went to each member of a nation, women included, so allotment areas stand out. Military bounty warrants of the 1850s went to veterans' widows as well as to veterans. Homestead law let single women and widows file in their own name; married women generally could not.</p>
-      <p>The state-land states (the original thirteen, Texas, Kentucky, Tennessee and the rest) are not included here: their records name grantees in forms this count was not built for.</p>
+      <p><b>State-land states.</b> In the original states, Kentucky, Tennessee, West Virginia and the rest, land passed by colonial and state grants, not federal patents. These are counted from the grantee names on the main map: Georgia, Kentucky, Pennsylvania, West Virginia, New Jersey, Virginia, North Carolina, Tennessee, South Carolina, New York and Connecticut, with the few named grants in Maine, Massachusetts, New Hampshire, Rhode Island, Delaware and Vermont. They appear as "State grant". Names are written many ways there ("Baker, John", "JOHN BAKER", "Metzger Tobias"), and initials and rare names leave 6–18% unknown. A man's name of the period that now reads as a woman's (Meredith, Ira, Shelby, Lindsey) is counted as a man's, and Florence and Frances, used by both, are left unknown. A random check of the women's names found about one error in twenty. Maryland (tract names), Hawaiʻi (kingdom land classes) and Texas are not included.</p>
+      <p>Colonial and early state grants named women far less often: 1–5% of grants, against about 10% of federal patents. Married women's property passed through their husbands, and the grants that did name women were often to widows or heirs.</p>
     </details>
   </aside>
 </main>
@@ -145,7 +146,7 @@ async function init(){
   states.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; $('stateSel').appendChild(o); });
   $('lbar').innerHTML=RAMP.map((c,i)=>`<i style="background:${c};${i===0?'opacity:.5':''}"></i>`).join('');
   $('ltk').innerHTML=['0','5','10','15','20','30','45%+'].map(t=>`<span>${t}</span>`).join('');
-  for (let i=0;i<NDEC;i+=4){ const sp=document.createElement('span'); sp.style.left=(100*i/(NDEC-1))+'%'; sp.textContent=decs[i]; $('ticks').appendChild(sp); }
+  for (let i=0;i<NDEC;i+=5){ const sp=document.createElement('span'); sp.style.left=(100*i/(NDEC-1))+'%'; sp.textContent=decs[i]; $('ticks').appendChild(sp); }
   setupMap(); $('status').remove(); sync(); drawAll();
 }
 // ---------- map ----------
@@ -207,7 +208,7 @@ function hover(e){
   tip.style.left=(mx+14+tw>W-8?Math.max(8,mx-14-tw):mx+14)+'px'; tip.style.top=Math.max(8,Math.min(my+14,H-th-8))+'px';
 }
 // ---------- panel ----------
-const CATS=["Homestead","Cash sale","Warrant / scrip","Timber & desert","Mineral & coal","Grants & claims","Other patent"];
+const CATS=["Homestead","Cash sale","Warrant / scrip","Timber & desert","Mineral & coal","Grants & claims","Other patent","State grant"];
 function inPeriod(dec){ if(dec==null) return st.mode==='cum'; const i=decs.indexOf(dec); return st.mode==='cum' ? i<=st.dec : i===st.dec; }
 function drawPanel(){
   let n=0,f=0,a=0,ac=0,acf=0; const T={}, S={};
@@ -232,7 +233,7 @@ function drawDec(){
   g.font='11px IBM Plex Mono, monospace'; g.fillStyle='#94a19a';
   for (let i=0;i<NDEC;i++){ if(sh[i]==null) continue; const bh=(h-pad-6)*sh[i]/mx, on=st.mode==='cum'?i<=st.dec:i===st.dec;
     g.fillStyle=on?'#e9a24a':'#2d3835'; g.fillRect(8+i*bw,h-pad-bh,Math.max(1,bw-2),bh); }
-  g.fillStyle='#94a19a'; for (let i=0;i<NDEC-1;i+=4) g.fillText(decs[i],8+i*bw,h-6);
+  g.fillStyle='#94a19a'; for (let i=0;i<NDEC-1;i+=8) g.fillText(decs[i],8+i*bw,h-6);
   g.fillText(d3.format('.0%')(mx),w-34,12);
 }
 function drawAll(){ aggregate(); drawMap(); drawPanel(); drawDec(); }
