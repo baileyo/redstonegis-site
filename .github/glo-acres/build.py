@@ -20,7 +20,8 @@ Counting rules (same as the States tab where it has an acreage total):
 - a record's tile field p[11] says where an acreage came from when it is not on the record (Maine: A township land
   area, AB area less a lottery share, G/L Greenleaf 1829); the share of A/AB acres goes into 'est';
 - left out: resales by a private seller (New York: Holland Land Company and Phelps and Gorham deeds; the tracts sold
-  inside Macomb's Purchase after its Great Tracts were patented), whose land was
+  inside Macomb's Purchase after its Great Tracts were patented; Ohio: the Ohio Company's division and Donation Tract
+  lots and Symmes's deeds, inside the U.S. patents of 1792 and 1794), whose land was
   already counted when the state granted it; the acres left out go into 'resale';
 - on the map a patent's acres are shared equally among its location rows, so a tract that spans many
   cells is not counted in full in each of them.
@@ -29,7 +30,9 @@ import base64, collections, gzip, hashlib, json, os, re, struct, sys, urllib.req
 from concurrent.futures import ThreadPoolExecutor
 
 SITE = 'https://redstonegis.com/GLO/'
-RESALE = re.compile(r'^(Holland Land Company|Phelps and Gorham|Private conveyance)', re.I)   # a private seller: land already out of public hands
+RESALE = re.compile(r'^(Holland Land Company|Phelps and Gorham|Private conveyance'
+                    r'|Ohio Company of Associates, division|Ohio Company, Donation Tract lot'   # inside the 1792 U.S. patents
+                    r"|(Deed|Quitclaim|Forfeiture deed) from John Cleves Symmes|Sheriff's sale of John Cleves Symmes)", re.I)   # inside the 1794 patent   # a private seller: land already out of public hands
 CAPS = {'Oregon': 1e6, 'Alaska': 1e6, 'Washington': 1e6, 'Arizona': 1e6, 'Utah': 1e6, 'New Mexico': 1e6,
         'North Dakota': 1e6, 'South Dakota': 1e6, 'South Carolina': 1e4}
 
@@ -114,7 +117,7 @@ def main():
             except Exception:
                 if t == 3: raise
     with ThreadPoolExecutor(16) as ex: heads = list(ex.map(head, names))
-    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5('\n'.join(heads).encode()).hexdigest(), 'rule': 4}
+    src = {'grid': gridname, 't': T, 'h': H, 'tiles': hashlib.md5('\n'.join(heads).encode()).hexdigest(), 'rule': 5}
     print('grid', gridname, 'records', T, 'check', H, flush=True)
 
     if not force:
