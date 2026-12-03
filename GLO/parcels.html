@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c100f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federal Patent Parcels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script defer src="/analytics/rs.js"></script>
+<style>
+/* Layout: same frame as the other GLO pages (masthead, map with a 350px side panel).
+   The map is MapLibre GL over an OpenFreeMap dark basemap; parcels come from PMTiles files in GLO/tiles/
+   (one or more per state, listed in tiles/manifest.json). */
+:root{
+  --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835;
+  --border:#47554f; --accent:#e9a24a;
+  --display:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box} [hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;display:flex;flex-direction:column;overflow:hidden}
+.gut{padding-left:16px;padding-right:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding-block:10px 0;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:8px;min-width:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(20px,2.4vw,27px);margin:0;letter-spacing:.01em;text-wrap:balance}
+h1 em{color:var(--accent)}
+.by{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto;align-self:flex-end}
+nav a{color:var(--muted);text-decoration:none;padding:8px 12px 9px;font-weight:500;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+a{color:var(--accent)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px}
+#stage{position:relative;min-height:0;min-width:0}
+#map{position:absolute;inset:0}
+#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,26,25,.92);border:1px solid var(--border);border-radius:3px;padding:7px 12px;font-size:13px;color:var(--ink);pointer-events:none;text-align:center;max-width:calc(100% - 120px)}
+#bigyear{position:absolute;right:16px;bottom:22px;font-family:var(--display);font-size:clamp(40px,6vw,72px);line-height:1;color:var(--ink);opacity:.85;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+aside{border-left:1px solid var(--rule);overflow-y:auto;padding:14px 16px 24px;background:var(--bg)}
+aside h2{font-family:var(--display);font-weight:400;font-size:19px;margin:18px 0 8px}
+aside h2:first-child{margin-top:0}
+aside p{margin:0 0 10px;line-height:1.45;color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+label{display:block;margin:0 0 10px;font-size:14px}
+select,input[type=range]{width:100%;margin-top:4px}
+select{background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:3px;padding:7px 8px;font:inherit;min-height:36px}
+.seg{display:flex;border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-top:4px}
+.seg button{flex:1;background:var(--panel);color:var(--muted);border:0;padding:8px 6px;font:inherit;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:#24302d;color:var(--ink)}
+.yearrow{display:flex;align-items:center;gap:8px}
+.yearrow input{flex:1}
+.yearrow output{font-family:var(--mono);font-size:13px;min-width:44px;text-align:right}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.legend{display:grid;gap:5px;margin:6px 0 4px}
+.legend .row{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start;font-size:13px;line-height:1.35}
+.legend i{width:14px;height:14px;border-radius:2px;margin-top:2px;display:block;border:1px solid rgba(0,0,0,.4)}
+.ramp{height:12px;border-radius:2px;margin:6px 0 3px}
+.rampl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-family:var(--mono)}
+#card{background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:10px 12px;font-size:14px;line-height:1.45}
+#card b{font-size:16px;font-weight:600}
+#card .k{color:var(--muted)}
+.maplibregl-popup-content{background:var(--panel)!important;color:var(--ink);border:1px solid var(--border);border-radius:3px!important;padding:8px 10px!important;font:13px/1.4 var(--ui)}
+.maplibregl-popup-tip{display:none}
+.maplibregl-ctrl-group{background:var(--panel)!important}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+.maplibregl-ctrl-attrib{background:rgba(12,16,15,.75)!important;color:var(--muted)}
+.maplibregl-ctrl-attrib a{color:var(--muted)}
+@media(max-width:760px){
+  body{overflow:auto}
+  main{grid-template-columns:1fr;grid-template-rows:62vh auto}
+  aside{border-left:0;border-top:1px solid var(--rule)}
+  nav{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="gut">
+  <div class="brand">
+    <h1>Every federal patent <em>on its own parcel</em></h1>
+    <span class="by">30 public-land states · 5.9 million patents · BLM GLO and CadNSDI</span>
+  </div>
+  <nav aria-label="Site"><a href="states.html">State boundaries</a><a href="federal.html">Federal lands</a><a href="women.html">Women</a><a href="holders.html">Large holders</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
+</header>
+<main>
+  <div id="stage">
+    <div id="map" role="region" aria-label="Map of federal land patents, each drawn on its parcel"></div>
+    <div id="hint">Loading…</div>
+    <div id="bigyear" aria-hidden="true"></div>
+  </div>
+  <aside>
+    <h2>Patents on the ground</h2>
+    <p>Each shape is one land patent from the General Land Office, drawn on the quarter-quarter, government lot or survey its land description names, taken from the Bureau of Land Management's survey grid (CadNSDI). Zoom in to a county to see them.</p>
+    <p class="small">Grants over 5,000 acres (statehood, railroad and other large grants) show from a wider view; ordinary patents from about county scale.</p>
+
+    <h2>Show</h2>
+    <label>Zoom to
+      <select id="o-state"><option value="">Choose a state…</option></select>
+    </label>
+    <div style="margin-bottom:10px">Colour by
+      <div class="seg" role="group" aria-label="Colour by">
+        <button id="m-year" aria-pressed="true">Year patented</button>
+        <button id="m-level" aria-pressed="false">How placed</button>
+      </div>
+    </div>
+    <label for="o-year">Patents signed up to
+      <span class="yearrow"><input id="o-year" type="range" min="1800" max="2025" step="1" value="2025"><output id="o-yearv">2025</output></span>
+    </label>
+    <label class="chk"><input id="o-large" type="checkbox" checked> Show grants over 5,000 acres</label>
+
+    <div id="leg-year">
+      <div class="ramp" id="ramp"></div>
+      <div class="rampl"><span>1800</span><span>1860</span><span>1900</span><span>1940</span><span>1990+</span></div>
+    </div>
+    <div id="leg-level" class="legend" hidden></div>
+
+    <h2>Selected patent</h2>
+    <div id="card"><span class="small">Hover over a parcel to see it; click to keep it here.</span></div>
+
+    <h2>How the parcels were placed</h2>
+    <p class="small">Each land description in the GLO record (an aliquot such as NW¼SE¼, a government lot, or in Alaska a U.S. Survey) was matched to BLM's survey polygons, and one patent's descriptions joined into one shape. Where BLM has a section undivided, the aliquot is cut from the section outline. Old-survey lots numbered within a quarter (Missouri, Illinois) show as the whole quarter. Patents naming only a section show the whole section. Only GLO documents of type Patent are drawn; cancelled patents are left out. Look up any patent and its scanned image at <a href="https://glorecords.blm.gov/s/" target="_blank" rel="noopener">BLM GLO Records ↗</a> by accession number.</p>
+    <p class="small">Sources: BLM General Land Office Records; BLM Cadastral National Spatial Data Infrastructure (PLSS); BLM Alaska PLSS Special Survey. Basemap © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenStreetMap contributors. Built by Redstone GIS. <a href="progress.html">Methods and figures by state</a>.</p>
+  </aside>
+</main>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js"></script>
+<script>
+{
+const TILES = new URL('tiles/', location.href).href;
+const NAMES = {AK:'Alaska',AL:'Alabama',AR:'Arkansas',AZ:'Arizona',CA:'California',CO:'Colorado',FL:'Florida',IA:'Iowa',ID:'Idaho',IL:'Illinois',IN:'Indiana',KS:'Kansas',LA:'Louisiana',MI:'Michigan',MN:'Minnesota',MO:'Missouri',MS:'Mississippi',MT:'Montana',ND:'North Dakota',NE:'Nebraska',NM:'New Mexico',NV:'Nevada',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',SD:'South Dakota',UT:'Utah',WA:'Washington',WI:'Wisconsin',WY:'Wyoming'};
+// placement level -> group shown in the legend
+const GROUPS = [
+  {k:'exact', c:'#4fc4b5', t:'Exact: the BLM quarter-quarter, lot or survey named', lv:['qq','lot','survey']},
+  {k:'rule', c:'#5fa8e8', t:'By rule: cut from the section outline, or placed by position in a fractional section', lv:['aliquot_cut','qq_by_position','qq_for_lot']},
+  {k:'larger', c:'#e9a24a', t:'Shown larger than the grant: part of a quarter-quarter, an old-survey lot shown as its quarter, or a survey lot shown as the whole survey', lv:['sub_qq','quarter_for_lot','survey_whole']},
+  {k:'section', c:'#d4574a', t:'Whole section: no aliquot given, or a lot BLM does not have', lv:['section']},
+  {k:'est', c:'#8a8f8c', t:'Estimated from the township grid (no BLM section there)', lv:['grid_estimate']},
+  {k:'part', c:'#b98fd9', t:'Partly placed: some of the patent’s land descriptions could not be placed', lv:['partial']}];
+const LVTXT = {}; GROUPS.forEach(g => g.lv.forEach(l => LVTXT[l] = g.t));
+const LVCOL = ['match', ['get','level']]; GROUPS.forEach(g => LVCOL.push(g.lv, g.c)); LVCOL.push('#8a8f8c');
+const YRCOL = ['case', ['<=', ['get','year'], 0], '#6b736f',
+  ['interpolate', ['linear'], ['get','year'], 1800,'#5f7fe8', 1860,'#4fc4b5', 1900,'#e9c24a', 1940,'#d4574a', 1990,'#e87fb0']];
+document.getElementById('ramp').style.background = 'linear-gradient(90deg,#5f7fe8 0%,#4fc4b5 31%,#e9c24a 52%,#d4574a 73%,#e87fb0 100%)';
+document.getElementById('leg-level').innerHTML = GROUPS.map(g => `<div class="row"><i style="background:${g.c}"></i><span>${g.t}</span></div>`).join('');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hint = document.getElementById('hint');
+const protocol = new pmtiles.Protocol();
+maplibregl.addProtocol('pmtiles', protocol.tile);
+
+const map = new maplibregl.Map({
+  container: 'map', style: 'https://tiles.openfreemap.org/styles/dark',
+  center: [-104, 41], zoom: 3.6, hash: true, maxPitch: 0, dragRotate: false,
+  attributionControl: {compact: true}
+});
+map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+map.addControl(new maplibregl.ScaleControl({unit: 'imperial'}), 'bottom-left');
+map.touchZoomRotate.disableRotation();
+
+let mode = 'year', maxYear = 2025, showLarge = true;
+const fills = [], lines = [], largeIds = [];
+const bounds = {};
+function colorExpr(){ return mode === 'year' ? YRCOL : LVCOL; }
+function filterExpr(){ return maxYear >= 2025 ? null : ['all', ['>', ['get','year'], 0], ['<=', ['get','year'], maxYear]]; }
+
+map.on('load', async () => {
+  // put parcels under the basemap's labels
+  const firstSymbol = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id;
+  let man;
+  try { man = await fetch(TILES + 'manifest.json').then(r => { if (!r.ok) throw r.status; return r.json(); }); }
+  catch(e){ hint.textContent = 'The parcel files could not be loaded.'; return; }
+  const entries = [];
+  for (const [st, files] of Object.entries(man.states)) for (const f of files) entries.push({st, ...f});
+  // large grants first so ordinary parcels draw on top
+  entries.sort((a, b) => (b.file.includes('_large') ? 1 : 0) - (a.file.includes('_large') ? 1 : 0));
+  for (const e of entries) {
+    const id = e.file.replace('.pmtiles', ''), large = e.file.includes('_large');
+    const url = TILES + e.file;
+    const pm = new pmtiles.PMTiles(url); protocol.add(pm);
+    try {
+      const h = await pm.getHeader();
+      if (!large) {
+        const b = bounds[e.st] || [180, 90, -180, -90];
+        bounds[e.st] = [Math.min(b[0], h.minLon), Math.min(b[1], h.minLat), Math.max(b[2], h.maxLon), Math.max(b[3], h.maxLat)];
+      }
+    } catch(err) { console.warn('skipped', e.file); continue; }   // a file not yet on the server is skipped
+    map.addSource(id, {type: 'vector', url: 'pmtiles://' + url, promoteId: 'acc'});
+    map.addLayer({id: id + '-f', type: 'fill', source: id, 'source-layer': 'parcels', minzoom: e.minzoom,
+      paint: {'fill-color': colorExpr(), 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.95, 0.62]}}, firstSymbol);
+    map.addLayer({id: id + '-l', type: 'line', source: id, 'source-layer': 'parcels', minzoom: Math.max(e.minzoom, 11),
+      paint: {'line-color': '#0c100f', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.2, 15, 0.8], 'line-opacity': 0.8}}, firstSymbol);
+    fills.push(id + '-f'); lines.push(id + '-l'); if (large) largeIds.push(id + '-f', id + '-l');
+  }
+  const sel = document.getElementById('o-state');
+  Object.keys(bounds).sort((a, b) => NAMES[a].localeCompare(NAMES[b])).forEach(st => sel.add(new Option(NAMES[st], st)));
+  bindHover(); updateHint();
+});
+
+function updateHint(){
+  const z = map.getZoom();
+  if (!fills.length) { hint.textContent = 'Loading…'; hint.hidden = false; return; }
+  if (z < 5) hint.textContent = 'Zoom in: large grants appear at state scale, every patent at county scale.';
+  else if (z < 10) hint.textContent = 'Showing grants over 5,000 acres. Zoom in to a county to see every patent.';
+  else { hint.hidden = true; return; }
+  hint.hidden = false;
+}
+map.on('zoomend', updateHint);
+
+function restyle(){
+  for (const id of fills) { map.setPaintProperty(id, 'fill-color', colorExpr()); map.setFilter(id, filterExpr()); }
+  for (const id of lines) map.setFilter(id, filterExpr());
+  for (const id of largeIds) map.setLayoutProperty(id, 'visibility', showLarge ? 'visible' : 'none');
+  document.getElementById('leg-year').hidden = mode !== 'year';
+  document.getElementById('leg-level').hidden = mode !== 'level';
+  document.getElementById('bigyear').textContent = maxYear < 2025 ? maxYear : '';
+}
+const mY = document.getElementById('m-year'), mL = document.getElementById('m-level');
+mY.onclick = () => { mode = 'year'; mY.setAttribute('aria-pressed', 'true'); mL.setAttribute('aria-pressed', 'false'); restyle(); };
+mL.onclick = () => { mode = 'level'; mL.setAttribute('aria-pressed', 'true'); mY.setAttribute('aria-pressed', 'false'); restyle(); };
+const yr = document.getElementById('o-year'), yrv = document.getElementById('o-yearv');
+let yrTimer;
+yr.oninput = () => { maxYear = +yr.value; yrv.textContent = maxYear; clearTimeout(yrTimer); yrTimer = setTimeout(restyle, 60); };
+document.getElementById('o-large').onchange = e => { showLarge = e.target.checked; restyle(); };
+document.getElementById('o-state').onchange = e => {
+  const b = bounds[e.target.value]; if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: 20, duration: 800});
+};
+
+const card = document.getElementById('card');
+function describe(p, pinned){
+  const acres = p.acres ? Number(p.acres).toLocaleString('en-US') + ' acres' : '';
+  return `<b>${esc(p.name || 'Patentee not recorded')}</b><br>`
+    + `${p.year > 0 ? esc(p.year) : 'Date not recorded'}${acres ? ' · ' + acres : ''}<br>`
+    + `<span class="k">Accession</span> ${esc(p.acc || '–')}<br>`
+    + `<span class="k">${esc(LVTXT[p.level] || p.level || '')}</span>`
+    + (pinned ? `<br><a href="https://glorecords.blm.gov/s/" target="_blank" rel="noopener">Look it up at BLM GLO Records ↗</a>` : '');
+}
+let hovered = null, pinned = false;
+function bindHover(){
+  const popup = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 8, maxWidth: '280px'});
+  map.on('mousemove', e => {
+    const fs = map.queryRenderedFeatures(e.point, {layers: fills});
+    if (hovered) { map.setFeatureState(hovered, {hover: false}); hovered = null; }
+    if (!fs.length) { popup.remove(); map.getCanvas().style.cursor = ''; return; }
+    const f = fs[0];
+    if (f.id !== undefined) { hovered = {source: f.source, sourceLayer: 'parcels', id: f.id}; map.setFeatureState(hovered, {hover: true}); }
+    map.getCanvas().style.cursor = 'pointer';
+    popup.setLngLat(e.lngLat).setHTML(describe(f.properties, false)).addTo(map);
+    if (!pinned) card.innerHTML = describe(f.properties, false);
+  });
+  map.on('mouseout', () => { popup.remove(); if (hovered) map.setFeatureState(hovered, {hover: false}); hovered = null; });
+  map.on('click', e => {
+    const fs = map.queryRenderedFeatures(e.point, {layers: fills});
+    if (fs.length) { pinned = true; card.innerHTML = describe(fs[0].properties, true); }
+    else { pinned = false; card.innerHTML = '<span class="small">Hover over a parcel to see it; click to keep it here.</span>'; }
+  });
+}
+}
+</script>
+</body>
+</html>
