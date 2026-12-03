@@ -15,18 +15,47 @@ def fmt(s):
 
 # Dated events before and around the map. Each has its source, so the dates can be checked.
 NATIONAL = [
-    ("2026-07-28", "Project folder 20260728_DOI_GLO set up: start of the project", "folder name on Connor's PC"),
-    ("2026-10-04", "Federal patent records downloaded from BLM's GLO Records site and built into one GeoPackage per state (done by this date)", "working session of 4 Oct on gis_patent_attributes.csv"),
-    ("2026-10-08", "Survey-grid join fixed for Kansas, Wisconsin and Ohio (BLM first-division keys)", "working sessions of 7–8 Oct"),
-    ("2026-11-01", "Web map build begins", "working session of 1 Nov"),
+    ("2026-07-28", "Project folder 20260728_DOI_GLO set up and first source files downloaded: start of the project", "folder and file dates on Connor's PC"),
+    ("2026-09-08", "GLO Records extraction tool written (three versions) and first test pull of Ohio patents", "Code\\GLO Records Extraction Tool v3 file dates"),
+    ("2026-09-09", "Federal records downloaded state by state from BLM's GLO Records search, 9–25 September", "each state's _progress.json in Data Extract"),
+    ("2026-09-19", "First GeoPackages built from the downloaded records (Round 1 processing, Alabama first)", "Round1 processing.txt, 19 Sep"),
+    ("2026-10-08", "Survey-grid join fixed for Kansas, Wisconsin and Ohio (BLM first-division keys)", "build_glo_patents_gis.py backups of 7–8 Oct"),
+    ("2026-11-02", "Placement fixed with township outlines and county fitting; web map in progress", "apply_glo_location_fix.py, 2 Nov"),
+    ("2026-11-05", "Backfill past BLM's 100,000-record search cap for 27 states, 2–6 November", "each state's _backfill_progress.json; GLO_Download_Audit.xlsx, 6 Nov"),
     ("2026-11-08", "Map live with the 30 federal states (uploaded by hand; day approximate)", "site repository begins 8 Nov; map not yet tracked in it"),
     ("2026-11-15", "Texas and North Carolina added; map tracked in the site repository from here on", "commit 5a98a4e"),
     ("2026-11-29", "Territories added (moved to their own page on 30 Nov)", "publish log, 29–30 Nov"),
     ("2026-11-30", "Progress and methods pages published", "publish log, 30 Nov"),
     ("2026-12-01", "Federal parcels built: 92% of patents get their own quarter-quarter or lot polygon", "parcel build notes, 1–2 Dec"),
 ]
-FED_EVENTS = [NATIONAL[i] for i in (0, 1, 3, 4)] + [NATIONAL[8]]
-STATE_FED_EXTRA = {"Kansas": [NATIONAL[2]], "Wisconsin": [NATIONAL[2]], "Ohio": [NATIONAL[2]],
+# Per federal state: first download (earliest _jsonl file) and the backfill past the 100,000-record cap (_backfill_progress.json).
+FED_DL = {"Alabama": ("2026-09-23", "2026-11-02"), "Alaska": ("2026-09-25", "2026-11-05"), "Arizona": ("2026-09-11", None),
+    "Arkansas": ("2026-09-11", "2026-11-02"), "California": ("2026-09-16", "2026-11-05"), "Colorado": ("2026-09-16", "2026-11-05"),
+    "Florida": ("2026-09-17", None), "Idaho": ("2026-09-17", "2026-11-05"), "Illinois": ("2026-09-09", "2026-11-05"),
+    "Indiana": ("2026-09-09", "2026-11-03"), "Iowa": ("2026-09-09", "2026-11-05"), "Kansas": ("2026-09-17", "2026-11-03"),
+    "Louisiana": ("2026-09-17", "2026-11-03"), "Michigan": ("2026-09-10", "2026-11-03"), "Minnesota": ("2026-09-17", "2026-11-05"),
+    "Mississippi": ("2026-09-17", "2026-11-03"), "Missouri": ("2026-09-18", "2026-11-03"), "Montana": ("2026-09-18", "2026-11-05"),
+    "Nebraska": ("2026-09-09", "2026-11-04"), "Nevada": ("2026-09-18", None), "New Mexico": ("2026-09-18", "2026-11-04"),
+    "North Dakota": ("2026-09-18", "2026-11-06"), "Ohio": ("2026-09-09", "2026-11-04"), "Oklahoma": ("2026-09-18", "2026-11-06"),
+    "Oregon": ("2026-09-18", "2026-11-06"), "South Dakota": ("2026-09-18", "2026-11-06"), "Utah": ("2026-09-18", "2026-11-06"),
+    "Washington": ("2026-09-19", "2026-11-06"), "Wisconsin": ("2026-09-10", "2026-11-04"), "Wyoming": ("2026-09-19", "2026-11-02")}
+CAP = 100000
+
+def harvest(rows):
+    """Reconstructed: federal records in the project database by date. A state's first download is counted
+    at up to the search cap (all of it where no backfill was needed); the rest on its backfill date."""
+    ev = {}
+    for r in rows:
+        if r["name"] not in FED_DL: continue
+        a, b = FED_DL[r["name"]]; n = r["rec"][0]
+        first = n if not b else min(n, CAP)
+        ev[a] = ev.get(a, 0) + first
+        if b: ev[b] = ev.get(b, 0) + n - first
+    out, tot = [], 0
+    for d in sorted(ev): tot += ev[d]; out.append((d, tot))
+    return out
+FED_EVENTS = [NATIONAL[i] for i in (0, 1, 3, 5, 7, 11)]
+STATE_FED_EXTRA = {"Kansas": [NATIONAL[4]], "Wisconsin": [NATIONAL[4]], "Ohio": [NATIONAL[4]],
                    "Alaska": [("2026-12-02", "Alaska U.S. Surveys and BLM conveyed-lands layers matched to patents", "parcel build notes, 2 Dec")]}
 # Where the project folder predates the first note, the folder date is the start.
 BEGAN = {"TX": ("2026-11-09", "folder 20261109_Texas_GLO"), "SC": ("2026-11-15", "folder 20261115_SC_State_Plats"),
@@ -62,7 +91,7 @@ def figure(fid, cfg, title, cap, legend):
 def events_list(ev):
     return '<ol class="events">' + "".join(f'<li><span class="d">{fmt(d)}{" (about)" if "approximate" in l else ""}</span> {esc(l)}. <span class="muted small">Date from: {esc(src)}.</span></li>' for d, l, src in ev) + "</ol>"
 
-COLORS = {"area": "var(--teal)", "rec": "var(--accent)", "juris": "var(--fed)", "notes": "#5d6b66", "parcel": "#c9b8f0"}
+COLORS = {"area": "var(--teal)", "rec": "var(--accent)", "juris": "var(--fed)", "notes": "#5d6b66", "parcel": "#c9b8f0", "dl": "#d8d0a8"}
 
 def record_parcel(rows, today):
     """Parcel share (own drawn boundary) per state, kept from 3 Dec 2026 on; earlier shares were not recorded."""
@@ -89,9 +118,11 @@ def national(rows, today):
         area.append([x, round(100 * sum(names[n]["cells"] * (v[1] or 0) / 100 for n, v in s.items()) / cells, 1), approx])
         rec.append([x, round(100 * sum(v[0] for v in s.values()) / mid, 1), approx])
         jur.append([x, round(100 * len(s) / len(rows), 1), approx, len(s)])
+    hv = [[day(d), round(100 * v / mid, 1), False, v] for d, v in harvest(rows)]
     allnotes = sorted({t for c in NOTES.values() for t in c})
     cfg = {"t1": day(today), "live": day(LIVE), "d0": D0.isoformat(),
-           "lines": [{"l": "Land area with a mapped title", "c": COLORS["area"], "p": area},
+           "lines": [{"l": "Federal records downloaded into the project database (reconstructed)", "c": COLORS["dl"], "p": hv, "dash": 1},
+                     {"l": "Land area with a mapped title", "c": COLORS["area"], "p": area},
                      {"l": "Records on the map, share of the estimated total", "c": COLORS["rec"], "p": rec},
                      {"l": "States and DC on the map, of 51", "c": COLORS["juris"], "p": jur, "dash": 1},
                      {"l": "Titles with their own polygon (recorded from 3 Dec)", "c": COLORS["parcel"], "p": parcel_line("_all"), "from": 1}],
@@ -99,11 +130,11 @@ def national(rows, today):
            "marks": [[day(d), l] for d, l, _ in NATIONAL]}
     last = PTS[-1]["s"]
     fig = figure("trk-all", cfg, "Progress over time", "Line chart from 28 July 2026 to today of land area covered, records on the map and states on the map, with project notes per day as bars",
-                 [("Land area covered", COLORS["area"], "line"), ("Records, of estimated total", COLORS["rec"], "line"), ("States and DC on the map", COLORS["juris"], "line"), ("Own polygon (from 3 Dec)", COLORS["parcel"], "line"), ("Project notes per day", COLORS["notes"], "bar")])
+                 [("Federal records downloaded", COLORS["dl"], "line"), ("Land area covered", COLORS["area"], "line"), ("Records on the map, of estimated total", COLORS["rec"], "line"), ("States and DC on the map", COLORS["juris"], "line"), ("Own polygon (from 3 Dec)", COLORS["parcel"], "line"), ("Project notes per day", COLORS["notes"], "bar")])
     emb = json.dumps(H, separators=(",", ":")).replace("</", "<\\/")
     return f"""<section class="band">{fig}
 <script type="application/json" id="progress-history">{emb}</script>
-<p class="cap">Each line steps up on the day the published map changed. The values are read from every saved version of the main map page in the site's repository ({len(PTS)-1} dated versions since 15 November), measured the same way as today's figures above; records are shown against today's estimated total, so the line shows the share of the whole job done by that date. The point for early November is reconstructed: the map was then uploaded by hand and its day is not recorded, so it is drawn from the first saved version less the two states added that day. Before November the work was downloading and building the federal records, which put nothing on a public map; the numbered marks show those steps. Bars count the project's written notes per day (kept from 10 November on); earlier sessions left no notes. The tracker adds a point each night when the map changes. The share of titles with their own polygon was not recorded before 3 December, so that line starts there; the federal parcels built on 1 December are the step that brought it to its present level.</p>
+<p class="cap">Each line steps up on the day the published map changed. The values are read from every saved version of the main map page in the site's repository ({len(PTS)-1} dated versions since 15 November), measured the same way as today's figures above; records are shown against today's estimated total, so the line shows the share of the whole job done by that date. The point for early November is reconstructed: the map was then uploaded by hand and its day is not recorded, so it is drawn from the first saved version less the two states added that day. Before November the work was downloading and building the federal records, which put nothing on a public map. The pale dashed line reconstructs that work from the file dates of each state's download logs on the project computer: a state's first download is counted at up to BLM's 100,000-record search cap, and the rest on the day it was backfilled. It is drawn against the same estimated total as the records line, so it shows how much of the whole job was in hand. The numbered marks are the dated steps. Bars count the project's written notes per day (kept from 10 November on); earlier sessions left no notes. The tracker adds a point each night when the map changes. The share of titles with their own polygon was not recorded before 3 December, so that line starts there; the federal parcels built on 1 December are the step that brought it to its present level.</p>
 <details><summary>Dated steps and where each date comes from</summary>{events_list(NATIONAL)}</details>
 </section>"""
 
@@ -128,14 +159,21 @@ def state(r, today):
         if ab in PARCEL: ev.append((PARCEL[ab][0], f"Parcel-scale work begins: {PARCEL[ab][1]}", "project notes"))
     rank = lambda e: (e[0], 0 if e[1].startswith("Work begins") else 1 if e[1].startswith("First") else 2)
     ev = sorted(set(ev), key=rank)
+    hv = []
+    if n in FED_DL:
+        a_, b_ = FED_DL[n]; first = cur if not b_ else min(cur, CAP)
+        hv = [[day(a_), round(100 * first / denom, 1), False, first]] + ([[day(b_), round(100 * cur / denom, 1), False, cur]] if b_ else [])
+        ev += [(a_, "Records downloaded from BLM's GLO Records search" + (f" (stopped at the {CAP:,}-record cap)" if b_ else ""), "_progress.json in Data Extract"),
+               ] + ([(b_, "Backfill past the cap: the rest of the records downloaded", "_backfill_progress.json")] if b_ else [])
+        ev = sorted(set(ev), key=rank)
     rl = "Records on the map, share of the estimated total" if mid else "Records on the map, share of today's count (total not yet known)"
     cfg = {"t1": day(today), "live": day(LIVE), "d0": D0.isoformat(),
-           "lines": [{"l": "Land area with a mapped title", "c": COLORS["area"], "p": area}, {"l": rl, "c": COLORS["rec"], "p": rec},
+           "lines": ([{"l": "Records downloaded into the project database", "c": COLORS["dl"], "p": hv, "dash": 1}] if hv else []) + [{"l": "Land area with a mapped title", "c": COLORS["area"], "p": area}, {"l": rl, "c": COLORS["rec"], "p": rec},
                      {"l": "Titles with their own polygon (recorded from 3 Dec)", "c": COLORS["parcel"], "p": parcel_line(n), "from": 1}],
            "bars": notes_for(toks), "barl": "notes per day",
            "marks": [[day(d), l] for d, l, _ in ev]}
     fig = figure("trk-st", cfg, "Progress over time", f"Line chart of {n}'s land area covered and records on the map from 28 July 2026 to today, with project notes per day as bars",
-                 [("Land area covered", COLORS["area"], "line"), ("Records" + (", of estimated total" if mid else ", of today's count"), COLORS["rec"], "line"), ("Own polygon (from 3 Dec)", COLORS["parcel"], "line"), ("Project notes per day", COLORS["notes"], "bar")])
+                 ([("Records downloaded", COLORS["dl"], "line")] if hv else []) + [("Land area covered", COLORS["area"], "line"), ("Records" + (", of estimated total" if mid else ", of today's count"), COLORS["rec"], "line"), ("Own polygon (from 3 Dec)", COLORS["parcel"], "line"), ("Project notes per day", COLORS["notes"], "bar")])
     changes = []
     prev = None
     for d, a, v in ser:
@@ -144,7 +182,7 @@ def state(r, today):
         prev = v
     tbl = f'<details><summary>Every change to {esc(n)} on the map ({len(changes)})</summary><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="n">Records</th><th class="n">Area</th></tr></thead><tbody>{"".join(changes)}</tbody></table></div></details>' if changes else ""
     return f"""<section class="band">{fig}
-<p class="cap">Lines step up on the days {esc(n)} changed on the published map, read from the saved versions of the map page{" (the early-November point is reconstructed, since the map was then uploaded by hand)" if r["kind"] == "federal" else ""}. Bars count the project's written notes about {esc(n)} per day{" (including notes on all 30 federal states as a group)" if r["kind"] == "federal" else " (including notes on the territories as a group)" if r["kind"] == "territory" else ""}, kept from 10 November on. The own-polygon line starts on 3 December, when it began to be recorded. Numbered marks:</p>
+<p class="cap">Lines step up on the days {esc(n)} changed on the published map, read from the saved versions of the map page{" (the early-November point is reconstructed, since the map was then uploaded by hand)" if r["kind"] == "federal" else ""}. {'The pale dashed line is the records downloaded from BLM, dated by the state' + chr(39) + 's download logs on the project computer (counted at up to the 100,000-record search cap on the first download, the rest on the backfill day). ' if n in FED_DL else ''}Bars count the project's written notes about {esc(n)} per day{" (including notes on all 30 federal states as a group)" if r["kind"] == "federal" else " (including notes on the territories as a group)" if r["kind"] == "territory" else ""}, kept from 10 November on. The own-polygon line starts on 3 December, when it began to be recorded. Numbered marks:</p>
 {events_list(ev)}{tbl}</section>"""
 
 CSS = """.trk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;justify-content:space-between}.trk-head h2{margin-bottom:6px}
