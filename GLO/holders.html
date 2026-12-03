@@ -65,11 +65,27 @@ button{cursor:pointer} button:hover{border-color:var(--muted)}
 details{border-top:1px solid var(--rule);padding:10px 16px;font-size:13px;line-height:1.5;color:var(--muted);max-height:40vh;overflow-y:auto}
 details summary{cursor:pointer;color:var(--ink)} details p{margin:8px 0 0}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* time bar: plays the chosen holder's patents year by year */
+.dock{border-top:1px solid var(--rule);padding-block:8px 10px;background:var(--bg);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.dock .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dock button,.dock select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:6px 10px;cursor:pointer}
+#play{min-width:84px;border-color:var(--accent);color:var(--accent);font-weight:600}
+.dock label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.trk{position:relative;min-width:0}
+#hist{display:block;width:100%;height:44px;cursor:pointer}
+#yr{display:block;width:100%;margin:0;accent-color:var(--accent)}
+.yl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+#htip{position:absolute;bottom:62px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:3px 8px;font-size:12px;white-space:nowrap;pointer-events:none}
+#bigyear{position:absolute;left:16px;bottom:34px;font-family:var(--display);font-size:clamp(34px,5vw,64px);line-height:1;opacity:.9;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
 @media (max-width:820px){
   body{overflow:auto;height:auto} html{height:auto}
   main{display:flex;flex-direction:column} #stage{height:58vh;flex:none}
   aside{border-left:0;border-top:1px solid var(--rule)} #list{max-height:70vh}
   details{max-height:none}
+  .dock{position:sticky;bottom:0;z-index:5;grid-template-columns:1fr;box-shadow:0 -6px 14px rgba(0,0,0,.45);padding-block:6px}
+  #hist{height:34px} #htip{bottom:52px}
+  .dock button,.dock select{padding:4px 8px}
+  #bigyear{font-size:32px;bottom:30px}
 }
 @media (max-width:820px){
   /* phones: one-line title, navigation in a single row that scrolls sideways */
@@ -99,6 +115,7 @@ details summary{cursor:pointer;color:var(--ink)} details p{margin:8px 0 0}
     <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Show the whole country" title="Whole country">⌂</button></div>
     <div class="legend" id="legend">Circle size: patents in a 0.1° square</div>
     <div id="tip" hidden></div>
+    <div id="bigyear" aria-live="off"></div>
   </div>
   <aside>
     <div class="filters">
@@ -115,13 +132,27 @@ details summary{cursor:pointer;color:var(--ink)} details p{margin:8px 0 0}
     <div id="list" role="list"></div>
     <details>
       <summary>Who counts as a large holder</summary>
-      <p>Built from every patent in the BLM General Land Office records for the 30 federal public-land states, with cancelled patents left out. Patentees were grouped by their name as written, within each state, so one person who appears as "John Smith" and "J. Smith" counts twice, and two men named John Smith in one state count once.</p>
-      <p><b>Speculator</b>: a person with 50 or more patents in a state, or 5,000 acres or more across at least 10 patents, where at least half came by cash purchase, military warrant or scrip — the ways land could be bought and sold, rather than settled under the homestead laws. Common names held by many people at once (John Smith, William Brown) were checked by hand and marked <b>Likely several people</b>; they are left out of this list.</p>
+      <p>Built from every patent in the BLM General Land Office records for the 30 federal public-land states, with cancelled patents left out. Patentees were grouped by name within each state. Spellings of one person are joined: "H. W. Sanford" and "Horatio Sanford" become Horatio W. Sanford when only one fuller name fits, the land lies within 80 km and the years overlap; the card lists the other spellings. One name is split into several people when its years jump by more than 25 (father and son), and a common name such as John Smith is also split by place; the pieces are numbered, as in "John Smith (2)".</p>
+      <p><b>Time bar</b>: press Play, or drag the slider, to see the chosen holder's patents appear year by year, by the year each patent was signed. The bars show that holder's patents in each year.</p>
+      <p><b>Speculator</b>: a person with 50 or more patents in a state, or 5,000 acres or more across at least 10 patents, where at least half came by cash purchase, military warrant or scrip — the ways land could be bought and sold, rather than settled under the homestead laws. Names with mostly homesteads spread over more than 400 km are left out of this list: they are likely several people, or someone named on other people's homesteads.</p>
       <p><b>Company</b>: names with Company, Co., Corporation, Inc., Land, Lumber, Mining and similar words. <b>Railroad</b>: railroad, railway and wagon-road companies. <b>Grant confirmation</b>: patents confirming earlier Spanish, Mexican, French or British grants and private claims. <b>Government</b>: states, counties, towns and school districts, listed without a map because their grants cover so much ground. Alaska Native corporations are the regional and village corporations of the 1971 settlement act.</p>
       <p>Acres are as written on the patent. Spread is the farthest distance between two places a holder's patents lie.</p>
     </details>
   </aside>
 </main>
+<div class="dock gut" id="dock">
+  <div class="ctl">
+    <button id="play" aria-label="Play">▶ Play</button>
+    <label for="speed">Speed <select id="speed"><option value="450">Slow</option><option value="220" selected>Normal</option><option value="90">Fast</option></select></label>
+    <label><input type="checkbox" id="loop" checked> Repeat</label>
+  </div>
+  <div class="trk">
+    <canvas id="hist" aria-label="The chosen holder's patents per year; click to jump to a year"></canvas>
+    <input type="range" id="yr" min="1800" max="1900" step="1" value="1900" aria-label="Year">
+    <div class="yl"><span id="ylo"></span><span id="yhi"></span></div>
+    <div id="htip" hidden></div>
+  </div>
+</div>
 <script>
 const $=id=>document.getElementById(id), fmt=d3.format(','), sfmt=d3.format('.3~s');
 const CLASS_ORDER=['Speculator','Company','Railroad','Grant confirmation','Alaska Native corporation','Government'];
@@ -182,7 +213,9 @@ function setupMap(){
 }
 function layout(){ const r=canvas.getBoundingClientRect(); DPR=devicePixelRatio||1; W=r.width; Hh=r.height; canvas.width=W*DPR; canvas.height=Hh*DPR;
   proj=d3.geoAlbersUsa().fitExtent([[12,12],[W-12,Hh-12]],nation); if(st.cur) project(); }
-function project(){ pts=[]; for (const [la,lo,n] of st.cur[C.cells]){ const p=proj([lo,la]); if(p) pts.push([p[0],p[1],n,la,lo]); } }
+function project(){ pts=[]; for (const [la,lo,n,ys] of st.cur[C.cells]){ const p=proj([lo,la]); if(p) pts.push([p[0],p[1],n,la,lo,ys||[]]); } }
+// patents in a cell signed up to the shown year
+function nAt(p){ if(!T.on) return p[2]; const ys=p[5]; let n=0; for(let i=0;i<ys.length;i+=2) if(ys[i]<=T.y) n+=ys[i+1]; return n; }
 function pick(x){
   st.cur=x; project();
   const sex={F:'woman',M:'man'}[x[C.sex]], gov=x[C.class]==='Government';
@@ -193,9 +226,11 @@ function pick(x){
    ${x[C.spread_km]?`<span class="k">Spread</span><span class="m">${fmt(Math.round(x[C.spread_km]))} km</span>`:''}
    ${x[C.origin]?`<span class="k">Surname</span><span>${esc(x[C.origin])}</span>`:''}
    ${sex?`<span class="k">Given name</span><span>a ${sex}'s name</span>`:''}
-   <span class="k">Entries</span><span>${esc(x[C.types])}</span></div>
+   <span class="k">Entries</span><span>${esc(x[C.types])}</span>
+   ${C.aka!==undefined&&x[C.aka]?`<span class="k">Also written</span><span>${esc(x[C.aka].split('; ').map(t=>title(t.replace(/ \d+$/,''))).join('; '))}</span>`:''}</div>
    ${gov?'<div class="k" style="margin-top:6px">Government grants are listed without a map.</div>':''}`;
   $('card').hidden=false;
+  timeFor(x);
   // zoom to the holder's patents
   if (pts.length){
     const [x0,x1]=d3.extent(pts,p=>p[0]), [y0,y1]=d3.extent(pts,p=>p[1]);
@@ -217,8 +252,8 @@ function draw(){
     if(f){ ctx.lineWidth=1.6/st.k; ctx.strokeStyle='#94a19a'; ctx.beginPath(); path(f); ctx.stroke(); }
     const col=COLOR[st.cur[C.class]]||'#e9a24a';
     ctx.fillStyle=col; ctx.strokeStyle='#0c100f'; ctx.lineWidth=.6/st.k; ctx.globalAlpha=.78;
-    const sorted=pts.slice().sort((a,b)=>b[2]-a[2]);
-    for (const [x,y,n] of sorted){ const r=rad(n)/st.k; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.stroke(); }
+    const sorted=pts.map(p=>[p[0],p[1],nAt(p),p]).filter(p=>p[2]>0).sort((a,b)=>b[2]-a[2]);
+    for (const [x,y,n,p] of sorted){ const r=rad(n)/st.k; const now=T.on&&hasYear(p[5],T.y); ctx.fillStyle=now?'#fff3d6':col; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.stroke(); }
     ctx.globalAlpha=1;
   }
 }
@@ -226,13 +261,48 @@ const rad=n=>Math.min(18,2.5+1.1*Math.sqrt(n));
 function hover(e){
   if(!st.cur||!pts.length) return;
   const r=canvas.getBoundingClientRect(), mx=(e.clientX-r.left-st.x)/st.k, my=(e.clientY-r.top-st.y)/st.k;
-  let best=null, bd=1e9; for (const p of pts){ const d=Math.hypot(p[0]-mx,p[1]-my); if(d<bd){bd=d;best=p;} }
+  let best=null, bd=1e9; for (const p of pts){ if(!nAt(p)) continue; const d=Math.hypot(p[0]-mx,p[1]-my); if(d<bd){bd=d;best=p;} }
   const rr=(rad(best?best[2]:1)+3)/st.k, tip=$('tip');
   if(!best||bd>rr){ tip.hidden=true; return; }
-  tip.innerHTML=`<b>${fmt(best[2])}</b> patent${best[2]>1?'s':''} near ${best[3].toFixed(1)}°N ${Math.abs(best[4]).toFixed(1)}°W`;
+  const yl=[]; for(let i=0;i<best[5].length;i+=2) if(!T.on||best[5][i]<=T.y) yl.push(best[5][i]);
+  const nn=nAt(best);
+  tip.innerHTML=`<b>${fmt(nn)}</b> patent${nn>1?'s':''}${yl.length?` (${yl[0]}${yl.length>1&&yl[yl.length-1]!==yl[0]?'–'+yl[yl.length-1]:''})`:''} near ${best[3].toFixed(1)}°N ${Math.abs(best[4]).toFixed(1)}°W`;
   tip.hidden=false; const sx=e.clientX-r.left, sy=e.clientY-r.top, tw=tip.offsetWidth;
   tip.style.left=(sx+14+tw>W-8?sx-14-tw:sx+14)+'px'; tip.style.top=Math.min(sy+14,Hh-40)+'px';
 }
+// ---------- time bar ----------
+const T={on:false,y:0,y0:0,y1:0,per:null,playing:false,timer:null,auto:true};
+const hasYear=(ys,y)=>{ for(let i=0;i<ys.length;i+=2) if(ys[i]===y) return true; return false; };
+function timeFor(x){
+  stopT();
+  const per=new Map(); for (const c of x[C.cells]) for (let i=0;i<(c[3]||[]).length;i+=2) per.set(c[3][i],(per.get(c[3][i])||0)+c[3][i+1]);
+  const yrs=[...per.keys()].sort((a,b)=>a-b);
+  $('dock').style.visibility=yrs.length?'visible':'hidden';
+  if(!yrs.length){ T.on=false; T.per=null; $('bigyear').textContent=''; return; }
+  T.per=per; T.y0=yrs[0]; T.y1=yrs[yrs.length-1]; T.on=false; T.y=T.y1;
+  const yr=$('yr'); yr.min=T.y0; yr.max=Math.max(T.y1,T.y0+1); yr.value=T.y1;
+  $('ylo').textContent=T.y0; $('yhi').textContent=T.y1; $('bigyear').textContent=''; drawHist();
+  if(T.auto){ T.auto=false; if(!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(startT,900); }
+}
+function setT(y){ T.y=Math.max(T.y0,Math.min(T.y1,y)); T.on=T.y<T.y1||T.playing; $('yr').value=T.y; $('bigyear').textContent=T.on?T.y:''; drawHist(); draw(); }
+function stepT(){ if(T.y>=T.y1){ if(!$('loop').checked){ stopT(); return; } setT(T.y0); } else setT(T.y+1); T.timer=setTimeout(stepT, T.y>=T.y1?1500:+$('speed').value); }
+function startT(){ if(!T.per) return; T.playing=true; $('play').textContent='❚❚ Pause'; $('play').setAttribute('aria-label','Pause'); if(T.y>=T.y1) setT(T.y0); else setT(T.y); clearTimeout(T.timer); T.timer=setTimeout(stepT,+$('speed').value); }
+function stopT(){ T.playing=false; clearTimeout(T.timer); $('play').textContent='▶ Play'; $('play').setAttribute('aria-label','Play'); if(T.per) setT(T.y); }
+$('play').onclick=()=>T.playing?stopT():startT();
+$('yr').oninput=e=>{ T.auto=false; if(T.playing) stopT(); setT(+e.target.value); };
+function drawHist(){
+  const cv=$('hist'), w=cv.clientWidth, h=cv.clientHeight, d=devicePixelRatio||1; if(!w||!T.per) return;
+  cv.width=w*d; cv.height=h*d; const g=cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h);
+  const span=T.y1-T.y0+1, bw=(w-16)/span, max=Math.max(1,...T.per.values()), col=COLOR[st.cur[C.class]]||'#e9a24a';
+  for (const [y,n] of T.per){ const bh=Math.max(1.5,(h-3)*n/max); g.fillStyle=(!T.on||y<=T.y)?(y===T.y&&T.on?'#fff3d6':col):'#3a4642'; g.fillRect(8+(y-T.y0)*bw, h-bh, Math.max(1.5,bw-(bw>4?1:0)), bh); }
+  if(T.on){ g.fillStyle='#e4e8e2'; g.fillRect(8+(T.y-T.y0+.5)*bw-.5,0,1,h); }
+}
+const yAtX=e=>{ const r=$('hist').getBoundingClientRect(); return Math.round(T.y0+(e.clientX-r.left-8)/(r.width-16)*(T.y1-T.y0+1)-.5); };
+$('hist').onclick=e=>{ if(!T.per) return; T.auto=false; if(T.playing) stopT(); setT(yAtX(e)); };
+$('hist').onmousemove=e=>{ if(!T.per) return; const y=yAtX(e), n=T.per.get(y)||0, t=$('htip'), r=$('hist').getBoundingClientRect();
+  t.hidden=false; t.style.left=(e.clientX-r.left)+'px'; t.textContent=`${y}: ${fmt(n)} patent${n===1?'':'s'}`; };
+$('hist').onmouseleave=()=>$('htip').hidden=true;
+new ResizeObserver(drawHist).observe($('hist'));
 init();
 </script>
 </body>
