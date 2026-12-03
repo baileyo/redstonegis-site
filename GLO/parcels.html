@@ -38,7 +38,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px}
 #stage{position:relative;min-height:0;min-width:0}
 #map{position:absolute;inset:0}
 #hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,26,25,.92);border:1px solid var(--border);border-radius:3px;padding:7px 12px;font-size:13px;color:var(--ink);pointer-events:none;text-align:center;max-width:calc(100% - 120px)}
-#bigyear{position:absolute;right:16px;bottom:22px;font-family:var(--display);font-size:clamp(40px,6vw,72px);line-height:1;color:var(--ink);opacity:.85;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+#bigyear{position:absolute;right:16px;bottom:30px;font-family:var(--display);font-size:clamp(40px,6vw,72px);line-height:1;color:var(--ink);opacity:.85;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
 aside{border-left:1px solid var(--rule);overflow-y:auto;padding:14px 16px 24px;background:var(--bg)}
 aside h2{font-family:var(--display);font-weight:400;font-size:19px;margin:18px 0 8px}
 aside h2:first-child{margin-top:0}
@@ -68,11 +68,41 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
 .maplibregl-ctrl-attrib{background:rgba(12,16,15,.75)!important;color:var(--muted)}
 .maplibregl-ctrl-attrib a{color:var(--muted)}
+/* Time dock, after the main map's: controls, bar graph of patents (or acres) per year, two-handled year slider */
+.dock{border-top:1px solid var(--rule);padding-top:8px;padding-bottom:10px;background:var(--bg)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:6px}
+.controls .seg{margin-top:0}
+.controls .seg button{flex:none;padding:6px 10px;min-height:32px}
+#play{background:var(--accent);color:#1a1206;border:0;border-radius:3px;padding:7px 14px;font:600 14px var(--ui);cursor:pointer;min-height:34px;min-width:84px}
+.sm{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:0}
+.sm select{width:auto;margin:0;min-height:32px;padding:4px 6px}
+#gstate{font-size:13px;color:var(--muted);margin-left:auto}
+.histwrap{position:relative;height:58px}
+#hist{position:absolute;inset:0;width:100%;height:100%;display:block}
+#htip{position:absolute;bottom:62px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:4px 8px;font-size:12px;pointer-events:none;white-space:nowrap;transform:translateX(-50%)}
+.dual{position:relative;height:26px}
+.dual .track{position:absolute;left:0;right:0;top:11px;height:4px;background:#26302d;border-radius:2px}
+.dual .fill{position:absolute;top:0;height:4px;background:var(--accent);border-radius:2px}
+.dual input{position:absolute;left:0;top:0;width:100%;height:26px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--ink);border:2px solid var(--accent);cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--accent);cursor:pointer}
+.dual input::-webkit-slider-runnable-track{background:none}
+.dual input::-moz-range-track{background:none}
+.yrlab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted)}
 @media(max-width:760px){
   body{overflow:auto}
-  main{grid-template-columns:1fr;grid-template-rows:62vh auto}
+  main{flex:none;grid-template-columns:1fr;grid-template-rows:max(260px, calc(100svh - 330px)) auto}
   aside{border-left:0;border-top:1px solid var(--rule)}
   nav{margin-left:0}
+  /* the time bar stays pinned to the bottom of the screen while the side panel scrolls under it */
+  .dock{position:sticky;bottom:0;z-index:5;padding-top:6px;padding-bottom:6px;box-shadow:0 -6px 14px rgba(0,0,0,.45)}
+  .controls{gap:6px 8px;margin-bottom:4px}
+  .controls .seg button{padding:4px 7px;min-height:30px;font-size:12px}
+  #play{min-width:72px;padding:6px 10px}
+  #gstate{display:none}
+  .histwrap{height:40px}
+  #htip{bottom:44px}
+  #bigyear{font-size:34px;bottom:16px}
 }
 </style>
 </head>
@@ -97,7 +127,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
 
     <h2>Show</h2>
     <label>Zoom to
-      <select id="o-state"><option value="">Choose a state…</option></select>
+      <select id="o-state"><option value="" disabled selected>Choose a state…</option></select>
     </label>
     <div style="margin-bottom:10px">Colour by
       <div class="seg" role="group" aria-label="Colour by">
@@ -105,9 +135,6 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
         <button id="m-level" aria-pressed="false">How placed</button>
       </div>
     </div>
-    <label for="o-year">Patents signed up to
-      <span class="yearrow"><input id="o-year" type="range" min="1800" max="2025" step="1" value="2025"><output id="o-yearv">2025</output></span>
-    </label>
     <label class="chk"><input id="o-large" type="checkbox" checked> Show grants over 5,000 acres</label>
 
     <div id="leg-year">
@@ -124,6 +151,32 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
     <p class="small">Sources: BLM General Land Office Records; BLM Cadastral National Spatial Data Infrastructure (PLSS); BLM Alaska PLSS Special Survey. Basemap © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenStreetMap contributors. Built by Redstone GIS. <a href="progress.html">Methods and figures by state</a>.</p>
   </aside>
 </main>
+<div class="dock gut">
+  <div class="controls">
+    <button id="play" aria-label="Play">▶ Play</button>
+    <div class="seg" role="group" aria-label="Time period">
+      <button id="tCum" aria-pressed="true">Cumulative</button>
+      <button id="tWin" aria-pressed="false">Decade</button>
+      <button id="tCus" aria-pressed="false">Custom period</button>
+    </div>
+    <label class="sm" for="speed">Speed
+      <select id="speed"><option value="300">Slow</option><option value="140" selected>Normal</option><option value="60">Fast</option></select>
+    </label>
+    <label class="sm" for="repeat"><input type="checkbox" id="repeat" checked> Repeat</label>
+    <div class="seg" role="group" aria-label="Bar graph shows">
+      <button id="bPat" aria-pressed="true">Patents</button>
+      <button id="bAcr" aria-pressed="false">Acres</button>
+    </div>
+    <span id="gstate">All 30 states</span>
+  </div>
+  <div class="histwrap"><canvas id="hist" aria-label="Patents per year; hover for totals"></canvas><div id="htip" hidden></div></div>
+  <div class="dual">
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <input type="range" id="yFrom" min="1788" max="2025" value="1788" step="1" aria-label="Start year" hidden>
+    <input type="range" id="yTo" min="1788" max="2025" value="2025" step="1" aria-label="Year">
+  </div>
+  <div class="yrlab"><span id="ylo">1788</span><span id="yhi">2025</span></div>
+</div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js"></script>
 <script>
@@ -132,10 +185,10 @@ const TILES = new URL('tiles/', location.href).href;
 const NAMES = {AK:'Alaska',AL:'Alabama',AR:'Arkansas',AZ:'Arizona',CA:'California',CO:'Colorado',FL:'Florida',IA:'Iowa',ID:'Idaho',IL:'Illinois',IN:'Indiana',KS:'Kansas',LA:'Louisiana',MI:'Michigan',MN:'Minnesota',MO:'Missouri',MS:'Mississippi',MT:'Montana',ND:'North Dakota',NE:'Nebraska',NM:'New Mexico',NV:'Nevada',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',SD:'South Dakota',UT:'Utah',WA:'Washington',WI:'Wisconsin',WY:'Wyoming'};
 // placement level -> group shown in the legend
 const GROUPS = [
-  {k:'exact', c:'#4fc4b5', t:'Exact: the BLM quarter-quarter, lot or survey named', lv:['qq','lot','survey']},
-  {k:'rule', c:'#5fa8e8', t:'By rule: cut from the section outline, or placed by position in a fractional section', lv:['aliquot_cut','qq_by_position','qq_for_lot']},
+  {k:'exact', c:'#4fc4b5', t:'Exact: the BLM quarter-quarter, lot or survey named, or (Alaska) the BLM conveyed-land parcel of the patent’s case', lv:['qq','lot','survey','conveyed']},
+  {k:'rule', c:'#5fa8e8', t:'By rule: cut from the section or quarter-quarter outline, or placed by position in a fractional section', lv:['aliquot_cut','qq_by_position','qq_for_lot','subqq_cut']},
   {k:'larger', c:'#e9a24a', t:'Shown larger than the grant: part of a quarter-quarter, an old-survey lot shown as its quarter, or a survey lot shown as the whole survey', lv:['sub_qq','quarter_for_lot','survey_whole']},
-  {k:'section', c:'#d4574a', t:'Whole section: no aliquot given, or a lot BLM does not have', lv:['section']},
+  {k:'section', c:'#d4574a', t:'Whole section: no aliquot given, a lot BLM does not have, or (Alaska) BLM draws the conveyance only as the section', lv:['section','conveyed_section']},
   {k:'est', c:'#8a8f8c', t:'Estimated from the township grid (no BLM section there)', lv:['grid_estimate']},
   {k:'part', c:'#b98fd9', t:'Partly placed: some of the patent’s land descriptions could not be placed', lv:['partial']}];
 const LVTXT = {}; GROUPS.forEach(g => g.lv.forEach(l => LVTXT[l] = g.t));
@@ -159,11 +212,17 @@ map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-righ
 map.addControl(new maplibregl.ScaleControl({unit: 'imperial'}), 'bottom-left');
 map.touchZoomRotate.disableRotation();
 
-let mode = 'year', maxYear = 2025, showLarge = true;
+let mode = 'year', showLarge = true;
+let Y0 = 1788, Y1 = 2025, tmode = 'cum', yFrom = 1788, yTo = 2025, YD = null, gst = '', gkind = 'n';
 const fills = [], lines = [], largeIds = [];
 const bounds = {};
 function colorExpr(){ return mode === 'year' ? YRCOL : LVCOL; }
-function filterExpr(){ return maxYear >= 2025 ? null : ['all', ['>', ['get','year'], 0], ['<=', ['get','year'], maxYear]]; }
+function range(){ return tmode === 'cum' ? [Y0, yTo] : tmode === 'win' ? [yTo - 9, yTo] : [Math.min(yFrom, yTo), yTo]; }
+function filterExpr(){
+  const [a, b] = range();
+  if (tmode === 'cum' && b >= Y1) return null;          // whole record, undated patents included
+  return ['all', ['>=', ['get','year'], a], ['<=', ['get','year'], b]];
+}
 
 map.on('load', async () => {
   // put parcels under the basemap's labels
@@ -195,7 +254,8 @@ map.on('load', async () => {
   }
   const sel = document.getElementById('o-state');
   Object.keys(bounds).sort((a, b) => NAMES[a].localeCompare(NAMES[b])).forEach(st => sel.add(new Option(NAMES[st], st)));
-  bindHover(); updateHint();
+  sel.add(new Option('All 30 states', ''), 1);
+  bindHover(); updateHint(); restyle(); autoplay();
 });
 
 function updateHint(){
@@ -214,17 +274,109 @@ function restyle(){
   for (const id of largeIds) map.setLayoutProperty(id, 'visibility', showLarge ? 'visible' : 'none');
   document.getElementById('leg-year').hidden = mode !== 'year';
   document.getElementById('leg-level').hidden = mode !== 'level';
-  document.getElementById('bigyear').textContent = maxYear < 2025 ? maxYear : '';
+  const [a, b] = range();
+  document.getElementById('bigyear').textContent = tmode === 'cum' ? (b >= Y1 && !playing ? '' : b) : (a + '–' + b);
+  drawHist();
 }
 const mY = document.getElementById('m-year'), mL = document.getElementById('m-level');
 mY.onclick = () => { mode = 'year'; mY.setAttribute('aria-pressed', 'true'); mL.setAttribute('aria-pressed', 'false'); restyle(); };
 mL.onclick = () => { mode = 'level'; mL.setAttribute('aria-pressed', 'true'); mY.setAttribute('aria-pressed', 'false'); restyle(); };
-const yr = document.getElementById('o-year'), yrv = document.getElementById('o-yearv');
-let yrTimer;
-yr.oninput = () => { maxYear = +yr.value; yrv.textContent = maxYear; clearTimeout(yrTimer); yrTimer = setTimeout(restyle, 60); };
+
+// ---- time dock: play from the first patent year, like the main map
+const elFrom = document.getElementById('yFrom'), elTo = document.getElementById('yTo'), fillEl = document.getElementById('fill');
+const playBtn = document.getElementById('play'), speedEl = document.getElementById('speed'), repEl = document.getElementById('repeat');
+const hist = document.getElementById('hist'), htip = document.getElementById('htip');
+let playing = false, timer = null, pending = false;
+function setYear(y){ yTo = y; elTo.value = y; syncFill(); if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; restyle(); }); } }
+function syncFill(){
+  const [a, b] = range(), span = Y1 - Y0;
+  fillEl.style.left = (100 * (Math.max(a, Y0) - Y0) / span) + '%';
+  fillEl.style.width = (100 * (b - Math.max(a, Y0)) / span) + '%';
+}
+function step(){
+  let y = yTo + 1;
+  if (y > Y1) {
+    if (!repEl.checked) { stop(); return; }
+    y = tmode === 'win' ? Y0 + 9 : tmode === 'cus' ? Math.min(yFrom, Y1) : Y0;
+  }
+  setYear(y);
+  timer = setTimeout(step, +speedEl.value);
+}
+function start(){
+  if (yTo >= Y1) setYear(tmode === 'win' ? Y0 + 9 : tmode === 'cus' ? Math.min(yFrom, Y1) : Y0);
+  playing = true; playBtn.textContent = '❚❚ Pause'; playBtn.setAttribute('aria-label', 'Pause');
+  clearTimeout(timer); timer = setTimeout(step, +speedEl.value);
+}
+function stop(){ playing = false; clearTimeout(timer); playBtn.textContent = '▶ Play'; playBtn.setAttribute('aria-label', 'Play'); restyle(); }
+playBtn.onclick = () => playing ? stop() : start();
+elTo.oninput = () => { if (playing) stop(); if (tmode === 'cus' && +elTo.value < yFrom) elTo.value = yFrom; setYear(+elTo.value); };
+elFrom.oninput = () => { if (playing) stop(); yFrom = Math.min(+elFrom.value, yTo); elFrom.value = yFrom; syncFill(); restyle(); };
+const tBtns = {cum: document.getElementById('tCum'), win: document.getElementById('tWin'), cus: document.getElementById('tCus')};
+Object.entries(tBtns).forEach(([k, b]) => b.onclick = () => {
+  tmode = k; Object.values(tBtns).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  elFrom.hidden = k !== 'cus';
+  if (k === 'cus' && yFrom >= yTo) { yFrom = Math.max(Y0, yTo - 40); elFrom.value = yFrom; }
+  if (k === 'win' && yTo < Y0 + 9) yTo = Y0 + 9;
+  setYear(yTo);
+});
+const bP = document.getElementById('bPat'), bA = document.getElementById('bAcr');
+bP.onclick = () => { gkind = 'n'; bP.setAttribute('aria-pressed', 'true'); bA.setAttribute('aria-pressed', 'false'); drawHist(); };
+bA.onclick = () => { gkind = 'a'; bA.setAttribute('aria-pressed', 'true'); bP.setAttribute('aria-pressed', 'false'); drawHist(); };
+function series(){
+  if (!YD) return null;
+  const sts = gst ? [gst] : Object.keys(YD.states), n = YD.y1 - YD.y0 + 1, out = new Float64Array(n);
+  for (const st of sts) { const v = YD.states[st] && YD.states[st][gkind]; if (v) for (let i = 0; i < n; i++) out[i] += v[i]; }
+  return out;
+}
+function drawHist(){
+  const v = series(); if (!v) return;
+  const dpr = window.devicePixelRatio || 1, W = hist.clientWidth, H = hist.clientHeight;
+  if (!W) return;
+  hist.width = W * dpr; hist.height = H * dpr;
+  const c = hist.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const span = Y1 - Y0 + 1, bw = W / span, max = Math.max(1, ...v), [a, b] = range();
+  for (let i = 0; i < v.length; i++) {
+    const y = YD.y0 + i; if (y < Y0 || y > Y1 || !v[i]) continue;
+    const h = Math.max(1, (H - 2) * v[i] / max), x = (y - Y0) * bw;
+    c.fillStyle = (y >= a && y <= b) ? (mode === 'year' ? yearColor(y) : '#e9a24a') : '#3a4642';
+    c.fillRect(x, H - h, Math.max(1, bw - (bw > 3 ? 1 : 0)), h);
+  }
+  c.fillStyle = '#e4e8e2'; c.fillRect((yTo - Y0 + 0.5) * bw - 0.5, 0, 1, H);
+}
+const RAMP = [[1800,[95,127,232]],[1860,[79,196,181]],[1900,[233,194,74]],[1940,[212,87,74]],[1990,[232,127,176]]];
+function yearColor(y){
+  if (y <= RAMP[0][0]) return 'rgb(' + RAMP[0][1] + ')';
+  for (let i = 1; i < RAMP.length; i++) if (y <= RAMP[i][0]) {
+    const [y0, c0] = RAMP[i - 1], [y1, c1] = RAMP[i], t = (y - y0) / (y1 - y0);
+    return 'rgb(' + c0.map((v, k) => Math.round(v + (c1[k] - v) * t)) + ')';
+  }
+  return 'rgb(' + RAMP[RAMP.length - 1][1] + ')';
+}
+hist.onmousemove = e => {
+  const v = series(); if (!v) return;
+  const r = hist.getBoundingClientRect(), y = Math.floor(Y0 + (e.clientX - r.left) / r.width * (Y1 - Y0 + 1)), i = y - YD.y0;
+  const n = (gst ? [gst] : Object.keys(YD.states)).reduce((s, st) => s + (YD.states[st].n[i] || 0), 0);
+  const ac = (gst ? [gst] : Object.keys(YD.states)).reduce((s, st) => s + (YD.states[st].a[i] || 0), 0);
+  htip.hidden = false; htip.style.left = (e.clientX - r.left) + 'px';
+  htip.textContent = `${y}: ${n.toLocaleString('en-US')} patents, ${Math.round(ac).toLocaleString('en-US')} acres`;
+};
+hist.onmouseleave = () => htip.hidden = true;
+hist.onclick = e => { const r = hist.getBoundingClientRect(); if (playing) stop(); setYear(Math.max(Y0, Math.min(Y1, Math.round(Y0 + (e.clientX - r.left) / r.width * (Y1 - Y0))))); };
+new ResizeObserver(drawHist).observe(hist);
+fetch('parcels_years.json').then(r => r.json()).then(d => {
+  YD = d; Y0 = d.y0; Y1 = d.y1;
+  for (const el of [elFrom, elTo]) { el.min = Y0; el.max = Y1; }
+  document.getElementById('ylo').textContent = Y0; document.getElementById('yhi').textContent = Y1;
+  yFrom = Y0; elFrom.value = Y0; setYear(Y1); drawHist();
+  autoplay();
+}).catch(() => {});
+let ready = 0;
+function autoplay(){ if (++ready === 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) start(); }
 document.getElementById('o-large').onchange = e => { showLarge = e.target.checked; restyle(); };
 document.getElementById('o-state').onchange = e => {
-  const b = bounds[e.target.value]; if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: 20, duration: 800});
+  gst = e.target.value; document.getElementById('gstate').textContent = gst ? NAMES[gst] : 'All 30 states'; drawHist();
+  const b = bounds[e.target.value];
+  if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: 20, duration: 800}); else map.flyTo({center: [-104, 41], zoom: 3.6});
 };
 
 const card = document.getElementById('card');
