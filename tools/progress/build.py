@@ -178,7 +178,7 @@ About {100*par/mid:.0f}% of all original titles have their own drawn boundary. M
 <p class="small muted">Tap a state for its methods and sources page. Territories are listed separately below.</p>
 </section>
 
-{tracker.national(ROWS, TODAY)}
+{tracker.national(ROWS, TODAY, spent, RATES)}
 
 <section class="band">
 <h2>Every state: four measures of progress</h2>
@@ -345,7 +345,7 @@ def state_page(ab):
 <h2>How it was built</h2><ol class="flow">{steps}</ol>
 </section>
 
-{tracker.state(r, TODAY)}
+{tracker.state(r, TODAY, HRS[r["name"]], RATES)}
 
 <section class="band"><div class="two">
 <div><h2>Where the titles are</h2><div class="fig" id="map" role="img" aria-label="Map of {esc(r['name'])} with each 0.1 degree cell shaded by the number of mapped titles"></div>

@@ -1,5 +1,5 @@
 """Progress-over-time charts for progress.html and each state page (data: history.json)."""
-import datetime, html, json, os
+import datetime, html, json, math, os
 esc = html.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 _W = "/home/claude/work/history.json"   # written by refresh.py (seed + published copy + today)
@@ -72,7 +72,14 @@ SOURCES_SAVED = {"NY": ("2026-11-09", "Project folder 20261109_New_York_Land_Pat
                  "VT": ("2026-11-17", "Statewide charter table built", "file dates in vermont\\out"),
                  "NJ": ("2026-11-16", "East Jersey survey maps georeferenced", "file dates in new_jersey\\east_jersey"),
                  "HI": ("2026-11-27", "Ahupuaʻa polygons and 1848 land table saved", "file dates in Other_States_Research\\hawaii"),
-                 "DC": ("2026-11-29", "1791 proprietors and city-lot join built", "file dates in Other_States_Research\\dc\\out")}
+                 "DC": ("2026-11-29", "1791 proprietors and city-lot join built", "file dates in Other_States_Research\\dc\\out"),
+                 "TX": ("2026-11-10", "Texas GLO scraper written and pilot run", "file dates in 20261109_Texas_GLO"),
+                 "MD": ("2026-11-16", "Anne Arundel patent records and tracts built", "file dates in 20261115_Maryland_Land_Patents\\out"),
+                 "SC": ("2026-11-16", "Plat crawl script and first grant-index transcription", "file dates in 20261115_SC_State_Plats"),
+                 "CT": ("2026-11-17", "Fire Lands sufferers table built", "file dates in 20261117_Connecticut_Land_Grants\\out"),
+                 "ME": ("2026-11-17", "Township-origin table begun", "file dates in 20261117_Maine_Land_Grants"),
+                 "MA": ("2026-11-18", "Town-grant table built", "file dates in 20261117_Massachusetts_Maine_Land_Grants\\out"),
+                 "NH": ("2026-11-17", "State Papers fetch script written", "file dates in 20261117_New_Hampshire_Land_Grants\\scripts")}
 PARCEL = {"PA": ("2026-11-10", "McKean County warrant pilot"), "NY": ("2026-11-10", "Military Tract lots"),
           "NJ": ("2026-11-16", "Somerset (Raritan) pilot"), "WV": ("2026-11-16", "Monongahela tract maps"),
           "MD": ("2026-11-16", "Howard County patents"), "TN": ("2026-11-16", "Ocoee District plats"),
@@ -122,7 +129,40 @@ def parcel_line(name):
     P = H.get("parcel", {})
     return [[day(d), v[name], False] for d, v in sorted(P.items()) if name in v]
 
-def national(rows, today):
+def hours_series(spent, base, base_from, base_to, toks, today):
+    """Cumulative hours by day, ending at the page's total. The fixed part (`base`: work before notes were kept)
+    is spread evenly from base_from to base_to; the rest follows the project notes written each day."""
+    nd = {d: sum(c.get(t, 0) for t in toks) for d, c in NOTES.items()}
+    ntot = sum(nd.values()) or 1
+    t0, t1 = day(base_from), day(base_to); T = day(today)
+    out = [[], [], []]; cum = 0
+    for x in range(0, T + 1):
+        d = (D0 + datetime.timedelta(days=x)).isoformat(); cum += nd.get(d, 0)
+        fb = 0 if x < t0 else 1 if x >= t1 else (x - t0 + 1) / (t1 - t0 + 1)
+        for i in range(3):
+            out[i].append([x, round(base[i] * fb + (spent[i] - base[i]) * cum / ntot, 1)])
+    return out
+
+def hours_fig(fid, ser, label, cap):
+    mx = max(v for _, v in ser[2]) or 1
+    k = 10 ** math.floor(math.log10(mx) - 1)
+    top = next(m * k * f for f in (1, 10, 100) for m in (4, 8, 12, 16, 20, 24, 40, 60, 80) if m * k * f >= mx)
+    cfg = {"t1": ser[1][-1][0], "live": day(LIVE), "d0": D0.isoformat(), "ymax": top, "unit": "h", "nodots": 1,
+           "lines": [{"l": "High estimate", "c": "#7a6a52", "p": ser[2], "dash": 1, "from": 1},
+                     {"l": "Likely", "c": "var(--accent)", "p": ser[1], "from": 1},
+                     {"l": "Low estimate", "c": "#7a6a52", "p": ser[0], "dash": 1, "from": 1}],
+           "bars": [], "barl": "", "marks": []}
+    return f"""<div class="trk-head"><h3>{esc(label)}</h3><div class="seg" role="group" aria-label="Time range">
+<button type="button" aria-pressed="false" data-v="all" data-f="{fid}">Whole project</button><button type="button" aria-pressed="true" data-v="live" data-f="{fid}">Since Nov</button></div></div>
+<div class="fig trk trk-h" id="{fid}" role="img" aria-label="{esc(cap)}"></div>
+<div class="key"><span><i style="background:var(--accent);height:3px;vertical-align:4px"></i>Likely hours, cumulative</span><span><i style="background:#7a6a52;height:3px;vertical-align:4px"></i>Low and high estimates</span></div>
+<script>window.TRK=window.TRK||{{}};TRK["{fid}"]={json.dumps(cfg, separators=(",", ":"))};</script>"""
+
+def hours_rates(R):
+    per = [(R["connor_per_session"][i] + R["ai_per_session"][i]) * R["undocumented"][i] for i in range(3)]
+    return per
+
+def national(rows, today, spent=None, R=None):
     names = {r["name"]: r for r in rows}
     cells = sum(r["cells"] for r in rows); mid = sum(r["rec"][2] or 0 for r in rows)
     area, rec, jur = [], [], []
@@ -141,6 +181,12 @@ def national(rows, today):
                      {"l": "Titles with their own polygon (recorded from 3 Dec)", "c": COLORS["parcel"], "p": parcel_line("_all"), "from": 1}],
            "bars": notes_for(allnotes), "barl": "notes per day",
            "marks": [[day(d), l] for d, l, _ in NATIONAL]}
+    hrs = ""
+    if spent and R:
+        base = [R["fed_base_connor"][i] + R["fed_base_ai"][i] + R["site_base_connor"][i] + R["site_base_ai"][i] for i in range(3)]
+        ser = hours_series(spent, base, "2026-07-28", "2026-11-09", sorted({t for c in NOTES.values() for t in c}), today)
+        hrs = hours_fig("trk-hours", ser, "Hours spent over time", "Line chart of cumulative hours spent on the project from 28 July 2026 to today, with low and high estimates") + f"""
+<p class="cap">The same hours as the estimate above, laid out by date. About {base[1]:,.0f} hours ({base[0]:,.0f}–{base[2]:,.0f}) are the federal build and the first map page, done before notes were kept; they are spread evenly from 28 July to 9 November, since the hours of each day were not logged. The rest follows the project notes written each day, at about {hours_rates(R)[1]:.2g} hours a note ({hours_rates(R)[0]:.2g}–{hours_rates(R)[2]:.2g}), so the line rises with the days of heaviest work. It ends at today's total.</p>"""
     last = PTS[-1]["s"]
     fig = figure("trk-all", cfg, "Progress over time", "Line chart from 28 July 2026 to today of land area covered, records on the map and states on the map, with project notes per day as bars",
                  [("Federal records downloaded", COLORS["dl"], "line"), ("Land area covered", COLORS["area"], "line"), ("Records on the map, of estimated total", COLORS["rec"], "line"), ("States and DC on the map", COLORS["juris"], "line"), ("Own polygon (from 3 Dec)", COLORS["parcel"], "line"), ("Project notes per day", COLORS["notes"], "bar")])
@@ -149,9 +195,9 @@ def national(rows, today):
 <script type="application/json" id="progress-history">{emb}</script>
 <p class="cap">Each line steps up on the day the published map changed. The values are read from every saved version of the main map page in the site's repository ({len(PTS)-1} dated versions since 15 November), measured the same way as today's figures above; records are shown against today's estimated total, so the line shows the share of the whole job done by that date. The point for early November is reconstructed: the map was then uploaded by hand and its day is not recorded, so it is drawn from the first saved version less the two states added that day. Before November the work was downloading and building the federal records, which put nothing on a public map. The pale dashed line reconstructs that work from the file dates of each state's download logs on the project computer: a state's first download is counted at up to BLM's 100,000-record search cap, and the rest on the day it was backfilled. It is drawn against the same estimated total as the records line, so it shows how much of the whole job was in hand. The numbered marks are the dated steps. Bars count the project's written notes per day (kept from 10 November on); earlier sessions left no notes. The tracker adds a point each night when the map changes. The share of titles with their own polygon was not recorded before 3 December, so that line starts there; the federal parcels built on 1 December are the step that brought it to its present level.</p>
 <details><summary>Dated steps and where each date comes from</summary>{events_list(NATIONAL)}</details>
-</section>"""
+{hrs}</section>"""
 
-def state(r, today):
+def state(r, today, h=None, R=None):
     n, ab = r["name"], r["ab"]
     mid = r["rec"][2]; ser = [(d, a, s[n]) for d, a, s in series([n]) if n in s]
     cur = ser[-1][2][0] if ser else 0
@@ -188,6 +234,15 @@ def state(r, today):
            "marks": [[day(d), l] for d, l, _ in ev]}
     fig = figure("trk-st", cfg, "Progress over time", f"Line chart of {n}'s land area covered and records on the map from 28 July 2026 to today, with project notes per day as bars",
                  ([("Records downloaded", COLORS["dl"], "line")] if hv else []) + [("Land area covered", COLORS["area"], "line"), ("Records" + (", of estimated total" if mid else ", of today's count"), COLORS["rec"], "line"), ("Own polygon (from 3 Dec)", COLORS["parcel"], "line"), ("Project notes per day", COLORS["notes"], "bar")])
+    hrs = ""
+    if h and R:
+        spent = [h["you"][i] + h["ai"][i] for i in range(3)]
+        nsess = sum(h["sessions"].values()); per = hours_rates(R)
+        base = [max(0, spent[i] - nsess * per[i]) for i in range(3)]
+        fed = r["kind"] == "federal"
+        hser = hours_series(spent, base, "2026-07-28" if fed else (ev[0][0] if ev else "2026-11-10"), "2026-11-09" if fed else (ev[0][0] if ev else "2026-11-10"), [ab.lower()], today)
+        hrs = hours_fig("trk-hours", hser, f"Hours spent on {n} over time", f"Line chart of cumulative hours spent on {n}") + f"""
+<p class="cap">The hours estimate for {esc(n)} laid out by date: {"its share of the federal build before notes were kept, spread evenly from 28 July to 9 November, then " if fed else ""}about {per[1]:.2g} hours ({per[0]:.2g}–{per[2]:.2g}) for each project note, on the day it was written{" (notes on all federal states as a group are counted on the progress page, not here)" if fed else ""}.</p>"""
     changes = []
     prev = None
     for d, a, v in ser:
@@ -197,11 +252,11 @@ def state(r, today):
     tbl = f'<details><summary>Every change to {esc(n)} on the map ({len(changes)})</summary><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="n">Records</th><th class="n">Area</th></tr></thead><tbody>{"".join(changes)}</tbody></table></div></details>' if changes else ""
     return f"""<section class="band">{fig}
 <p class="cap">Lines step up on the days {esc(n)} changed on the published map, read from the saved versions of the map page{" (the early-November point is reconstructed, since the map was then uploaded by hand)" if r["kind"] == "federal" else ""}. {'The pale dashed line is the records downloaded from BLM, dated by the state' + chr(39) + 's download logs on the project computer (counted at up to the 100,000-record search cap on the first download, the rest on the backfill day). ' if n in FED_DL else ''}Bars count the project's written notes about {esc(n)} per day{" (including notes on all 30 federal states as a group)" if r["kind"] == "federal" else " (including notes on the territories as a group)" if r["kind"] == "territory" else ""}, kept from 10 November on. The own-polygon line starts on 3 December, when it began to be recorded. Numbered marks:</p>
-{events_list(ev)}{tbl}</section>"""
+{events_list(ev)}{tbl}{hrs}</section>"""
 
 CSS = """.trk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;justify-content:space-between}.trk-head h2{margin-bottom:6px}
 .seg{display:flex;border:1px solid var(--border);border-radius:3px;overflow:hidden}.seg button{font:inherit;font-size:14px;color:var(--muted);background:var(--bg);border:0;padding:8px 12px;min-height:40px;cursor:pointer}.seg button+button{border-left:1px solid var(--border)}.seg button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
-.fig.trk{min-height:340px}@media(max-width:600px){.fig.trk{min-height:300px}}
+.fig.trk{min-height:340px}.fig.trk-h{min-height:260px}@media(max-width:600px){.fig.trk{min-height:300px}}
 ol.events{font-size:14px;padding-left:24px;margin:8px 0}ol.events li{margin:3px 0}ol.events .d{font-family:var(--mono);color:var(--accent)}
 details{margin:10px 0}summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}"""
 
@@ -213,21 +268,21 @@ function dt(c,x){const d=new Date(c.d0+'T12:00:00Z');d.setUTCDate(d.getUTCDate()
 function lab(c,x){const d=dt(c,x);return d.getUTCDate()+' '+MON[d.getUTCMonth()]}
 function draw(id){const el=document.getElementById(id),c=TRK[id];if(!el||!c)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
  let s=el.querySelector('svg');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');el.appendChild(s)}
- const z=el.dataset.v==='live',t0=z?c.live:0,t1=c.t1+1,l=40,r=12,top=30,bh=40,gap=24,bot=24,ph=H-top-bh-gap-bot;
- const X=x=>l+(Math.max(t0,Math.min(t1,x))-t0)/(t1-t0)*(W-l-r),Y=v=>top+ph-ph*v/100;let o='';
- [0,25,50,75,100].forEach(v=>{o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${R}"/><text x="${l-6}" y="${Y(v)+4}" fill="${M}" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${v}%</text>`});
+ const z=el.dataset.v==='live',t0=z?c.live:0,t1=c.t1+1,l=40,r=12,top=30,bh=c.bars.length?40:0,gap=c.bars.length?24:0,bot=24,ph=H-top-bh-gap-bot;
+ const ym=c.ymax||100,u=c.unit||'%',X=x=>l+(Math.max(t0,Math.min(t1,x))-t0)/(t1-t0)*(W-l-r),Y=v=>top+ph-ph*v/ym;let o='';
+ [0,.25,.5,.75,1].map(f=>f*ym).forEach(v=>{o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${R}"/><text x="${l-6}" y="${Y(v)+4}" fill="${M}" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${u==='%'?v+'%':(v>=1000?(v/1000)+'k':v)}</text>`});
  // x ticks: months, or weekly in the zoomed view
  for(let x=t0;x<=t1;x++){const d=dt(c,x);if(z?d.getUTCDay()===1:d.getUTCDate()===1){o+=`<line x1="${X(x)}" x2="${X(x)}" y1="${top}" y2="${H-bot}" stroke="${R}" stroke-dasharray="2 3"/><text x="${X(x)}" y="${H-6}" fill="${M}" font-size="11" text-anchor="middle" font-family="IBM Plex Mono">${z?lab(c,x):MON[d.getUTCMonth()]}</text>`}}
  // notes per day
- const by=top+ph+gap,bm=Math.max(1,...c.bars.map(b=>b[1])),bw=Math.max(1.5,(W-l-r)/(t1-t0)-1);
- o+=`<text x="${l}" y="${by-6}" fill="${M}" font-size="11">${c.barl}</text>`;
+ const nb=!c.bars.length,by=top+ph+gap,bm=Math.max(1,...c.bars.map(b=>b[1])),bw=Math.max(1.5,(W-l-r)/(t1-t0)-1);
+ if(!nb)o+=`<text x="${l}" y="${by-6}" fill="${M}" font-size="11">${c.barl}</text>`;
  c.bars.forEach(([x,n])=>{if(x<t0)return;const h=bh*n/bm;o+=`<rect x="${(X(x)).toFixed(1)}" y="${(by+bh-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="#5d6b66"><title>${lab(c,x)}: ${n} note${n>1?'s':''}</title></rect>`});
- o+=`<text x="${l-6}" y="${by+10}" fill="${M}" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${bm}</text>`;
+ if(!nb)o+=`<text x="${l-6}" y="${by+10}" fill="${M}" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${bm}</text>`;
  // milestone marks
  c.marks.forEach(([x,t],i)=>{if(x<t0)return;const px=X(x);o+=`<line x1="${px}" x2="${px}" y1="${top-4}" y2="${top+ph}" stroke="${A}" stroke-opacity=".45" stroke-dasharray="1 3"/><g><circle cx="${px}" cy="${top-14}" r="8" fill="${BG}" stroke="${A}"/><text x="${px}" y="${top-10}" fill="${A}" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">${i+1}</text><title>${lab(c,x)}: ${t}</title></g>`});
  // step lines, carried to today
  c.lines.forEach(L=>{const col=V(L.c);const p=L.p.filter(q=>q[0]<=c.t1);if(!p.length)return;let d=L.from?`M${X(p[0][0])} ${Y(p[0][1])}`:`M${X(p[0][0])} ${Y(0)}`,dots='';
-  p.forEach((q,i)=>{d+=` L${X(q[0])} ${i?Y(p[i-1][1]):L.from?Y(q[1]):Y(0)} L${X(q[0])} ${Y(q[1])}`;if(q[0]>=t0)dots+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${q[2]?4:2.5}" fill="${q[2]?BG:col}" stroke="${col}"><title>${lab(c,q[0])}${q[2]?' (about)':''}: ${q[1]}%${q[3]!=null?' ('+q[3].toLocaleString()+')':''} · ${L.l}</title></circle>`});
+  p.forEach((q,i)=>{d+=` L${X(q[0])} ${i?Y(p[i-1][1]):L.from?Y(q[1]):Y(0)} L${X(q[0])} ${Y(q[1])}`;if(q[0]>=t0&&!c.nodots)dots+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${q[2]?4:2.5}" fill="${q[2]?BG:col}" stroke="${col}"><title>${lab(c,q[0])}${q[2]?' (about)':''}: ${q[1]}${u}${q[3]!=null?' ('+q[3].toLocaleString()+')':''} · ${L.l}</title></circle>`});
   d+=` L${X(t1)} ${Y(p[p.length-1][1])}`;o+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" ${L.dash?'stroke-dasharray="5 4"':''}/>`+dots});
  o+=`<line x1="${X(c.t1)}" x2="${X(c.t1)}" y1="${top}" y2="${top+ph}" stroke="${I}" stroke-opacity=".5"/><text x="${X(c.t1)-4}" y="${top+ph-6}" fill="${I}" font-size="11" text-anchor="end">today</text>`;
  s.innerHTML=o}
