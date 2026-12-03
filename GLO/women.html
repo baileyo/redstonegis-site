@@ -76,6 +76,16 @@ button:hover{border-color:var(--muted)}
   aside{order:3;border-left:0;border-top:1px solid var(--rule)}
   .legend{left:12px;right:auto;bottom:8px;max-width:calc(100% - 24px)}
 }
+@media (max-width:820px){
+  /* phones: one-line title, navigation in a single row that scrolls sideways */
+  header{gap:0}
+  .brand{padding-bottom:2px}
+  .brand .by{display:none}
+  h1{font-size:20px}
+  nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-left:0;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}
+  nav::-webkit-scrollbar{display:none}
+  nav a{padding:6px 10px 8px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -239,13 +249,14 @@ function drawDec(){
 function drawAll(){ aggregate(); drawMap(); drawPanel(); drawDec(); }
 // ---------- controls ----------
 function sync(){ $('year').value=st.dec; $('mCum').setAttribute('aria-pressed',st.mode==='cum'); $('mDec').setAttribute('aria-pressed',st.mode==='dec'); }
-$('year').addEventListener('input',e=>{ st.dec=+e.target.value; drawAll(); });
+$('year').addEventListener('input',e=>{ if(st.playing) stop(); st.dec=+e.target.value; drawAll(); });
 $('mCum').onclick=()=>{ st.mode='cum'; sync(); drawAll(); }; $('mDec').onclick=()=>{ st.mode='dec'; sync(); drawAll(); };
 $('stateSel').onchange=e=>{ st.focus=e.target.value; drawAll(); };
 function stop(){ st.playing=false; clearInterval(st.timer); $('play').textContent='▶ Play'; }
 $('play').onclick=()=>{ if(st.playing) return stop(); if(st.dec>=NDEC-1) st.dec=0; st.playing=true; $('play').textContent='❚❚ Pause';
   st.timer=setInterval(()=>{ if(st.dec>=NDEC-1){ if(!$('loop').checked) return stop(); st.dec=0; } else st.dec++; sync(); drawAll(); }, 700); };
-init();
+// play from the first decade on load, like the main map
+init().then(()=>{ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){ st.dec=0; sync(); drawAll(); $('play').click(); } });
 </script>
 </body>
 </html>
