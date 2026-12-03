@@ -1,0 +1,184 @@
+"""Progress-over-time charts for progress.html and each state page (data: history.json)."""
+import datetime, html, json, os
+esc = html.escape
+HERE = os.path.dirname(os.path.abspath(__file__))
+_W = "/home/claude/work/history.json"   # written by refresh.py (seed + published copy + today)
+H = json.load(open(_W if os.path.exists(_W) else os.path.join(HERE, "history.json")))
+D0 = datetime.date.fromisoformat(H.get("start", "2026-07-28"))
+day = lambda s: (datetime.date.fromisoformat(s) - D0).days
+PTS = sorted(H["points"], key=lambda p: p["date"])
+NOTES = H.get("notes", {})
+LIVE = "2026-11-01"   # start of the zoomed view
+
+def fmt(s):
+    d = datetime.date.fromisoformat(s); return f"{d.day} {d.strftime('%b')}"
+
+# Dated events before and around the map. Each has its source, so the dates can be checked.
+NATIONAL = [
+    ("2026-07-28", "Project folder 20260728_DOI_GLO set up: start of the project", "folder name on Connor's PC"),
+    ("2026-10-04", "Federal patent records downloaded from BLM's GLO Records site and built into one GeoPackage per state (done by this date)", "working session of 4 Oct on gis_patent_attributes.csv"),
+    ("2026-10-08", "Survey-grid join fixed for Kansas, Wisconsin and Ohio (BLM first-division keys)", "working sessions of 7–8 Oct"),
+    ("2026-11-01", "Web map build begins", "working session of 1 Nov"),
+    ("2026-11-08", "Map live with the 30 federal states (uploaded by hand; day approximate)", "site repository begins 8 Nov; map not yet tracked in it"),
+    ("2026-11-15", "Texas and North Carolina added; map tracked in the site repository from here on", "commit 5a98a4e"),
+    ("2026-11-29", "Territories added (moved to their own page on 30 Nov)", "publish log, 29–30 Nov"),
+    ("2026-11-30", "Progress and methods pages published", "publish log, 30 Nov"),
+    ("2026-12-01", "Federal parcels built: 92% of patents get their own quarter-quarter or lot polygon", "parcel build notes, 1–2 Dec"),
+]
+FED_EVENTS = [NATIONAL[i] for i in (0, 1, 3, 4)] + [NATIONAL[8]]
+STATE_FED_EXTRA = {"Kansas": [NATIONAL[2]], "Wisconsin": [NATIONAL[2]], "Ohio": [NATIONAL[2]],
+                   "Alaska": [("2026-12-02", "Alaska U.S. Surveys and BLM conveyed-lands layers matched to patents", "parcel build notes, 2 Dec")]}
+# Where the project folder predates the first note, the folder date is the start.
+BEGAN = {"TX": ("2026-11-09", "folder 20261109_Texas_GLO"), "SC": ("2026-11-15", "folder 20261115_SC_State_Plats"),
+         "MD": ("2026-11-15", "folder 20261115_Maryland_Land_Patents"), "NY": ("2026-11-09", "folder 20261109_New_York_Land_Patents")}
+PARCEL = {"PA": ("2026-11-10", "McKean County warrant pilot"), "NY": ("2026-11-10", "Military Tract lots"),
+          "NJ": ("2026-11-16", "Somerset (Raritan) pilot"), "WV": ("2026-11-16", "Monongahela tract maps"),
+          "MD": ("2026-11-16", "Howard County patents"), "TN": ("2026-11-16", "Ocoee District plats"),
+          "NH": ("2026-11-18", "Stoddard lots"), "VT": ("2026-11-19", "Glover lots"), "RI": ("2026-11-19", "East Greenwich farms"),
+          "GA": ("2026-11-19", "land-lottery lots"), "OH": ("2026-11-24", "section-level placement from ODNR outlines"),
+          "CT": ("2026-11-24", "Hartford home lots"), "HI": ("2026-11-27", "grants and awards detail stage"),
+          "MA": ("2026-11-28", "Becket lots"), "DE": ("2026-11-29", "tract fitting"), "DC": ("2026-11-29", "city lots"),
+          "TX": ("2026-11-15", "survey polygons joined at build (97.5%)"), "SC": ("2026-12-02", "town lots plan")}
+
+def series(names, weight=None):
+    """Per point: records on the map, area-weighted coverage, how many of `names` are on the map."""
+    out = []
+    for p in PTS:
+        s = p["s"]
+        out.append((p["date"], p.get("approx", False), {n: s[n] for n in names if n in s}))
+    return out
+
+def notes_for(toks):
+    return [[day(d), sum(c.get(t, 0) for t in toks)] for d, c in sorted(NOTES.items()) if sum(c.get(t, 0) for t in toks)]
+
+def figure(fid, cfg, title, cap, legend):
+    leg = "".join(f'<span><i style="background:{c}{";height:3px;vertical-align:4px" if k != "bar" else ";opacity:.6"}"></i>{esc(l)}</span>' for l, c, k in legend)
+    return f"""<div class="trk-head"><h2>{title}</h2><div class="seg" role="group" aria-label="Time range">
+<button type="button" aria-pressed="false" data-v="all" data-f="{fid}">Whole project (from 28 Jul)</button><button type="button" aria-pressed="true" data-v="live" data-f="{fid}">Since the map (Nov)</button></div></div>
+<div class="fig trk" id="{fid}" role="img" aria-label="{esc(cap)}"></div>
+<div class="key">{leg}</div>
+<script>window.TRK=window.TRK||{{}};TRK["{fid}"]={json.dumps(cfg, separators=(",", ":"))};</script>"""
+
+def events_list(ev):
+    return '<ol class="events">' + "".join(f'<li><span class="d">{fmt(d)}{" (about)" if "approximate" in l else ""}</span> {esc(l)}. <span class="muted small">Date from: {esc(src)}.</span></li>' for d, l, src in ev) + "</ol>"
+
+COLORS = {"area": "var(--teal)", "rec": "var(--accent)", "juris": "var(--fed)", "notes": "#5d6b66", "parcel": "#c9b8f0"}
+
+def record_parcel(rows, today):
+    """Parcel share (own drawn boundary) per state, kept from 3 Dec 2026 on; earlier shares were not recorded."""
+    P = H.setdefault("parcel", {})
+    cur = {r["name"]: r["parcel"] for r in rows}
+    mid = sum(r["rec"][2] or 0 for r in rows)
+    cur["_all"] = round(sum((r["rec"][2] or 0) * r["parcel"] / 100 for r in rows if r["kind"] != "territory") / max(1, sum(r["rec"][2] or 0 for r in rows if r["kind"] != "territory")) * 100, 1)
+    last = P[max(P)] if P else None
+    if last != cur: P[today] = cur
+    try:
+        json.dump(H, open(_W, "w"), separators=(",", ":"))
+    except OSError: pass
+
+def parcel_line(name):
+    P = H.get("parcel", {})
+    return [[day(d), v[name], False] for d, v in sorted(P.items()) if name in v]
+
+def national(rows, today):
+    names = {r["name"]: r for r in rows}
+    cells = sum(r["cells"] for r in rows); mid = sum(r["rec"][2] or 0 for r in rows)
+    area, rec, jur = [], [], []
+    for d, approx, s in series(names):
+        x = day(d)
+        area.append([x, round(100 * sum(names[n]["cells"] * (v[1] or 0) / 100 for n, v in s.items()) / cells, 1), approx])
+        rec.append([x, round(100 * sum(v[0] for v in s.values()) / mid, 1), approx])
+        jur.append([x, round(100 * len(s) / len(rows), 1), approx, len(s)])
+    allnotes = sorted({t for c in NOTES.values() for t in c})
+    cfg = {"t1": day(today), "live": day(LIVE), "d0": D0.isoformat(),
+           "lines": [{"l": "Land area with a mapped title", "c": COLORS["area"], "p": area},
+                     {"l": "Records on the map, share of the estimated total", "c": COLORS["rec"], "p": rec},
+                     {"l": "States and DC on the map, of 51", "c": COLORS["juris"], "p": jur, "dash": 1},
+                     {"l": "Titles with their own polygon (recorded from 3 Dec)", "c": COLORS["parcel"], "p": parcel_line("_all"), "from": 1}],
+           "bars": notes_for(allnotes), "barl": "notes per day",
+           "marks": [[day(d), l] for d, l, _ in NATIONAL]}
+    last = PTS[-1]["s"]
+    fig = figure("trk-all", cfg, "Progress over time", "Line chart from 28 July 2026 to today of land area covered, records on the map and states on the map, with project notes per day as bars",
+                 [("Land area covered", COLORS["area"], "line"), ("Records, of estimated total", COLORS["rec"], "line"), ("States and DC on the map", COLORS["juris"], "line"), ("Own polygon (from 3 Dec)", COLORS["parcel"], "line"), ("Project notes per day", COLORS["notes"], "bar")])
+    emb = json.dumps(H, separators=(",", ":")).replace("</", "<\\/")
+    return f"""<section class="band">{fig}
+<script type="application/json" id="progress-history">{emb}</script>
+<p class="cap">Each line steps up on the day the published map changed. The values are read from every saved version of the main map page in the site's repository ({len(PTS)-1} dated versions since 15 November), measured the same way as today's figures above; records are shown against today's estimated total, so the line shows the share of the whole job done by that date. The point for early November is reconstructed: the map was then uploaded by hand and its day is not recorded, so it is drawn from the first saved version less the two states added that day. Before November the work was downloading and building the federal records, which put nothing on a public map; the numbered marks show those steps. Bars count the project's written notes per day (kept from 10 November on); earlier sessions left no notes. The tracker adds a point each night when the map changes. The share of titles with their own polygon was not recorded before 3 December, so that line starts there; the federal parcels built on 1 December are the step that brought it to its present level.</p>
+<details><summary>Dated steps and where each date comes from</summary>{events_list(NATIONAL)}</details>
+</section>"""
+
+def state(r, today):
+    n, ab = r["name"], r["ab"]
+    mid = r["rec"][2]; ser = [(d, a, s[n]) for d, a, s in series([n]) if n in s]
+    cur = ser[-1][2][0] if ser else 0
+    denom = mid or cur or 1
+    area = [[day(d), v[1] if v[1] is not None else 0, a] for d, a, v in ser]
+    rec = [[day(d), round(100 * v[0] / denom, 1), a, v[0]] for d, a, v in ser]
+    toks = [ab.lower()] + (["fed"] if r["kind"] == "federal" else ["terr"] if r["kind"] == "territory" else [])
+    ev = []
+    if r["kind"] == "federal":
+        ev = list(FED_EVENTS) + STATE_FED_EXTRA.get(n, [])
+    else:
+        nd = [d for d, c in sorted(NOTES.items()) if c.get(ab.lower())]
+        if ab in BEGAN: ev.append((BEGAN[ab][0], "Work begins", BEGAN[ab][1]))
+        elif nd: ev.append((nd[0], "Work begins (first project note)", "project notes"))
+        if ser:
+            d0, a0, _ = ser[0]
+            ev.append((d0, "First on the main map" + (" (day approximate)" if a0 else ""), "saved versions of the map page"))
+        if ab in PARCEL: ev.append((PARCEL[ab][0], f"Parcel-scale work begins: {PARCEL[ab][1]}", "project notes"))
+    rank = lambda e: (e[0], 0 if e[1].startswith("Work begins") else 1 if e[1].startswith("First") else 2)
+    ev = sorted(set(ev), key=rank)
+    rl = "Records on the map, share of the estimated total" if mid else "Records on the map, share of today's count (total not yet known)"
+    cfg = {"t1": day(today), "live": day(LIVE), "d0": D0.isoformat(),
+           "lines": [{"l": "Land area with a mapped title", "c": COLORS["area"], "p": area}, {"l": rl, "c": COLORS["rec"], "p": rec},
+                     {"l": "Titles with their own polygon (recorded from 3 Dec)", "c": COLORS["parcel"], "p": parcel_line(n), "from": 1}],
+           "bars": notes_for(toks), "barl": "notes per day",
+           "marks": [[day(d), l] for d, l, _ in ev]}
+    fig = figure("trk-st", cfg, "Progress over time", f"Line chart of {n}'s land area covered and records on the map from 28 July 2026 to today, with project notes per day as bars",
+                 [("Land area covered", COLORS["area"], "line"), ("Records" + (", of estimated total" if mid else ", of today's count"), COLORS["rec"], "line"), ("Own polygon (from 3 Dec)", COLORS["parcel"], "line"), ("Project notes per day", COLORS["notes"], "bar")])
+    changes = []
+    prev = None
+    for d, a, v in ser:
+        if prev is None or v[0] != prev[0]:
+            changes.append(f"<tr><td>{fmt(d)}{' (about)' if a else ''}</td><td class='n'>{v[0]:,}</td><td class='n'>{'–' if v[1] is None else f'{v[1]:g}%'}</td></tr>")
+        prev = v
+    tbl = f'<details><summary>Every change to {esc(n)} on the map ({len(changes)})</summary><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="n">Records</th><th class="n">Area</th></tr></thead><tbody>{"".join(changes)}</tbody></table></div></details>' if changes else ""
+    return f"""<section class="band">{fig}
+<p class="cap">Lines step up on the days {esc(n)} changed on the published map, read from the saved versions of the map page{" (the early-November point is reconstructed, since the map was then uploaded by hand)" if r["kind"] == "federal" else ""}. Bars count the project's written notes about {esc(n)} per day{" (including notes on all 30 federal states as a group)" if r["kind"] == "federal" else " (including notes on the territories as a group)" if r["kind"] == "territory" else ""}, kept from 10 November on. The own-polygon line starts on 3 December, when it began to be recorded. Numbered marks:</p>
+{events_list(ev)}{tbl}</section>"""
+
+CSS = """.trk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;justify-content:space-between}.trk-head h2{margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--border);border-radius:3px;overflow:hidden}.seg button{font:inherit;font-size:14px;color:var(--muted);background:var(--bg);border:0;padding:8px 12px;min-height:40px;cursor:pointer}.seg button+button{border-left:1px solid var(--border)}.seg button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
+.fig.trk{min-height:340px}@media(max-width:600px){.fig.trk{min-height:300px}}
+ol.events{font-size:14px;padding-left:24px;margin:8px 0}ol.events li{margin:3px 0}ol.events .d{font-family:var(--mono);color:var(--accent)}
+details{margin:10px 0}summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}"""
+
+JS = r"""(function(){
+const css=getComputedStyle(document.documentElement),V=v=>v.startsWith('var(')?css.getPropertyValue(v.slice(4,-1)).trim():v;
+const M=V('var(--muted)'),R=V('var(--rule)'),I=V('var(--ink)'),A=V('var(--accent)'),BG=V('var(--panel)');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dt(c,x){const d=new Date(c.d0+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+x);return d}
+function lab(c,x){const d=dt(c,x);return d.getUTCDate()+' '+MON[d.getUTCMonth()]}
+function draw(id){const el=document.getElementById(id),c=TRK[id];if(!el||!c)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ let s=el.querySelector('svg');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');el.appendChild(s)}
+ const z=el.dataset.v==='live',t0=z?c.live:0,t1=c.t1+1,l=40,r=12,top=30,bh=40,gap=24,bot=24,ph=H-top-bh-gap-bot;
+ const X=x=>l+(Math.max(t0,Math.min(t1,x))-t0)/(t1-t0)*(W-l-r),Y=v=>top+ph-ph*v/100;let o='';
+ [0,25,50,75,100].forEach(v=>{o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${R}"/><text x="${l-6}" y="${Y(v)+4}" fill="${M}" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${v}%</text>`});
+ // x ticks: months, or weekly in the zoomed view
+ for(let x=t0;x<=t1;x++){const d=dt(c,x);if(z?d.getUTCDay()===1:d.getUTCDate()===1){o+=`<line x1="${X(x)}" x2="${X(x)}" y1="${top}" y2="${H-bot}" stroke="${R}" stroke-dasharray="2 3"/><text x="${X(x)}" y="${H-6}" fill="${M}" font-size="11" text-anchor="middle" font-family="IBM Plex Mono">${z?lab(c,x):MON[d.getUTCMonth()]}</text>`}}
+ // notes per day
+ const by=top+ph+gap,bm=Math.max(1,...c.bars.map(b=>b[1])),bw=Math.max(1.5,(W-l-r)/(t1-t0)-1);
+ o+=`<text x="${l}" y="${by-6}" fill="${M}" font-size="11">${c.barl}</text>`;
+ c.bars.forEach(([x,n])=>{if(x<t0)return;const h=bh*n/bm;o+=`<rect x="${(X(x)).toFixed(1)}" y="${(by+bh-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="#5d6b66"><title>${lab(c,x)}: ${n} note${n>1?'s':''}</title></rect>`});
+ o+=`<text x="${l-6}" y="${by+10}" fill="${M}" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${bm}</text>`;
+ // milestone marks
+ c.marks.forEach(([x,t],i)=>{if(x<t0)return;const px=X(x);o+=`<line x1="${px}" x2="${px}" y1="${top-4}" y2="${top+ph}" stroke="${A}" stroke-opacity=".45" stroke-dasharray="1 3"/><g><circle cx="${px}" cy="${top-14}" r="8" fill="${BG}" stroke="${A}"/><text x="${px}" y="${top-10}" fill="${A}" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">${i+1}</text><title>${lab(c,x)}: ${t}</title></g>`});
+ // step lines, carried to today
+ c.lines.forEach(L=>{const col=V(L.c);const p=L.p.filter(q=>q[0]<=c.t1);if(!p.length)return;let d=L.from?`M${X(p[0][0])} ${Y(p[0][1])}`:`M${X(p[0][0])} ${Y(0)}`,dots='';
+  p.forEach((q,i)=>{d+=` L${X(q[0])} ${i?Y(p[i-1][1]):L.from?Y(q[1]):Y(0)} L${X(q[0])} ${Y(q[1])}`;if(q[0]>=t0)dots+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${q[2]?4:2.5}" fill="${q[2]?BG:col}" stroke="${col}"><title>${lab(c,q[0])}${q[2]?' (about)':''}: ${q[1]}%${q[3]!=null?' ('+q[3].toLocaleString()+')':''} · ${L.l}</title></circle>`});
+  d+=` L${X(t1)} ${Y(p[p.length-1][1])}`;o+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" ${L.dash?'stroke-dasharray="5 4"':''}/>`+dots});
+ o+=`<line x1="${X(c.t1)}" x2="${X(c.t1)}" y1="${top}" y2="${top+ph}" stroke="${I}" stroke-opacity=".5"/><text x="${X(c.t1)-4}" y="${top+ph-6}" fill="${I}" font-size="11" text-anchor="end">today</text>`;
+ s.innerHTML=o}
+Object.keys(window.TRK||{}).forEach(id=>{const el=document.getElementById(id);el.dataset.v='live';new ResizeObserver(()=>draw(id)).observe(el)});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{const el=document.getElementById(b.dataset.f);el.dataset.v=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(b.dataset.f)}));
+})();"""
