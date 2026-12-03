@@ -126,6 +126,10 @@ if os.path.exists(vt):
     json.dump(rows, open(f"{WORK}/vt_cov.json", "w"))
 shutil.copy(os.path.join(HERE, "docs.txt"), f"{WORK}/docs.txt")
 print("main grid", gname, "| territory grid", terr_grid, "| states", len(meta["states"]))
+sys.path.insert(0, HERE); import history, datetime, zoneinfo
+_today = datetime.datetime.now(zoneinfo.ZoneInfo("America/Denver")).date().isoformat()
+_h = history.add_point(SD, area, _today, published_page=os.path.join(GLO, "progress.html"))
+print("history:", len(_h["points"]), "points, last", _h["points"][-1]["date"])
 DATE_RE = re.compile(r"\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d|Preview build, |Built ")
 def outputs():
     fs = [os.path.join(GLO, "progress.html")] + [os.path.join(GLO, "states", f) for f in sorted(os.listdir(os.path.join(GLO, "states")))] if os.path.isdir(os.path.join(GLO, "states")) else []

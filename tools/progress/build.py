@@ -3,6 +3,7 @@ from data import derived, THEMATIC, ALIAS
 from hours import model, RATES
 from biblio import GENERAL, TOOLS, STATE as BIB
 from content_all import build as build_pages
+import tracker
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/work/progress/out"
 SITE = len(sys.argv) > 2 and sys.argv[2] == "site"     # site build: links into ../ and states/
@@ -18,6 +19,8 @@ for k, v in BIB.items(): PAGES[k].update(v)
 import datetime, zoneinfo
 _d = datetime.datetime.now(zoneinfo.ZoneInfo("America/Denver")).date()
 DATE = f"{_d.day} {_d.strftime('%B %Y')}"
+TODAY = _d.isoformat()
+tracker.record_parcel(ALL, TODAY)
 esc = html.escape
 f0 = lambda n: f"{n:,.0f}"
 def pct(v): return "–" if v is None else (f"{v:.0f}%" if v >= 10 or v == 0 else f"{v:.1f}%")
@@ -82,7 +85,7 @@ button.copy{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);bo
 footer{padding:20px max(5vw,16px);border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
 @media(max-width:600px){.schem{grid-template-columns:1fr}.schem svg{max-height:170px;display:block;margin:auto}.schem .arrow{transform:rotate(90deg);justify-self:center}.bar{grid-template-columns:minmax(0,1fr) auto}.bar .t{grid-column:1/-1;grid-row:2}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--muted);font-family:var(--ui)}.stack td:empty{display:none}}
-"""
+"""+tracker.CSS+""""""
 HEAD = lambda title: f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -174,6 +177,8 @@ About {100*par/mid:.0f}% of all original titles have their own drawn boundary. M
 <div class="key"><span><i style="background:var(--fed);opacity:.55"></i>Federal public land: fill = share of area covered</span><span><i style="background:var(--accent);opacity:.6"></i>State-land and others</span><span><i style="background:#34493f"></i><i style="background:#8a5419;margin-left:-4px"></i>Darker fill = share of titles with their own polygon</span><span><i style="border:1px dashed var(--border)"></i>Not yet on the map</span></div>
 <p class="small muted">Tap a state for its methods and sources page. Territories are listed separately below.</p>
 </section>
+
+{tracker.national(ROWS, TODAY)}
 
 <section class="band">
 <h2>Every state: four measures of progress</h2>
@@ -340,6 +345,8 @@ def state_page(ab):
 <h2>How it was built</h2><ol class="flow">{steps}</ol>
 </section>
 
+{tracker.state(r, TODAY)}
+
 <section class="band"><div class="two">
 <div><h2>Where the titles are</h2><div class="fig" id="map" role="img" aria-label="Map of {esc(r['name'])} with each 0.1 degree cell shaded by the number of mapped titles"></div>
 <p class="cap">Each square is a 0.1° cell of the published map, shaded by the number of titles it holds; outline is the present state. {f0(len(det['cells']))} cells.</p></div>
@@ -394,8 +401,9 @@ document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',a
 
 if __name__ == "__main__":
     name = "progress.html" if SITE else "index.html"
-    open(f"{OUT}/{name}", "w").write(summary())
+    fin = lambda h: h.replace("</body></html>", f"<script>{tracker.JS}</script></body></html>") if "TRK[" in h else h
+    open(f"{OUT}/{name}", "w").write(fin(summary()))
     if SITE: os.makedirs(f"{OUT}/states", exist_ok=True)
     for ab in [r["ab"] for r in ALL]:
-        open(f"{OUT}/{'states/' if SITE else ''}{ab.lower()}.html", "w").write(state_page(ab))
+        open(f"{OUT}/{'states/' if SITE else ''}{ab.lower()}.html", "w").write(fin(state_page(ab)))
     print("built", OUT)

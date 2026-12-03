@@ -1,0 +1,24 @@
+# Project notes (claude/*.md in the "USA Land Story" project) by the UTC day each was created, one token per note.
+# Token = state abbreviation (lower case) the note is about; fed = 30 federal states as a group; gen = site-wide / thematic;
+# off = offshore; terr = territories. Transcribed from the project's document list on 3 Dec 2026.
+2026-11-10 pa gen ny
+2026-11-11 gen oh gen pa
+2026-11-15 pa sc nc ky de wv tx
+2026-11-16 md sc de nj nj de pa va nj pa de tn wv nj tn de pa md
+2026-11-17 ri me me nh gen me ri nj ct vt pa pa ri ga ct me ma nh ri vt ky wv nj
+2026-11-18 nh me me gen ma me pa ga me pa va ct ct nh pa me va pa gen gen me
+2026-11-19 gen gen gen gen gen gen vt gen gen ga ny gen nj oh vt tn vt ma oh oh ri gen vt gen ky vt in gen ky vt ri nh vt ct me ct ct ma tn ga nh ct nh ma me me ct ri ga ct pa va
+2026-11-20 ky tn gen gen gen gen gen gen ky oh gen gen gen gen oh
+2026-11-21 ky gen gen gen gen gen ky gen gen sc ny gen
+2026-11-22 gen oh
+2026-11-23 gen
+2026-11-24 oh wv wv vt nj gen ct sc ct tn me gen tn ct gen
+2026-11-25 wv vt ct
+2026-11-26 wv tn wv me gen va wv gen hi nj oh gen gen ny wv ct ct wv vt wv nj ct
+2026-11-27 hi ct ct ct ct gen ma ga vt wv hi md gen wv oh nj wv wv wv wv wv wv wv gen hi wv
+2026-11-28 gen wv ma wv ct gen wv gen wv vt wv wv wv wv vt me ny gen wv nj wv gen vt ny nc nh vt wv wv vt ma vt ct gen ri ct oh ct vt nh oh oh ky ny oh ri ri ny wv vt ct gen wv ct gen de de de ct de wv pa pa gen gen pa wv ny ct de gen wv ct pa va ct va ct gen vt
+2026-11-29 oh ny dc ct ky ct ky terr ny va va vt va de de wv ny dc nc ny pa de ny ky vt ky ny ny pa de de de de vt dc dc vt pa de de ny vt de de md dc ct ky ky terr dc ny terr terr dc pa nh dc nh ct
+2026-11-30 nc nh de fed nc nh ky de vt me terr dc de ct terr de ny dc vt off gen terr gen hi hi terr terr off off off off ma tx hi ma hi vt hi ny ma hi nh vt vt hi vt hi vt vt hi gen nh vt ky vt nh nh nh vt ky nh hi pa ky tn ct gen vt nh vt sc me
+2026-12-01 me vt ma vt tx tn vt ga oh tx me vt oh vt fed ga hi tn sc vt sc nh wv gen oh ky hi tn wv ma ma fed hi fed fed ny wv hi wv
+2026-12-02 oh nh ma wv off oh ga ma wv vt ma me ma me vt off off hi sc ma vt hi ma sc ma tn ma sc hi ny hi sc hi gen tn hi hi md hi md md md tn hi ct me hi nh nh me ct nh hi hi
+2026-12-03 nh ak de fed hi de hi vt vt hi de hi oh ga fed
