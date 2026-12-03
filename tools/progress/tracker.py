@@ -58,8 +58,21 @@ FED_EVENTS = [NATIONAL[i] for i in (0, 1, 3, 5, 7, 11)]
 STATE_FED_EXTRA = {"Kansas": [NATIONAL[4]], "Wisconsin": [NATIONAL[4]], "Ohio": [NATIONAL[4]],
                    "Alaska": [("2026-12-02", "Alaska U.S. Surveys and BLM conveyed-lands layers matched to patents", "parcel build notes, 2 Dec")]}
 # Where the project folder predates the first note, the folder date is the start.
+# Checked 3 Dec against file dates in data\Other_States_Research, data\New_York and data\Kentucky on the project PC:
+# every state's earliest saved file falls on or after its first project note, except New York (16 Sep).
 BEGAN = {"TX": ("2026-11-09", "folder 20261109_Texas_GLO"), "SC": ("2026-11-15", "folder 20261115_SC_State_Plats"),
-         "MD": ("2026-11-15", "folder 20261115_Maryland_Land_Patents"), "NY": ("2026-11-09", "folder 20261109_New_York_Land_Patents")}
+         "MD": ("2026-11-15", "folder 20261115_Maryland_Land_Patents"),
+         "NY": ("2026-09-16", "file dates in data\\New_York: NYS tax parcels, State Archives map A0273-78 scan, refugee-lands report")}
+SOURCES_SAVED = {"NY": ("2026-11-09", "Project folder 20261109_New_York_Land_Patents set up", "folder name"),
+                 "PA": ("2026-11-15", "McKean County warrant maps georeferenced", "file dates in Other_States_Research\\pennsylvania\\geo"),
+                 "WV": ("2026-11-16", "Monongahela tract-map sheets extracted", "file dates in pennsylvania\\_west_virginia\\geo"),
+                 "KY": ("2026-11-15", "Kentucky Land Office pages harvested", "file dates in data\\Kentucky\\raw"),
+                 "GA": ("2026-11-18", "Georgia Archives plat index harvested", "file dates in Other_States_Research\\georgia"),
+                 "TN": ("2026-11-16", "Ocoee plat pages saved from Ancestry", "file dates in tennessee\\ancestry_plats"),
+                 "VT": ("2026-11-17", "Statewide charter table built", "file dates in vermont\\out"),
+                 "NJ": ("2026-11-16", "East Jersey survey maps georeferenced", "file dates in new_jersey\\east_jersey"),
+                 "HI": ("2026-11-27", "Ahupuaʻa polygons and 1848 land table saved", "file dates in Other_States_Research\\hawaii"),
+                 "DC": ("2026-11-29", "1791 proprietors and city-lot join built", "file dates in Other_States_Research\\dc\\out")}
 PARCEL = {"PA": ("2026-11-10", "McKean County warrant pilot"), "NY": ("2026-11-10", "Military Tract lots"),
           "NJ": ("2026-11-16", "Somerset (Raritan) pilot"), "WV": ("2026-11-16", "Monongahela tract maps"),
           "MD": ("2026-11-16", "Howard County patents"), "TN": ("2026-11-16", "Ocoee District plats"),
@@ -157,6 +170,7 @@ def state(r, today):
             d0, a0, _ = ser[0]
             ev.append((d0, "First on the main map" + (" (day approximate)" if a0 else ""), "saved versions of the map page"))
         if ab in PARCEL: ev.append((PARCEL[ab][0], f"Parcel-scale work begins: {PARCEL[ab][1]}", "project notes"))
+        if ab in SOURCES_SAVED: ev.append(SOURCES_SAVED[ab])
     rank = lambda e: (e[0], 0 if e[1].startswith("Work begins") else 1 if e[1].startswith("First") else 2)
     ev = sorted(set(ev), key=rank)
     hv = []
