@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garfield County Title Chains | Redstone GIS</title>
+<meta name="description" content="Chain-of-title status for every private parcel in Garfield County, Colorado, traced from the county recorder index back toward the original federal land patents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: header + stat strip, then a two-column workbench (map | parcel ledger), timeline band underneath. Stacks on phones. */
+:root{
+  --bg:#f3f5f2; --panel:#ffffff; --fg:#1b2520; --muted:#5d6b64; --line:#d6ddd8; --accent:#2c5c86;
+  --complete:#2f7d4f; --partial:#c48a1d; --root:#8b7fae; --none:#c9d0cb;
+  --deeds:#2c5c86; --liens:#9aa7a0; --mineral:#a4552f; --water:#2b8c9b; --plats:#6c5a99; --patents:#2f7d4f; --other:#cfd6d1;
+  --weak:#b0473a; --hi:#e2b33a;
+  --f-display:"Source Serif 4", Georgia, serif; --f-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121815; --panel:#1a221e; --fg:#e4ebe6; --muted:#9aa9a1; --line:#2d3833; --accent:#7fb0dc;
+  --complete:#5cb883; --partial:#e0aa44; --root:#a99ed0; --none:#38423d;
+  --deeds:#7fb0dc; --liens:#64716a; --mineral:#d98a5f; --water:#5cc2cf; --plats:#a594d8; --patents:#5cb883; --other:#3a4540;
+  --weak:#e07a6c; --hi:#f0c95a; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#121815; --panel:#1a221e; --fg:#e4ebe6; --muted:#9aa9a1; --line:#2d3833; --accent:#7fb0dc;
+  --complete:#5cb883; --partial:#e0aa44; --root:#a99ed0; --none:#38423d;
+  --deeds:#7fb0dc; --liens:#64716a; --mineral:#d98a5f; --water:#5cc2cf; --plats:#a594d8; --patents:#5cb883; --other:#3a4540;
+  --weak:#e07a6c; --hi:#f0c95a; color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{max-width:1400px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px;display:grid;gap:16px}
+h1,h2,h3{font-family:var(--f-display);font-weight:650;text-wrap:balance;margin:0}
+h1{font-size:1.75rem;line-height:1.2}
+h2{font-size:1.1rem}
+.sub{color:var(--muted);margin:4px 0 0;max-width:72ch}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;padding:12px 0;border-block:1px solid var(--line)}
+.stat{display:grid;gap:0}
+.stat b{font-family:var(--f-display);font-size:1.45rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.bench{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:0}
+.mapcard{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;background:transparent;color:var(--fg);border:0;padding:5px 10px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mapbox{position:relative;height:min(68vh,640px);min-height:340px}
+#map{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.twptable{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.twptable th,.twptable td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.twptable th:first-child,.twptable td:first-child{text-align:left}
+.twptable th{color:var(--muted);font-weight:500;font-size:11.5px;position:sticky;top:0;background:var(--panel);cursor:pointer}
+.twptable tbody tr{cursor:pointer}
+.twptable tbody tr:hover,.twptable tbody tr.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.bar{display:inline-flex;width:70px;height:8px;border-radius:2px;overflow:hidden;vertical-align:middle;background:var(--none)}
+.bar i{display:block;height:100%}
+.twpwrap{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+.back{font:inherit;font-size:12.5px;background:transparent;border:0;color:var(--accent);cursor:pointer;padding:0}
+#map path.p{stroke:var(--panel);stroke-width:.6;vector-effect:non-scaling-stroke}
+#map path.p:hover{stroke:var(--fg);stroke-width:1.2}
+#map path.sel{stroke:var(--fg);stroke-width:2.4}
+#map path.twp{fill:none;stroke:var(--fg);stroke-width:1.4;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
+#map path.pat{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.zoombtns{position:absolute;right:10px;top:10px;display:grid;gap:4px}
+.zoombtns button{width:30px;height:30px;font:inherit;font-size:16px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.ramp{display:inline-block;width:120px;height:10px;border-radius:2px;vertical-align:middle;margin:0 6px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:12px;max-width:260px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.ledger{padding:14px 16px;display:grid;gap:12px;max-height:calc(min(68vh,640px) + 90px);overflow:auto}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;font-size:13px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.03em;color:var(--panel)}
+.chain{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);display:grid;gap:0}
+.chain li{position:relative;padding:6px 0 8px 16px}
+.chain li::before{content:"";position:absolute;left:-6px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+.chain li.weak::before{border-style:dashed;border-color:var(--weak)}
+.chain li.weak .who{opacity:.8}
+.chain li.break{margin-top:6px;border-top:2px dashed var(--weak)}
+.chain .when{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.chain .who{font-size:13px}
+.flag{font-size:11px;font-weight:600;color:var(--weak);text-transform:uppercase;letter-spacing:.05em}
+.note{font-size:12.5px;color:var(--muted);border-left:3px solid var(--hi);padding:6px 10px;background:color-mix(in srgb,var(--hi) 10%,transparent)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{font-family:var(--f-mono);font-size:11.5px;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:3px 7px;cursor:pointer}
+.quick button:hover{border-color:var(--complete)}
+.empty{color:var(--muted)}
+.tl{padding:12px 12px 8px;display:grid;gap:8px}
+.tlhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.tlscroll{overflow-x:auto}
+#tl{display:block;width:100%;min-width:640px;height:190px}
+#tl text{fill:var(--muted);font-family:var(--f-mono);font-size:10px}
+#tl .grid line{stroke:var(--line)}
+#tl rect.hit{fill:transparent;cursor:pointer}
+#tl rect.cur{fill:var(--hi);opacity:.28}
+.yearrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#year{flex:1 1 240px;accent-color:var(--accent)}
+#yearlab{font-family:var(--f-display);font-size:1.3rem;font-weight:650;font-variant-numeric:tabular-nums;min-width:4ch}
+.caveats{font-size:12.5px;color:var(--muted);display:grid;gap:4px;max-width:90ch}
+.caveats p{margin:0}
+#loading{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Garfield County Title Chains</h1>
+    <p class="sub">Every private parcel in Garfield County, Colorado, colored by how far its chain of title has been traced back from today's owner toward the original federal patent. Built from the county recorder's online index and BLM patent records.</p>
+  </header>
+
+  <div class="stats" id="stats"><span id="loading">Loading about 10 MB of parcel data…</span></div>
+
+  <div class="bench">
+    <section class="card mapcard" aria-label="Parcel map">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Color parcels by">
+          <button id="m-status" aria-pressed="true">Chain status</button>
+          <button id="m-back" aria-pressed="false">Traced back to</button>
+          <button id="m-sev" aria-pressed="false">Severed rights</button>
+          <button id="m-year" aria-pressed="false">Activity in year</button>
+        </div>
+        <label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" id="showpat"> Patent outlines</label>
+      </div>
+      <div class="mapbox">
+        <canvas id="map" role="img" aria-label="Map of private parcels in Garfield County"></canvas>
+        <div class="zoombtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Show whole county">⟲</button></div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <aside class="card ledger" id="ledger" aria-label="Details">
+      <div id="side"></div>
+    </aside>
+  </div>
+
+  <section class="card tl" aria-label="Recording timeline">
+    <div class="tlhead">
+      <h2>Recordings per year, 1883 to 2026, whole county</h2>
+      <div class="legend" id="tlLegend" style="border:0;padding:0"></div>
+    </div>
+    <div class="tlscroll"><svg id="tl"></svg></div>
+    <div class="yearrow">
+      <span id="yearlab">1910</span>
+      <input type="range" id="year" min="1883" max="2026" value="1910" aria-label="Year">
+      <span class="sub" id="yearinfo" style="margin:0"></span>
+    </div>
+  </section>
+
+  <div class="caveats">
+    <p><b>How to read this.</b> Chains come from the Garfield County Clerk &amp; Recorder online index (guest search, no document images), linked to parcels by legal description, plat, related document number, or names. Links marked with a dashed ring are name-only matches recorded before 1945, when the index carries no legal descriptions. A red dashed rule marks a name break, where the next grantor is not a grantee of the previous conveyance.</p>
+    <p><b>Gaps.</b> Patent shapes and serials come from BLM MLRS, which has no issue dates or patentee names, so most patents are undated and early patent activity is mostly missing from the timeline. In seven of the largest townships, a few very common names returned more results than the index will show, so some older links there may be missing. Chains for partial parcels list exact and probable links only, at most 60.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+(async function(){
+const $=s=>document.querySelector(s);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=d3.format(",");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get=f=>fetch("co_garfield_county/"+f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json()});
+let parcels,patents,towns,timeline,summary;
+try{[parcels,patents,towns,timeline,summary]=await Promise.all(["county_parcels.json","county_patents.json","county_townships.json","county_timeline.json","county_summary.json"].map(get))}
+catch(e){$("#loading").textContent="Could not load the parcel data ("+e.message+"). Reload the page to try again.";return}
+
+/* GIS polygons wind counterclockwise; d3-geo expects clockwise, so flip any polygon that reads as "the rest of the globe". */
+function fixPoly(rings){if(d3.geoArea({type:"Polygon",coordinates:rings})>2*Math.PI)rings.forEach(r=>r.reverse())}
+function fixWind(g){if(!g)return;if(g.type==="Polygon")fixPoly(g.coordinates);else if(g.type==="MultiPolygon")g.coordinates.forEach(fixPoly)}
+for(const fc of [parcels,patents,towns])fc.features.forEach(f=>fixWind(f.geometry));
+const P=parcels.features.filter(f=>f.geometry), byId=new Map(P.map(f=>[f.properties.id,f]));
+const patById=new Map(patents.features.map(f=>[f.properties.patent_id,f]));
+const T=towns.features, twpByKey=new Map(T.map(f=>[f.properties.key,f]));
+const label=s=>({complete:"Complete chain",partial:"Partial chain",root_only:"Patent only",none:"No chain"}[s]||s);
+const stCol={complete:"--complete",partial:"--partial",root_only:"--root"};
+
+/* ---- stats ---- */
+const S=summary;
+$("#stats").innerHTML=[
+ [fmt(S.parcels),"private parcels"],
+ ['<span class="dot" style="background:var(--complete)"></span>'+fmt(S.status.complete||0),"complete chains"],
+ ['<span class="dot" style="background:var(--partial)"></span>'+fmt(S.status.partial||0),"partial"],
+ ['<span class="dot" style="background:var(--root)"></span>'+fmt(S.status.root_only||0),"patent only"],
+ [S.median_back,"median year traced back to"],
+ [fmt(S.by1950),"reach 1950 or earlier"],
+ [fmt(S.severances.mineral||0)+" / "+fmt(S.severances.water||0),"parcels with mineral / water severance"],
+ [fmt(S.instruments),"recorded instruments"]
+].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+
+/* ---- map: canvas, paths projected once, redrawn under the zoom transform ---- */
+const canvas=$("#map"), box=$(".mapbox"), ctx=canvas.getContext("2d");
+const proj=d3.geoMercator(); let W=0,H=0,dpr=1;
+const county={type:"FeatureCollection",features:T};
+let tr=d3.zoomIdentity;
+function build(){
+  W=box.clientWidth;H=box.clientHeight;dpr=window.devicePixelRatio||1;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  proj.fitExtent([[10,10],[W-10,H-10]],county);
+  const pg=d3.geoPath(proj);
+  for(const fc of [P,patents.features,T])for(const f of fc){f._p=new Path2D(pg(f)||"");f._b=pg.bounds(f)}
+  /* grid index of parcel bounds for hit testing */
+  grid=new Map();for(const f of P){const [[x0,y0],[x1,y1]]=f._b;for(let gx=Math.floor(x0/CELL);gx<=Math.floor(x1/CELL);gx++)for(let gy=Math.floor(y0/CELL);gy<=Math.floor(y1/CELL);gy++){const k=gx+","+gy;(grid.get(k)||grid.set(k,[]).get(k)).push(f)}}
+  for(const f of T)f._c=d3.geoPath(proj).centroid(f);
+}
+const CELL=8; let grid;
+let mode="status", year=1910, showPat=false, selId=null, hoverId=null, selTwp=null;
+const backScale=d3.scaleSequential(d3.interpolateYlGnBu).domain([2026,1890]);
+let pal={};
+function readPal(){for(const k of ["--complete","--partial","--root","--none","--mineral","--water","--plats","--hi","--fg","--panel","--accent","--muted","--bg"])pal[k]=css(k)}
+function color(p){
+  if(mode==="status")return pal[stCol[p.st]||"--none"];
+  if(mode==="back")return p.ub==null?pal["--none"]:backScale(p.ub);
+  if(mode==="sev"){const m=p.sv.includes("m")||p.sv.includes("g"),w=p.sv.includes("w");return m&&w?pal["--plats"]:m?pal["--mineral"]:w?pal["--water"]:pal["--none"]}
+  return p.y.includes(year)?pal["--hi"]:pal["--none"];
+}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(render)}
+function render(){
+  raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  ctx.setTransform(dpr*tr.k,0,0,dpr*tr.k,dpr*tr.x,dpr*tr.y);
+  const lw=1/tr.k;
+  /* viewport cull */
+  const vx0=-tr.x/tr.k,vy0=-tr.y/tr.k,vx1=(W-tr.x)/tr.k,vy1=(H-tr.y)/tr.k;
+  ctx.lineWidth=.5*lw;ctx.strokeStyle=pal["--panel"];
+  const outline=tr.k>3;
+  for(const f of P){const b=f._b;if(b[1][0]<vx0||b[0][0]>vx1||b[1][1]<vy0||b[0][1]>vy1)continue;ctx.fillStyle=color(f.properties);ctx.fill(f._p);if(outline)ctx.stroke(f._p)}
+  if(showPat){ctx.strokeStyle=pal["--accent"];ctx.lineWidth=1.3*lw;for(const f of patents.features)ctx.stroke(f._p)}
+  ctx.strokeStyle=pal["--muted"];ctx.lineWidth=.8*lw;ctx.setLineDash([4*lw,3*lw]);for(const f of T)ctx.stroke(f._p);ctx.setLineDash([]);
+  if(selTwp){const f=twpByKey.get(selTwp);if(f){ctx.strokeStyle=pal["--fg"];ctx.lineWidth=2*lw;ctx.stroke(f._p)}}
+  for(const id of [hoverId,selId]){const f=id&&byId.get(id);if(f){ctx.strokeStyle=pal["--fg"];ctx.lineWidth=(id===selId?2.4:1.4)*lw;ctx.stroke(f._p)}}
+  if(tr.k<12){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font="500 10px "+css("--f-mono");ctx.textAlign="center";ctx.fillStyle=pal["--fg"];
+    for(const f of T){if(!f.properties.parcels||(f._b[1][0]-f._b[0][0])*tr.k<64)continue;const [x,y]=f._c;ctx.fillText(f.properties.label,tr.x+x*tr.k,tr.y+y*tr.k)}}
+}
+function hit(ev){
+  const r=canvas.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top;
+  const [x,y]=tr.invert([mx,my]);const cand=grid.get(Math.floor(x/CELL)+","+Math.floor(y/CELL))||[];
+  ctx.setTransform(1,0,0,1,0,0);
+  for(let i=cand.length-1;i>=0;i--){const f=cand[i],b=f._b;if(x<b[0][0]||x>b[1][0]||y<b[0][1]||y>b[1][1])continue;if(ctx.isPointInPath(f._p,x,y))return f}
+  return null;
+}
+build();readPal();
+const zoom=d3.zoom().scaleExtent([1,400]).on("zoom",e=>{tr=e.transform;draw()});
+const sel=d3.select(canvas).call(zoom).on("dblclick.zoom",null);
+$("#zin").onclick=()=>sel.transition().call(zoom.scaleBy,1.8);
+$("#zout").onclick=()=>sel.transition().call(zoom.scaleBy,1/1.8);
+$("#zreset").onclick=()=>{selTwp=null;sel.transition().duration(500).call(zoom.transform,d3.zoomIdentity);townList()};
+$("#showpat").onchange=e=>{showPat=e.target.checked;draw()};
+addEventListener("resize",()=>{build();draw();drawTL()});
+function zoomTo(b,maxK){const [[x0,y0],[x1,y1]]=b,k=Math.min(maxK,.85/Math.max((x1-x0)/W,(y1-y0)/H));sel.transition().duration(650).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2))}
+
+const tip=$("#tip");
+canvas.addEventListener("pointermove",ev=>{
+  const f=hit(ev),r=box.getBoundingClientRect();const id=f?f.properties.id:null;
+  if(id!==hoverId){hoverId=id;draw()}
+  if(!f){tip.hidden=true;return}
+  const p=f.properties;tip.innerHTML=`<b>${esc(p.o||"Unknown owner")}</b><br><span class="mono">${p.id}</span> · ${p.ac??"?"} ac · ${twpByKey.get(p.t)?.properties.label||""}<br>${label(p.st)}${p.ub?", back to "+p.ub:""}`;
+  tip.hidden=false;let x=ev.clientX-r.left+12,y=ev.clientY-r.top+12;if(x>r.width-270)x-=280;if(y>r.height-80)y-=90;tip.style.left=x+"px";tip.style.top=y+"px"});
+canvas.addEventListener("pointerleave",()=>{tip.hidden=true;if(hoverId){hoverId=null;draw()}});
+let down=null;canvas.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);
+canvas.addEventListener("click",ev=>{if(down&&Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>4)return;const f=hit(ev);if(f)show(f.properties.id)});
+
+function legend(){
+  const L=$("#legend");
+  if(mode==="status")L.innerHTML=[["--complete","Complete: patent to today"],["--partial","Partial: gaps in the chain"],["--root","Patent only: no deeds linked"],["--none","No chain"]].map(([c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
+  else if(mode==="back"){const st=d3.range(0,1.01,.1).map(t=>backScale(2026-t*(2026-1890))).join(",");L.innerHTML=`<span>Unbroken chain reaches back to: 2026<span class="ramp" style="background:linear-gradient(90deg,${st})"></span>1890</span><span><span class="dot" style="background:var(--none)"></span>No verified run</span>`}
+  else if(mode==="sev")L.innerHTML=[["--mineral","Mineral or oil and gas rights severed"],["--water","Water rights conveyed or reserved"],["--plats","Both"],["--none","None found"]].map(([c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
+  else L.innerHTML=`<span><span class="dot" style="background:var(--hi)"></span>Parcel has a linked instrument recorded in ${year}</span>`;
+}
+function paint(){draw();legend()}
+const modes={status:"#m-status",back:"#m-back",sev:"#m-sev",year:"#m-year"};
+function setMode(m){mode=m;for(const [k,t] of Object.entries(modes))$(t).setAttribute("aria-pressed",k===m);paint()}
+for(const [m,s] of Object.entries(modes))$(s).onclick=()=>setMode(m);
+const retheme=()=>{readPal();paint();drawTL()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",retheme);
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+/* ---- side panel: township table, township view, parcel detail ---- */
+const side=$("#side");
+let sortKey="parcels",sortDir=-1;
+const pct=(n,d)=>d?Math.round(100*n/d):0;
+function bar(p){const t=p.parcels||1;return `<span class="bar"><i style="width:${100*p.complete/t}%;background:var(--complete)"></i><i style="width:${100*p.partial/t}%;background:var(--partial)"></i><i style="width:${100*p.root_only/t}%;background:var(--root)"></i></span>`}
+function townList(){
+  selId=null;draw();
+  const rows=T.map(f=>f.properties).filter(p=>p.parcels).sort((a,b)=>sortDir*((a[sortKey]??0)-(b[sortKey]??0))||a.label.localeCompare(b.label));
+  side.innerHTML=`<div><h2>Townships</h2><p class="sub" style="font-size:12.5px">Click a township to zoom in and see its complete chains, or click any parcel on the map. Bars show complete, partial and patent-only shares.</p></div>
+  <div class="twpwrap"><table class="twptable"><thead><tr><th data-k="label">Township</th><th data-k="parcels">Parcels</th><th data-k="complete">Complete</th><th data-k="median_back">Median back to</th><th>Status</th></tr></thead>
+  <tbody>${rows.map(p=>`<tr data-k="${p.key}" class="${p.key===selTwp?"on":""}"><td class="mono">${p.label}</td><td>${fmt(p.parcels)}</td><td>${fmt(p.complete)}</td><td>${p.median_back??"–"}</td><td>${bar(p)}</td></tr>`).join("")}</tbody></table></div>`;
+  side.querySelector("thead").onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=k==="label"?1:-1}townList()};
+  side.querySelector("tbody").onclick=e=>{const tr_=e.target.closest("tr");if(tr_)openTwp(tr_.dataset.k,true)};
+}
+const cache=new Map();
+function loadTwp(k){const f=twpByKey.get(k),file=f?.properties.chain_file||`chains/${k}.json`;if(!cache.has(k))cache.set(k,get(file).catch(e=>{cache.delete(k);throw e}));return cache.get(k)}
+function openTwp(k,zoomIn){
+  selTwp=k;selId=null;const f=twpByKey.get(k);if(!f)return;const p=f.properties;
+  if(zoomIn)zoomTo(f._b,60);draw();
+  const comp=P.filter(x=>x.properties.t===k&&x.properties.st==="complete").map(x=>x.properties);
+  side.innerHTML=`<div><button class="back" id="toList">← All townships</button><h2 style="margin-top:4px">${p.label}</h2></div>
+   <dl class="kv"><dt>Private parcels</dt><dd>${fmt(p.parcels)}</dd><dt>Complete</dt><dd>${fmt(p.complete)} (${pct(p.complete,p.parcels)}%)</dd><dt>Partial</dt><dd>${fmt(p.partial)} (${pct(p.partial,p.parcels)}%)</dd><dt>Patent only</dt><dd>${fmt(p.root_only)} (${pct(p.root_only,p.parcels)}%)</dd><dt>Median back to</dt><dd>${p.median_back??"–"}</dd><dt>Reach 1950 or earlier</dt><dd>${fmt(p.by1950)}</dd></dl>
+   <div><h3 style="font-size:1rem">Complete chains (${comp.length})</h3>${comp.length?`<div class="quick" id="quick" style="margin-top:6px">${comp.map(c=>`<button data-id="${c.id}" title="${esc(c.o)}">${c.id}</button>`).join("")}</div>`:'<p class="empty">None in this township yet. Click a parcel on the map to read its partial chain.</p>'}</div>`;
+  $("#toList").onclick=()=>{selTwp=null;townList()};
+  const q=$("#quick");if(q)q.onclick=e=>{const b=e.target.closest("button");if(b){show(b.dataset.id);zoomTo(byId.get(b.dataset.id)._b,300)}};
+  loadTwp(k).catch(()=>{});
+}
+const conveys=t=>/deed|patent|^document$|decree|conveyance|judgment/i.test(t)&&!/trust|mortgage|release|restriction|easement/i.test(t);
+const STOP=new Set(["THE","AND","LLC","INC","CO","CORP","COMPANY","TRUST","TRUSTEE","OF","ET","AL","AS","LTD","LLLP","LP","FAMILY","LIVING","REVOCABLE","ESTATE"]);
+function keys(names){const k=new Set();for(const n of names||[]){const w=n.toUpperCase().replace(/[^A-Z ]/g," ").split(/\s+/).filter(x=>x.length>1&&!STOP.has(x));if(w.length)k.add(w[0]);for(const x of w)if(x.length>3)k.add(x)}return k}
+async function show(id){
+  const f=byId.get(id);if(!f)return;const p=f.properties;selId=id;selTwp=p.t;draw();
+  const tw=twpByKey.get(p.t)?.properties;
+  const head=`<div><button class="back" id="toTwp">← ${tw?tw.label:"Townships"}</button></div>
+    <div><span class="pill" style="background:var(${stCol[p.st]||"--none"})">${label(p.st)}</span><h3 style="margin-top:6px;font-size:1.15rem">${esc(p.o)}</h3></div>`;
+  side.innerHTML=head+`<p class="empty">Loading chain…</p>`;
+  const back=()=>{$("#toTwp").onclick=()=>tw?openTwp(p.t,false):townList()};back();
+  let d;try{d=(await loadTwp(p.t))[id]||{}}catch(e){side.innerHTML=head+`<p class="empty">Could not load this township's chains (${esc(e.message)}).</p>`;back();return}
+  if(selId!==id)return;
+  const links=d.links||[];let prev=null,breaks=0,weak=0;
+  const items=links.map(l=>{
+    const y=l.rec_date?+l.rec_date.slice(0,4):null;const isWeak=l.link_basis==="name"&&y!=null&&y<1945;if(isWeak)weak++;
+    let br=false;if(conveys(l.doc_type)){if(prev){const a=keys(prev),b=keys(l.grantors);br=![...b].some(x=>a.has(x));if(br)breaks++}prev=l.grantees}
+    return `<li class="${isWeak?"weak":""} ${br?"break":""}">${br?'<div class="flag">Name break: grantor not in previous grantees</div>':""}
+      <div class="when"><span>${esc(l.rec_date)}</span><span>Rec. ${esc(l.reception_nb)}${l.book?` · Bk ${esc(l.book)} Pg ${esc(l.page)}`:""}</span><span>${esc(l.confidence)}, by ${esc(l.link_basis)}</span></div>
+      <div class="who"><b>${esc(l.doc_type)}</b>${l.estate&&l.estate!=="surface"?` (${esc(l.estate)})`:""}: ${esc((l.grantors||[]).join("; "))} → ${esc((l.grantees||[]).join("; "))}</div></li>`}).join("");
+  const pats=(d.patents||[]).map(pid=>{const q=patById.get(pid)?.properties;return q?`<div><span class="mono">${esc(q.serial)}</span> · ${esc(q.authority)} · ${q.acres??"?"} ac${q.patentee?` · <b>${esc(q.patentee)}</b>`:""}${q.issue_date?` · ${esc(q.issue_date)}`:""}</div>`:`<div class="mono">${esc(pid)}</div>`}).join("")||'<span class="empty">None linked</span>';
+  const sv=(d.sev||[]).map(s=>`<div>${esc(s.year)} · <b>${esc(s.estate.replace("_"," and "))}</b>${s.reserved_to?` to ${esc(s.reserved_to)}`:""} <span class="mono">(Rec. ${esc(s.created_by)})</span></div>`).join("")||'<span class="empty">None found in the index</span>';
+  side.innerHTML=head+`<dl class="kv">
+      <dt>Parcel</dt><dd class="mono">${esc(p.id)}</dd><dt>Township</dt><dd>${esc(tw?.label)}</dd><dt>Acres</dt><dd>${p.ac??"?"}</dd>
+      <dt>Legal</dt><dd>${esc(d.legal)}</dd><dt>Last sale</dt><dd>${esc(d.last_sale)||"none recorded"}</dd>
+      <dt>Traced back to</dt><dd>${p.ub??"no verified run"}</dd><dt>Root patent</dt><dd>${pats}</dd><dt>Severances</dt><dd>${sv}</dd></dl>
+    ${links.length?`<div><h3 style="font-size:1rem">Chain of title, oldest first (${links.length} links)</h3>
+      ${weak||breaks?`<p class="note">${weak?weak+" name-only link"+(weak>1?"s":"")+" before 1945. ":""}${breaks?breaks+" name break"+(breaks>1?"s":"")+" to check against the documents.":""}</p>`:""}
+      <ol class="chain">${items}</ol></div>`:`<p class="empty">No deeds linked yet. Only the root patent is known.</p>`}`;
+  back();
+}
+
+/* ---- timeline ---- */
+const series=[["deeds","--deeds","Deeds"],["mortgages_liens","--liens","Mortgages and liens"],["mineral_oilgas","--mineral","Mineral, oil and gas"],["water","--water","Water"],["plats","--plats","Plats"],["patents_recorded","--patents","Patents recorded"],["other","--other","Other"]];
+$("#tlLegend").innerHTML=series.map(([,c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
+const Y=timeline.years;const stack=d3.stack().keys(series.map(s=>s[0]))(Y);const tl=d3.select("#tl");
+function drawTL(){
+  const Wt=Math.max(640,$("#tl").clientWidth),Ht=190,m={l:38,r:8,t:8,b:22};
+  tl.attr("viewBox",`0 0 ${Wt} ${Ht}`).selectAll("*").remove();
+  const x=d3.scaleBand().domain(Y.map(d=>d.year)).range([m.l,Wt-m.r]).paddingInner(.15);
+  const y=d3.scaleLinear().domain([0,d3.max(stack.at(-1),d=>d[1])]).nice().range([Ht-m.b,m.t]);
+  tl.append("g").attr("class","grid").selectAll("line").data(y.ticks(4)).join("line").attr("x1",m.l).attr("x2",Wt-m.r).attr("y1",y).attr("y2",y);
+  tl.append("g").selectAll("text").data(y.ticks(4)).join("text").attr("x",m.l-6).attr("y",d=>y(d)+3).attr("text-anchor","end").text(d3.format("~s"));
+  tl.append("g").selectAll("text").data(Y.filter(d=>d.year%10===0)).join("text").attr("x",d=>x(d.year)+x.bandwidth()/2).attr("y",Ht-6).attr("text-anchor","middle").text(d=>d.year);
+  tl.append("rect").attr("class","cur").attr("x",x(year)-1).attr("width",x.bandwidth()+2).attr("y",m.t).attr("height",Ht-m.b-m.t);
+  stack.forEach((s,i)=>tl.append("g").attr("fill",css(series[i][1])).selectAll("rect").data(s).join("rect").attr("x",d=>x(d.data.year)).attr("width",x.bandwidth()).attr("y",d=>y(d[1])).attr("height",d=>Math.max(0,y(d[0])-y(d[1]))));
+  tl.append("g").selectAll("rect").data(Y).join("rect").attr("class","hit").attr("x",d=>x(d.year)).attr("width",x.step()).attr("y",m.t).attr("height",Ht-m.b-m.t)
+    .on("click",(e,d)=>setYear(d.year)).append("title").text(d=>`${d.year}: `+series.map(s=>`${s[2]} ${fmt(d[s[0]])}`).join(", "));
+}
+function yearInfo(){const d=Y.find(r=>r.year===year)||{};const tot=series.reduce((a,s)=>a+(d[s[0]]||0),0);
+  $("#yearinfo").textContent=`${fmt(tot)} instruments recorded, ${fmt(d.parcels_active||0)} parcels touched${d.patents_issued?`, ${d.patents_issued} patent${d.patents_issued>1?"s":""} issued`:""}.`}
+function setYear(v){year=+v;$("#year").value=year;$("#yearlab").textContent=year;yearInfo();if(mode!=="year")setMode("year");else paint();drawTL()}
+$("#year").oninput=e=>setYear(e.target.value);
+drawTL();paint();yearInfo();townList();
+})();
+</script>
+</body>
+</html>
