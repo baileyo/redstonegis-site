@@ -1,8 +1,8 @@
 {
- "base_md5": "16e3c22cb845b2424d00ebd3610798b4",
+ "base_md5": "6cdfab34711af28d1ac69bfe9cfd520f",
  "Y0": 1600,
- "base_grid": 275,
- "new_grid": "glo_grid_v276.txt",
+ "base_grid": 276,
+ "new_grid": "glo_grid_v277.txt",
  "records": 14981,
  "ahupuaa": 725,
  "awards": 7720,
@@ -25,7 +25,7 @@
   "22_-160",
   "22_-161"
  ],
- "page_md5": "6cdfab34711af28d1ac69bfe9cfd520f",
+ "page_md5": "ccb62eae0eb180b621f759ff2687d0ad",
  "award_stat": {
   "placed: district": 3304,
   "placed: ahupuaʻa": 4795,
