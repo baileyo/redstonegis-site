@@ -269,7 +269,7 @@ def parcel_block(name):
     row = next((x for x in csv.DictReader(open(f)) if x["name"] == name), None)
     if not row: return ""
     I = lambda k: int(row[k]); live = I("patents") - I("cancelled")
-    parts = [("On the BLM quarter-quarter, lot or survey named (Alaska: U.S. Survey or mineral survey)" if row["state"] == "AK" else "On the BLM quarter-quarter or lot named", I("exact_qq_or_lot")),
+    parts = [("On the BLM quarter-quarter, lot or survey named (Alaska: also U.S. and mineral surveys, and the BLM conveyed-land parcels of the patent's case: Native allotments, ANCSA, State, homesites)" if row["state"] == "AK" else "On the BLM quarter-quarter or lot named", I("exact_qq_or_lot")),
              ("Cut from the BLM section outline (section undivided in BLM's layer)", I("aliquot_cut")),
              ("By position where BLM numbers the quarter-quarter as a lot", I("by_position")),
              ("Other parcel level (lot shown by its aliquot; smaller than a quarter-quarter)", I("parcel_level") - I("exact_qq_or_lot") - I("aliquot_cut") - I("by_position")),
