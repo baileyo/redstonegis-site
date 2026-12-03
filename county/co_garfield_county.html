@@ -104,6 +104,39 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .caveats{font-size:12.5px;color:var(--muted);display:grid;gap:4px;max-width:90ch}
 .caveats p{margin:0}
 #loading{color:var(--muted)}
+.tlctl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.tlctl button{white-space:nowrap;flex:none;font:inherit;font-size:12px;background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+.hint{font-size:11.5px;color:var(--muted)}
+.sellist{display:grid;gap:4px;font-size:12.5px}
+.sellist div{display:flex;gap:8px;align-items:baseline}
+@media (min-width:900px) and (min-height:560px){
+  .wrap{max-width:none;height:100vh;height:100dvh;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding-block:10px}
+  header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  h1{font-size:1.3rem}
+  header .sub{margin:0;font-size:12.5px}
+  .stats{padding:4px 0;gap:2px 18px;flex-wrap:nowrap;overflow-x:auto}
+  .stat{white-space:nowrap}
+  .stat b{font-size:1.02rem}
+  .stat span{font-size:10px;letter-spacing:.04em}
+  .bench{grid-template-columns:minmax(0,1fr) clamp(340px,32vw,460px);min-height:0;height:100%}
+  .twptable th,.twptable td{padding:3px 5px}
+  .bar{width:48px}
+  .tlhead{flex-wrap:nowrap}
+  .tlctl{flex-wrap:nowrap;min-width:0}
+  #tlTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #tlLegend{flex-wrap:nowrap;font-size:11px;gap:4px 10px;white-space:nowrap}
+  .toolbar{padding:6px 10px}
+  .legend{padding:5px 10px;font-size:11.5px}
+  .mapcard{height:100%;min-height:0}
+  .mapbox{height:auto;min-height:0}
+  .ledger{height:100%;max-height:none;min-height:0}
+  .tl{padding:6px 10px 4px;gap:2px}
+  .tl h2{font-size:.95rem}
+  #tl{height:clamp(70px,15vh,150px)}
+  .yearrow #yearlab{font-size:1.05rem}
+  .after{max-width:none}
+}
+@media (min-width:900px) and (min-height:560px) and (max-height:900px){header .sub{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -112,7 +145,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div class="wrap">
   <header>
     <h1>Garfield County Title Chains</h1>
-    <p class="sub">Every private parcel in Garfield County, Colorado, colored by how far its chain of title has been traced back from today's owner toward the original federal patent. Built from the county recorder's online index and BLM patent records.</p>
+    <p class="sub">Every private parcel, colored by how far its chain of title has been traced back from today's owner toward the original federal patent. Notes on the data are below the page.</p>
   </header>
 
   <div class="stats" id="stats"><span id="loading">Loading about 10 MB of parcel data…</span></div>
@@ -143,7 +176,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
   <section class="card tl" aria-label="Recording timeline">
     <div class="tlhead">
-      <h2>Recordings per year, 1883 to 2026, whole county</h2>
+      <div class="tlctl"><h2 id="tlTitle">Recordings per year, whole county</h2><button id="tlAll" hidden>Show whole county</button></div>
       <div class="legend" id="tlLegend" style="border:0;padding:0"></div>
     </div>
     <div class="tlscroll"><svg id="tl"></svg></div>
@@ -154,11 +187,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     </div>
   </section>
 
+</div>
+
+<div class="wrap after" style="padding-top:0">
   <div class="caveats">
     <p><b>How to read this.</b> Chains come from the Garfield County Clerk &amp; Recorder online index (guest search, no document images), linked to parcels by legal description, plat, related document number, or names. Links marked with a dashed ring are name-only matches recorded before 1945, when the index carries no legal descriptions. A red dashed rule marks a name break, where the next grantor is not a grantee of the previous conveyance.</p>
     <p><b>Gaps.</b> Patent shapes and serials come from BLM MLRS, which has no issue dates or patentee names, so most patents are undated and early patent activity is mostly missing from the timeline. In seven of the largest townships, a few very common names returned more results than the index will show, so some older links there may be missing. Chains for partial parcels list exact and probable links only, at most 60.</p>
-  </div>
-</div>
+    <p><b>Timeline for a selection.</b> When parcels or a township are selected, the timeline counts each instrument once: every link in the parcels' chains, severances, and instruments recorded against the land they came from (the subdivision plat and the original patent), plus the patent issue year where BLM or the county has one.</p>
+  </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script>
@@ -189,10 +225,10 @@ $("#stats").innerHTML=[
  ['<span class="dot" style="background:var(--complete)"></span>'+fmt(S.status.complete||0),"complete chains"],
  ['<span class="dot" style="background:var(--partial)"></span>'+fmt(S.status.partial||0),"partial"],
  ['<span class="dot" style="background:var(--root)"></span>'+fmt(S.status.root_only||0),"patent only"],
- [S.median_back,"median year traced back to"],
+ [S.median_back,"median traced back to"],
  [fmt(S.by1950),"reach 1950 or earlier"],
- [fmt(S.severances.mineral||0)+" / "+fmt(S.severances.water||0),"parcels with mineral / water severance"],
- [fmt(S.instruments),"recorded instruments"]
+ [fmt(S.severances.mineral||0)+" / "+fmt(S.severances.water||0),"mineral / water severed"],
+ [fmt(S.instruments),"instruments"]
 ].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
 /* ---- map: canvas, paths projected once, redrawn under the zoom transform ---- */
@@ -211,7 +247,7 @@ function build(){
   for(const f of T)f._c=d3.geoPath(proj).centroid(f);
 }
 const CELL=8; let grid;
-let mode="status", year=1910, showPat=false, selId=null, hoverId=null, selTwp=null;
+let mode="status", year=1910, showPat=false, selId=null, hoverId=null, selTwp=null, selSet=new Set(), selKind=null;
 const backScale=d3.scaleSequential(d3.interpolateYlGnBu).domain([2026,1890]);
 let pal={};
 function readPal(){for(const k of ["--complete","--partial","--root","--none","--mineral","--water","--plats","--hi","--fg","--panel","--accent","--muted","--bg"])pal[k]=css(k)}
@@ -234,7 +270,8 @@ function render(){
   if(showPat){ctx.strokeStyle=pal["--accent"];ctx.lineWidth=1.3*lw;for(const f of patents.features)ctx.stroke(f._p)}
   ctx.strokeStyle=pal["--muted"];ctx.lineWidth=.8*lw;ctx.setLineDash([4*lw,3*lw]);for(const f of T)ctx.stroke(f._p);ctx.setLineDash([]);
   if(selTwp){const f=twpByKey.get(selTwp);if(f){ctx.strokeStyle=pal["--fg"];ctx.lineWidth=2*lw;ctx.stroke(f._p)}}
-  for(const id of [hoverId,selId]){const f=id&&byId.get(id);if(f){ctx.strokeStyle=pal["--fg"];ctx.lineWidth=(id===selId?2.4:1.4)*lw;ctx.stroke(f._p)}}
+  ctx.strokeStyle=pal["--fg"];ctx.lineWidth=2.2*lw;if(selKind!=="twp")for(const id of selSet){const f=byId.get(id);if(f)ctx.stroke(f._p)}
+  {const f=hoverId&&byId.get(hoverId);if(f){ctx.lineWidth=1.4*lw;ctx.stroke(f._p)}}
   if(tr.k<12){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font="500 10px "+css("--f-mono");ctx.textAlign="center";ctx.fillStyle=pal["--fg"];
     for(const f of T){if(!f.properties.parcels||(f._b[1][0]-f._b[0][0])*tr.k<64)continue;const [x,y]=f._c;ctx.fillText(f.properties.label,tr.x+x*tr.k,tr.y+y*tr.k)}}
 }
@@ -252,7 +289,7 @@ $("#zin").onclick=()=>sel.transition().call(zoom.scaleBy,1.8);
 $("#zout").onclick=()=>sel.transition().call(zoom.scaleBy,1/1.8);
 $("#zreset").onclick=()=>{selTwp=null;sel.transition().duration(500).call(zoom.transform,d3.zoomIdentity);townList()};
 $("#showpat").onchange=e=>{showPat=e.target.checked;draw()};
-addEventListener("resize",()=>{build();draw();drawTL()});
+new ResizeObserver(()=>{if(box.clientWidth&&(box.clientWidth!==W||box.clientHeight!==H)){build();draw()}}).observe(box);
 function zoomTo(b,maxK){const [[x0,y0],[x1,y1]]=b,k=Math.min(maxK,.85/Math.max((x1-x0)/W,(y1-y0)/H));sel.transition().duration(650).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2))}
 
 const tip=$("#tip");
@@ -264,7 +301,9 @@ canvas.addEventListener("pointermove",ev=>{
   tip.hidden=false;let x=ev.clientX-r.left+12,y=ev.clientY-r.top+12;if(x>r.width-270)x-=280;if(y>r.height-80)y-=90;tip.style.left=x+"px";tip.style.top=y+"px"});
 canvas.addEventListener("pointerleave",()=>{tip.hidden=true;if(hoverId){hoverId=null;draw()}});
 let down=null;canvas.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);
-canvas.addEventListener("click",ev=>{if(down&&Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>4)return;const f=hit(ev);if(f)show(f.properties.id)});
+canvas.addEventListener("click",ev=>{if(down&&Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>4)return;const f=hit(ev);if(!f)return;
+  if(ev.shiftKey||ev.ctrlKey||ev.metaKey){const id=f.properties.id;if(selKind!=="parcel"&&selKind!=="multi")selSet=new Set();selSet.has(id)?selSet.delete(id):selSet.add(id);if(selSet.size===1){show([...selSet][0])}else if(selSet.size){showMulti()}else{townList()}}
+  else show(f.properties.id)});
 
 function legend(){
   const L=$("#legend");
@@ -287,9 +326,9 @@ let sortKey="parcels",sortDir=-1;
 const pct=(n,d)=>d?Math.round(100*n/d):0;
 function bar(p){const t=p.parcels||1;return `<span class="bar"><i style="width:${100*p.complete/t}%;background:var(--complete)"></i><i style="width:${100*p.partial/t}%;background:var(--partial)"></i><i style="width:${100*p.root_only/t}%;background:var(--root)"></i></span>`}
 function townList(){
-  selId=null;draw();
+  selId=null;selSet=new Set();selKind=null;draw();setFilter(null);
   const rows=T.map(f=>f.properties).filter(p=>p.parcels).sort((a,b)=>sortDir*((a[sortKey]??0)-(b[sortKey]??0))||a.label.localeCompare(b.label));
-  side.innerHTML=`<div><h2>Townships</h2><p class="sub" style="font-size:12.5px">Click a township to zoom in and see its complete chains, or click any parcel on the map. Bars show complete, partial and patent-only shares.</p></div>
+  side.innerHTML=`<div><h2>Townships</h2><p class="sub" style="font-size:12.5px">Click a township to zoom in, or click a parcel on the map. Shift, Ctrl or Cmd-click to select several parcels. The timeline follows your selection. Bars show complete, partial and patent-only shares.</p></div>
   <div class="twpwrap"><table class="twptable"><thead><tr><th data-k="label">Township</th><th data-k="parcels">Parcels</th><th data-k="complete">Complete</th><th data-k="median_back">Median back to</th><th>Status</th></tr></thead>
   <tbody>${rows.map(p=>`<tr data-k="${p.key}" class="${p.key===selTwp?"on":""}"><td class="mono">${p.label}</td><td>${fmt(p.parcels)}</td><td>${fmt(p.complete)}</td><td>${p.median_back??"–"}</td><td>${bar(p)}</td></tr>`).join("")}</tbody></table></div>`;
   side.querySelector("thead").onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=k==="label"?1:-1}townList()};
@@ -299,6 +338,7 @@ const cache=new Map();
 function loadTwp(k){const f=twpByKey.get(k),file=f?.properties.chain_file||`chains/${k}.json`;if(!cache.has(k))cache.set(k,get(file).catch(e=>{cache.delete(k);throw e}));return cache.get(k)}
 function openTwp(k,zoomIn){
   selTwp=k;selId=null;const f=twpByKey.get(k);if(!f)return;const p=f.properties;
+  selKind="twp";selSet=new Set(P.filter(x=>x.properties.t===k).map(x=>x.properties.id));setFilter({label:p.label,ids:[...selSet]});
   if(zoomIn)zoomTo(f._b,60);draw();
   const comp=P.filter(x=>x.properties.t===k&&x.properties.st==="complete").map(x=>x.properties);
   side.innerHTML=`<div><button class="back" id="toList">← All townships</button><h2 style="margin-top:4px">${p.label}</h2></div>
@@ -312,7 +352,8 @@ const conveys=t=>/deed|patent|^document$|decree|conveyance|judgment/i.test(t)&&!
 const STOP=new Set(["THE","AND","LLC","INC","CO","CORP","COMPANY","TRUST","TRUSTEE","OF","ET","AL","AS","LTD","LLLP","LP","FAMILY","LIVING","REVOCABLE","ESTATE"]);
 function keys(names){const k=new Set();for(const n of names||[]){const w=n.toUpperCase().replace(/[^A-Z ]/g," ").split(/\s+/).filter(x=>x.length>1&&!STOP.has(x));if(w.length)k.add(w[0]);for(const x of w)if(x.length>3)k.add(x)}return k}
 async function show(id){
-  const f=byId.get(id);if(!f)return;const p=f.properties;selId=id;selTwp=p.t;draw();
+  const f=byId.get(id);if(!f)return;const p=f.properties;selId=id;selTwp=p.t;selSet=new Set([id]);selKind="parcel";draw();
+  setFilter({label:"parcel "+id+" and the land it came from",ids:[id]});
   const tw=twpByKey.get(p.t)?.properties;
   const head=`<div><button class="back" id="toTwp">← ${tw?tw.label:"Townships"}</button></div>
     <div><span class="pill" style="background:var(${stCol[p.st]||"--none"})">${label(p.st)}</span><h3 style="margin-top:6px;font-size:1.15rem">${esc(p.o)}</h3></div>`;
@@ -339,17 +380,50 @@ async function show(id){
   back();
 }
 
+function showMulti(){
+  selId=null;selKind="multi";draw();const ids=[...selSet];
+  const ps=ids.map(i=>byId.get(i)?.properties).filter(Boolean);
+  const c=d3.rollup(ps,v=>v.length,p=>p.st);
+  side.innerHTML=`<div><button class="back" id="clearSel">← Clear selection</button><h2 style="margin-top:4px">${ps.length} parcels selected</h2>
+    <p class="hint">Shift, Ctrl or Cmd-click parcels on the map to add or remove them. The timeline shows their recordings together.</p></div>
+    <dl class="kv"><dt>Complete</dt><dd>${c.get("complete")||0}</dd><dt>Partial</dt><dd>${c.get("partial")||0}</dd><dt>Patent only</dt><dd>${c.get("root_only")||0}</dd><dt>Acres</dt><dd>${fmt(Math.round(d3.sum(ps,p=>p.ac||0)))}</dd></dl>
+    <div class="sellist">${ps.map(p=>`<div><span class="dot" style="background:var(${stCol[p.st]||"--none"})"></span><button class="back mono" data-id="${p.id}">${p.id}</button><span>${esc(p.o)}</span></div>`).join("")}</div>`;
+  $("#clearSel").onclick=()=>townList();
+  side.querySelector(".sellist").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.id)};
+  setFilter({label:ps.length+" selected parcels and the land they came from",ids});
+}
+
 /* ---- timeline ---- */
 const series=[["deeds","--deeds","Deeds"],["mortgages_liens","--liens","Mortgages and liens"],["mineral_oilgas","--mineral","Mineral, oil and gas"],["water","--water","Water"],["plats","--plats","Plats"],["patents_recorded","--patents","Patents recorded"],["other","--other","Other"]];
 $("#tlLegend").innerHTML=series.map(([,c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
-const Y=timeline.years;const stack=d3.stack().keys(series.map(s=>s[0]))(Y);const tl=d3.select("#tl");
+const countyY=timeline.years;let Y=countyY,stack=d3.stack().keys(series.map(s=>s[0]))(Y),filt=null,filtToken=0;const tl=d3.select("#tl");
+const CODE={d:"deeds",l:"mortgages_liens",m:"mineral_oilgas",w:"water",p:"plats",r:"patents_recorded",o:"other"};
+function setTL(years){Y=years;stack=d3.stack().keys(series.map(s=>s[0]))(Y);drawTL();yearInfo()}
+async function setFilter(f){
+  const tok=++filtToken;filt=f;$("#tlAll").hidden=!f;
+  if(!f){$("#tlTitle").textContent="Recordings per year, whole county";setTL(countyY);return}
+  $("#tlTitle").textContent="Recordings per year for "+f.label+" (loading…)";
+  const twps=[...new Set(f.ids.map(i=>byId.get(i)?.properties.t).filter(Boolean))];
+  let files;try{files=await Promise.all(twps.map(loadTwp))}catch(e){if(tok===filtToken)$("#tlTitle").textContent="Could not load recordings for "+f.label;return}
+  if(tok!==filtToken)return;
+  const all=Object.assign({},...files);const seen=new Map(),act=new Map(),pats=new Set();
+  for(const id of f.ids){const d=all[id];if(!d)continue;for(const [rn,y,c] of d.recs||[]){seen.set(rn,[y,c]);(act.get(y)||act.set(y,new Set()).get(y)).add(id)}for(const pid of d.patents||[])pats.add(pid)}
+  const rows=new Map(countyY.map(r=>[r.year,{year:r.year,patents_issued:0,patents_recorded:0,deeds:0,mortgages_liens:0,mineral_oilgas:0,water:0,plats:0,other:0,parcels_active:0}]));
+  for(const [y,c] of seen.values()){const r=rows.get(y);if(r)r[CODE[c]]++}
+  for(const [y,s] of act){const r=rows.get(y);if(r)r.parcels_active=s.size}
+  for(const pid of pats){const y=+String(patById.get(pid)?.properties.issue_date||"").slice(0,4);const r=rows.get(y);if(r)r.patents_issued++}
+  $("#tlTitle").textContent=`Recordings per year for ${f.label} (${fmt(seen.size)} instruments)`;
+  setTL([...rows.values()]);
+}
+$("#tlAll").onclick=()=>{selTwp=null;townList()};
 function drawTL(){
-  const Wt=Math.max(640,$("#tl").clientWidth),Ht=190,m={l:38,r:8,t:8,b:22};
+  const Wt=Math.max(640,$("#tl").clientWidth),Ht=Math.max(80,$("#tl").clientHeight||190),m={l:38,r:8,t:6,b:18};
   tl.attr("viewBox",`0 0 ${Wt} ${Ht}`).selectAll("*").remove();
   const x=d3.scaleBand().domain(Y.map(d=>d.year)).range([m.l,Wt-m.r]).paddingInner(.15);
-  const y=d3.scaleLinear().domain([0,d3.max(stack.at(-1),d=>d[1])]).nice().range([Ht-m.b,m.t]);
-  tl.append("g").attr("class","grid").selectAll("line").data(y.ticks(4)).join("line").attr("x1",m.l).attr("x2",Wt-m.r).attr("y1",y).attr("y2",y);
-  tl.append("g").selectAll("text").data(y.ticks(4)).join("text").attr("x",m.l-6).attr("y",d=>y(d)+3).attr("text-anchor","end").text(d3.format("~s"));
+  const y=d3.scaleLinear().domain([0,Math.max(1,d3.max(stack.at(-1),d=>d[1]))]).nice().range([Ht-m.b,m.t]);
+  const ticks=y.ticks(Ht<120?2:4).filter(Number.isInteger);
+  tl.append("g").attr("class","grid").selectAll("line").data(ticks).join("line").attr("x1",m.l).attr("x2",Wt-m.r).attr("y1",y).attr("y2",y);
+  tl.append("g").selectAll("text").data(ticks).join("text").attr("x",m.l-6).attr("y",d=>y(d)+3).attr("text-anchor","end").text(d3.format("~s"));
   tl.append("g").selectAll("text").data(Y.filter(d=>d.year%10===0)).join("text").attr("x",d=>x(d.year)+x.bandwidth()/2).attr("y",Ht-6).attr("text-anchor","middle").text(d=>d.year);
   tl.append("rect").attr("class","cur").attr("x",x(year)-1).attr("width",x.bandwidth()+2).attr("y",m.t).attr("height",Ht-m.b-m.t);
   stack.forEach((s,i)=>tl.append("g").attr("fill",css(series[i][1])).selectAll("rect").data(s).join("rect").attr("x",d=>x(d.data.year)).attr("width",x.bandwidth()).attr("y",d=>y(d[1])).attr("height",d=>Math.max(0,y(d[0])-y(d[1]))));
@@ -357,9 +431,10 @@ function drawTL(){
     .on("click",(e,d)=>setYear(d.year)).append("title").text(d=>`${d.year}: `+series.map(s=>`${s[2]} ${fmt(d[s[0]])}`).join(", "));
 }
 function yearInfo(){const d=Y.find(r=>r.year===year)||{};const tot=series.reduce((a,s)=>a+(d[s[0]]||0),0);
-  $("#yearinfo").textContent=`${fmt(tot)} instruments recorded, ${fmt(d.parcels_active||0)} parcels touched${d.patents_issued?`, ${d.patents_issued} patent${d.patents_issued>1?"s":""} issued`:""}.`}
+  $("#yearinfo").textContent=`${year}: ${fmt(tot)} instruments recorded${filt?"":" in the county"}, ${fmt(d.parcels_active||0)} parcels touched${d.patents_issued?`, ${d.patents_issued} patent${d.patents_issued>1?"s":""} issued`:""}.`}
 function setYear(v){year=+v;$("#year").value=year;$("#yearlab").textContent=year;yearInfo();if(mode!=="year")setMode("year");else paint();drawTL()}
 $("#year").oninput=e=>setYear(e.target.value);
+new ResizeObserver(()=>drawTL()).observe($(".tlscroll"));
 drawTL();paint();yearInfo();townList();
 })();
 </script>
