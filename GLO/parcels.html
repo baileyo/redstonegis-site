@@ -133,7 +133,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
   <aside>
     <h2>Patents on the ground</h2>
     <p>Each shape is one land patent from the General Land Office, drawn on the quarter-quarter, government lot or survey its land description names, taken from the Bureau of Land Management's survey grid (CadNSDI). Zoom in to a county to see them.</p>
-    <p class="small">Grants over 5,000 acres (statehood, railroad and other large grants) show from a wider view; ordinary patents from about county scale.</p>
+    <p class="small">Zoomed out, the map shows patents per 0.1° square (about 6 by 7 miles), coloured by the average year they were signed and shaded by how many there are. Zoomed in to about county scale (the scale bar reading 5 miles or less), every patent is drawn on its parcel.</p>
 
     <h2>Show</h2>
     <label>Zoom to
@@ -145,7 +145,6 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
         <button id="m-level" aria-pressed="false">How placed</button>
       </div>
     </div>
-    <label class="chk"><input id="o-large" type="checkbox" checked> Show grants over 5,000 acres</label>
 
     <div id="leg-year">
       <div class="ramp" id="ramp"></div>
@@ -222,9 +221,9 @@ map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-righ
 map.addControl(new maplibregl.ScaleControl({unit: 'imperial'}), 'bottom-left');
 map.touchZoomRotate.disableRotation();
 
-let mode = 'year', showLarge = true;
+let mode = 'year';
 let Y0 = 1788, Y1 = 2025, tmode = 'cum', yFrom = 1788, yTo = 2025, YD = null, gst = '', gkind = 'n';
-const fills = [], lines = [], largeIds = [];
+const fills = [], lines = [];
 const bounds = {};
 function colorExpr(){ return mode === 'year' ? YRCOL : LVCOL; }
 function range(){ return tmode === 'cum' ? [Y0, yTo] : tmode === 'win' ? [yTo - 9, yTo] : [Math.min(yFrom, yTo), yTo]; }
@@ -260,30 +259,113 @@ map.on('load', async () => {
       paint: {'fill-color': colorExpr(), 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.95, 0.62]}}, firstSymbol);
     map.addLayer({id: id + '-l', type: 'line', source: id, 'source-layer': 'parcels', minzoom: Math.max(e.minzoom, 11),
       paint: {'line-color': '#0c100f', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.2, 15, 0.8], 'line-opacity': 0.8}}, firstSymbol);
-    fills.push(id + '-f'); lines.push(id + '-l'); if (large) largeIds.push(id + '-f', id + '-l');
+    fills.push(id + '-f'); lines.push(id + '-l');
   }
   const sel = document.getElementById('o-state');
   Object.keys(bounds).sort((a, b) => NAMES[a].localeCompare(NAMES[b])).forEach(st => sel.add(new Option(NAMES[st], st)));
   sel.add(new Option('All 30 states', ''), 1);
-  bindHover(); updateHint(); restyle(); autoplay();
+  addCoarse(firstSymbol);
+  bindHover(); setSwitch(); restyle(); autoplay();
 });
 
-function updateHint(){
-  const z = map.getZoom();
-  if (!fills.length) { hint.textContent = 'Loading…'; hint.hidden = false; return; }
-  if (z < 5) hint.textContent = 'Zoom in: large grants appear at state scale, every patent at county scale.';
-  else if (z < 10) hint.textContent = 'Showing grants over 5,000 acres. Zoom in to a county to see every patent.';
-  else { hint.hidden = true; return; }
-  hint.hidden = false;
+// ---- coarse layer: patents per 0.1° cell, shown until zoom 10, where the parcel tiles start
+// (the scale bar then reads about 5 miles)
+let ZS = 10;
+function switchZoom(){ return 10; }
+function setSwitch(){
+  const z = Math.round(switchZoom() * 20) / 20;
+  if (Math.abs(z - ZS) > 0.01 || !setSwitch.done) {
+    ZS = z; setSwitch.done = true;
+    for (const id of fills.concat(lines)) if (map.getLayer(id)) map.setLayerZoomRange(id, ZS, 24);
+    for (const id of ['coarse-L48', 'coarse-AK']) if (map.getLayer(id)) map.setLayerZoomRange(id, 0, ZS);
+  }
+  // smooth squares when zoomed far out (no stripes), sharp edges once each square is several pixels wide
+  const rs = map.getZoom() >= 7 ? 'nearest' : 'linear';
+  for (const id of ['coarse-L48', 'coarse-AK']) if (map.getLayer(id) && map.getPaintProperty(id, 'raster-resampling') !== rs) map.setPaintProperty(id, 'raster-resampling', rs);
+  updateHint();
 }
-map.on('zoomend', updateHint);
+function updateHint(){
+  if (!fills.length) { hint.textContent = 'Loading…'; hint.hidden = false; return; }
+  if (map.getZoom() < ZS) { hint.textContent = 'Patents per 0.1° square. Zoom in to county scale to see every patent on its parcel.'; hint.hidden = false; }
+  else hint.hidden = true;
+}
+map.on('moveend', setSwitch); map.on('resize', setSwitch);
+
+const CG = {L48: {lon0: -125, lon1: -66, lat0: 24, lat1: 50}, AK: {lon0: -180, lon1: -129, lat0: 51, lat1: 72}};
+const CPX = 3;                     // canvas pixels per 0.1° of longitude
+const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+let CD = null;                     // {x, y, und, years (Int16Array per cell), counts}
+function addCoarse(before){
+  for (const [k, g] of Object.entries(CG)) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.round((g.lon1 - g.lon0) * 10 * CPX);
+    g.ky = cv.width / ((g.lon1 - g.lon0) * Math.PI / 180);        // px per mercator unit
+    cv.height = Math.round((mercY(g.lat1) - mercY(g.lat0)) * g.ky);
+    g.cv = cv; g.ctx = cv.getContext('2d');
+    map.addSource('coarse-' + k, {type: 'canvas', canvas: cv, animate: false,
+      coordinates: [[g.lon0, g.lat1], [g.lon1, g.lat1], [g.lon1, g.lat0], [g.lon0, g.lat0]]});
+    map.addLayer({id: 'coarse-' + k, type: 'raster', source: 'coarse-' + k, maxzoom: ZS,
+      paint: {'raster-resampling': 'linear', 'raster-opacity': 0.9, 'raster-fade-duration': 0}}, before);
+  }
+  fetch('parcels_coarse.json').then(r => r.json()).then(d => {
+    const n = d.rows.length, x = new Int16Array(n), y = new Int16Array(n), und = new Uint32Array(n), yrs = [], cnt = [];
+    let tot = [];
+    d.rows.forEach((r, i) => {
+      x[i] = r[0]; y[i] = r[1]; und[i] = r[2];
+      const m = (r.length - 3) / 2, ya = new Int16Array(m), ca = new Uint32Array(m); let yy = 0, t = r[2];
+      for (let j = 0; j < m; j++) { yy += r[3 + 2 * j]; ya[j] = yy; ca[j] = r[4 + 2 * j]; t += ca[j]; }
+      yrs.push(ya); cnt.push(ca); tot.push(t);
+    });
+    tot.sort((a, b) => a - b);
+    CD = {n, x, y, und, yrs, cnt, max: tot[Math.floor(tot.length * 0.99)] || 1};
+    drawCoarse();
+  }).catch(() => console.warn('parcels_coarse.json did not load'));
+}
+function rgbYear(y){
+  if (y <= RAMP[0][0]) return RAMP[0][1];
+  for (let i = 1; i < RAMP.length; i++) if (y <= RAMP[i][0]) {
+    const [y0, c0] = RAMP[i - 1], [y1, c1] = RAMP[i], t = (y - y0) / (y1 - y0);
+    return c0.map((v, k) => Math.round(v + (c1[k] - v) * t));
+  }
+  return RAMP[RAMP.length - 1][1];
+}
+const DENS = [[18, 59, 58], [31, 111, 99], [79, 163, 124], [166, 201, 106], [244, 227, 138]];
+function rgbDens(t){ const f = Math.max(0, Math.min(1, t)) * (DENS.length - 1), i = Math.min(DENS.length - 2, Math.floor(f)), u = f - i; return DENS[i].map((v, k) => Math.round(v + (DENS[i + 1][k] - v) * u)); }
+// patents in cell i within the shown period, and their mean year
+function cellAt(i, a, b, all){
+  const ya = CD.yrs[i], ca = CD.cnt[i]; let n = 0, sy = 0;
+  for (let j = 0; j < ya.length; j++) { const yy = ya[j]; if (yy < a) continue; if (yy > b) break; n += ca[j]; sy += yy * ca[j]; }
+  const mean = n ? sy / n : 0;
+  if (all) n += CD.und[i];
+  return [n, mean];
+}
+function drawCoarse(){
+  if (!CD) return;
+  const [a, b] = range(), all = tmode === 'cum' && b >= Y1, lmax = Math.log(1 + CD.max);
+  for (const g of Object.values(CG)) { g.ctx.clearRect(0, 0, g.cv.width, g.cv.height); }
+  for (let i = 0; i < CD.n; i++) {
+    const lon = CD.x[i] / 10, lat = CD.y[i] / 10;
+    const g = lon >= CG.L48.lon0 && lat < CG.L48.lat1 && lat >= CG.L48.lat0 ? CG.L48 : (lat >= CG.AK.lat0 ? CG.AK : null);
+    if (!g || lon < g.lon0 || lon >= g.lon1) continue;
+    const [n, mean] = cellAt(i, a, b, all); if (!n) continue;
+    const t = Math.log(1 + n) / lmax, rgb = mode === 'year' && mean ? rgbYear(mean) : rgbDens(t);
+    const al = mode === 'year' ? 0.25 + 0.75 * Math.min(1, t) : 0.95;
+    // whole pixels from integer cell numbers, so neighbouring squares meet without gaps
+    const px = (CD.x[i] - g.lon0 * 10) * CPX, y0 = Math.round((mercY(g.lat1) - mercY((CD.y[i] + 1) / 10)) * g.ky), y1 = Math.round((mercY(g.lat1) - mercY(CD.y[i] / 10)) * g.ky);
+    g.ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${al.toFixed(3)})`;
+    g.ctx.fillRect(px, y0, CPX, Math.max(1, y1 - y0));
+  }
+  // a canvas source re-reads its canvas only while playing: play for one frame
+  for (const k of Object.keys(CG)) { const src = map.getSource('coarse-' + k); if (src) { src.play(); map.once('idle', () => src.pause()); } }
+  map.triggerRepaint();
+}
 
 function restyle(){
   for (const id of fills) { map.setPaintProperty(id, 'fill-color', colorExpr()); map.setFilter(id, filterExpr()); }
   for (const id of lines) map.setFilter(id, filterExpr());
-  for (const id of largeIds) map.setLayoutProperty(id, 'visibility', showLarge ? 'visible' : 'none');
   document.getElementById('leg-year').hidden = mode !== 'year';
   document.getElementById('leg-level').hidden = mode !== 'level';
+  drawCoarse();
   const [a, b] = range();
   document.getElementById('bigyear').textContent = tmode === 'cum' ? (b >= Y1 && !playing ? '' : b) : (a + '–' + b);
   drawHist();
@@ -342,7 +424,7 @@ function gseries(){
   if (!YD || !YD.groups) return null;
   const sts = gst ? [gst] : Object.keys(YD.states), n = YD.y1 - YD.y0 + 1, out = {};
   for (const g of GROUPS) out[g.k] = new Float64Array(n);
-  for (const st of sts) { const G = YD.states[st] && YD.states[st].g; if (G) for (const g of GROUPS) { const v = G[g.k]; if (v) for (let i = 0; i < n; i++) out[g.k][i] += v[i]; } }
+  for (const st of sts) { const G = YD.states[st] && YD.states[st][gkind === 'a' ? 'ga' : 'g']; if (G) for (const g of GROUPS) { const v = G[g.k]; if (v) for (let i = 0; i < n; i++) out[g.k][i] += v[i]; } }
   return out;
 }
 function drawHist(){
@@ -352,7 +434,7 @@ function drawHist(){
   hist.width = W * dpr; hist.height = H * dpr;
   const c = hist.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   const span = Y1 - Y0 + 1, bw = W / span, max = Math.max(1, ...v), [a, b] = range();
-  const gs = (mode !== 'year' && gkind === 'n') ? gseries() : null;   // "How placed": stack the placement groups
+  const gs = mode !== 'year' ? gseries() : null;   // "How placed": stack the placement groups
   for (let i = 0; i < v.length; i++) {
     const y = YD.y0 + i; if (y < Y0 || y > Y1 || !v[i]) continue;
     const h = Math.max(1, (H - 2) * v[i] / max), x = (y - Y0) * bw, wd = Math.max(1, bw - (bw > 3 ? 1 : 0)), on = y >= a && y <= b;
@@ -383,7 +465,8 @@ hist.onmousemove = e => {
   htip.hidden = false; htip.style.left = (e.clientX - r.left) + 'px';
   let extra = '';
   const gs = mode !== 'year' ? gseries() : null;
-  if (gs && n) { const ex = gs.exact[i] || 0, ru = gs.rule[i] || 0; extra = ` · ${Math.round(100 * ex / n)}% exact, ${Math.round(100 * ru / n)}% by rule`; }
+  const tot = gkind === 'a' ? ac : n;
+  if (gs && tot) { const ex = gs.exact[i] || 0, ru = gs.rule[i] || 0; extra = ` · ${gkind === 'a' ? 'of acres: ' : ''}${Math.round(100 * ex / tot)}% exact, ${Math.round(100 * ru / tot)}% by rule`; }
   htip.textContent = `${y}: ${n.toLocaleString('en-US')} patents, ${Math.round(ac).toLocaleString('en-US')} acres${extra}`;
 };
 hist.onmouseleave = () => htip.hidden = true;
@@ -398,7 +481,6 @@ fetch('parcels_years.json').then(r => r.json()).then(d => {
 }).catch(() => {});
 let ready = 0;
 function autoplay(){ if (++ready === 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) start(); }
-document.getElementById('o-large').onchange = e => { showLarge = e.target.checked; restyle(); };
 document.getElementById('o-state').onchange = e => {
   gst = e.target.value; document.getElementById('gstate').textContent = gst ? NAMES[gst] : 'All 30 states'; drawHist();
   const b = bounds[e.target.value];
@@ -415,9 +497,19 @@ function describe(p, pinned){
     + (pinned ? `<br><a href="https://glorecords.blm.gov/s/" target="_blank" rel="noopener">Look it up at BLM GLO Records ↗</a>` : '');
 }
 let hovered = null, pinned = false;
+function coarseTip(e, popup){
+  if (!CD) return;
+  const cx = Math.floor(e.lngLat.lng * 10), cy = Math.floor(e.lngLat.lat * 10);
+  let i = -1; for (let k = 0; k < CD.n; k++) if (CD.x[k] === cx && CD.y[k] === cy) { i = k; break; }
+  if (i < 0) { popup.remove(); return; }
+  const [a, b] = range(), all = tmode === 'cum' && b >= Y1, [n, mean] = cellAt(i, a, b, all);
+  if (!n) { popup.remove(); return; }
+  popup.setLngLat(e.lngLat).setHTML(`<b>${n.toLocaleString('en-US')}</b> patent${n > 1 ? 's' : ''} in this 0.1° square${mean ? `<br><span class="small">average year ${Math.round(mean)}${all ? '' : `, ${a}–${b}`}</span>` : ''}`).addTo(map);
+}
 function bindHover(){
   const popup = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 8, maxWidth: '280px'});
   map.on('mousemove', e => {
+    if (map.getZoom() < ZS) { coarseTip(e, popup); return; }
     const fs = map.queryRenderedFeatures(e.point, {layers: fills});
     if (hovered) { map.setFeatureState(hovered, {hover: false}); hovered = null; }
     if (!fs.length) { popup.remove(); map.getCanvas().style.cursor = ''; return; }
