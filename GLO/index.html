@@ -226,6 +226,10 @@ footer.site{border-top:1px solid var(--rule);margin-top:40px;padding-top:14px;fo
   #v-origin .mapctl select{flex:1;max-width:none} #v-origin .zoom{flex-direction:row}
   .yearplate .y{font-size:40px}
   .dock .cats{max-height:62px;overflow-y:auto}
+  .dock{padding-block:6px 8px;gap:4px}
+  .controls{gap:6px 8px}
+  .dock .seg button,#play,#oplay{padding:4px 8px;font-size:13px}
+  #play,#oplay{min-width:70px}
   dl.src{grid-template-columns:1fr} dl.src dd{margin-bottom:8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -729,7 +733,10 @@ function setSpan(n,a,b){ const p=SPANS[n]; if(p){ a=Math.min(a,p[0]); b=Math.max
 NAMES.forEach(n=>{ let a=1e9,b=-1e9; for (const [y,k,v] of SDATA[n].years) if (v>0 && k<NC-1 && y>=YA && y<=YB){ if(y<a)a=y; if(y>b)b=y; } if(b>=a) setSpan(n,a,b); });   // patents only, not the non-patent records
 const span = () => (st.focus && SPANS[st.focus]) || [YA,YB];
 function clampYears(){ const [a,b]=span(); st.year=Math.max(a,Math.min(b,st.year)); st.from=Math.max(a,Math.min(st.year,st.from)); }
-function yearTicks(a,b){ const n=b-a, step=n<=30?5:n<=80?10:25, out=[]; for (let y=Math.ceil((a+1)/step)*step; y<=b-Math.ceil(step/2); y+=step) out.push(y); return out; }
+function yearTicks(a,b,px){ const n=b-a, steps=[5,10,25,50,100]; let step=n<=30?5:n<=80?10:25;
+  // on a narrow bar graph keep year labels at least ~40 px apart (phones)
+  if (px) while (step<100 && px*step/Math.max(1,n)<40) step=steps[steps.indexOf(step)+1];
+  const out=[]; for (let y=Math.ceil((a+1)/step)*step; y<=b-Math.ceil(step/2); y+=step) out.push(y); return out; }
 // acreage by year, type and state (glo_acres.json), fetched the first time Acres is chosen; glo_acres_grid.txt shades the map by acres.
 // Both are rebuilt from the live tiles after every deploy by .github/workflows/glo-acres-refresh.yml.
 const ACRES = { data:null, loading:null, failed:false, differ:{}, cover:{}, est:{}, desc:{}, raw:null, rawp:null, q:'' };
@@ -1156,7 +1163,7 @@ async function initMap(){
     hist.setAttribute('aria-label', (st.bar==='acres'?'Acres':'Patents')+' per year by type; hover for totals');
     const [a,b]=range(), top=14*DPR, note=barNote();
     hctx.fillStyle=C.muted; hctx.font=`${10*DPR}px ${C.mono}`;
-    for (const y of yearTicks(S0,S1)){ const x=(y-S0)*bw; hctx.fillRect(x,0,1,4*DPR); hctx.fillText(y,x+2*DPR,11*DPR); }
+    for (const y of yearTicks(S0,S1,w/DPR)){ const x=(y-S0)*bw; hctx.fillRect(x,0,1,4*DPR); hctx.fillText(y,x+2*DPR,11*DPR); }
     if (note){ hctx.font=`${11*DPR}px ${C.mono}`; hctx.textAlign='center'; hctx.fillText(note,w/2,(top+h)/2+4*DPR); hctx.textAlign='start'; return; }
     const tot=new Float64Array(n);
     for (let i=0;i<n;i++) for(let k=0;k<NC;k++) if(st.mask>>k&1) tot[i]+=barVal(S0+i,k);
@@ -1823,7 +1830,7 @@ async function initOrigin(){
       } else for (let k=0;k<NO;k++){ if(!(m>>k&1)) continue; const v=annual[o+k]; if(!v) continue; const sh=bh*v/tot[i];
         hctx.fillStyle=OCOL[k]; hctx.fillRect(i*bw,yy-sh,Math.max(1,bw-.5*DPR),sh); yy-=sh; } }
     hctx.globalAlpha=1; hctx.fillStyle=C.muted; hctx.font=`${10*DPR}px ${C.mono}`;
-    for (const y of yearTicks(S0,S1)){ const x=(y-S0)*bw; hctx.fillRect(x,0,1,4*DPR); hctx.fillText(y,x+2*DPR,11*DPR); }
+    for (const y of yearTicks(S0,S1,w/DPR)){ const x=(y-S0)*bw; hctx.fillRect(x,0,1,4*DPR); hctx.fillText(y,x+2*DPR,11*DPR); }
     if (hoverYear!=null){ hctx.globalAlpha=.7; hctx.fillStyle=C.ink; hctx.fillRect((hoverYear-S0+.5)*bw-.5*DPR,top,1*DPR,h-top); hctx.globalAlpha=1; }
     { const x0=(Math.max(a,S0)-S0)*bw, x1=(b-S0+1)*bw; hctx.fillStyle=C.ink; hctx.fillRect(x0,h-1.5*DPR,x1-x0,1.5*DPR); }
   }
