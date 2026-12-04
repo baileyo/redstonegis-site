@@ -45,7 +45,7 @@ STEPS = {
 ACC = {
  "Texas": ("How Texas grants are placed", [("Inside their own survey polygon", 295506), ("At county level", 32515)], "From the Texas v2 build (27 Nov 2026)."),
  "North Carolina": ("How North Carolina grants are placed", [("On a named stream", 109626), ("Spread over the county", 97223)], "A point marks the stream's middle course in the county, not the tract."),
- "Virginia": ("How the Library of Virginia entries are placed (VA, WV and KY together)", [("On a named stream", 67713), ("On a parent stream, a neighbour's grant or its own tract", 4943), ("Spread over the county", 73823)], "After the Phase 1 rebuilds of 28–29 November."),
+ "Virginia": ("How the Library of Virginia entries are placed (VA, WV and KY together)", [("On a named stream", 62966), ("On a parent stream, a neighbour's grant or its own tract", 13290), ("Spread over the county", 70223)], "After the Phase 1 rebuilds of 28–29 November and the tract maps of Fauquier, Loudoun, Albemarle and central Virginia, 3–4 December."),
  "West Virginia": ("How West Virginia entries were placed before Phase 1", [("On a named stream", 23501), ("On its own tract", 755), ("Spread over the county", 23706)], "Phase 1 (published 28 Nov) moves more of the county-placed half onto tributaries and neighbours' grants."),
  "Georgia": ("Georgia's two systems", [("Lottery land lots on their own lot", 141840), ("Headright plats by stream or county", 37973)], "Lots are dated by lottery year, not grant."),
  "Tennessee": ("What is on the map for Tennessee", [("North Carolina grants on Tennessee land (mapped)", 10592), ("Ocoee entries drawn as parcels", 6687)], "Tennessee's own grants from 1806 are shown as six district blocks."),
