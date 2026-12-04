@@ -79,7 +79,8 @@ SOURCES_SAVED = {"NY": ("2026-11-09", "Project folder 20261109_New_York_Land_Pat
                  "CT": ("2026-11-17", "Fire Lands sufferers table built", "file dates in 20261117_Connecticut_Land_Grants\\out"),
                  "ME": ("2026-11-17", "Township-origin table begun", "file dates in 20261117_Maine_Land_Grants"),
                  "MA": ("2026-11-18", "Town-grant table built", "file dates in 20261117_Massachusetts_Maine_Land_Grants\\out"),
-                 "NH": ("2026-11-17", "State Papers fetch script written", "file dates in 20261117_New_Hampshire_Land_Grants\\scripts")}
+                 "NH": ("2026-11-17", "State Papers fetch script written", "file dates in 20261117_New_Hampshire_Land_Grants\\scripts"),
+                 "RI": ("2026-11-17", "Vacant-land sales table built", "file dates in 20261117_Rhode_Island_Land_Grants\\out")}
 PARCEL = {"PA": ("2026-11-10", "McKean County warrant pilot"), "NY": ("2026-11-10", "Military Tract lots"),
           "NJ": ("2026-11-16", "Somerset (Raritan) pilot"), "WV": ("2026-11-16", "Monongahela tract maps"),
           "MD": ("2026-11-16", "Howard County patents"), "TN": ("2026-11-16", "Ocoee District plats"),
