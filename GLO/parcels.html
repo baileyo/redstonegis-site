@@ -293,7 +293,7 @@ function updateHint(){
 map.on('moveend', setSwitch); map.on('resize', setSwitch);
 
 const CG = {L48: {lon0: -125, lon1: -66, lat0: 24, lat1: 50}, AK: {lon0: -180, lon1: -129, lat0: 51, lat1: 72}};
-const CPX = 2;                     // canvas pixels per 0.1° of longitude
+const CPX = 3;                     // canvas pixels per 0.1° of longitude
 const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
 let CD = null;                     // {x, y, und, years (Int16Array per cell), counts}
 function addCoarse(before){
@@ -306,7 +306,7 @@ function addCoarse(before){
     map.addSource('coarse-' + k, {type: 'canvas', canvas: cv, animate: false,
       coordinates: [[g.lon0, g.lat1], [g.lon1, g.lat1], [g.lon1, g.lat0], [g.lon0, g.lat0]]});
     map.addLayer({id: 'coarse-' + k, type: 'raster', source: 'coarse-' + k, maxzoom: ZS,
-      paint: {'raster-resampling': 'nearest', 'raster-opacity': 0.9, 'raster-fade-duration': 0}}, before);
+      paint: {'raster-resampling': 'linear', 'raster-opacity': 0.9, 'raster-fade-duration': 0}}, before);
   }
   fetch('parcels_coarse.json').then(r => r.json()).then(d => {
     const n = d.rows.length, x = new Int16Array(n), y = new Int16Array(n), und = new Uint32Array(n), yrs = [], cnt = [];
@@ -351,9 +351,10 @@ function drawCoarse(){
     const [n, mean] = cellAt(i, a, b, all); if (!n) continue;
     const t = Math.log(1 + n) / lmax, rgb = mode === 'year' && mean ? rgbYear(mean) : rgbDens(t);
     const al = mode === 'year' ? 0.25 + 0.75 * Math.min(1, t) : 0.95;
-    const px = (lon - g.lon0) * 10 * CPX, y0 = (mercY(g.lat1) - mercY(lat + 0.1)) * g.ky, y1 = (mercY(g.lat1) - mercY(lat)) * g.ky;
+    // whole pixels from integer cell numbers, so neighbouring squares meet without gaps
+    const px = (CD.x[i] - g.lon0 * 10) * CPX, y0 = Math.round((mercY(g.lat1) - mercY((CD.y[i] + 1) / 10)) * g.ky), y1 = Math.round((mercY(g.lat1) - mercY(CD.y[i] / 10)) * g.ky);
     g.ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${al.toFixed(3)})`;
-    g.ctx.fillRect(Math.floor(px), Math.floor(y0), CPX, Math.max(1, Math.ceil(y1) - Math.floor(y0)));
+    g.ctx.fillRect(px, y0, CPX, Math.max(1, y1 - y0));
   }
   // a canvas source re-reads its canvas only while playing: play for one frame
   for (const k of Object.keys(CG)) { const src = map.getSource('coarse-' + k); if (src) { src.play(); map.once('idle', () => src.pause()); } }
