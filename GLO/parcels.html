@@ -133,7 +133,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
   <aside>
     <h2>Patents on the ground</h2>
     <p>Each shape is one land patent from the General Land Office, drawn on the quarter-quarter, government lot or survey its land description names, taken from the Bureau of Land Management's survey grid (CadNSDI). Zoom in to a county to see them.</p>
-    <p class="small">Zoomed out, the map shows patents per 0.1° square (about 6 by 7 miles), coloured by the average year they were signed and shaded by how many there are. When the map is about 20 miles across or less, every patent is drawn on its parcel.</p>
+    <p class="small">Zoomed out, the map shows patents per 0.1° square (about 6 by 7 miles), coloured by the average year they were signed and shaded by how many there are. Zoomed in to about county scale (the scale bar reading 5 miles or less), every patent is drawn on its parcel.</p>
 
     <h2>Show</h2>
     <label>Zoom to
@@ -268,14 +268,10 @@ map.on('load', async () => {
   bindHover(); setSwitch(); restyle(); autoplay();
 });
 
-// ---- coarse layer: patents per 0.1° cell, shown until the map is about 20 miles across
-const SWITCH_MI = 20;
-let ZS = 11;   // zoom where the view is SWITCH_MI wide; parcels from here in, the coarse squares out from here
-function switchZoom(){
-  const W = map.getContainer().clientWidth || 800, lat = map.getCenter().lat * Math.PI / 180;
-  const z = Math.log2(40075016.686 * Math.cos(lat) * W / (512 * SWITCH_MI * 1609.344));
-  return Math.max(10, Math.min(15, z));    // parcel tiles start at zoom 10
-}
+// ---- coarse layer: patents per 0.1° cell, shown until zoom 10, where the parcel tiles start
+// (the scale bar then reads about 5 miles)
+let ZS = 10;
+function switchZoom(){ return 10; }
 function setSwitch(){
   const z = Math.round(switchZoom() * 20) / 20;
   if (Math.abs(z - ZS) > 0.01 || !setSwitch.done) {
@@ -290,7 +286,7 @@ function setSwitch(){
 }
 function updateHint(){
   if (!fills.length) { hint.textContent = 'Loading…'; hint.hidden = false; return; }
-  if (map.getZoom() < ZS) { hint.textContent = 'Patents per 0.1° square. Zoom in to about 20 miles across to see every patent on its parcel.'; hint.hidden = false; }
+  if (map.getZoom() < ZS) { hint.textContent = 'Patents per 0.1° square. Zoom in to county scale to see every patent on its parcel.'; hint.hidden = false; }
   else hint.hidden = true;
 }
 map.on('moveend', setSwitch); map.on('resize', setSwitch);
