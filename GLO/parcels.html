@@ -342,7 +342,7 @@ function gseries(){
   if (!YD || !YD.groups) return null;
   const sts = gst ? [gst] : Object.keys(YD.states), n = YD.y1 - YD.y0 + 1, out = {};
   for (const g of GROUPS) out[g.k] = new Float64Array(n);
-  for (const st of sts) { const G = YD.states[st] && YD.states[st].g; if (G) for (const g of GROUPS) { const v = G[g.k]; if (v) for (let i = 0; i < n; i++) out[g.k][i] += v[i]; } }
+  for (const st of sts) { const G = YD.states[st] && YD.states[st][gkind === 'a' ? 'ga' : 'g']; if (G) for (const g of GROUPS) { const v = G[g.k]; if (v) for (let i = 0; i < n; i++) out[g.k][i] += v[i]; } }
   return out;
 }
 function drawHist(){
@@ -352,7 +352,7 @@ function drawHist(){
   hist.width = W * dpr; hist.height = H * dpr;
   const c = hist.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   const span = Y1 - Y0 + 1, bw = W / span, max = Math.max(1, ...v), [a, b] = range();
-  const gs = (mode !== 'year' && gkind === 'n') ? gseries() : null;   // "How placed": stack the placement groups
+  const gs = mode !== 'year' ? gseries() : null;   // "How placed": stack the placement groups
   for (let i = 0; i < v.length; i++) {
     const y = YD.y0 + i; if (y < Y0 || y > Y1 || !v[i]) continue;
     const h = Math.max(1, (H - 2) * v[i] / max), x = (y - Y0) * bw, wd = Math.max(1, bw - (bw > 3 ? 1 : 0)), on = y >= a && y <= b;
@@ -383,7 +383,8 @@ hist.onmousemove = e => {
   htip.hidden = false; htip.style.left = (e.clientX - r.left) + 'px';
   let extra = '';
   const gs = mode !== 'year' ? gseries() : null;
-  if (gs && n) { const ex = gs.exact[i] || 0, ru = gs.rule[i] || 0; extra = ` · ${Math.round(100 * ex / n)}% exact, ${Math.round(100 * ru / n)}% by rule`; }
+  const tot = gkind === 'a' ? ac : n;
+  if (gs && tot) { const ex = gs.exact[i] || 0, ru = gs.rule[i] || 0; extra = ` · ${gkind === 'a' ? 'of acres: ' : ''}${Math.round(100 * ex / tot)}% exact, ${Math.round(100 * ru / tot)}% by rule`; }
   htip.textContent = `${y}: ${n.toLocaleString('en-US')} patents, ${Math.round(ac).toLocaleString('en-US')} acres${extra}`;
 };
 hist.onmouseleave = () => htip.hidden = true;
