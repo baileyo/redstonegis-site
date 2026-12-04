@@ -845,7 +845,7 @@ async function initMap(){
   const canvas = $('map'), ctx = canvas.getContext('2d'), hist = $('hist'), hctx = hist.getContext('2d');
   let buf, gName='map data file';   // file name comes from the fetch line only, so messages cannot name a stale version
   try {
-    const r = await fetch('glo_grid_v327.txt'); gName=r.url.split('/').pop().split('?')[0]; if (!r.ok) throw 0;
+    const r = await fetch('glo_grid_v328.txt'); gName=r.url.split('/').pop().split('?')[0]; if (!r.ok) throw 0;
     const bin = atob((await r.text()).trim()); const u8 = new Uint8Array(bin.length);
     for (let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i); buf = u8.buffer;
   } catch(e){ $('loading').textContent = `The map data (${gName}) did not load. Check it sits next to this page, then reload.`; return; }
@@ -1723,7 +1723,7 @@ function parseGLO2(txt, NK){
 async function initOrigin(){
   const canvas=$('omap'), ctx=canvas.getContext('2d'), hist=$('ohist'), hctx=hist.getContext('2d');
   let G, oName='surname data file';   // file name comes from the fetch line only
-  try { const r=await fetch('glo_origin_v136.txt'); oName=r.url.split('/').pop().split('?')[0]; if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
+  try { const r=await fetch('glo_origin_v137.txt'); oName=r.url.split('/').pop().split('?')[0]; if(!r.ok) throw 0; G=parseGLO2(await r.text(), NO); }
   catch(e){ $('oloading').textContent=`The surname data (${oName}) did not load. Check it sits next to this page, then reload.`; return; }
   const {N,cLat,cLon,tK,tC,tLoc,tS,yStart,order,annual,kTot,cellKey,NY,NS}=G;
   const OBR=[.02,.05,.1,.2,.35,.5,.75];                  // share bins (lower edges after 0)
