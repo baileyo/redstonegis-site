@@ -361,7 +361,7 @@ def state_page(ab):
 {parcel_block(r['name'])}</section>
 
 <section class="band"><div class="two">
-<div><h2>What is left</h2><p>{esc(c['next'])}</p>
+<div><h2>What is left</h2><p>{c.get('next_html') or esc(c['next'])}</p>
 <div class="kpis"><div class="kpi"><div class="n">{f0(sp)} h</div><div class="l">spent so far</div></div><div class="kpi"><div class="n">{f0(r['left_c'][1])} h</div><div class="l">left, coarse</div></div><div class="kpi"><div class="n">{f0(r['left_p'][1])} h</div><div class="l">left, parcels</div></div></div>
 <p class="small">Spent: {f0(h['you'][1])} h of Connor's time ({rng(h['you'])}) and {f0(h['ai'][1])} h AI-assisted ({rng(h['ai'])}), from {sum(h['sessions'].values())} session notes.
 Left to finish coarse: {rng(r['left_c'])} h (likely {f0(r['left_c'][1])}). Left to reach parcels: {rng(r['left_p'])} h. By hand, the work done so far would take about {f0(h['manual'][1])} h.</p></div>
