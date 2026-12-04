@@ -338,6 +338,13 @@ function series(){
   for (const st of sts) { const v = YD.states[st] && YD.states[st][gkind]; if (v) for (let i = 0; i < n; i++) out[i] += v[i]; }
   return out;
 }
+function gseries(){
+  if (!YD || !YD.groups) return null;
+  const sts = gst ? [gst] : Object.keys(YD.states), n = YD.y1 - YD.y0 + 1, out = {};
+  for (const g of GROUPS) out[g.k] = new Float64Array(n);
+  for (const st of sts) { const G = YD.states[st] && YD.states[st].g; if (G) for (const g of GROUPS) { const v = G[g.k]; if (v) for (let i = 0; i < n; i++) out[g.k][i] += v[i]; } }
+  return out;
+}
 function drawHist(){
   const v = series(); if (!v) return;
   const dpr = window.devicePixelRatio || 1, W = hist.clientWidth, H = hist.clientHeight;
@@ -345,11 +352,17 @@ function drawHist(){
   hist.width = W * dpr; hist.height = H * dpr;
   const c = hist.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   const span = Y1 - Y0 + 1, bw = W / span, max = Math.max(1, ...v), [a, b] = range();
+  const gs = (mode !== 'year' && gkind === 'n') ? gseries() : null;   // "How placed": stack the placement groups
   for (let i = 0; i < v.length; i++) {
     const y = YD.y0 + i; if (y < Y0 || y > Y1 || !v[i]) continue;
-    const h = Math.max(1, (H - 2) * v[i] / max), x = (y - Y0) * bw;
-    c.fillStyle = (y >= a && y <= b) ? (mode === 'year' ? yearColor(y) : '#e9a24a') : '#3a4642';
-    c.fillRect(x, H - h, Math.max(1, bw - (bw > 3 ? 1 : 0)), h);
+    const h = Math.max(1, (H - 2) * v[i] / max), x = (y - Y0) * bw, wd = Math.max(1, bw - (bw > 3 ? 1 : 0)), on = y >= a && y <= b;
+    if (gs && on) {
+      let top = H;
+      for (const g of GROUPS) { const k = gs[g.k][i]; if (!k) continue; const hh = (H - 2) * k / max; c.fillStyle = g.c; c.fillRect(x, top - hh, wd, hh); top -= hh; }
+      continue;
+    }
+    c.fillStyle = on ? (mode === 'year' ? yearColor(y) : '#e9a24a') : '#3a4642';
+    c.fillRect(x, H - h, wd, h);
   }
   c.fillStyle = '#e4e8e2'; c.fillRect((yTo - Y0 + 0.5) * bw - 0.5, 0, 1, H);
 }
@@ -368,7 +381,10 @@ hist.onmousemove = e => {
   const n = (gst ? [gst] : Object.keys(YD.states)).reduce((s, st) => s + (YD.states[st].n[i] || 0), 0);
   const ac = (gst ? [gst] : Object.keys(YD.states)).reduce((s, st) => s + (YD.states[st].a[i] || 0), 0);
   htip.hidden = false; htip.style.left = (e.clientX - r.left) + 'px';
-  htip.textContent = `${y}: ${n.toLocaleString('en-US')} patents, ${Math.round(ac).toLocaleString('en-US')} acres`;
+  let extra = '';
+  const gs = mode !== 'year' ? gseries() : null;
+  if (gs && n) { const ex = gs.exact[i] || 0, ru = gs.rule[i] || 0; extra = ` · ${Math.round(100 * ex / n)}% exact, ${Math.round(100 * ru / n)}% by rule`; }
+  htip.textContent = `${y}: ${n.toLocaleString('en-US')} patents, ${Math.round(ac).toLocaleString('en-US')} acres${extra}`;
 };
 hist.onmouseleave = () => htip.hidden = true;
 hist.onclick = e => { const r = hist.getBoundingClientRect(); if (playing) stop(); setYear(Math.max(Y0, Math.min(Y1, Math.round(Y0 + (e.clientX - r.left) / r.width * (Y1 - Y0))))); };
