@@ -238,7 +238,7 @@ map.on('load', async () => {
   // put parcels under the basemap's labels
   const firstSymbol = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id;
   let man;
-  try { man = await fetch(TILES + 'manifest.json').then(r => { if (!r.ok) throw r.status; return r.json(); }); }
+  try { man = await fetch(TILES + 'manifest.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw r.status; return r.json(); }); }
   catch(e){ hint.textContent = 'The parcel files could not be loaded.'; return; }
   const entries = [];
   for (const [st, files] of Object.entries(man.states)) for (const f of files) entries.push({st, ...f});
