@@ -283,6 +283,9 @@ function setSwitch(){
     for (const id of fills.concat(lines)) if (map.getLayer(id)) map.setLayerZoomRange(id, ZS, 24);
     for (const id of ['coarse-L48', 'coarse-AK']) if (map.getLayer(id)) map.setLayerZoomRange(id, 0, ZS);
   }
+  // smooth squares when zoomed far out (no stripes), sharp edges once each square is several pixels wide
+  const rs = map.getZoom() >= 7 ? 'nearest' : 'linear';
+  for (const id of ['coarse-L48', 'coarse-AK']) if (map.getLayer(id) && map.getPaintProperty(id, 'raster-resampling') !== rs) map.setPaintProperty(id, 'raster-resampling', rs);
   updateHint();
 }
 function updateHint(){
