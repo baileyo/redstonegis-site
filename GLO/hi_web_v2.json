@@ -1,13 +1,13 @@
 {
- "base_md5": "fe0d46ae9e3e81f63027edef6b67597e",
+ "base_md5": "a81b4125253adc64b01924775753cb6d",
  "Y0": 1600,
- "base_grid": 298,
- "new_grid": "glo_grid_v299.txt",
+ "base_grid": 301,
+ "new_grid": "glo_grid_v302.txt",
  "records": 14984,
  "ahupuaa": 725,
  "awards": 7720,
  "grants": 6369,
- "grant_acres": 767163,
+ "grant_acres": 767486,
  "grid_cells": 215,
  "tiles": [
   "18_-156",
@@ -25,7 +25,7 @@
   "22_-160",
   "22_-161"
  ],
- "page_md5": "41fa7e2c6cdca725e039093a45dc6598",
+ "page_md5": "d2376a78b41499581afe74c92516ce11",
  "award_stat": {
   "placed: district": 3304,
   "placed: ahupuaʻa": 4795,
@@ -34,9 +34,9 @@
   "award book not read": 18
  },
  "grant_stat": {
-  "placed: district": 3308,
-  "cancelled": 117,
-  "placed: ahupuaʻa": 3061
+  "placed: district": 3307,
+  "cancelled": 119,
+  "placed: ahupuaʻa": 3062
  },
  "grant_unplaced": [],
  "repeat_rows": 46
