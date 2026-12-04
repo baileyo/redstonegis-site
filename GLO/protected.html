@@ -14,7 +14,7 @@
 :root{
   --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835;
   --land:#141a18; --inus:#1d2623; --border:#47554f; --accent:#e9a24a;
-  --c0:#d8b548; --c1:#4fa35c; --c2:#3fb3c6; --c3:#d95f85; --c4:#a987dc;
+  --c0:#fee679; --c1:#ccebc5; --c2:#cabddc; --c3:#7fcca7; --c4:#e4c49f; --c5:#b3e3ee; --c6:#8fb5be; --c7:#d64fb0; --c8:#e2573b;
   --display:"IM Fell English","Iowan Old Style",Georgia,serif;
   --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -121,10 +121,10 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
     <div id="list"></div>
     <details>
       <summary>About this map</summary>
-      <p>This page shows land held for conservation, each unit switched on in the year it was established and drawn at its present extent. It uses the same tenth-of-a-degree cells as the patent map. A cell takes the colour of whichever holder has most of its protected land, and is stronger the more of the cell is protected.</p>
+      <p>This page shows land held for conservation, each unit switched on in the year it was established and drawn at its present extent. It uses the same tenth-of-a-degree cells as the patent map. A cell takes the colour of whichever holder has most of its protected land, and is stronger the more of the cell is protected. Federal agencies, state land and local land are in the standard ownership colours of the Bureau of Land Management's map standards (yellow for the Bureau, light green for the Forest Service, purple for the Park Service, blue for state land); the two private classes have no standard colour.</p>
       <p><b>What counts as protected.</b> Land in the U.S. Geological Survey's <a href="https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview">Protected Areas Database of the United States</a> 4.1 with a protection status of 1, 2 or 3: kept in natural cover, from strict reserves to multiple-use land such as most national forests and Bureau of Land Management land. Status 4 land (no known mandate against conversion) is left out; that removes most military land, most local parks and much state trust land, though the database gives status 3 to trust land in some states, Montana, Idaho and Colorado among them. Indian reservations are not on this page.</p>
       <p><b>Federal, state, local and private conservation land</b> are owned outright by the holder. Private conservation land belongs to land trusts and other private owners. <b>Conservation easements</b> are private land whose development rights are held by an agency or a land trust; they are counted once, as easements, whoever holds them.</p>
-      <p><b>Dates.</b> The database's date is the year a unit received its present name and designation, which can be later than the year the land was first protected. Federal units without one take the dates of the Federal Lands Time Series page (the national forest table and its hand-entered parks). Bureau of Land Management public land has no establishment date; it is switched on in 1976, when the Federal Land Policy and Management Act made keeping the public lands the stated policy, which is why federal land roughly doubles that year. More than half of the state, local and easement acreage has no date at all. That land is phased in on the pattern of the dated land of the same kind in the same state, so the totals grow at a believable pace, but the year for any one such unit is a placeholder and the page says "date not recorded" for it.</p>
+      <p><b>Dates.</b> The database's date is the year a unit received its present name and designation, which can be later than the year the land was first protected. Federal units without one take the dates of the Federal Lands Time Series page (the national forest table and its hand-entered parks). Bureau of Land Management public land has no establishment date; it is switched on in 1976, when the Federal Land Policy and Management Act made keeping the public lands the stated policy, which is why the Bureau's land appears all at once that year. More than half of the state, local and easement acreage has no date at all. That land is phased in on the pattern of the dated land of the same kind in the same state, so the totals grow at a believable pace, but the year for any one such unit is a placeholder and the page says "date not recorded" for it.</p>
       <p><b>Limits.</b> Units appear at today's extent, so land protected and later released is absent and a unit that grew over time appears all at once. Designations laid over federal land (wilderness, wild rivers, monuments inside forests) are not shown separately. Records of 2,000 acres or more are drawn from their outlines; smaller ones are counted in the cell where their centre falls. Easement records are incomplete: the national easement database stopped being updated in January 2025, and some holders never shared their records. Acreages are measured from the cells and will not match agency tables exactly. Alaska and Hawaii are insets, Alaska at about a third of its true size.</p>
     </details>
   </aside>
@@ -188,7 +188,8 @@ try{
 }catch(e){ $('status').textContent='The data files did not load. Check that protected_ts.json, protected_ts.bin, state_ts.json and state_ts.bin sit beside this page.'; return; }
 const Y0=meta.y0, Y1=meta.y1, NY=Y1-Y0+1, CL=meta.classes, NC=CL.length, NS=meta.states.length;
 const COL=CL.map((_,i)=>css('--c'+i));
-const LABEL=['Federal','State','Local and regional','Private conservation land','Conservation easements (private land)'];
+const LABEL=['Bureau of Land Management','Forest Service','National Park Service','Fish and Wildlife Service','Other federal','State','Local and regional','Private conservation land','Conservation easements (private land)'];
+const FEDC=[0,1,2,3,4], EAS=8;
 const MGR={BLM:'Bureau of Land Management',USFS:'Forest Service',NPS:'National Park Service',FWS:'Fish and Wildlife Service',USBR:'Bureau of Reclamation',DOD:'Defense',USACE:'Corps of Engineers',TVA:'Tennessee Valley Authority',NRCS:'Natural Resources Conservation Service',ARS:'Agricultural Research Service',DOE:'Energy',NOAA:'NOAA'};
 const HOLD={FED:'held by a federal agency',STAT:'held by a state agency',LOC:'held by a local government',NGO:'held by a land trust',PVT:'privately held',DIST:'held by a regional agency',JNT:'jointly held'};
 $('year').min=$('yearnum').min=Y0; $('year').max=$('yearnum').max=Y1;
@@ -247,7 +248,7 @@ const fmtM=a=>a>=9.95e6?(a/1e6).toFixed(0):a>=1e5?(a/1e6).toFixed(1):(a/1e6).toF
 const fmtA=a=>Math.round(a).toLocaleString();
 
 $('legend').innerHTML=LABEL.map((t,i)=>`<button data-k="${i}" aria-pressed="true" title="Show or hide"><i class="sw" style="background:${COL[i]}"></i><span>${esc(t)}</span><span class="v" id="lv${i}"></span></button>`).join('')
-  +'<div class="note">Million acres in the year shown. A cell takes the colour of the holder with most of its protected land; faint cells are 5 to 20 percent protected, mid 20 to 50, strong over half.</div>';
+  +'<div class="note">Million acres in the year shown. A cell takes the colour of the holder with most of its protected land; faint cells are 5 to 20 percent protected, mid 20 to 50, strong over half. Agency, state and local colours follow the Bureau of Land Management map standard.</div>';
 $('legend').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const i=+b.dataset.k; shown[i]=!shown[i]; b.setAttribute('aria-pressed',shown[i]); compute(); stats(); drawSpark(); need=true });
 
 function fit(b,pad=24){k=Math.min((W-2*pad)/(b.x1-b.x0),(H-2*pad)/(b.y1-b.y0));tx=(W-(b.x1-b.x0)*k)/2-b.x0*k;ty=(H-(b.y1-b.y0)*k)/2-b.y0*k;need=true}
@@ -288,7 +289,7 @@ function setYear(y){
 }
 function stats(){
   const s=focus; let tot=0; for(let c=0;c<NC;c++) tot+=ser(s,year,c);
-  const M=' <small>M ac</small>', fed=ser(s,year,0);
+  const M=' <small>M ac</small>', fed=FEDC.reduce((a,c)=>a+ser(s,year,c),0);
   $('s-tot').innerHTML=fmtM(tot)+M; $('s-fed').innerHTML=fmtM(fed)+M; $('s-non').innerHTML=fmtM(tot-fed)+M;
   const sh=tot/meta.stateLand[s]*100; $('s-share').textContent=(sh>=9.95?sh.toFixed(0):sh.toFixed(1))+'%';
   $('s-share-l').textContent='Share of '+(s?meta.states[s]:'U.S.')+' land';
@@ -309,7 +310,7 @@ function draw(){
 }
 function drawSpark(){
   const w=sp.width,h=sp.height,pad=8*dpr; if(!w) return; sx.clearRect(0,0,w,h);
-  const s=focus, order=[0,1,2,3,4].filter(c=>shown[c]);
+  const s=focus, order=CL.map((_,c)=>c).filter(c=>shown[c]);
   let max=1; for(let y=Y0;y<=Y1;y++){ let t=0; for(const c of order) t+=ser(s,y,c); if(t>max)max=t }
   const X=y=>pad+(y-Y0)/(Y1-Y0)*(w-2*pad), Yv=v=>h-1-(v/max)*(h-15*dpr);
   const acc=new Float64Array(NY);
@@ -324,7 +325,7 @@ function drawSpark(){
   sx.fillStyle=C.ink; sx.textAlign=x>w*0.8?'right':'left'; sx.fillText(fmtM(t),x+(x>w*0.8?-6:6)*dpr,14*dpr);
 }
 // ---- side list
-const who=u=>u[1]===4?(HOLD[u[6]]?'Easement '+HOLD[u[6]]:'Easement'):u[1]===0?(MGR[u[6]]||'Federal'):CL[u[1]];
+const who=u=>u[1]===EAS?(HOLD[u[6]]?'Easement '+HOLD[u[6]]:'Easement'):u[1]===4?(MGR[u[6]]||'Other federal'):CL[u[1]];
 const when=u=>u[3]===3?'date not recorded':u[3]===4?'1976 by rule':String(u[2]);
 function unitRow(i){ const u=U[i]; return `<button class="row" data-u="${i}" style="border-left-color:${COL[u[1]]}"><b>${esc(u[0])}</b><br><span class="d">${esc(who(u))} · ${esc(meta.states[u[5]]||'')} · ${fmtA(u[4])} acres</span></button>` }
 function renderList(){
