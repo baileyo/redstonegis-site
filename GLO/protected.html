@@ -14,7 +14,7 @@
 :root{
   --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835;
   --land:#141a18; --inus:#1d2623; --border:#47554f; --accent:#e9a24a;
-  --c0:#fee679; --c1:#4f9d4f; --c2:#cabddc; --c3:#7fcca7; --c4:#e4c49f; --c5:#b3e3ee; --c6:#8fb5be; --c7:#d64fb0; --c8:#e2573b;
+  --c0:#fee679; --c1:#4f9d4f; --c2:#cabddc; --c3:#7fcca7; --c4:#e4c49f; --c5:#b3e3ee; --c6:#8fb5be; --c7:#d64fb0; --c8:#e2573b; --c9:#5f8fd6;
   --display:"IM Fell English","Iowan Old Style",Georgia,serif;
   --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -128,10 +128,10 @@ aside{overflow-y:auto} #list{flex:1 0 auto;min-height:120px;overflow-y:visible} 
     <details>
       <summary>About this map</summary>
       <p>This page shows land held for conservation, each unit switched on in the year it was established and drawn at its present extent. It uses the same tenth-of-a-degree cells as the patent map. A cell takes the colour of whichever holder has most of its protected land, and is stronger the more of the cell is protected. Federal agencies, state land and local land are in the standard ownership colours of the Bureau of Land Management's map standards (yellow for the Bureau, purple for the Park Service, blue for state land); the Forest Service is a darker green than that standard's light green, and the two private classes have no standard colour.</p>
-      <p><b>What counts as protected.</b> Land in the U.S. Geological Survey's <a href="https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview">Protected Areas Database of the United States</a> 4.1 with a GAP status of 1, 2 or 3: kept in natural cover, from strict reserves to multiple-use land such as most national forests and Bureau of Land Management land. Status 4 land (no known mandate against conversion) is left out; that removes most military land, most local parks and much state trust land, though the database gives status 3 to trust land in some states, Montana, Idaho and Colorado among them. Indian reservations are not on this page.</p>
+      <p><b>What counts as protected.</b> Land in the U.S. Geological Survey's <a href="https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview">Protected Areas Database of the United States</a> 4.1 with a GAP status of 1, 2 or 3: kept in natural cover, from strict reserves to multiple-use land such as most national forests and Bureau of Land Management land. Status 4 land (no known mandate against conversion) is left out; that removes most military land, most local parks and much state trust land, though the database gives status 3 to trust land in some states, Montana, Idaho and Colorado among them; that land is shown as its own class. Indian reservations are not on this page.</p>
       <p><b>GAP status</b> is the Survey's measure of how strictly land is managed for conservation. Status 1 is managed for biodiversity with natural disturbance such as fire allowed to run; status 2 is managed for biodiversity with disturbance suppressed; status 3 is protected from conversion but open to multiple uses, logging, grazing and mining among them. The Show menu can limit the map to statuses 1 and 2, or colour it by status. Each unit starts at the status of its own record. Where a wilderness, national monument, wilderness study area or similar designation of status 1 or 2 lies over it, that land moves to the stricter status in the designation's year, so the national forests turn from status 3 to status 1 patch by patch after the Wilderness Act of 1964. Designations of 2,000 acres or more are drawn from their outlines, and where two overlap the stricter one and its date are taken; smaller ones are counted in the cell where their centre falls, against land of the same holder.</p>
-      <p><b>Federal, state, local and private conservation land</b> are owned outright by the holder. Private conservation land belongs to land trusts and other private owners. <b>Conservation easements</b> are private land whose development rights are held by an agency or a land trust; they are counted once, as easements, whoever holds them.</p>
-      <p><b>Dates.</b> The database's date is the year a unit received its present name and designation, which can be later than the year the land was first protected. Federal units without one take the dates of the Federal Lands Time Series page (the national forest table and its hand-entered parks). Bureau of Land Management public land has no establishment date; it is switched on in 1976, when the Federal Land Policy and Management Act made keeping the public lands the stated policy, which is why the Bureau's land appears all at once that year. About sixty large state forests, refuges and public use areas, most of them in Minnesota, Pennsylvania, Alaska and Florida, carry dates looked up from state laws and agency pages. That still leaves about two thirds of the state acreage, most local acreage and over half of the easement acreage with no date at all. That land is phased in on the pattern of the dated land of the same kind in the same state (in New York's Forest Preserve and Michigan's state forests, on the recorded growth of those systems), so the totals grow at a believable pace, but the year for any one such unit is a placeholder and the page says "date not recorded" for it.</p>
+      <p><b>Federal, state, local and private conservation land</b> are owned outright by the holder. <b>State trust land</b> is kept apart from other state land: it is land-board and trust land, held to earn money for schools and other institutions, and it is on this page only where the database gives it status 3. Click it in the legend to leave it out. Private conservation land belongs to land trusts and other private owners. <b>Conservation easements</b> are private land whose development rights are held by an agency or a land trust; they are counted once, as easements, whoever holds them.</p>
+      <p><b>Dates.</b> The database's date is the year a unit received its present name and designation, which can be later than the year the land was first protected. Federal units without one take the dates of the Federal Lands Time Series page (the national forest table and its hand-entered parks). Bureau of Land Management public land has no establishment date; it is switched on in 1976, when the Federal Land Policy and Management Act made keeping the public lands the stated policy, which is why the Bureau's land appears all at once that year. About seventy large state forests, refuges and public use areas, most of them in Minnesota, Pennsylvania, Alaska and Florida, carry dates looked up from state laws and agency pages. That still leaves nearly half of the state acreage, almost all the state trust land, most local acreage and over half of the easement acreage with no date at all. That land is phased in on the pattern of the dated land of the same kind in the same state (in New York's Forest Preserve and Michigan's state forests, on the recorded growth of those systems), so the totals grow at a believable pace, but the year for any one such unit is a placeholder and the page says "date not recorded" for it.</p>
       <p><b>Limits.</b> Units appear at today's extent, so land protected and later released is absent and a unit that grew over time appears all at once. Designations laid over federal land (wilderness, wild rivers, monuments inside forests) change the land's GAP status but are not listed as units of their own. Records of 2,000 acres or more are drawn from their outlines; smaller ones are counted in the cell where their centre falls. Easement records are incomplete: the national easement database stopped being updated in January 2025, and some holders never shared their records. Acreages are measured from the cells and will not match agency tables exactly. Alaska and Hawaii are insets, Alaska at about a third of its true size.</p>
     </details>
   </aside>
@@ -195,7 +195,7 @@ try{
 }catch(e){ $('status').textContent='The data files did not load. Check that protected_ts.json, protected_ts.bin, state_ts.json and state_ts.bin sit beside this page.'; return; }
 const Y0=meta.y0, Y1=meta.y1, NY=Y1-Y0+1, CL=meta.classes, NC=CL.length, NS=meta.states.length;
 const COL=CL.map((_,i)=>css('--c'+i));
-const LABEL=['Bureau of Land Management','Forest Service','National Park Service','Fish and Wildlife Service','Other federal','State','Local and regional','Private conservation land','Conservation easements (private land)'];
+const LABEL=['Bureau of Land Management','Forest Service','National Park Service','Fish and Wildlife Service','Other federal','State','Local and regional','Private conservation land','Conservation easements (private land)','State trust land'];
 const FEDC=[0,1,2,3,4], EAS=8;
 // GAP status, the U.S. Geological Survey's measure of how strictly land is managed for conservation. Colours follow the Survey's own maps (dark green, olive, grey), lightened for the dark background.
 const GCOL=['#35a866','#b3c655','#bbbbbb'];
@@ -220,7 +220,7 @@ const U=meta.units;     // [name, class, year, date flag, acres, state, manager]
 // One cell in one year: v[class] = protected acres. The pairs of a cell are in year order.
 // The view: by holder (all three statuses, or 1 and 2 only), or by GAP status. K = categories on screen.
 let view='holder', gmask=[0,1,1,1];
-const VIEW={holder:{col:null,label:null,shown:null},gap:{col:GCOL,label:GLABEL,shown:[true,true,true]}};
+const VIEW={holder:{col:null,label:null,shown:null,order:[0,1,2,3,4,5,9,6,7,8]},gap:{col:GCOL,label:GLABEL,shown:[true,true,true],order:[0,1,2]}};
 function evalCell(i,Y,v){ v.fill(0);
   if(view==='gap'){ for(let j=p0[i];j<p0[i+1]&&pY[j]<=Y;j++) v[pG[j]-1]+=pA[j] }
   else for(let j=p0[i];j<p0[i+1]&&pY[j]<=Y;j++) if(gmask[pG[j]]) v[pC[j]]+=pA[j] }
@@ -273,7 +273,7 @@ const fmtA=a=>Math.round(a).toLocaleString();
 const NOTE={holder:'Million acres in the year shown. A cell takes the colour of the holder with most of its protected land; faint cells are 5 to 20 percent protected, mid 20 to 50, strong over half. Agency, state and local colours follow the Bureau of Land Management map standard, with a darker green for the Forest Service.',
   strict:'Million acres in the year shown, counting only land of GAP status 1 or 2: managed for biodiversity. Multiple-use land (status 3), which is most national forest and Bureau of Land Management land, is left out.',
   gap:'Million acres in the year shown. A cell takes the colour of the GAP status covering most of its protected land. Land moves from status 3 to 1 or 2 in the year a wilderness, monument or similar designation was laid over it.'};
-function buildLegend(){ $('legend').innerHTML=V.label.map((t,i)=>`<button data-k="${i}" aria-pressed="${shown[i]}" title="Show or hide"><i class="sw" style="background:${V.col[i]}"></i><span>${esc(t)}</span><span class="v" id="lv${i}"></span></button>`).join('')+'<div class="note">'+NOTE[view]+'</div>' }
+function buildLegend(){ $('legend').innerHTML=V.order.map(i=>[V.label[i],i]).map(([t,i])=>`<button data-k="${i}" aria-pressed="${shown[i]}" title="Show or hide"><i class="sw" style="background:${V.col[i]}"></i><span>${esc(t)}</span><span class="v" id="lv${i}"></span></button>`).join('')+'<div class="note">'+NOTE[view]+'</div>' }
 buildLegend();
 $('legend').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const i=+b.dataset.k; shown[i]=!shown[i]; b.setAttribute('aria-pressed',shown[i]); compute(); stats(); drawSpark(); need=true });
 
@@ -338,7 +338,7 @@ function draw(){
 }
 function drawSpark(){
   const w=sp.width,h=sp.height,pad=8*dpr; if(!w) return; sx.clearRect(0,0,w,h);
-  const s=focus, order=V.label.map((_,c)=>c).filter(c=>shown[c]);
+  const s=focus, order=V.order.filter(c=>shown[c]);
   let max=1; for(let y=Y0;y<=Y1;y++){ let t=0; for(const c of order) t+=ser(s,y,c); if(t>max)max=t }
   const X=y=>pad+(y-Y0)/(Y1-Y0)*(w-2*pad), Yv=v=>h-1-(v/max)*(h-15*dpr);
   const acc=new Float64Array(NY);
@@ -371,7 +371,7 @@ $('clear').onclick=()=>{sel=-1;renderList();need=true};
 function cellHTML(i,full){
   const v=new Float64Array(NK); evalCell(i,year,v); let t=0; for(let c=0;c<NK;c++) t+=v[c];
   let h=`<b>${esc(meta.states[st[i]])}</b> <span class="d">cell of ${fmtA(land[i])} acres · ${year}</span><table>`;
-  for(let c=0;c<NK;c++) if(v[c]>=land[i]*0.002) h+=`<tr><td><i class="dot" style="background:${V.col[c]}"></i>${esc(view==='gap'?GSHORT[c]:CL[c])}</td><td class="n">${fmtA(v[c])}</td></tr>`;
+  for(const c of V.order) if(v[c]>=land[i]*0.002) h+=`<tr><td><i class="dot" style="background:${V.col[c]}"></i>${esc(view==='gap'?GSHORT[c]:CL[c])}</td><td class="n">${fmtA(v[c])}</td></tr>`;
   h+=`<tr><td><i class="dot" style="background:${C.border}"></i>${view==='strict'?'GAP 3 or not protected':'Not protected'}</td><td class="n">${fmtA(Math.max(0,land[i]-t))}</td></tr></table>`;
   // the cell's land by GAP status in this year; named units, largest first; then the smaller tracts counted together
   const G=[0,0,0,0], us_=new Map(), sm_=new Float64Array(NC), sn_=new Float64Array(NC);
