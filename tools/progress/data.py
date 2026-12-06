@@ -119,8 +119,8 @@ st("Tennessee","state","published","NC grant on Tennessee land; Ocoee entry",
    [18314, 80000, 110000, 140000], 6, [1,.5,.5,.5,1], [150,300,500], [20000,33000,55000],
    note="Tennessee's own grants from 1806 are shown only as six district blocks; their total is a low-confidence estimate. 6,687 Ocoee entries drawn on a rebuilt survey grid. On the parcels map (parcels.html) since 5–6 Dec 2026.")
 st("Vermont","state","published","Town charter (plus 244 NY surveys)",
-   [479, 490, 500, 520], 30, [1,1,1,1,1], [5,15,30], [150,250,450],
-   note="Unit of first title is the town. 13,539 proprietors' lots drawn in 76 towns (about 30% of the state's towns).", page=True)
+   [479, 490, 500, 520], 70, [1,1,1,1,1], [5,15,30], [150,250,450],
+   note="Unit of first title is the town. 36,604 proprietors' lots drawn in 176 towns (about 70% of the state's towns), all on the parcels map (parcels.html) since 6 Dec 2026.", page=True)
 st("New Hampshire","state","published","First grant of a township",
    [176, 176, 178, 180], 7, [1,1,1,1,1], [5,10,20], [300,500,900],
    note="177 grants cover 258 of 259 present places. 17 townships drawn lot by lot (3,550 lots, on the parcels map since 6 Dec 2026).")
