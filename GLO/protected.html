@@ -14,7 +14,7 @@
 :root{
   --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835;
   --land:#141a18; --inus:#1d2623; --border:#47554f; --accent:#e9a24a;
-  --c0:#fee679; --c1:#ccebc5; --c2:#cabddc; --c3:#7fcca7; --c4:#e4c49f; --c5:#b3e3ee; --c6:#8fb5be; --c7:#d64fb0; --c8:#e2573b;
+  --c0:#fee679; --c1:#4f9d4f; --c2:#cabddc; --c3:#7fcca7; --c4:#e4c49f; --c5:#b3e3ee; --c6:#8fb5be; --c7:#d64fb0; --c8:#e2573b;
   --display:"IM Fell English","Iowan Old Style",Georgia,serif;
   --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -86,6 +86,10 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
   main{display:contents} #stage{height:62vh;order:1} footer{order:2;grid-template-columns:1fr} .ctl{grid-row:auto}
   aside{order:3;border-left:0;border-top:1px solid var(--rule)} #list{max-height:50vh} details{max-height:none}
 }
+
+/* this page has a longer legend than the Federal Lands page: let the side panel scroll when it does not fit */
+aside{overflow-y:auto} #list{flex:1 0 auto;min-height:120px;overflow-y:visible} details{max-height:none;overflow-y:visible}
+@media (max-width:820px){#list{max-height:none}}
 </style>
 </head>
 <body>
@@ -106,13 +110,15 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
   </div>
   <aside>
     <div class="stats">
-      <div class="stat"><div class="n" id="s-tot">–</div><div class="l">Protected land</div></div>
+      <div class="stat"><div class="n" id="s-tot">–</div><div class="l" id="s-tot-l">Protected land</div></div>
       <div class="stat"><div class="n" id="s-share">–</div><div class="l" id="s-share-l">Share of U.S. land</div></div>
       <div class="stat"><div class="n" id="s-fed">–</div><div class="l">Federal</div></div>
       <div class="stat"><div class="n" id="s-non">–</div><div class="l">State, local and private</div></div>
     </div>
     <div class="legend" id="legend"></div>
     <div class="opts">
+      <label for="view">Show</label>
+      <select id="view"><option value="holder">By holder, GAP status 1 to 3</option><option value="strict">By holder, GAP status 1 and 2 only</option><option value="gap">By GAP status</option></select>
       <label for="zoomto">Zoom to</label>
       <select id="zoomto"><option value="0">United States</option></select>
       <label><input type="checkbox" id="o-lines" checked> State lines</label>
@@ -121,11 +127,12 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
     <div id="list"></div>
     <details>
       <summary>About this map</summary>
-      <p>This page shows land held for conservation, each unit switched on in the year it was established and drawn at its present extent. It uses the same tenth-of-a-degree cells as the patent map. A cell takes the colour of whichever holder has most of its protected land, and is stronger the more of the cell is protected. Federal agencies, state land and local land are in the standard ownership colours of the Bureau of Land Management's map standards (yellow for the Bureau, light green for the Forest Service, purple for the Park Service, blue for state land); the two private classes have no standard colour.</p>
-      <p><b>What counts as protected.</b> Land in the U.S. Geological Survey's <a href="https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview">Protected Areas Database of the United States</a> 4.1 with a protection status of 1, 2 or 3: kept in natural cover, from strict reserves to multiple-use land such as most national forests and Bureau of Land Management land. Status 4 land (no known mandate against conversion) is left out; that removes most military land, most local parks and much state trust land, though the database gives status 3 to trust land in some states, Montana, Idaho and Colorado among them. Indian reservations are not on this page.</p>
+      <p>This page shows land held for conservation, each unit switched on in the year it was established and drawn at its present extent. It uses the same tenth-of-a-degree cells as the patent map. A cell takes the colour of whichever holder has most of its protected land, and is stronger the more of the cell is protected. Federal agencies, state land and local land are in the standard ownership colours of the Bureau of Land Management's map standards (yellow for the Bureau, purple for the Park Service, blue for state land); the Forest Service is a darker green than that standard's light green, and the two private classes have no standard colour.</p>
+      <p><b>What counts as protected.</b> Land in the U.S. Geological Survey's <a href="https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview">Protected Areas Database of the United States</a> 4.1 with a GAP status of 1, 2 or 3: kept in natural cover, from strict reserves to multiple-use land such as most national forests and Bureau of Land Management land. Status 4 land (no known mandate against conversion) is left out; that removes most military land, most local parks and much state trust land, though the database gives status 3 to trust land in some states, Montana, Idaho and Colorado among them. Indian reservations are not on this page.</p>
+      <p><b>GAP status</b> is the Survey's measure of how strictly land is managed for conservation. Status 1 is managed for biodiversity with natural disturbance such as fire allowed to run; status 2 is managed for biodiversity with disturbance suppressed; status 3 is protected from conversion but open to multiple uses, logging, grazing and mining among them. The Show menu can limit the map to statuses 1 and 2, or colour it by status. Each unit starts at the status of its own record. Where a wilderness, national monument, wilderness study area or similar designation of status 1 or 2 lies over it, that land moves to the stricter status in the designation's year, so the national forests turn from status 3 to status 1 patch by patch after the Wilderness Act of 1964. Only designations of 2,000 acres or more are used, and where two overlap the stricter one and its date are taken.</p>
       <p><b>Federal, state, local and private conservation land</b> are owned outright by the holder. Private conservation land belongs to land trusts and other private owners. <b>Conservation easements</b> are private land whose development rights are held by an agency or a land trust; they are counted once, as easements, whoever holds them.</p>
       <p><b>Dates.</b> The database's date is the year a unit received its present name and designation, which can be later than the year the land was first protected. Federal units without one take the dates of the Federal Lands Time Series page (the national forest table and its hand-entered parks). Bureau of Land Management public land has no establishment date; it is switched on in 1976, when the Federal Land Policy and Management Act made keeping the public lands the stated policy, which is why the Bureau's land appears all at once that year. More than half of the state, local and easement acreage has no date at all. That land is phased in on the pattern of the dated land of the same kind in the same state, so the totals grow at a believable pace, but the year for any one such unit is a placeholder and the page says "date not recorded" for it.</p>
-      <p><b>Limits.</b> Units appear at today's extent, so land protected and later released is absent and a unit that grew over time appears all at once. Designations laid over federal land (wilderness, wild rivers, monuments inside forests) are not shown separately. Records of 2,000 acres or more are drawn from their outlines; smaller ones are counted in the cell where their centre falls. Easement records are incomplete: the national easement database stopped being updated in January 2025, and some holders never shared their records. Acreages are measured from the cells and will not match agency tables exactly. Alaska and Hawaii are insets, Alaska at about a third of its true size.</p>
+      <p><b>Limits.</b> Units appear at today's extent, so land protected and later released is absent and a unit that grew over time appears all at once. Designations laid over federal land (wilderness, wild rivers, monuments inside forests) change the land's GAP status but are not listed as units of their own. Records of 2,000 acres or more are drawn from their outlines; smaller ones are counted in the cell where their centre falls. Easement records are incomplete: the national easement database stopped being updated in January 2025, and some holders never shared their records. Acreages are measured from the cells and will not match agency tables exactly. Alaska and Hawaii are insets, Alaska at about a third of its true size.</p>
     </details>
   </aside>
 </main>
@@ -190,6 +197,10 @@ const Y0=meta.y0, Y1=meta.y1, NY=Y1-Y0+1, CL=meta.classes, NC=CL.length, NS=meta
 const COL=CL.map((_,i)=>css('--c'+i));
 const LABEL=['Bureau of Land Management','Forest Service','National Park Service','Fish and Wildlife Service','Other federal','State','Local and regional','Private conservation land','Conservation easements (private land)'];
 const FEDC=[0,1,2,3,4], EAS=8;
+// GAP status, the U.S. Geological Survey's measure of how strictly land is managed for conservation. Colours follow the Survey's own maps (dark green, olive, grey), lightened for the dark background.
+const GCOL=['#35a866','#b3c655','#bbbbbb'];
+const GLABEL=['GAP 1: managed for biodiversity, natural disturbance allowed','GAP 2: managed for biodiversity, disturbance suppressed','GAP 3: multiple use, extraction permitted'];
+const GSHORT=['GAP 1','GAP 2','GAP 3'];
 const MGR={BLM:'Bureau of Land Management',USFS:'Forest Service',NPS:'National Park Service',FWS:'Fish and Wildlife Service',USBR:'Bureau of Reclamation',DOD:'Defense',USACE:'Corps of Engineers',TVA:'Tennessee Valley Authority',NRCS:'Natural Resources Conservation Service',ARS:'Agricultural Research Service',DOE:'Energy',NOAA:'NOAA'};
 const HOLD={FED:'held by a federal agency',STAT:'held by a state agency',LOC:'held by a local government',NGO:'held by a land trust',PVT:'privately held',DIST:'held by a regional agency',JNT:'jointly held'};
 $('year').min=$('yearnum').min=Y0; $('year').max=$('yearnum').max=Y1;
@@ -202,18 +213,29 @@ for(let i=0,o=16,acc=0;i<N;i++,o+=CB){
   for(let j=0;j<8;j++) quad[i*8+j]=dv.getUint16(o+j*2,true);
   land[i]=dv.getUint32(o+16,true); st[i]=dv.getUint8(o+20); p0[i]=acc; acc+=dv.getUint16(o+22,true); p0[i+1]=acc;
 }
-const pY=new Uint16Array(M), pC=new Uint8Array(M), pF=new Uint8Array(M), pA=new Float32Array(M), pU=new Int32Array(M);
-for(let j=0,o=16+N*CB;j<M;j++,o+=PB){ pY[j]=dv.getUint16(o,true); pC[j]=dv.getUint8(o+2); pF[j]=dv.getUint8(o+3); pA[j]=dv.getFloat32(o+4,true); const u=dv.getUint32(o+8,true); pU[j]=u===0xFFFFFFFF?-1:u; }
+const pY=new Uint16Array(M), pC=new Uint8Array(M), pF=new Uint8Array(M), pG=new Uint8Array(M), pA=new Float32Array(M), pU=new Int32Array(M);
+for(let j=0,o=16+N*CB;j<M;j++,o+=PB){ pY[j]=dv.getUint16(o,true); pC[j]=dv.getUint8(o+2); { const b=dv.getUint8(o+3); pF[j]=b&15; pG[j]=(b>>4)||3 } pA[j]=dv.getFloat32(o+4,true); const u=dv.getUint32(o+8,true); pU[j]=u===0xFFFFFFFF?-1:u; }
 const U=meta.units;     // [name, class, year, date flag, acres, state, manager]
 
 // One cell in one year: v[class] = protected acres. The pairs of a cell are in year order.
-function evalCell(i,Y,v){ v.fill(0); for(let j=p0[i];j<p0[i+1]&&pY[j]<=Y;j++) v[pC[j]]+=pA[j] }
+// The view: by holder (all three statuses, or 1 and 2 only), or by GAP status. K = categories on screen.
+let view='holder', gmask=[0,1,1,1];
+const VIEW={holder:{col:null,label:null,shown:null},gap:{col:GCOL,label:GLABEL,shown:[true,true,true]}};
+function evalCell(i,Y,v){ v.fill(0);
+  if(view==='gap'){ for(let j=p0[i];j<p0[i+1]&&pY[j]<=Y;j++) v[pG[j]-1]+=pA[j] }
+  else for(let j=p0[i];j<p0[i+1]&&pY[j]<=Y;j++) if(gmask[pG[j]]) v[pC[j]]+=pA[j] }
 // ---- series: [state][year][class], and the part with no recorded date
-const SW=NC+1, series=new Float64Array(NS*NY*SW);
+const SW=NC*3, series=new Float64Array(NS*NY*SW);
 for(let i=0;i<N;i++) for(let j=p0[i];j<p0[i+1];j++){ const y=Math.max(Y0,pY[j])-Y0; if(y>=NY) continue;
-  for(const s of [0,st[i]]){ const o=(s*NY+y)*SW; series[o+pC[j]]+=pA[j]; if(pF[j]===3) series[o+NC]+=pA[j] } }
+  for(const s of [0,st[i]]) series[(s*NY+y)*SW+pC[j]*3+pG[j]-1]+=pA[j] }
 for(let s=0;s<NS;s++) for(let y=1;y<NY;y++){ const o=(s*NY+y)*SW; for(let c=0;c<SW;c++) series[o+c]+=series[o-SW+c] }
-const ser=(s,y,c)=>series[(s*NY+(y-Y0))*SW+c];
+// totals in the categories of the view on screen, and the federal part, rebuilt when the view changes
+let KS=null, FS=null, NK=NC;
+function buildView(){
+  NK=view==='gap'?3:NC; KS=new Float64Array(NS*NY*NK); FS=new Float64Array(NS*NY);
+  for(let s=0;s<NS;s++) for(let y=0;y<NY;y++){ const o=(s*NY+y)*SW, k=(s*NY+y)*NK;
+    for(let c=0;c<NC;c++) for(let g=1;g<=3;g++){ const a=series[o+c*3+g-1]; if(view==='gap') KS[k+g-1]+=a; else if(gmask[g]) KS[k+c]+=a; else continue; if(c<=4) FS[s*NY+y]+=a } } }
+const ser=(s,y,c)=>KS[(s*NY+(y-Y0))*NK+c];
 
 // ---- state outlines (from the state boundaries page)
 const sxy16=new Uint16Array(sxy), ringN=sm.rings, ringOff=new Uint32Array(ringN.length+1);
@@ -243,12 +265,16 @@ $('ticks').innerHTML=[1875,1900,1925,1950,1975,2000,2025].map(y=>`<span style="l
 // ---- state
 const cv=$('map'), ctx=cv.getContext('2d'), sp=$('spark'), sx=sp.getContext('2d');
 let year=Y1, playing=false, k=1, tx=0, ty=0, W=0, H=0, dpr=1, need=true, focus=0, sel=-1, hover=-1, active=[];
-const shown=CL.map(()=>true);
+VIEW.holder.col=COL; VIEW.holder.label=LABEL; VIEW.holder.shown=CL.map(()=>true);
+let V=VIEW.holder, shown=V.shown; buildView();
 const fmtM=a=>a>=9.95e6?(a/1e6).toFixed(0):a>=1e5?(a/1e6).toFixed(1):(a/1e6).toFixed(2);
 const fmtA=a=>Math.round(a).toLocaleString();
 
-$('legend').innerHTML=LABEL.map((t,i)=>`<button data-k="${i}" aria-pressed="true" title="Show or hide"><i class="sw" style="background:${COL[i]}"></i><span>${esc(t)}</span><span class="v" id="lv${i}"></span></button>`).join('')
-  +'<div class="note">Million acres in the year shown. A cell takes the colour of the holder with most of its protected land; faint cells are 5 to 20 percent protected, mid 20 to 50, strong over half. Agency, state and local colours follow the Bureau of Land Management map standard.</div>';
+const NOTE={holder:'Million acres in the year shown. A cell takes the colour of the holder with most of its protected land; faint cells are 5 to 20 percent protected, mid 20 to 50, strong over half. Agency, state and local colours follow the Bureau of Land Management map standard, with a darker green for the Forest Service.',
+  strict:'Million acres in the year shown, counting only land of GAP status 1 or 2: managed for biodiversity. Multiple-use land (status 3), which is most national forest and Bureau of Land Management land, is left out.',
+  gap:'Million acres in the year shown. A cell takes the colour of the GAP status covering most of its protected land. Land moves from status 3 to 1 or 2 in the year a wilderness, monument or similar designation was laid over it.'};
+function buildLegend(){ $('legend').innerHTML=V.label.map((t,i)=>`<button data-k="${i}" aria-pressed="${shown[i]}" title="Show or hide"><i class="sw" style="background:${V.col[i]}"></i><span>${esc(t)}</span><span class="v" id="lv${i}"></span></button>`).join('')+'<div class="note">'+NOTE[view]+'</div>' }
+buildLegend();
 $('legend').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const i=+b.dataset.k; shown[i]=!shown[i]; b.setAttribute('aria-pressed',shown[i]); compute(); stats(); drawSpark(); need=true });
 
 function fit(b,pad=24){k=Math.min((W-2*pad)/(b.x1-b.x0),(H-2*pad)/(b.y1-b.y0));tx=(W-(b.x1-b.x0)*k)/2-b.x0*k;ty=(H-(b.y1-b.y0)*k)/2-b.y0*k;need=true}
@@ -259,12 +285,13 @@ function resize(){dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRec
 // Cells are painted to a layer canvas at the current view and reused while the view moves.
 const ALPHA=[0.34,0.62,0.95];
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const MIX=[]; for(let b=0;b<NC*3;b++){ const a=ALPHA[b%3], c=hex(COL[Math.floor(b/3)]), g=hex(C.inus); MIX.push('rgb('+c.map((v,i)=>Math.round(v*a+g[i]*(1-a))).join(',')+')') }
-const tmp=new Float64Array(NC), bucket=new Int8Array(N), layer=document.createElement('canvas'), lx=layer.getContext('2d');
+const mixOf=col=>{ const m=[]; for(let b=0;b<col.length*3;b++){ const a=ALPHA[b%3], c=hex(col[Math.floor(b/3)]), g=hex(C.inus); m.push('rgb('+c.map((v,i)=>Math.round(v*a+g[i]*(1-a))).join(',')+')') } return m };
+VIEW.holder.mix=mixOf(COL); VIEW.gap.mix=mixOf(GCOL);
+const tmp=new Float64Array(Math.max(NC,3)), bucket=new Int8Array(N), layer=document.createElement('canvas'), lx=layer.getContext('2d');
 let lk=0, ltx=0, lty=0, stale=true, moveT=0;
 function compute(){
   for(let i=0;i<N;i++){ bucket[i]=-1; evalCell(i,year,tmp); let bk=-1,bv=0,t=0;
-    for(let c=0;c<NC;c++) if(shown[c]){ t+=tmp[c]; if(tmp[c]>bv){bv=tmp[c];bk=c} }
+    for(let c=0;c<NK;c++) if(shown[c]){ t+=tmp[c]; if(tmp[c]>bv){bv=tmp[c];bk=c} }
     const sh=t/land[i]; if(bk<0||sh<0.05) continue;
     bucket[i]=bk*3+(sh>=0.5?2:sh>=0.2?1:0); }
   stale=true;
@@ -274,7 +301,7 @@ function paintLayer(){
   lx.setTransform(1,0,0,1,0,0); lx.clearRect(0,0,layer.width,layer.height); lx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
   const x0=-tx/k-120,x1=(W-tx)/k+120,y0=-ty/k-120,y1=(H-ty)/k+120;
   lx.lineJoin='miter'; lx.lineWidth=0.7/(dpr*k);
-  for(let b=0;b<MIX.length;b++){ lx.fillStyle=lx.strokeStyle=MIX[b]; let n=0; lx.beginPath();
+  for(let b=0;b<V.mix.length;b++){ lx.fillStyle=lx.strokeStyle=V.mix[b]; let n=0; lx.beginPath();
     for(let i=0;i<N;i++){ if(bucket[i]!==b) continue; const o=i*8, x=quad[o], y=quad[o+1]; if(x<x0||x>x1||y<y0||y>y1) continue;
       lx.moveTo(x,y); lx.lineTo(quad[o+2],quad[o+3]); lx.lineTo(quad[o+4],quad[o+5]); lx.lineTo(quad[o+6],quad[o+7]); lx.closePath();
       if(++n===48){ lx.fill(); lx.stroke(); lx.beginPath(); n=0 } }
@@ -288,12 +315,13 @@ function setYear(y){
   compute(); stats(); renderList(); drawSpark(); need=true;
 }
 function stats(){
-  const s=focus; let tot=0; for(let c=0;c<NC;c++) tot+=ser(s,year,c);
-  const M=' <small>M ac</small>', fed=FEDC.reduce((a,c)=>a+ser(s,year,c),0);
+  const s=focus; let tot=0; for(let c=0;c<NK;c++) tot+=ser(s,year,c);
+  const M=' <small>M ac</small>', fed=FS[s*NY+(year-Y0)];
   $('s-tot').innerHTML=fmtM(tot)+M; $('s-fed').innerHTML=fmtM(fed)+M; $('s-non').innerHTML=fmtM(tot-fed)+M;
   const sh=tot/meta.stateLand[s]*100; $('s-share').textContent=(sh>=9.95?sh.toFixed(0):sh.toFixed(1))+'%';
   $('s-share-l').textContent='Share of '+(s?meta.states[s]:'U.S.')+' land';
-  for(let c=0;c<NC;c++) $('lv'+c).textContent=fmtM(ser(s,year,c));
+  for(let c=0;c<NK;c++) $('lv'+c).textContent=fmtM(ser(s,year,c));
+  $('s-tot-l').textContent=view==='strict'?'Protected land, GAP 1 and 2':'Protected land';
 }
 function draw(){
   need=false; ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=C.bg; ctx.fillRect(0,0,cv.width,cv.height);
@@ -310,24 +338,24 @@ function draw(){
 }
 function drawSpark(){
   const w=sp.width,h=sp.height,pad=8*dpr; if(!w) return; sx.clearRect(0,0,w,h);
-  const s=focus, order=CL.map((_,c)=>c).filter(c=>shown[c]);
+  const s=focus, order=V.label.map((_,c)=>c).filter(c=>shown[c]);
   let max=1; for(let y=Y0;y<=Y1;y++){ let t=0; for(const c of order) t+=ser(s,y,c); if(t>max)max=t }
   const X=y=>pad+(y-Y0)/(Y1-Y0)*(w-2*pad), Yv=v=>h-1-(v/max)*(h-15*dpr);
   const acc=new Float64Array(NY);
   for(const c of order){ sx.beginPath(); sx.moveTo(X(Y0),Yv(acc[0]));
     for(let y=Y0;y<=Y1;y++) sx.lineTo(X(y),Yv(acc[y-Y0]+ser(s,y,c)));
     for(let y=Y1;y>=Y0;y--){ sx.lineTo(X(y),Yv(acc[y-Y0])); acc[y-Y0]+=ser(s,y,c) }
-    sx.closePath(); sx.globalAlpha=0.85; sx.fillStyle=COL[c]; sx.fill(); sx.globalAlpha=1 }
+    sx.closePath(); sx.globalAlpha=0.85; sx.fillStyle=V.col[c]; sx.fill(); sx.globalAlpha=1 }
   const x=X(year); let t=0; for(const c of order) t+=ser(s,year,c);
   sx.strokeStyle=C.ink; sx.lineWidth=dpr; sx.beginPath(); sx.moveTo(x,h); sx.lineTo(x,12*dpr); sx.stroke();
   sx.font=(11*dpr)+'px '+css('--mono'); sx.fillStyle=C.muted; sx.textAlign='left'; sx.textBaseline='top';
-  sx.fillText((s?meta.states[s]:'United States')+': protected land in the classes shown, million acres',pad,1);
+  sx.fillText((s?meta.states[s]:'United States')+(view==='strict'?': land of GAP status 1 and 2 in the classes shown, million acres':': protected land in the classes shown, million acres'),pad,1);
   sx.fillStyle=C.ink; sx.textAlign=x>w*0.8?'right':'left'; sx.fillText(fmtM(t),x+(x>w*0.8?-6:6)*dpr,14*dpr);
 }
 // ---- side list
 const who=u=>u[1]===EAS?(HOLD[u[6]]?'Easement '+HOLD[u[6]]:'Easement'):u[1]===4?(MGR[u[6]]||'Other federal'):CL[u[1]];
 const when=u=>u[3]===3?'date not recorded':u[3]===4?'1976 by rule':String(u[2]);
-function unitRow(i){ const u=U[i]; return `<button class="row" data-u="${i}" style="border-left-color:${COL[u[1]]}"><b>${esc(u[0])}</b><br><span class="d">${esc(who(u))} · ${esc(meta.states[u[5]]||'')} · ${fmtA(u[4])} acres</span></button>` }
+function unitRow(i){ const u=U[i]; return `<button class="row" data-u="${i}" style="border-left-color:${COL[u[1]]}"><b>${esc(u[0])}</b><br><span class="d">${esc(who(u))} · ${esc(meta.states[u[5]]||'')} · ${fmtA(u[4])} acres · GAP ${u[7]}</span></button>` }
 function renderList(){
   const L=$('list');
   if(sel>=0){ $('clear').hidden=false; $('list-h').textContent='Selected cell'; L.innerHTML=cellHTML(sel,true); return }
@@ -341,18 +369,21 @@ function renderList(){
 $('list').addEventListener('click',e=>{ const b=e.target.closest('[data-u]'); if(!b) return; const bx=UBX.get(+b.dataset.u); if(bx&&bx.x1>bx.x0) fit(bx,Math.min(W,H)*0.3) });
 $('clear').onclick=()=>{sel=-1;renderList();need=true};
 function cellHTML(i,full){
-  const v=new Float64Array(NC); evalCell(i,year,v); let t=0; for(let c=0;c<NC;c++) t+=v[c];
+  const v=new Float64Array(NK); evalCell(i,year,v); let t=0; for(let c=0;c<NK;c++) t+=v[c];
   let h=`<b>${esc(meta.states[st[i]])}</b> <span class="d">cell of ${fmtA(land[i])} acres · ${year}</span><table>`;
-  for(let c=0;c<NC;c++) if(v[c]>=land[i]*0.002) h+=`<tr><td><i class="dot" style="background:${COL[c]}"></i>${esc(CL[c])}</td><td class="n">${fmtA(v[c])}</td></tr>`;
-  h+=`<tr><td><i class="dot" style="background:${C.border}"></i>Not protected</td><td class="n">${fmtA(Math.max(0,land[i]-t))}</td></tr></table>`;
-  // named units first, largest first; then the smaller tracts counted together
-  const us_=[], sm_=new Float64Array(NC), sn_=new Float64Array(NC);
-  for(let j=p0[i];j<p0[i+1];j++){ if(pU[j]>=0) us_.push(j); else if(pY[j]<=year){ sm_[pC[j]]+=pA[j]; if(pF[j]===3) sn_[pC[j]]+=pA[j] } }
-  us_.sort((a,b)=>pA[b]-pA[a]);
-  const lim=full?30:3; let first=true;
-  for(const j of us_.slice(0,lim)){ const u=U[pU[j]], later=pY[j]>year;
-    h+=`${first?'':'<br>'}<span${later?' class="d"':''}><i class="dot" style="background:${later?'transparent;outline:1px solid '+COL[u[1]]:COL[u[1]]}"></i>${esc(u[0])}, ${later&&u[3]<3?'from ':''}${when(u)}${full?' <span class="d">'+esc(who(u))+' · '+fmtA(pA[j])+' ac</span>':''}</span>`; first=false }
-  if(us_.length>lim) h+=`<br><span class="d">and ${us_.length-lim} more</span>`;
+  for(let c=0;c<NK;c++) if(v[c]>=land[i]*0.002) h+=`<tr><td><i class="dot" style="background:${V.col[c]}"></i>${esc(view==='gap'?GSHORT[c]:CL[c])}</td><td class="n">${fmtA(v[c])}</td></tr>`;
+  h+=`<tr><td><i class="dot" style="background:${C.border}"></i>${view==='strict'?'GAP 3 or not protected':'Not protected'}</td><td class="n">${fmtA(Math.max(0,land[i]-t))}</td></tr></table>`;
+  // the cell's land by GAP status in this year; named units, largest first; then the smaller tracts counted together
+  const G=[0,0,0,0], us_=new Map(), sm_=new Float64Array(NC), sn_=new Float64Array(NC);
+  for(let j=p0[i];j<p0[i+1];j++){ const on=pY[j]<=year; if(on) G[pG[j]]+=pA[j];
+    if(pU[j]>=0){ let o=us_.get(pU[j]); if(!o){ o={u:pU[j],a:0,y:pY[j],g:[0,0,0,0]}; us_.set(pU[j],o) } o.a+=pA[j]; if(pY[j]<o.y)o.y=pY[j]; if(on)o.g[pG[j]]+=pA[j] }
+    else if(on){ sm_[pC[j]]+=pA[j]; if(pF[j]===3) sn_[pC[j]]+=pA[j] } }
+  if(view!=='gap'&&G[1]+G[2]+G[3]>=1) h+=`<span class="d">GAP status: ${[1,2,3].filter(g=>G[g]>=1).map(g=>g+': '+fmtA(G[g])+' ac').join(' · ')}</span><br>`;
+  const list=[...us_.values()].sort((a,b)=>b.a-a.a), lim=full?30:3; let first=true;
+  for(const o of list.slice(0,lim)){ const u=U[o.u], later=o.y>year, gs=[1,2,3].filter(g=>o.g[g]>=1);
+    const gtxt=later||gs.length<2?'GAP '+(gs[0]||u[7]):gs.map(g=>'GAP '+g+' '+fmtA(o.g[g])+' ac').join(', ');
+    h+=`${first?'':'<br>'}<span${later?' class="d"':''}><i class="dot" style="background:${later?'transparent;outline:1px solid '+COL[u[1]]:COL[u[1]]}"></i>${esc(u[0])}, ${later&&u[3]<3?'from ':''}${when(u)}${full?' <span class="d">'+esc(who(u))+' · '+fmtA(o.a)+' ac · '+gtxt+'</span>':''}</span>`; first=false }
+  if(list.length>lim) h+=`<br><span class="d">and ${list.length-lim} more</span>`;
   if(full) for(let c=0;c<NC;c++) if(sm_[c]>=1) h+=`<br><span class="d">Smaller tracts, ${esc(CL[c].toLowerCase())}: ${fmtA(sm_[c])} ac${sn_[c]>=1?' ('+fmtA(sn_[c])+' with no recorded date)':''}</span>`;
   return h;
 }
@@ -381,6 +412,7 @@ $('zin').onclick=()=>zoomAt(W/2,H/2,1.6); $('zout').onclick=()=>zoomAt(W/2,H/2,1
 $('zhome').onclick=()=>{$('zoomto').value='0';focus=0;fit(HOME);stats();renderList();drawSpark()};
 $('zoomto').onchange=e=>{focus=+e.target.value;fit(SB[focus],focus?60:24);stats();renderList();drawSpark()};
 $('o-lines').onchange=()=>{need=true};
+$('view').onchange=e=>{ view=e.target.value; gmask=view==='strict'?[0,1,1,0]:[0,1,1,1]; V=view==='gap'?VIEW.gap:VIEW.holder; shown=V.shown; buildView(); buildLegend(); compute(); stats(); renderList(); drawSpark(); need=true };
 
 let acc=0,last=0;
 function stop(){playing=false;$('play').textContent='▶ Play';$('play').setAttribute('aria-pressed','false')}
@@ -395,7 +427,7 @@ function frame(t){
   if(playing){ acc+=Math.min(0.25,(t-last)/1000)*(+$('speed').value); if(acc>=1){const s=Math.floor(acc);acc-=s; if(year+s>Y1){ if($('loop').checked)setYear(Y0); else{setYear(Y1);stop()} } else setYear(year+s)} }
   last=t; if(need)draw(); requestAnimationFrame(frame);
 }
-window.__prot={setYear,ser,NC,meta,fit,SB,pick,select:i=>{sel=i;renderList();need=true},zoomTo:s=>{$('zoomto').value=s;$('zoomto').onchange({target:$('zoomto')})},get year(){return year},get N(){return N}};
+window.__prot={setView:v=>{$('view').value=v;$('view').onchange({target:$('view')})},get NK(){return NK},setYear,ser,NC,meta,fit,SB,pick,select:i=>{sel=i;renderList();need=true},zoomTo:s=>{$('zoomto').value=s;$('zoomto').onchange({target:$('zoomto')})},get year(){return year},get N(){return N}};
 new ResizeObserver(()=>{resize();stale=true}).observe($('stage'));
 resize(); setYear(year); requestAnimationFrame(frame);
 })();
