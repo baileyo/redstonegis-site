@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c100f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Western Water Rights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script defer src="/analytics/rs.js"></script>
+<style>
+/* Same frame as GLO/parcels.html (masthead, map with a 350px side panel, time dock).
+   Points come from PMTiles files in GLO/water_tiles/ (one or more per state, listed in water_tiles/manifest.json),
+   built by D:\Water_Ownership\Web\scripts\build_web.py from the combined state water-right records. */
+:root{
+  --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835;
+  --border:#47554f; --accent:#e9a24a;
+  --display:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box} [hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;display:flex;flex-direction:column;overflow:hidden}
+.gut{padding-left:16px;padding-right:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding-block:10px 0;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:8px;min-width:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(20px,2.4vw,27px);margin:0;letter-spacing:.01em;text-wrap:balance}
+h1 em{color:var(--accent)}
+.by{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto;align-self:flex-end}
+nav a{color:var(--muted);text-decoration:none;padding:8px 12px 9px;font-weight:500;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+a{color:var(--accent)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px}
+#stage{position:relative;min-height:0;min-width:0}
+#map{position:absolute;inset:0}
+#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,26,25,.92);border:1px solid var(--border);border-radius:3px;padding:7px 12px;font-size:13px;color:var(--ink);pointer-events:none;text-align:center;max-width:calc(100% - 120px)}
+#bigyear{position:absolute;right:16px;bottom:30px;font-family:var(--display);font-size:clamp(40px,6vw,72px);line-height:1;color:var(--ink);opacity:.85;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+aside{border-left:1px solid var(--rule);overflow-y:auto;padding:14px 16px 24px;background:var(--bg)}
+aside h2{font-family:var(--display);font-weight:400;font-size:19px;margin:18px 0 8px}
+aside h2:first-child{margin-top:0}
+aside p{margin:0 0 10px;line-height:1.45;color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+label{display:block;margin:0 0 10px;font-size:14px}
+select,input[type=range]{width:100%;margin-top:4px}
+select{background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:3px;padding:7px 8px;font:inherit;min-height:36px}
+.seg{display:flex;border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-top:4px}
+.seg button{flex:1;background:var(--panel);color:var(--muted);border:0;padding:8px 6px;font:inherit;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:#24302d;color:var(--ink)}
+.legend{display:grid;gap:5px;margin:6px 0 4px}
+.legend .row{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:start;font-size:13px;line-height:1.35}
+.legend i{width:14px;height:14px;border-radius:50%;margin-top:2px;display:block;border:1px solid rgba(0,0,0,.4)}
+.legend .n{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.legend label.row{margin:0;cursor:pointer}
+.legend label.row input{margin:0;position:absolute;opacity:0;width:0;height:0}
+.legend label.row.off{opacity:.38}
+.legend label.row.off i{background:transparent!important;border-color:var(--muted)}
+.legend label.row:focus-within{outline:1px solid var(--accent);outline-offset:2px}
+.ramp{height:12px;border-radius:2px;margin:6px 0 3px}
+.rampl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-family:var(--mono)}
+#card{background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:10px 12px;font-size:14px;line-height:1.45}
+#card b{font-size:16px;font-weight:600}
+#card .k{color:var(--muted)}
+.maplibregl-popup-content{background:var(--panel)!important;color:var(--ink);border:1px solid var(--border);border-radius:3px!important;padding:8px 10px!important;font:13px/1.4 var(--ui)}
+.maplibregl-popup-tip{display:none}
+.maplibregl-ctrl-group{background:var(--panel)!important}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+.maplibregl-ctrl-attrib{background:rgba(12,16,15,.75)!important;color:var(--muted)}
+.maplibregl-ctrl-attrib a{color:var(--muted)}
+/* Time dock, as on the parcels page: controls, bar graph of rights per priority year, two-handled year slider */
+.dock{border-top:1px solid var(--rule);padding-top:8px;padding-bottom:10px;background:var(--bg)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:6px}
+.controls .seg{margin-top:0}
+.controls .seg button{flex:none;padding:6px 10px;min-height:32px}
+#play{background:var(--accent);color:#1a1206;border:0;border-radius:3px;padding:7px 14px;font:600 14px var(--ui);cursor:pointer;min-height:34px;min-width:84px}
+.sm{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:0}
+.sm select{width:auto;margin:0;min-height:32px;padding:4px 6px}
+#gstate{font-size:13px;color:var(--muted);margin-left:auto}
+.histwrap{position:relative;height:58px}
+#hist{position:absolute;inset:0;width:100%;height:100%;display:block}
+#htip{position:absolute;bottom:62px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:4px 8px;font-size:12px;pointer-events:none;white-space:nowrap;transform:translateX(-50%)}
+.dual{position:relative;height:26px}
+.dual .track{position:absolute;left:0;right:0;top:11px;height:4px;background:#26302d;border-radius:2px}
+.dual .fill{position:absolute;top:0;height:4px;background:var(--accent);border-radius:2px}
+.dual input{position:absolute;left:0;top:0;width:100%;height:26px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--ink);border:2px solid var(--accent);cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--accent);cursor:pointer}
+.dual input::-webkit-slider-runnable-track{background:none}
+.dual input::-moz-range-track{background:none}
+.yrlab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media(max-width:760px){
+  body{overflow:auto}
+  main{flex:none;grid-template-columns:1fr;grid-template-rows:max(260px, calc(100svh - 250px)) auto}
+  aside{border-left:0;border-top:1px solid var(--rule)}
+  nav{margin-left:0}
+  .dock{position:sticky;bottom:0;z-index:5;padding-top:6px;padding-bottom:6px;box-shadow:0 -6px 14px rgba(0,0,0,.45)}
+  .controls{gap:6px 8px;margin-bottom:4px}
+  .controls .seg button{padding:4px 7px;min-height:30px;font-size:12px}
+  #play{min-width:72px;padding:6px 10px}
+  #gstate{display:none}
+  .histwrap{height:40px}
+  #htip{bottom:44px}
+  #bigyear{font-size:34px;bottom:16px}
+}
+@media (max-width:820px){
+  header{gap:0}
+  .brand{padding-bottom:2px}
+  .brand .by{display:none}
+  h1{font-size:20px}
+  nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-left:0;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}
+  nav::-webkit-scrollbar{display:none}
+  nav a{padding:6px 10px 8px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header class="gut">
+  <div class="brand">
+    <h1>Western water rights <em>by priority date</em></h1>
+    <span class="by">11 states · 2.6 million points of diversion · state water-right records</span>
+  </div>
+  <nav aria-label="Site"><a href="parcels.html">Patent parcels</a><a href="federal.html">Federal lands</a><a href="states.html">State boundaries</a><a href="index.html">All GLO patents →</a></nav>
+</header>
+<main>
+  <div id="stage">
+    <div id="map" role="region" aria-label="Map of western water rights by priority date"></div>
+    <div id="hint">Loading…</div>
+    <div id="bigyear" aria-hidden="true"></div>
+  </div>
+  <aside>
+    <h2>Who holds the water</h2>
+    <p>In the West, owning land does not mean owning the water on it. A water right is the right to take a set amount from a stream, spring or aquifer, and it carries a <b>priority date</b>: in a dry year the oldest right is filled first. Each point is a place where a right takes its water, from each state's own records.</p>
+    <p class="small">Zoomed out, the map shows rights per 0.1° square (about 6 by 7 miles), coloured by their average priority year and shaded by how many there are. Zoomed in to about county scale (the scale bar reading 5 miles or less), every point of diversion is drawn.</p>
+
+    <h2>Show</h2>
+    <label>Zoom to
+      <select id="o-state"><option value="" disabled selected>Choose a state…</option></select>
+    </label>
+    <div style="margin-bottom:10px">Rights
+      <div class="seg" role="group" aria-label="Which rights">
+        <button id="s-act" aria-pressed="true">In force</button>
+        <button id="s-all" aria-pressed="false">All on record</button>
+      </div>
+    </div>
+    <div style="margin-bottom:10px">Colour by
+      <div class="seg" role="group" aria-label="Colour by">
+        <button id="m-year" aria-pressed="true">Priority year</button>
+        <button id="m-kind" aria-pressed="false">Kind</button>
+        <button id="m-src" aria-pressed="false">Source</button>
+      </div>
+    </div>
+
+    <div id="leg-year">
+      <div class="ramp" id="ramp"></div>
+      <div class="rampl"><span>≤1850</span><span>1890</span><span>1930</span><span>1970</span><span>2010+</span></div>
+    </div>
+    <div id="leg-src" class="legend" hidden></div>
+    <p class="small" style="margin:12px 0 4px">Kinds of right (click to show or hide):</p>
+    <div id="leg-kind" class="legend"></div>
+
+    <h2>Selected right</h2>
+    <div id="card"><span class="small">Hover over a point to see it; click to keep it here.</span></div>
+
+    <h2>How to read it</h2>
+    <p class="small"><b>Decreed</b> rights were confirmed by a court or an adjudication. <b>Permits and certificates</b> were granted by a state engineer or water board. <b>Claims</b> are uses older than a state's permit system that were filed but not yet proved: Montana's Statements of Claim, Washington's claims registry, California's riparian and pre-1914 statements, Arizona's Statements of Claim and Utah's diligence claims. <b>Reserved</b> rights are tribal or federal (Montana's compacts, Nevada and Utah federal reserved rights). <b>Registrations</b> are Arizona's well registry and stockponds and California's small-use registrations.</p>
+    <p class="small"><b>In force</b> shows rights each state lists as active; <b>All on record</b> adds pending, cancelled, withdrawn and expired filings where a state publishes them. Idaho, Oregon, Washington and Colorado publish current rights only.</p>
+    <p class="small">New Mexico and Alaska publish no priority dates, and most California points have none; rights without a date appear only when the slider is at its end. Dates before 1800 (Arizona Statements of Claim back to the 1690s, Montana tribal compacts dated 1100 for time immemorial) are counted in 1800. Washington points are the centres of mapped places of use. Wyoming is not yet included.</p>
+    <p class="small">Sources: Colorado Division of Water Resources; Utah Division of Water Rights; Arizona Department of Water Resources; Alaska Department of Natural Resources; California State Water Resources Control Board (eWRIMS, last export June 2025); Idaho Department of Water Resources; Montana DNRC; Nevada Division of Water Resources; New Mexico Office of the State Engineer; Oregon Water Resources Department; Washington Department of Ecology. Basemap © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenStreetMap contributors. Built by Redstone GIS.</p>
+  </aside>
+</main>
+<div class="dock gut">
+  <div class="controls">
+    <button id="play" aria-label="Play">▶ Play</button>
+    <div class="seg" role="group" aria-label="Time period">
+      <button id="tCum" aria-pressed="true">Cumulative</button>
+      <button id="tWin" aria-pressed="false">Decade</button>
+      <button id="tCus" aria-pressed="false">Custom period</button>
+    </div>
+    <label class="sm" for="speed">Speed
+      <select id="speed"><option value="300">Slow</option><option value="140" selected>Normal</option><option value="60">Fast</option></select>
+    </label>
+    <label class="sm" for="repeat"><input type="checkbox" id="repeat" checked> Repeat</label>
+    <span id="gstate">All 11 states</span>
+  </div>
+  <div class="histwrap"><canvas id="hist" aria-label="Water rights per priority year; hover for totals"></canvas><div id="htip" hidden></div></div>
+  <div class="dual">
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <input type="range" id="yFrom" min="1800" max="2026" value="1800" step="1" aria-label="Start year" hidden>
+    <input type="range" id="yTo" min="1800" max="2026" value="2026" step="1" aria-label="Year">
+  </div>
+  <div class="yrlab"><span id="ylo">≤1800</span><span id="yhi">2026</span></div>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js"></script>
+<script>
+{
+const TILES = new URL('water_tiles/', location.href).href;
+const NAMES = {AK:'Alaska',AZ:'Arizona',CA:'California',CO:'Colorado',ID:'Idaho',MT:'Montana',NM:'New Mexico',NV:'Nevada',OR:'Oregon',UT:'Utah',WA:'Washington',WY:'Wyoming'};
+// codes as written by build_web.py: k kind, s status, w source
+const KINDS = [
+  {t:'Decreed', c:'#4fc4b5'},
+  {t:'Permit or certificate', c:'#5fa8e8'},
+  {t:'Claim', c:'#e9a24a'},
+  {t:'Reserved (tribal or federal)', c:'#e0566a'},
+  {t:'Instream or reservation', c:'#9fe0f0'},
+  {t:'Registration', c:'#b98fd9'},
+  {t:'Other', c:'#8a8f8c'}];
+const STATUS = ['In force', 'Pending', 'Inactive', 'Status not given'];
+const SOURCES = [
+  {t:'Surface water', c:'#5fa8e8'}, {t:'Groundwater', c:'#d1a45e'}, {t:'Spring', c:'#4fc4b5'},
+  {t:'Storage (reservoir, pond)', c:'#7a6fe0'}, {t:'Other', c:'#8a8f8c'}, {t:'Not given', c:'#59605c'}];
+const kindOn = KINDS.map(() => true);
+let activeOnly = true;
+
+const RAMP = [[1850,[95,127,232]],[1890,[79,196,181]],[1930,[233,194,74]],[1970,[212,87,74]],[2010,[232,127,176]]];
+const YRCOL = ['case', ['<=', ['get','y'], 0], '#6b736f',
+  ['interpolate', ['linear'], ['get','y'], ...RAMP.flatMap(([y, c]) => [y, `rgb(${c})`])]];
+const KCOL = ['match', ['get','k'], ...KINDS.flatMap((g, i) => [i, g.c]), '#8a8f8c'];
+const WCOL = ['match', ['get','w'], ...SOURCES.flatMap((g, i) => [i, g.c]), '#59605c'];
+document.getElementById('ramp').style.background = 'linear-gradient(90deg,' + RAMP.map(([y, c], i) => `rgb(${c}) ${i * 25}%`).join(',') + ')';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const hint = document.getElementById('hint');
+const protocol = new pmtiles.Protocol();
+maplibregl.addProtocol('pmtiles', protocol.tile);
+
+const map = new maplibregl.Map({
+  container: 'map', style: 'https://tiles.openfreemap.org/styles/dark',
+  center: [-113, 42], zoom: 3.8, hash: true, maxPitch: 0, dragRotate: false,
+  attributionControl: {compact: true}
+});
+map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+map.addControl(new maplibregl.ScaleControl({unit: 'imperial'}), 'bottom-left');
+map.touchZoomRotate.disableRotation();
+
+let mode = 'year';
+let Y0 = 1800, Y1 = 2026, tmode = 'cum', yFrom = 1800, yTo = 2026, YD = null, gst = '';
+const PLAY0 = 1850;               // play from 1850; earlier years hold only a few hundred claims
+const pts = [];
+const bounds = {};
+function colorExpr(){ return mode === 'year' ? YRCOL : mode === 'kind' ? KCOL : WCOL; }
+function range(){ return tmode === 'cum' ? [Y0, yTo] : tmode === 'win' ? [yTo - 9, yTo] : [Math.min(yFrom, yTo), yTo]; }
+function filterExpr(){
+  const [a, b] = range(), f = ['all'];
+  if (!(tmode === 'cum' && b >= Y1)) {             // whole record: undated rights included
+    f.push(a <= Y0 ? ['>', ['get','y'], 0] : ['>=', ['get','y'], a]);
+    f.push(['<=', ['get','y'], b]);
+  }
+  if (activeOnly) f.push(['==', ['get','s'], 0]);
+  if (kindOn.some(v => !v)) f.push(['in', ['get','k'], ['literal', kindOn.flatMap((v, i) => v ? [i] : [])]]);
+  return f.length > 1 ? f : null;
+}
+
+map.on('load', async () => {
+  const firstSymbol = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id;
+  let man;
+  try { man = await fetch(TILES + 'manifest.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw r.status; return r.json(); }); }
+  catch(e){ hint.textContent = 'The water-right files could not be loaded.'; return; }
+  addCoarse(firstSymbol);
+  for (const [st, files] of Object.entries(man.states)) for (const e of files) {
+    const id = 'w-' + e.file.replace('.pmtiles', ''), url = TILES + e.file;
+    const pm = new pmtiles.PMTiles(url); protocol.add(pm);
+    try {
+      const h = await pm.getHeader();
+      const b = bounds[st] || [180, 90, -180, -90];
+      bounds[st] = [Math.min(b[0], h.minLon), Math.min(b[1], h.minLat), Math.max(b[2], h.maxLon), Math.max(b[3], h.maxLat)];
+    } catch(err) { console.warn('skipped', e.file); continue; }   // a file not yet on the server is skipped
+    map.addSource(id, {type: 'vector', url: 'pmtiles://' + url, promoteId: 'fid'});
+    map.addLayer({id, type: 'circle', source: id, 'source-layer': 'rights', minzoom: ZS,
+      paint: {'circle-color': colorExpr(),
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['case', ['boolean', ['feature-state', 'hover'], false], 5, 2.2], 13, ['case', ['boolean', ['feature-state', 'hover'], false], 8, 4], 16, 7],
+        'circle-opacity': 0.85, 'circle-stroke-color': '#0c100f', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, 0.2, 14, 0.8]}}, firstSymbol);
+    pts.push(id);
+  }
+  const sel = document.getElementById('o-state');
+  Object.keys(bounds).sort((a, b) => NAMES[a].localeCompare(NAMES[b])).forEach(st => sel.add(new Option(NAMES[st], st)));
+  sel.add(new Option('All ' + Object.keys(bounds).length + ' states', ''), 1);
+  bindHover(); setSwitch(); restyle(); autoplay();
+});
+
+// ---- coarse layer: rights per 0.1° cell, shown until zoom 10, where the point tiles start
+const ZS = 10;
+function setSwitch(){
+  const rs = map.getZoom() >= 7 ? 'nearest' : 'linear';
+  for (const id of ['coarse-L48', 'coarse-AK']) if (map.getLayer(id) && map.getPaintProperty(id, 'raster-resampling') !== rs) map.setPaintProperty(id, 'raster-resampling', rs);
+  if (!pts.length) { hint.textContent = 'Loading…'; hint.hidden = false; return; }
+  if (map.getZoom() < ZS) { hint.textContent = 'Water rights per 0.1° square. Zoom in to county scale to see every point of diversion.'; hint.hidden = false; }
+  else hint.hidden = true;
+}
+map.on('moveend', setSwitch); map.on('resize', setSwitch);
+
+const CG = {L48: {lon0: -125, lon1: -101, lat0: 31, lat1: 50}, AK: {lon0: -180, lon1: -129, lat0: 51, lat1: 72}};
+const CPX = 3;
+const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+let CD = null;   // cells: cx, cy, start (into rows); rows: k, act, und, yrs, cnt
+const cellIndex = new Map();
+function addCoarse(before){
+  for (const [k, g] of Object.entries(CG)) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.round((g.lon1 - g.lon0) * 10 * CPX);
+    g.ky = cv.width / ((g.lon1 - g.lon0) * Math.PI / 180);
+    cv.height = Math.round((mercY(g.lat1) - mercY(g.lat0)) * g.ky);
+    g.cv = cv; g.ctx = cv.getContext('2d');
+    map.addSource('coarse-' + k, {type: 'canvas', canvas: cv, animate: false,
+      coordinates: [[g.lon0, g.lat1], [g.lon1, g.lat1], [g.lon1, g.lat0], [g.lon0, g.lat0]]});
+    map.addLayer({id: 'coarse-' + k, type: 'raster', source: 'coarse-' + k, maxzoom: ZS,
+      paint: {'raster-resampling': 'linear', 'raster-opacity': 0.9, 'raster-fade-duration': 0}}, before);
+  }
+  fetch('water_coarse.json').then(r => r.json()).then(d => {
+    const n = d.rows.length, rk = new Uint8Array(n), ra = new Uint8Array(n), und = new Uint32Array(n), yrs = [], cnt = [];
+    const cx = [], cy = [], start = [];
+    const tot = new Map();
+    d.rows.forEach((r, i) => {
+      const key = r[0] + ',' + r[1];
+      if (!cellIndex.has(key)) { cellIndex.set(key, cx.length); cx.push(r[0]); cy.push(r[1]); start.push(i); }
+      rk[i] = r[2]; ra[i] = r[3]; und[i] = r[4];
+      const m = (r.length - 5) / 2, ya = new Int16Array(m), ca = new Uint32Array(m); let yy = 0, t = r[4];
+      for (let j = 0; j < m; j++) { yy += r[5 + 2 * j]; ya[j] = yy; ca[j] = r[6 + 2 * j]; t += ca[j]; }
+      yrs.push(ya); cnt.push(ca); tot.set(key, (tot.get(key) || 0) + t);
+    });
+    start.push(n);
+    const tt = [...tot.values()].sort((a, b) => a - b);
+    CD = {cells: cx.length, cx, cy, start, rk, ra, und, yrs, cnt, max: tt[Math.floor(tt.length * 0.99)] || 1};
+    drawCoarse();
+  }).catch(() => console.warn('water_coarse.json did not load'));
+}
+function rgbYear(y){
+  if (y <= RAMP[0][0]) return RAMP[0][1];
+  for (let i = 1; i < RAMP.length; i++) if (y <= RAMP[i][0]) {
+    const [y0, c0] = RAMP[i - 1], [y1, c1] = RAMP[i], t = (y - y0) / (y1 - y0);
+    return c0.map((v, k) => Math.round(v + (c1[k] - v) * t));
+  }
+  return RAMP[RAMP.length - 1][1];
+}
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const DENS = [[18, 59, 58], [31, 111, 99], [79, 163, 124], [166, 201, 106], [244, 227, 138]];
+function rgbDens(t){ const f = Math.max(0, Math.min(1, t)) * (DENS.length - 1), i = Math.min(DENS.length - 2, Math.floor(f)), u = f - i; return DENS[i].map((v, k) => Math.round(v + (DENS[i + 1][k] - v) * u)); }
+// rights in cell c within the shown period and kinds: count, mean year, and the most common kind
+function cellAt(c, a, b, all){
+  let n = 0, sy = 0, dated = 0; const byK = new Float64Array(KINDS.length);
+  for (let r = CD.start[c]; r < CD.start[c + 1]; r++) {
+    const k = CD.rk[r]; if (!kindOn[k] || (activeOnly && !CD.ra[r])) continue;
+    const ya = CD.yrs[r], ca = CD.cnt[r]; let m = 0;
+    for (let j = 0; j < ya.length; j++) { const yy = ya[j]; if (yy < a) continue; if (yy > b) break; m += ca[j]; sy += yy * ca[j]; }
+    dated += m;
+    if (all) m += CD.und[r];
+    n += m; byK[k] += m;
+  }
+  let top = 0; for (let k = 1; k < byK.length; k++) if (byK[k] > byK[top]) top = k;
+  return [n, dated ? sy / dated : 0, top];
+}
+function drawCoarse(){
+  if (!CD) return;
+  const [a, b] = range(), all = tmode === 'cum' && b >= Y1, lmax = Math.log(1 + CD.max);
+  for (const g of Object.values(CG)) g.ctx.clearRect(0, 0, g.cv.width, g.cv.height);
+  for (let c = 0; c < CD.cells; c++) {
+    const lon = CD.cx[c] / 10, lat = CD.cy[c] / 10;
+    const g = lat >= CG.AK.lat0 ? CG.AK : CG.L48;
+    if (lon < g.lon0 || lon >= g.lon1 || lat < g.lat0 || lat >= g.lat1) continue;
+    const [n, mean, top] = cellAt(c, a, b, all); if (!n) continue;
+    const t = Math.log(1 + n) / lmax;
+    const rgb = mode === 'year' ? (mean ? rgbYear(mean) : [107, 115, 111]) : mode === 'kind' ? hex(KINDS[top].c) : rgbDens(t);
+    const al = mode === 'src' ? 0.95 : 0.25 + 0.75 * Math.min(1, t);
+    const px = (CD.cx[c] - g.lon0 * 10) * CPX, y0 = Math.round((mercY(g.lat1) - mercY((CD.cy[c] + 1) / 10)) * g.ky), y1 = Math.round((mercY(g.lat1) - mercY(CD.cy[c] / 10)) * g.ky);
+    g.ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${al.toFixed(3)})`;
+    g.ctx.fillRect(px, y0, CPX, Math.max(1, y1 - y0));
+  }
+  for (const k of Object.keys(CG)) { const src = map.getSource('coarse-' + k); if (src) { src.play(); map.once('idle', () => src.pause()); } }
+  map.triggerRepaint();
+}
+
+function restyle(){
+  const f = filterExpr();
+  for (const id of pts) { map.setPaintProperty(id, 'circle-color', colorExpr()); map.setFilter(id, f); }
+  document.getElementById('leg-year').hidden = mode !== 'year';
+  document.getElementById('leg-src').hidden = mode !== 'src';
+  drawCoarse();
+  const [a, b] = range();
+  document.getElementById('bigyear').textContent = tmode === 'cum' ? (b >= Y1 && !playing ? '' : b) : ((a <= Y0 ? '≤' + Y0 : a) + '–' + b);
+  drawHist(); legendCounts();
+}
+const mBtns = {year: document.getElementById('m-year'), kind: document.getElementById('m-kind'), src: document.getElementById('m-src')};
+Object.entries(mBtns).forEach(([k, b]) => b.onclick = () => { mode = k; Object.values(mBtns).forEach(x => x.setAttribute('aria-pressed', String(x === b))); restyle(); });
+const sAct = document.getElementById('s-act'), sAll = document.getElementById('s-all');
+sAct.onclick = () => { activeOnly = true; sAct.setAttribute('aria-pressed', 'true'); sAll.setAttribute('aria-pressed', 'false'); restyle(); };
+sAll.onclick = () => { activeOnly = false; sAll.setAttribute('aria-pressed', 'true'); sAct.setAttribute('aria-pressed', 'false'); restyle(); };
+
+// legends: kinds are toggles; sources are a key only
+const legK = document.getElementById('leg-kind');
+legK.innerHTML = KINDS.map((g, i) => `<label class="row" data-k="${i}"><input type="checkbox" checked aria-label="${esc(g.t)}"><i style="background:${g.c}"></i><span>${esc(g.t)}</span><span class="n" id="kn${i}"></span></label>`).join('');
+legK.querySelectorAll('input').forEach((el, i) => el.onchange = () => { kindOn[i] = el.checked; el.parentElement.classList.toggle('off', !el.checked); restyle(); });
+document.getElementById('leg-src').innerHTML = SOURCES.map(g => `<div class="row"><i style="background:${g.c}"></i><span>${esc(g.t)}</span><span></span></div>`).join('');
+// counts per kind for the shown state(s), period and status, dated rights plus (at the end) undated ones
+function legendCounts(){
+  if (!YD) return;
+  const [a, b] = range(), all = tmode === 'cum' && b >= Y1;
+  const sts = gst ? [gst] : Object.keys(YD.states);
+  KINDS.forEach((_, k) => {
+    let n = 0;
+    for (const st of sts) {
+      const S = YD.states[st]; if (!S) continue;
+      for (const key of activeOnly ? ['a'] : ['a', 'o']) { const v = S[key][k]; for (let y = Math.max(a, Y0); y <= b; y++) n += v[y - Y0] || 0; }
+      if (all) n += S.ua[k] + (activeOnly ? 0 : S.uo[k]);
+    }
+    document.getElementById('kn' + k).textContent = n ? fmt(n) : '–';
+  });
+}
+
+// ---- time dock
+const elFrom = document.getElementById('yFrom'), elTo = document.getElementById('yTo'), fillEl = document.getElementById('fill');
+const playBtn = document.getElementById('play'), speedEl = document.getElementById('speed'), repEl = document.getElementById('repeat');
+const hist = document.getElementById('hist'), htip = document.getElementById('htip');
+let playing = false, timer = null, pending = false;
+function setYear(y){ yTo = y; elTo.value = y; syncFill(); if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; restyle(); }); } }
+function syncFill(){
+  const [a, b] = range(), span = Y1 - Y0;
+  fillEl.style.left = (100 * (Math.max(a, Y0) - Y0) / span) + '%';
+  fillEl.style.width = (100 * (b - Math.max(a, Y0)) / span) + '%';
+}
+function firstYear(){ return tmode === 'win' ? PLAY0 + 9 : tmode === 'cus' ? Math.min(yFrom, Y1) : PLAY0; }
+function step(){
+  let y = yTo + 1;
+  if (y > Y1) { if (!repEl.checked) { stop(); return; } y = firstYear(); }
+  setYear(y);
+  timer = setTimeout(step, +speedEl.value);
+}
+function start(){
+  if (yTo >= Y1) setYear(firstYear());
+  playing = true; playBtn.textContent = '❚❚ Pause'; playBtn.setAttribute('aria-label', 'Pause');
+  clearTimeout(timer); timer = setTimeout(step, +speedEl.value);
+}
+function stop(){ playing = false; clearTimeout(timer); playBtn.textContent = '▶ Play'; playBtn.setAttribute('aria-label', 'Play'); restyle(); }
+playBtn.onclick = () => playing ? stop() : start();
+elTo.oninput = () => { if (playing) stop(); if (tmode === 'cus' && +elTo.value < yFrom) elTo.value = yFrom; setYear(+elTo.value); };
+elFrom.oninput = () => { if (playing) stop(); yFrom = Math.min(+elFrom.value, yTo); elFrom.value = yFrom; syncFill(); restyle(); };
+const tBtns = {cum: document.getElementById('tCum'), win: document.getElementById('tWin'), cus: document.getElementById('tCus')};
+Object.entries(tBtns).forEach(([k, b]) => b.onclick = () => {
+  tmode = k; Object.values(tBtns).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  elFrom.hidden = k !== 'cus';
+  if (k === 'cus' && yFrom >= yTo) { yFrom = Math.max(Y0, yTo - 40); elFrom.value = yFrom; }
+  if (k === 'win' && yTo < Y0 + 9) yTo = Y0 + 9;
+  setYear(yTo);
+});
+// rights per year for the shown state(s): one array per kind
+function kseries(){
+  if (!YD) return null;
+  const sts = gst ? [gst] : Object.keys(YD.states), n = Y1 - Y0 + 1;
+  const out = KINDS.map(() => new Float64Array(n));
+  for (const st of sts) { const S = YD.states[st]; if (!S) continue;
+    for (const key of activeOnly ? ['a'] : ['a', 'o']) S[key].forEach((v, k) => { if (kindOn[k]) for (let i = 0; i < n; i++) out[k][i] += v[i] || 0; }); }
+  return out;
+}
+function drawHist(){
+  const ks = kseries(); if (!ks) return;
+  const dpr = window.devicePixelRatio || 1, W = hist.clientWidth, H = hist.clientHeight;
+  if (!W) return;
+  hist.width = W * dpr; hist.height = H * dpr;
+  const c = hist.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const span = Y1 - Y0 + 1, bw = W / span, [a, b] = range();
+  const tot = new Float64Array(span); ks.forEach(v => v.forEach((x, i) => tot[i] += x));
+  // the 1800 bar holds everything earlier, so scale to the tallest of the rest
+  const max = Math.max(1, ...tot.slice(1));
+  for (let i = 0; i < span; i++) {
+    const y = Y0 + i; if (!tot[i]) continue;
+    const x = i * bw, wd = Math.max(1, bw - (bw > 3 ? 1 : 0)), on = y >= Math.max(a, Y0) && y <= b;
+    if (mode === 'kind' && on) {
+      let top = H;
+      KINDS.forEach((g, k) => { const v = ks[k][i]; if (!v) return; const hh = Math.min(top, (H - 2) * v / max); c.fillStyle = g.c; c.fillRect(x, top - hh, wd, hh); top -= hh; });
+      continue;
+    }
+    const h = Math.min(H, Math.max(1, (H - 2) * tot[i] / max));
+    c.fillStyle = on ? (mode === 'year' ? 'rgb(' + rgbYear(y) + ')' : '#e9a24a') : '#3a4642';
+    c.fillRect(x, H - h, wd, h);
+  }
+  c.fillStyle = '#e4e8e2'; c.fillRect((yTo - Y0 + 0.5) * bw - 0.5, 0, 1, H);
+}
+hist.onmousemove = e => {
+  const ks = kseries(); if (!ks) return;
+  const r = hist.getBoundingClientRect(), y = Math.max(Y0, Math.min(Y1, Math.floor(Y0 + (e.clientX - r.left) / r.width * (Y1 - Y0 + 1)))), i = y - Y0;
+  let n = 0, top = -1, tv = 0; ks.forEach((v, k) => { n += v[i]; if (v[i] > tv) { tv = v[i]; top = k; } });
+  htip.hidden = false; htip.style.left = (e.clientX - r.left) + 'px';
+  htip.textContent = `${y === Y0 ? Y0 + ' or earlier' : y}: ${fmt(n)} right${n === 1 ? '' : 's'}` + (n && top >= 0 ? ` · most ${KINDS[top].t.toLowerCase()} (${Math.round(100 * tv / n)}%)` : '');
+};
+hist.onmouseleave = () => htip.hidden = true;
+hist.onclick = e => { const r = hist.getBoundingClientRect(); if (playing) stop(); setYear(Math.max(Y0, Math.min(Y1, Math.round(Y0 + (e.clientX - r.left) / r.width * (Y1 - Y0))))); };
+new ResizeObserver(drawHist).observe(hist);
+fetch('water_years.json').then(r => r.json()).then(d => {
+  YD = d; Y0 = d.y0; Y1 = d.y1;
+  for (const el of [elFrom, elTo]) { el.min = Y0; el.max = Y1; }
+  document.getElementById('ylo').textContent = '≤' + Y0; document.getElementById('yhi').textContent = Y1;
+  yFrom = Y0; elFrom.value = Y0; setYear(Y1); drawHist();
+  autoplay();
+}).catch(() => {});
+let ready = 0;
+function autoplay(){ if (++ready === 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) start(); }
+document.getElementById('o-state').onchange = e => {
+  gst = e.target.value; document.getElementById('gstate').textContent = gst ? NAMES[gst] : 'All 11 states'; drawHist(); legendCounts();
+  const b = bounds[e.target.value];
+  if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: 20, duration: 800}); else map.flyTo({center: [-113, 42], zoom: 3.8});
+};
+
+// ---- hover and click
+const card = document.getElementById('card');
+function amount(p){
+  const out = [];
+  if (p.q) out.push(`${Number(p.q).toLocaleString('en-US', {maximumFractionDigits: 3})} cfs`);
+  if (p.v) out.push(`${Number(p.v).toLocaleString('en-US', {maximumFractionDigits: 1})} acre-feet`);
+  return out.join(' · ');
+}
+function describe(p, pinned){
+  const k = KINDS[p.k] || KINDS[6], amt = amount(p);
+  return `<b>${esc(p.o || 'Holder not given')}</b><br>`
+    + `${p.d ? 'Priority ' + esc(p.d) : 'No priority date published'}<br>`
+    + `<span class="k">${esc(k.t)}</span>${p.t ? ' · ' + esc(p.t) : ''}<br>`
+    + `<span class="k">${esc(STATUS[p.s] || '')}</span> · ${esc(NAMES[p.st] || p.st)} ${esc(p.id)}<br>`
+    + `${esc((SOURCES[p.w] || SOURCES[5]).t)}${p.n ? ': ' + esc(p.n) : ''}`
+    + (p.u ? `<br><span class="k">${p.st === 'CO' ? 'Decreed use codes' : 'Use'}</span> ${esc(p.u)}` : '')
+    + (amt ? `<br>${amt}` : '')
+    + (pinned && p.r ? `<br><a href="${esc(p.r)}" target="_blank" rel="noopener">State record ↗</a>` : '');
+}
+let hovered = null, pinned = false;
+function coarseTip(e, popup){
+  if (!CD) return;
+  const c = cellIndex.get(Math.floor(e.lngLat.lng * 10) + ',' + Math.floor(e.lngLat.lat * 10));
+  if (c === undefined) { popup.remove(); return; }
+  const [a, b] = range(), all = tmode === 'cum' && b >= Y1, [n, mean, top] = cellAt(c, a, b, all);
+  if (!n) { popup.remove(); return; }
+  popup.setLngLat(e.lngLat).setHTML(`<b>${fmt(n)}</b> water right${n > 1 ? 's' : ''} in this 0.1° square`
+    + `<br><span class="small">${mean ? `average priority ${Math.round(mean)}` : 'no priority dates'}${all ? '' : `, ${a <= Y0 ? '≤' + Y0 : a}–${b}`} · most ${KINDS[top].t.toLowerCase()}</span>`).addTo(map);
+}
+function bindHover(){
+  const popup = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 8, maxWidth: '300px'});
+  map.on('mousemove', e => {
+    if (map.getZoom() < ZS) { coarseTip(e, popup); return; }
+    const fs = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], {layers: pts});
+    if (hovered) { map.setFeatureState(hovered, {hover: false}); hovered = null; }
+    if (!fs.length) { popup.remove(); map.getCanvas().style.cursor = ''; return; }
+    const f = fs[0];
+    if (f.id !== undefined) { hovered = {source: f.source, sourceLayer: 'rights', id: f.id}; map.setFeatureState(hovered, {hover: true}); }
+    map.getCanvas().style.cursor = 'pointer';
+    popup.setLngLat(f.geometry.coordinates).setHTML(describe(f.properties, false) + (fs.length > 1 ? `<br><span class="small">+${fs.length - 1} more here</span>` : '')).addTo(map);
+    if (!pinned) card.innerHTML = describe(f.properties, false);
+  });
+  map.on('mouseout', () => { popup.remove(); if (hovered) map.setFeatureState(hovered, {hover: false}); hovered = null; });
+  map.on('click', e => {
+    if (map.getZoom() < ZS) return;
+    const fs = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], {layers: pts});
+    if (fs.length) { pinned = true; card.innerHTML = describe(fs[0].properties, true); }
+    else { pinned = false; card.innerHTML = '<span class="small">Hover over a point to see it; click to keep it here.</span>'; }
+  });
+}
+}
+</script>
+</body>
+</html>
