@@ -81,31 +81,31 @@ st("Ohio","federal","published","GLO patent; company and Fire Lands partitions",
 st("Texas","texas","published","Texas GLO land grant file",
    [META["Texas"]["patents"], 289957, 397983, 397983], 67, [1,1,1,.5,1], [20,40,80], [40,100,200],
    acres="164.7M acres mapped",
-   note="Share = county-and-abstract surveys on the map, 296,131 of 397,983 (74.4%). 90% of mapped rows sit inside their own Railroad Commission survey polygon.")
+   note="Share = county-and-abstract surveys on the map, 296,131 of 397,983 (74.4%). 90% of mapped rows sit inside their own Railroad Commission survey polygon; the 296,383 surveys carrying a grant are on the parcels map (parcels.html) since 6 Dec 2026.")
 st("North Carolina","state","published","State Archives land grant file",
    [206518, 219791, 219791, 222000], 0, [1,1,1,.5,1], [10,20,40], [41000,62000,104000],
    note="Placed by grant-date county and named stream (109,626) or spread over the county; Wake County plat pilot under way. Parcels would mean plotting each metes-and-bounds survey.")
 st("Virginia","state","published","Land Office patent or grant (LVA index)",
-   [87421, 89718, 89718, 91000], 0, [1,1,1,.5,1], [5,15,30], [18000,27000,45000],
-   note="Library of Virginia index; land now in Virginia. 1 entry in 100 unreadable in the catalog.")
+   [87421, 89718, 89718, 91000], 9.8, [1,1,1,.5,1], [5,15,30], [18000,27000,45000],
+   note="Library of Virginia index; land now in Virginia. 1 entry in 100 unreadable in the catalog. 8,602 grants sit on their own tract outline from the Fauquier, Loudoun, Albemarle and central Virginia county maps; the 11,962 outlines are on the parcels map (parcels.html) since 6 Dec 2026.")
 st("West Virginia","state","published","Land Office grant; WV state grant",
-   [47197, 55000, 62000, 75000], 1.2, [1,.5,1,.5,1], [60,120,250], [9000,14000,25000],
-   note="Phase 1 stream placement published 28–29 Nov. Dyer's 1896 statewide index found. Post-1863 State of West Virginia grants (Sims Index) not yet harvested; total is an estimate. 755 Monongahela tracts drawn from Forest Service maps.")
+   [47197, 55000, 62000, 75000], 1.9, [1,.5,1,.5,1], [60,120,250], [9000,14000,25000],
+   note="Phase 1 stream placement published 28–29 Nov. Dyer's 1896 statewide index found. Post-1863 State of West Virginia grants (Sims Index) not yet harvested; total is an estimate. 755 Monongahela tracts drawn from Forest Service maps; 895 grant tracts that close and match their stated acres within a factor of two are on the parcels map (parcels.html) since 6 Dec 2026.")
 st("Kentucky","state","published","Land Office grant or sale",
    [135650, 137222, 140000, 145000], 6, [1,1,1,.5,1], [10,25,50], [22000,34000,55000],
-   note="8,270 Jackson Purchase sales sit on their own quarter section; other series placed by stream and county.")
+   note="8,270 Jackson Purchase sales sit on their own quarter section; other series placed by stream and county. On the parcels map (parcels.html) since 5–6 Dec 2026.")
 st("Maryland","state","published","Patent (MSA tract index)",
    [48678, 48873, 48873, 48873], 4.5, [1,1,1,.5,1], [20,40,80], [6000,9000,15000],
    note="Index-level completeness. 2,209 Frey plat polygons (Anne Arundel, Howard) are built but not published: reuse permission not yet given. Resurveys are counted.")
 st("Delaware","state","published","Duke of York record; Maryland patent",
-   [359, 5000, 8000, 12000], 0, [1,.5,.5,.5,1], [20,40,80], [1500,2500,4500],
-   note="Duke of York Record and 619 Maryland patents from 62 patent books; Penn-era warrants still to come. Penn-era warrants need a FamilySearch sign-in. Total is an estimate.")
+   [359, 5000, 8000, 12000], 22, [1,.5,.5,.5,1], [20,40,80], [1500,2500,4500],
+   note="Duke of York Record and 619 Maryland patents from 62 patent books; Penn-era warrants still to come. Penn-era warrants need a FamilySearch sign-in. Total is an estimate. 79 Duke of York tracts, plotted from their courses, are on the parcels map (parcels.html).")
 st("Pennsylvania","state","built","Warrant (Land Office register)",
    [0, 105000, 111000, 120000], 9.7, [1,1,1,.5,1], [40,90,200], [8000,13000,22000],
    note="98,183 warrants read from the registers by OCR, placed by township or warrant-date county; 10,812 tracts on surveyed lines from fitted warrantee maps in 14 counties. 2,034 tract polygons built in McKean, Warren and Elk (pilot pages only). Warrantee township maps cover about 43% of the state.")
 st("New Jersey","state","published","Proprietors' first title or survey",
    [40745, 42000, 46000, 50000], 0.4, [1,1,1,.5,1], [10,20,40], [7000,11000,18000],
-   note="1664–1703 calendar plus 1704+ State Archives surveys. 146 tracts drawn in Bergen, Somerset and Newton.")
+   note="1664–1703 calendar plus 1704+ State Archives surveys. 146 tracts drawn in Bergen, Somerset and Newton. On the parcels map (parcels.html) since 5–6 Dec 2026.")
 st("New York","state","published","Patent, Military Tract lot or Land Papers survey",
    [12920, 25000, 35000, 60000], 9, [1,.5,1,.5,1], [150,300,600], [5000,9000,16000],
    note="Big tracts filled; 2,665 Military Tract lots drawn. Smaller colonial patents, Dutch ground-briefs and state sales still to come; total is a low-confidence estimate.")
@@ -114,28 +114,28 @@ st("South Carolina","state","published","State grant (grant-book index line)",
    note="1790–1874 indexes only. Colonial grants and the 1784–1789 state grants are missing, so the total is an estimate.", page=True)
 st("Georgia","state","published","Headright plat or lottery land lot",
    [179776, 185000, 200000, 215000], 71, [1,1,1,.5,1], [20,40,80], [3000,6000,11000],
-   note="141,840 lottery lots drawn from the state's land-lot layer; 37,973 headright plats placed by stream or county.")
+   note="141,840 lottery lots drawn from the state's land-lot layer; 37,973 headright plats placed by stream or county. On the parcels map (parcels.html) since 5–6 Dec 2026.")
 st("Tennessee","state","published","NC grant on Tennessee land; Ocoee entry",
    [18314, 80000, 110000, 140000], 6, [1,.5,.5,.5,1], [150,300,500], [20000,33000,55000],
-   note="Tennessee's own grants from 1806 are shown only as six district blocks; their total is a low-confidence estimate. 6,687 Ocoee entries drawn on a rebuilt survey grid.")
+   note="Tennessee's own grants from 1806 are shown only as six district blocks; their total is a low-confidence estimate. 6,687 Ocoee entries drawn on a rebuilt survey grid. On the parcels map (parcels.html) since 5–6 Dec 2026.")
 st("Vermont","state","published","Town charter (plus 244 NY surveys)",
    [479, 490, 500, 520], 30, [1,1,1,1,1], [5,15,30], [150,250,450],
    note="Unit of first title is the town. 13,539 proprietors' lots drawn in 76 towns (about 30% of the state's towns).", page=True)
 st("New Hampshire","state","published","First grant of a township",
-   [176, 176, 178, 180], 2, [1,1,1,1,1], [5,10,20], [300,500,900],
-   note="177 grants cover 258 of 259 present places. 6 townships drawn lot by lot.")
+   [176, 176, 178, 180], 7, [1,1,1,1,1], [5,10,20], [300,500,900],
+   note="177 grants cover 258 of 259 present places. 17 townships drawn lot by lot (3,550 lots, on the parcels map since 6 Dec 2026).")
 st("Massachusetts","state","published","Root town",
-   [141, 141, 141, 141], 0.5, [1,1,1,.5,1], [5,15,30], [300,600,1200],
-   note="All 141 root towns, each filling its present area. Becket lot pilot read, not yet traced.")
+   [141, 141, 141, 141], 2.8, [1,1,1,.5,1], [5,15,30], [300,600,1200],
+   note="All 141 root towns, each filling its present area. Lots traced in four towns (Athol, Westminster, Becket, Williamstown; 951 lots), on the parcels map since 6 Dec 2026.")
 st("Connecticut","state","published","Original town",
    [62, 62, 62, 62], 1, [1,1,1,1,1], [5,10,20], [300,600,1200],
    note="62 original towns; 2,844 lot-level holders in ten towns (Hartford, Milford, Windsor, New Haven, Norwich, Guilford, Stratford, Wethersfield, Norwalk, Fairfield).")
 st("Rhode Island","state","published","Purchase or colony deed",
    [160, 165, 170, 190], 1, [1,1,1,1,1], [5,10,20], [150,300,600],
-   note="Purchases split by present town; 1709–12 vacant-land deeds and Pettaquamscutt lots. East Greenwich farms and Providence home lots drawn.")
+   note="Purchases split by present town; 1709–12 vacant-land deeds and Pettaquamscutt lots. East Greenwich farms and Providence home lots drawn. On the parcels map (parcels.html) since 5–6 Dec 2026.")
 st("Maine","state","published","Town or township first title",
    [533, 700, 750, 800], 0, [1,1,.5,.5,1], [40,80,160], [400,800,1500],
-   note="About 165 Massachusetts-era townships and the far north still undated.")
+   note="About 165 Massachusetts-era townships and the far north still undated. The 574 dated townships are on the parcels map as whole townships.")
 st("Hawaii","hawaii","published","Ahupuaʻa of 1848",
    [725, 13000, 16000, 20000], 0, [1,.5,1,0,1], [100,200,400], [2500,4000,7000],
    note="Ahupuaʻa first pass live; 6,354 Royal Patent Grants and 7,133 Land Commission awards read and placed in a preview, not yet published.")
