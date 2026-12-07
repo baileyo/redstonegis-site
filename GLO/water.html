@@ -255,40 +255,49 @@ function filterExpr(){
   return f.length > 1 ? f : null;
 }
 
-map.on('load', async () => {
-  const firstSymbol = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id;
+// Start loading at once rather than on the map's 'load' event (which waits for every basemap tile),
+// read the point files' headers in parallel, and give each request a time limit, so one slow
+// request can't leave the page on "Loading…".
+const ZS = 10;   // zoom where the point tiles take over from the 0.1° grid
+const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timed out')), ms))]);
+const styleReady = new Promise(res => (map.style && map.style._loaded) ? res() : map.once('style.load', res));
+const firstSymbol = () => (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id;
+styleReady.then(() => addCoarse(firstSymbol()));
+(async () => {
   let man;
-  try { man = await fetch(TILES + 'manifest.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw r.status; return r.json(); }); }
-  catch(e){ hint.textContent = 'The water-right files could not be loaded.'; return; }
-  addCoarse(firstSymbol);
-  for (const [st, files] of Object.entries(man.states)) for (const e of files) {
-    const id = 'w-' + e.file.replace('.pmtiles', ''), url = TILES + e.file;
-    const pm = new pmtiles.PMTiles(url); protocol.add(pm);
-    try {
-      const h = await pm.getHeader();
-      const b = bounds[st] || [180, 90, -180, -90];
-      bounds[st] = [Math.min(b[0], h.minLon), Math.min(b[1], h.minLat), Math.max(b[2], h.maxLon), Math.max(b[3], h.maxLat)];
-    } catch(err) { console.warn('skipped', e.file); continue; }   // a file not yet on the server is skipped
+  try { man = await timeout(fetch(TILES + 'manifest.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw r.status; return r.json(); }), 20000); }
+  catch(e){ console.warn('manifest', e); hint.textContent = 'The water-right points could not be loaded; the overview grid still works.'; hint.hidden = false; return; }
+  const files = Object.entries(man.states).flatMap(([st, fs]) => fs.map(e => ({st, e})));
+  const heads = await Promise.allSettled(files.map(({e}) => {
+    const pm = new pmtiles.PMTiles(TILES + e.file); protocol.add(pm);
+    return timeout(pm.getHeader(), 20000);
+  }));
+  await styleReady;
+  const before = firstSymbol();
+  files.forEach(({st, e}, i) => {
+    if (heads[i].status !== 'fulfilled') { console.warn('skipped', e.file, heads[i].reason); return; }   // a missing or slow file is skipped
+    const h = heads[i].value, id = 'w-' + e.file.replace('.pmtiles', ''), url = TILES + e.file;
+    const b = bounds[st] || [180, 90, -180, -90];
+    bounds[st] = [Math.min(b[0], h.minLon), Math.min(b[1], h.minLat), Math.max(b[2], h.maxLon), Math.max(b[3], h.maxLat)];
     map.addSource(id, {type: 'vector', url: 'pmtiles://' + url, promoteId: 'fid'});
     map.addLayer({id, type: 'circle', source: id, 'source-layer': 'rights', minzoom: ZS,
       paint: {'circle-color': colorExpr(),
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['case', ['boolean', ['feature-state', 'hover'], false], 5, 2.2], 13, ['case', ['boolean', ['feature-state', 'hover'], false], 8, 4], 16, 7],
-        'circle-opacity': 0.85, 'circle-stroke-color': '#0c100f', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, 0.2, 14, 0.8]}}, firstSymbol);
+        'circle-opacity': 0.85, 'circle-stroke-color': '#0c100f', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, 0.2, 14, 0.8]}}, before);
     pts.push(id);
-  }
+  });
   const sel = document.getElementById('o-state');
   Object.keys(bounds).sort((a, b) => NAMES[a].localeCompare(NAMES[b])).forEach(st => sel.add(new Option(NAMES[st], st)));
   sel.add(new Option('All ' + Object.keys(bounds).length + ' states', ''), 1);
   bindHover(); setSwitch(); restyle(); autoplay();
-});
+})();
 
 // ---- coarse layer: rights per 0.1° cell, shown until zoom 10, where the point tiles start
-const ZS = 10;
 function setSwitch(){
   const rs = map.getZoom() >= 7 ? 'nearest' : 'linear';
   for (const id of ['coarse-L48', 'coarse-AK']) if (map.getLayer(id) && map.getPaintProperty(id, 'raster-resampling') !== rs) map.setPaintProperty(id, 'raster-resampling', rs);
-  if (!pts.length) { hint.textContent = 'Loading…'; hint.hidden = false; return; }
-  if (map.getZoom() < ZS) { hint.textContent = 'Water rights per 0.1° square. Zoom in to county scale to see every point of diversion.'; hint.hidden = false; }
+  if (map.getZoom() < ZS) { hint.textContent = CD ? 'Water rights per 0.1° square. Zoom in to county scale to see every point of diversion.' : 'Loading…'; hint.hidden = false; }
+  else if (!pts.length) { hint.textContent = 'Loading points…'; hint.hidden = false; }
   else hint.hidden = true;
 }
 map.on('moveend', setSwitch); map.on('resize', setSwitch);
@@ -325,7 +334,7 @@ function addCoarse(before){
     start.push(n);
     const tt = [...tot.values()].sort((a, b) => a - b);
     CD = {cells: cx.length, cx, cy, start, rk, ra, und, yrs, cnt, max: tt[Math.floor(tt.length * 0.99)] || 1};
-    drawCoarse();
+    drawCoarse(); setSwitch();
   }).catch(() => console.warn('water_coarse.json did not load'));
 }
 function rgbYear(y){
