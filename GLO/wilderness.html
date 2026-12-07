@@ -128,8 +128,9 @@ aside{overflow-y:auto} #list{flex:1 0 auto;min-height:120px;overflow-y:visible} 
       <p>This page follows the National Wilderness Preservation System from the Wilderness Act of 3 September 1964 through every later act of Congress that designated a wilderness, added to one, cut one back, renamed one or changed how one is run: 160 acts and 806 areas. Move the year, or pick an act, to see what that act did. Each area is drawn as an outline, not as grid cells, in the standard map colour of the agency that manages it.</p>
       <p><b>The acts.</b> The list of acts, the areas each one touched, the acreage each act gives for each area and the notes on name and boundary changes come from the law library of <a href="https://wilderness.net/practitioners/law/law-search/">Wilderness Connect</a> (University of Montana, with the four wilderness agencies), read on 7 December 2026. For each area the earliest act is counted as its designation; a later act with acreage is an addition or a reduction; a later act with no acreage is a change of name, boundary or management. The page keeps the library's own wording for the notes.</p>
       <p><b>Acreage</b> is the figure written in each act, which the library calls legislated acreage. It is an estimate made when the bill was drafted, so it will not match the acreage the agencies report for an area today. The acts add up to 111.6 million acres.</p>
+      <p><b>Study areas.</b> Eighteen acts between 1968 and 1987 also set up wilderness study areas, land to be reviewed and kept unimpaired until Congress decides. The number each act set up is from Appendix A of the Forest Service report <a href="https://www.fs.usda.gov/rm/pubs/rmrs_gtr018.pdf">RMRS-GTR-18</a> (Landres and Meyer, 2000), which stops at 1999 and gives numbers only, not names or acreage. Study areas made by later acts, the far larger number made by the agencies themselves, and study areas released by Congress are not on this page: no act-by-act record of them was found.</p>
       <p><b>Outlines</b> are the wilderness records of the U.S. Geological Survey's <a href="https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview">Protected Areas Database of the United States</a> 4.1, simplified to about 60 metres. An area with land under two agencies is drawn in both colours.</p>
-      <p><b>Limits.</b> The outlines are today's. An area appears whole in the year it was first designated, so land added by a later act is listed and counted in that act but cannot be drawn apart from the rest; an area that was cut back is drawn at its present, smaller size throughout. Four areas have no outline in the database (Lacassine in Louisiana, and Cain Mountain, Clan Alpine Mountains and Desatoya Mountains in Nevada, designated in December 2022) and are drawn as circles of the right acreage. Laws that bear on wilderness without naming an area, such as the Clean Air Act, are in the library but not on this page. Alaska and Hawaii are insets, Alaska at about a third of its true size.</p>
+      <p><b>Limits.</b> The outlines are today's. An area appears whole in the year it was first designated, so land added by a later act is listed and counted in that act but cannot be drawn apart from the rest; an area that was cut back is drawn at its present, smaller size throughout. Four areas missing from that database (Lacassine in Louisiana, and Cain Mountain, Clan Alpine Mountains and Desatoya Mountains in Nevada, designated in December 2022) are drawn from Wilderness Connect's own boundary layer. Laws that bear on wilderness without naming an area, such as the Clean Air Act, are in the library but not on this page. Alaska and Hawaii are insets, Alaska at about a third of its true size.</p>
     </details>
   </aside>
 </main>
@@ -175,7 +176,7 @@ const fmtM=a=>a>=9.95e6?(a/1e6).toFixed(1):a>=1e5?(a/1e6).toFixed(2):(a/1e6).toF
 const wname=n=>/Wilderness/.test(n)?n:n+' Wilderness';
 
 // ---- the acts, in date order.  L[i] = {pl, title, date, year, rows:[[area, acres, kind, note]], id}
-const L=meta.laws.map(a=>({pl:a[0].replace(/\s*-$/,''),title:a[1]||'(no title in the law library)',date:a[2],year:+a[2].slice(0,4),rows:a[3],id:a[4]}));
+const L=meta.laws.map(a=>({pl:a[0].replace(/\s*-$/,''),title:a[1]||'(no title in the law library)',date:a[2],year:+a[2].slice(0,4),rows:a[3],id:a[4],wsa:a[5]||0}));
 // ---- the areas.  A[i] = {name, ags, sts, des (act index), year, r0, rn, approx, hist:[[act,row]], net, bbox, paths}
 const A=meta.W.map(w=>({wid:w[0],name:w[1],ags:w[2],sts:w[3],des:w[5],year:L[w[5]].year,r0:w[6],rn:w[7],approx:w[8],hist:[],net:0,x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,paths:[],rings:[]}));
 L.forEach((l,i)=>{ l.n=[0,0,0,0]; l.ac=0; for(const r of l.rows){ A[r[0]].hist.push([i,r]); A[r[0]].net+=r[1]; l.n[r[2]]++; l.ac+=r[1] } });
@@ -272,7 +273,7 @@ function drawSpark(){
 }
 
 // ---- side list: the acts of the year, one act, or one area
-const sumAct=l=>{ const p=[]; l.n.forEach((n,kd)=>{ if(n) p.push(n+' '+KINDL[kd]) }); return p.join(' · ')+(l.ac?' · '+(l.ac<0?'−':'')+fmtA(Math.abs(l.ac))+' acres':'') };
+const sumAct=l=>{ const p=[]; l.n.forEach((n,kd)=>{ if(n) p.push(n+' '+KINDL[kd]) }); return p.join(' · ')+(l.ac?' · '+(l.ac<0?'−':'')+fmtA(Math.abs(l.ac))+' acres':'')+(l.wsa?' · '+l.wsa+' study area'+(l.wsa>1?'s':''):'') };
 const actRow=i=>{ const l=L[i]; return `<button class="row law" data-l="${i}"><b>P.L. ${esc(l.pl)}</b> ${esc(l.title)}<br><span class="d">${fdate(l.date)} · ${sumAct(l)}</span></button>` };
 const acres=v=>v>0?'+'+fmtA(v):v<0?'−'+fmtA(-v):'no acreage';
 function renderList(){
@@ -282,7 +283,7 @@ function renderList(){
       a.hist.map(([i,r])=>{ const l=L[i]; return `<button class="row" data-l="${i}" style="border-left-color:${HL[r[2]]}"><b>${KIND[r[2]]}</b> · ${acres(r[1])}<br><span class="d">${fdate(l.date)} · P.L. ${esc(l.pl)}</span><br>${esc(l.title)}${r[3]?'<br><span style="color:var(--muted)">'+esc(r[3])+'</span>':''}</button>` }).join('');
     return }
   if(selAct>=0){ const l=L[selAct]; $('list-h').textContent='One act';
-    let h=`<div class="empty"><b style="color:var(--ink);font-size:15px">Public Law ${esc(l.pl)}</b><br>${esc(l.title)}<br>Signed ${fdate(l.date)}<br>${sumAct(l)}<br><a href="https://wilderness.net/practitioners/law/law-search/id-laws.php?LAW=${l.id}" target="_blank" rel="noopener">Text and record at Wilderness Connect</a></div>`;
+    let h=`<div class="empty"><b style="color:var(--ink);font-size:15px">Public Law ${esc(l.pl)}</b><br>${esc(l.title)}<br>Signed ${fdate(l.date)}<br>${sumAct(l)}${l.wsa?`<br>The act also set up ${l.wsa} wilderness study area${l.wsa>1?'s':''}, land to be reviewed for wilderness later.`:''}<br><a href="https://wilderness.net/practitioners/law/law-search/id-laws.php?LAW=${l.id}" target="_blank" rel="noopener">Text and record at Wilderness Connect</a></div>`;
     for(let kd=0;kd<4;kd++){ const rs=l.rows.filter(r=>r[2]===kd); if(!rs.length) continue;
       h+=`<div class="by" style="padding:8px 8px 2px">${KIND[kd]} · ${rs.length}</div>`+rs.map(r=>{ const a=A[r[0]]; return `<button class="row" data-w="${r[0]}" style="border-left-color:${COL[a.ags[0]]}"><b>${esc(wname(a.name))}</b> <span class="d">${a.sts.join(', ')}</span><br><span class="d">${acres(r[1])}${r[1]?' acres':''}</span>${r[3]?'<br><span style="color:var(--muted)">'+esc(r[3])+'</span>':''}</button>` }).join('') }
     el.innerHTML=h; el.scrollTop=0; return }
