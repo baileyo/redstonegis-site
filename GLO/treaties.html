@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treaties and Cessions Time Series, 1784–1894</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script defer src="/analytics/rs.js"></script>
+<style>
+:root{
+  --bg:#0c100f; --panel:#141a19; --line:#2d3835; --ink:#e4e8e2; --dim:#94a19a; --faint:#47554f;
+  --amber:#e9a24a; --teal:#4fc4b5;
+  --pending:#2c6b60; --between:#7d5a34; --done:#2b302d; --newfirst:#e9a24a; --newlater:#4fc4b5;
+  --serif:'IM Fell English','Iowan Old Style',Georgia,serif;
+  --sans:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--amber)}
+header{display:flex;align-items:baseline;gap:18px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-family:var(--serif);font-weight:400;font-size:clamp(20px,2.4vw,27px);margin:0;letter-spacing:.01em}
+header h1 em{color:var(--amber)}
+header .sub{color:var(--dim);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+header nav{margin-left:auto;display:flex;gap:2px}
+header nav a{color:var(--dim);text-decoration:none;padding:4px 12px;font-weight:500;white-space:nowrap}
+header nav a:hover{color:var(--ink)}
+main{flex:1;display:flex;min-height:0}
+#mapwrap{position:relative;flex:1;min-width:0}
+canvas#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+canvas#map.drag{cursor:grabbing}
+#year{position:absolute;right:18px;bottom:14px;font-family:var(--serif);font-size:72px;line-height:1;color:var(--ink);opacity:.9;pointer-events:none;text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
+#zoom{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:4px}
+button,select,input{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px}
+button{padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+#play{min-width:76px;border-color:var(--amber);color:var(--amber);font-weight:600}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#zoom button{width:30px;height:30px;padding:0;font-size:16px}
+#legend{position:absolute;left:12px;bottom:12px;background:rgba(19,19,21,.92);border:1px solid var(--line);border-radius:3px;padding:9px 11px;font-size:12px;max-width:290px}
+#legend div{display:flex;align-items:center;gap:8px;margin:3px 0}
+#legend i{width:14px;height:14px;flex:none;border:1px solid #000;display:inline-block}
+#legend i.ln{height:0;border:0;border-top:1.5px dashed #d8d2c4;width:16px}
+#legend label{display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--dim);cursor:pointer}
+#tip{position:absolute;pointer-events:none;background:rgba(11,11,12,.95);border:1px solid var(--amber);border-radius:3px;padding:7px 9px;font-size:12px;max-width:320px;display:none;z-index:5}
+#tip b{font-weight:600}
+#tip .d{color:var(--dim)}
+aside{width:360px;flex:none;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+#counts{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line)}
+#counts div{padding:10px 12px;border-right:1px solid var(--line)}
+#counts div:last-child{border-right:0}
+#counts b{display:block;font-family:var(--mono);font-weight:500;font-size:19px;color:var(--amber)}
+#counts span{font-size:11px;color:var(--dim);line-height:1.25;display:block}
+#chartbox{padding:10px 12px 4px;border-bottom:1px solid var(--line)}
+#chartbox h3,#side h3{font-family:var(--serif);font-weight:400;font-size:16px;margin:0 0 4px}
+canvas#chart{width:100%;height:92px;display:block;cursor:pointer}
+#side{flex:1;overflow:auto;padding:12px 14px 18px}
+#side p{margin:0 0 9px;color:var(--ink)}
+#side p.note{color:var(--dim);font-size:13px}
+#side h2{font-family:var(--serif);font-weight:400;font-size:21px;margin:0 0 2px}
+#side .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin:11px 0 2px}
+#side ul{list-style:none;margin:0;padding:0}
+#side li{padding:5px 0;border-bottom:1px solid var(--line)}
+#side li.pick{cursor:pointer}
+#side li.pick:hover{color:var(--amber)}
+#side .mono{font-family:var(--mono);font-size:12px}
+#side .links a{margin-right:10px;white-space:nowrap}
+#back{margin-bottom:10px}
+footer{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+#slider{flex:1;min-width:180px;accent-color:var(--amber)}
+#ybox{width:68px;padding:5px 6px;font-family:var(--mono)}
+select{padding:5px 6px}
+footer label{color:var(--dim);font-size:12px;display:flex;gap:5px;align-items:center}
+#err{padding:30px;color:var(--amber);display:none}
+@media (max-width:860px){
+  body{overflow:auto} main{flex-direction:column} #mapwrap{height:62vh;flex:none}
+  aside{width:auto;border-left:0;border-top:1px solid var(--line)} #year{font-size:48px} #side{overflow:visible}
+}
+#legend i.hatch{background:repeating-linear-gradient(135deg,#55645e 0 2px,#3f7f74 2px 5px)}
+#pick{padding:9px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;font-size:13px;color:var(--dim)}
+#pick select{flex:1;min-width:0}
+#legend{max-width:330px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Treaties and Cessions <em>through time</em></h1>
+  <span class="sub">Who held the ground · United States · 1784–2025</span>
+  <nav aria-label="Site"><a href="acquisitions.html">Acquisitions</a><a href="states.html">State boundaries</a><a href="counties.html">County boundaries</a><a href="federal.html">Federal lands</a><a href="protected.html">Protected lands</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
+</header>
+<div id="err"></div>
+<main>
+  <div id="mapwrap">
+    <canvas id="map"></canvas>
+    <div id="zoom"><button id="zin" title="Zoom in" aria-label="Zoom in">+</button><button id="zout" title="Zoom out" aria-label="Zoom out">−</button><button id="zreset" title="Whole country" aria-label="Whole country">⌂</button></div>
+    <div id="legend">
+      <div><i style="background:linear-gradient(90deg,#3f7f74,#7a6a9a,#9a7648)"></i>Held by a Native nation (one colour per nation)</div>
+      <div><i class="hatch"></i>Reservation, held by the nation named</div>
+      <div><i style="background:var(--done)"></i>Passed to the United States or another government; no individual title yet</div>
+      <div><i style="background:none;border:2px solid var(--newfirst)"></i>Changed hands in the last five years</div>
+      <div><i style="background:linear-gradient(90deg,rgba(228,232,226,.2),rgba(228,232,226,.9))"></i>Individual title by patent (lighter = more of the ground)</div>
+      <div><i style="background:#4fc4b5"></i>Alaska Native corporation land (from 1971)</div>
+      <div><i style="background:#475563"></i>Granted to the State of Alaska</div>
+      <div><i class="ln"></i>Federal reservation today</div>
+      <label><input type="checkbox" id="showtitle" checked> Show individual title</label>
+      <label><input type="checkbox" id="showres"> Show reservations today</label>
+      <label><input type="checkbox" id="showlab" checked> State labels</label>
+      <label><input type="checkbox" id="shownat" checked> Nation names</label>
+    </div>
+    <div id="year"></div>
+    <div id="tip"></div>
+  </div>
+  <aside>
+    <div id="counts">
+      <div><b id="c1">0</b><span>million acres held by Native nations</span></div>
+      <div><b id="c2">0</b><span>million of those acres in reservations</span></div>
+      <div><b id="c3">0</b><span>million acres passed out of their hands</span></div>
+    </div>
+    <div id="froze" style="display:none;padding:7px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)">The federal schedule of cessions ends in 1894. After that, reservation acres fall as patents are issued inside them and rise where ground was added, as far as a dated source shows it.</div>
+    <div id="chartbox"><h3>Acres held by Native nations</h3><canvas id="chart"></canvas></div>
+    <div id="pick"><label for="nation">Follow one nation</label><select id="nation"><option value="">All nations</option></select></div>
+    <div id="side"></div>
+  </aside>
+</main>
+<footer>
+  <button id="play">Play</button>
+  <label>Speed <select id="speed"><option value="2">2 yr/s</option><option value="5" selected>5 yr/s</option><option value="12">12 yr/s</option></select></label>
+  <label><input type="checkbox" id="repeat"> Repeat</label>
+  <input type="range" id="slider" step="1" aria-label="Year">
+  <input type="number" id="ybox" aria-label="Year">
+</footer>
+<script>
+(function(){
+'use strict';
+var D, feats, Y0, Y1, year, sel=null, hov=null, playing=false, timer=null, pickN='';
+var cv=document.getElementById('map'), ctx=cv.getContext('2d'), wrap=document.getElementById('mapwrap');
+var TT=null;
+var W=0,H=0,dpr=1, view={cx:0,cy:0,k:1}, home={}, hatch=null;
+var css=getComputedStyle(document.documentElement);
+function col(n){return css.getPropertyValue(n).trim();}
+var C={done:col('--done'),gold:col('--newfirst'),bg:col('--bg'),ink:col('--ink'),dim:col('--dim'),amber:col('--amber'),teal:col('--teal'),line:col('--line')};
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fdate(s){if(s.length===4)return s;return (+s.slice(8,10))+' '+MON[+s.slice(5,7)-1]+' '+s.slice(0,4);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function fnum(n){return Math.round(n).toLocaleString('en-US');}
+function path(polys){var p=new Path2D();for(var i=0;i<polys.length;i++){for(var j=0;j<polys[i].length;j++){var r=polys[i][j];p.moveTo(r[0],r[1]);for(var q=2;q<r.length;q+=2)p.lineTo(r[q],r[q+1]);p.closePath();}}return p;}
+function bbox(polys){var a=[1e9,1e9,-1e9,-1e9];polys.forEach(function(pl){var r=pl[0];for(var q=0;q<r.length;q+=2){if(r[q]<a[0])a[0]=r[q];if(r[q]>a[2])a[2]=r[q];if(r[q+1]<a[1])a[1]=r[q+1];if(r[q+1]>a[3])a[3]=r[q+1];}});return a;}
+// nations named for a tract, split into single names; the first decides the colour
+function names(s){return String(s||'').replace(/\([^)]*\)/g,'').split(/,|;|\band\b/).map(function(x){return x.trim();}).filter(function(x){return x&&x.length>1;});}
+function hue(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0);}
+function ncol(n){var h=hue(n);return 'hsl('+(h%360)+','+(30+(h>>9)%18)+'%,'+(34+(h>>14)%12)+'%)';}
+
+fetch('treaty_ts.json').then(function(r){if(!r.ok)throw new Error('treaty_ts.json: HTTP '+r.status);return r.json();}).then(init).catch(function(e){
+  var el=document.getElementById('err');el.style.display='block';el.textContent='The map data did not load ('+e.message+').';});
+
+function init(d){
+  D=d; feats=d.cessions; Y0=d.years[0]-1; Y1=d.years[1];
+  var all={};
+  feats.forEach(function(f,i){f.i=i;f.path=path(f.p);f.bb=bbox(f.p);f.ns=names(f.nat);f.col=ncol(f.ns[0]||f.nat);
+    f.ry=f.r0?+f.r0.slice(0,4):null;f.ey=f.end?+f.end.slice(0,4):null;
+    var big=f.p[0][0],sx=0,sy=0,n=big.length/2;for(var q=0;q<big.length;q+=2){sx+=big[q];sy+=big[q+1];}f.c=[sx/n,sy/n];
+    if(f.cls!=='n')f.ns.forEach(function(n){all[n]=(all[n]||0)+1;});});
+  var selN=document.getElementById('nation');Object.keys(all).sort().forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n+' ('+all[n]+')';selN.appendChild(o);});
+  selN.addEventListener('change',function(){pickN=selN.value;sel=null;side();draw();});
+  d.states.forEach(function(s){s.path=path(s.p);});
+  d.reservations.forEach(function(s){s.path=path(s.p);});
+  var hc=document.createElement('canvas');hc.width=hc.height=6;var hx=hc.getContext('2d');hx.strokeStyle='rgba(228,232,226,.55)';hx.lineWidth=1;hx.beginPath();hx.moveTo(0,6);hx.lineTo(6,0);hx.stroke();hatch=ctx.createPattern(hc,'repeat');
+  var sl=document.getElementById('slider'), yb=document.getElementById('ybox');
+  sl.min=yb.min=Y0; sl.max=yb.max=Y1;
+  sl.addEventListener('input',function(){stop();setYear(+sl.value);});
+  yb.addEventListener('change',function(){stop();setYear(Math.max(Y0,Math.min(Y1,+yb.value||Y0)));});
+  document.getElementById('play').addEventListener('click',function(){playing?stop():start();});
+  ['showres','showlab','shownat','showtitle'].forEach(function(id){document.getElementById(id).addEventListener('change',draw);});
+  document.getElementById('zin').addEventListener('click',function(){zoomAt(W/2,H/2,1.6);});
+  document.getElementById('zout').addEventListener('click',function(){zoomAt(W/2,H/2,1/1.6);});
+  document.getElementById('zreset').addEventListener('click',function(){view={cx:home.cx,cy:home.cy,k:home.k,set:1};draw();});
+  document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'){stop();setYear(Math.min(Y1,year+1));}else if(e.key==='ArrowLeft'){stop();setYear(Math.max(Y0,year-1));}else if(e.key===' '){e.preventDefault();playing?stop():start();}else if(e.key==='Escape'){sel=null;side();draw();}});
+  window.addEventListener('resize',resize);
+  // act on press: a pending change on the year box can redraw the list before the click lands
+  document.getElementById('side').addEventListener('pointerdown',function(e){var li=e.target.closest&&e.target.closest('li.pick');if(li)pickRow(li);});
+  pointer(); chartInit(); resize(true); setYear(Y0);
+  // individual title: 10 km squares with the years patents reached 10, 40 and 70 per cent of the ground
+  fetch('title_ts.json').then(function(r){return r.ok?r.json():null;}).then(function(j){TT=j;draw();}).catch(function(){});
+}
+function resize(first){
+  dpr=window.devicePixelRatio||1; W=wrap.clientWidth; H=wrap.clientHeight; cv.width=W*dpr; cv.height=H*dpr;
+  var b=D.bounds, k=Math.min(W/(b[2]-b[0]),H/(b[3]-b[1]))*0.94;
+  home={cx:(b[0]+b[2])/2,cy:(b[1]+b[3])/2,k:k};
+  if(first===true||!view.set){view={cx:home.cx,cy:home.cy,k:home.k,set:1};}
+  chartDraw(); draw();
+}
+// who holds a tract on 31 December of year y: 'home', 'res', 'us', or null (not drawn)
+function stateAt(f,y){
+  if(f.cls==='n')return null;
+  if(f.ey!==null&&y>=f.ey)return 'us';
+  if(f.ry!==null)return y>=f.ry?'res':(f.inset?null:'home');
+  return 'home';
+}
+function recent(f,s){return (s==='us'&&year-f.ey<5)||(s==='res'&&year-f.ry<5);}
+function inPick(f){return !pickN||f.ns.indexOf(pickN)>=0;}
+function draw(){
+  if(!D)return;
+  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=C.bg; ctx.fillRect(0,0,cv.width,cv.height);
+  var k=view.k*dpr; ctx.setTransform(k,0,0,-k,W*dpr/2-view.cx*k,H*dpr/2+view.cy*k);
+  var px=1/view.k;
+  ctx.fillStyle='#161d1b'; D.states.forEach(function(s){ctx.fill(s.path,'evenodd');});
+  ctx.lineJoin='round';
+  feats.forEach(function(f){f.st=stateAt(f,year);});
+  // passed ground first; anything still held is drawn over it, whatever was signed for another tract there
+  feats.forEach(function(f){if(f.st==='us'){ctx.fillStyle=f.ti?'rgba(228,232,226,.56)':C.done;ctx.fill(f.path,'evenodd');}});
+  feats.forEach(function(f){var s=f.st;if(!s||s==='us')return;
+    ctx.globalAlpha=(pickN&&!inPick(f))?0.28:1;ctx.fillStyle=f.col;ctx.fill(f.path,'evenodd');ctx.globalAlpha=1;});
+  // Hawaiian Government land sold as grants: the share sold so far lightens the land
+  if(document.getElementById('showtitle').checked)feats.forEach(function(f){if(!f.gr||!f.st)return;var c=0;for(var q=0;q<f.gr.length&&f.gr[q][0]<=year;q++)c=f.gr[q][1];if(!c)return;
+    ctx.globalAlpha=Math.min(1,c/f.acres)*0.75;ctx.fillStyle='#e4e8e2';ctx.fill(f.path,'evenodd');ctx.globalAlpha=1;});
+  if(TT&&document.getElementById('showtitle').checked){
+    var S=TT.cell,lv=[[],[],[],[]];
+    for(var q=0;q<TT.x.length;q++){if(TT.f[q]>year)continue;lv[(TT.c[q]&&TT.c[q]<=year)?3:(TT.b[q]&&TT.b[q]<=year)?2:(TT.a[q]&&TT.a[q]<=year)?1:0].push(q);}
+    [0.14,0.32,0.56,0.8].forEach(function(al,L){ctx.fillStyle='rgba(228,232,226,'+al+')';ctx.beginPath();lv[L].forEach(function(q){ctx.rect(TT.x[q]*S,TT.y[q]*S,S,S);});ctx.fill();});
+  }
+  if(TT&&TT.ak&&document.getElementById('showtitle').checked){
+    var K=TT.ak,S2=K.cell;
+    [['state','71,85,99'],['ind','228,232,226'],['corp','79,196,181']].forEach(function(gc){var g=K[gc[0]],lv2=[[],[],[],[]];
+      for(var q=0;q<K.x.length;q++){if(!g[0][q]||g[0][q]>year)continue;lv2[(g[3][q]&&g[3][q]<=year)?3:(g[2][q]&&g[2][q]<=year)?2:(g[1][q]&&g[1][q]<=year)?1:0].push(q);}
+      [0.2,0.42,0.66,0.88].forEach(function(al,L){ctx.fillStyle='rgba('+gc[1]+','+al+')';ctx.beginPath();lv2[L].forEach(function(q){ctx.rect(K.x[q],K.y[q],S2,S2);});ctx.fill();});});
+  }
+  // Hawaiian Land Commission Awards: one dot per land from 1855, sized by the number of awards
+  if(year>=1855&&view.k>home.k*2.5&&document.getElementById('showtitle').checked){ctx.fillStyle='rgba(228,232,226,.9)';ctx.strokeStyle='rgba(12,16,15,.8)';ctx.lineWidth=0.5*px;
+    feats.forEach(function(f){if(!f.aw||!f.st)return;var n=f.aw[0]+f.aw[2]+f.aw[3]+f.aw[5];if(!n)return;var r=Math.min(7,1.2+Math.sqrt(n)*0.55)*px;if(r*view.k<0.9)return;ctx.beginPath();ctx.arc(f.c[0],f.c[1],r,0,7);ctx.fill();ctx.stroke();});}
+  // hatch reservations in screen space so the pattern keeps its size
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+  feats.forEach(function(f){if(f.st!=='res'||(pickN&&!inPick(f)))return;ctx.save();ctx.setTransform(k,0,0,-k,W*dpr/2-view.cx*k,H*dpr/2+view.cy*k);ctx.clip(f.path,'evenodd');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=hatch;ctx.fillRect(0,0,W,H);ctx.restore();});
+  ctx.restore();
+  ctx.setTransform(k,0,0,-k,W*dpr/2-view.cx*k,H*dpr/2+view.cy*k);
+  ctx.strokeStyle='rgba(12,16,15,.8)';ctx.lineWidth=0.6*px; feats.forEach(function(f){if(f.st)ctx.stroke(f.path);});
+  ctx.strokeStyle='rgba(228,232,226,.9)';ctx.lineWidth=1*px; feats.forEach(function(f){if(f.st==='res'&&inPick(f))ctx.stroke(f.path);});
+  ctx.strokeStyle=C.gold;ctx.lineWidth=2*px; feats.forEach(function(f){if(f.st&&recent(f,f.st)&&inPick(f))ctx.stroke(f.path);});
+  ctx.strokeStyle='rgba(228,232,226,.3)';ctx.lineWidth=0.8*px; D.states.forEach(function(s){ctx.stroke(s.path);});
+  if(document.getElementById('showres').checked){ctx.strokeStyle=C.teal;ctx.lineWidth=1.1*px;ctx.setLineDash([3*px,2.5*px]);D.reservations.forEach(function(s){ctx.stroke(s.path);});ctx.setLineDash([]);}
+  if(hov&&hov!==sel){ctx.strokeStyle=C.ink;ctx.lineWidth=1.6*px;ctx.stroke(hov.path);}
+  if(sel){ctx.strokeStyle='#fff';ctx.lineWidth=2.4*px;ctx.stroke(sel.path);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.textBaseline='middle';
+  var boxes=[];
+  function label(t,x,y,font,fill,force){ctx.font=font;var w=ctx.measureText(t).width+6,h=14,b=[x-w/2,y-h/2,x+w/2,y+h/2];
+    if(b[0]<0||b[1]<0||b[2]>W||b[3]>H)return;
+    if(!force)for(var i=0;i<boxes.length;i++){var o=boxes[i];if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])return;}
+    boxes.push(b);ctx.lineWidth=3;ctx.strokeStyle='rgba(12,16,15,.75)';ctx.strokeText(t,x,y);ctx.fillStyle=fill;ctx.fillText(t,x,y);}
+  if(document.getElementById('shownat').checked){
+    feats.forEach(function(f){if(!f.st||f.st==='us'||!inPick(f))return;var wpx=(f.bb[2]-f.bb[0])*view.k,hpx=(f.bb[3]-f.bb[1])*view.k;
+      var t=pickN||f.ns[0]||'';if(f.ns.length>1&&!pickN)t+=' +'+(f.ns.length-1);
+      if(wpx<t.length*6.2||hpx<18)return;
+      label(t,(f.c[0]-view.cx)*view.k+W/2,H/2-(f.c[1]-view.cy)*view.k,'500 11px '+col('--sans'),'rgba(255,255,255,.92)');});
+  }
+  (D.insets||[]).forEach(function(q){label(q.n,((q.b[0]+q.b[2])/2-view.cx)*view.k+W/2,H/2-(q.b[1]-view.cy)*view.k+12,'400 10px '+col('--mono'),'rgba(148,161,154,.9)',true);});
+  if(document.getElementById('showlab').checked){
+    D.states.forEach(function(s){label(s.n,(s.c[0]-view.cx)*view.k+W/2,H/2-(s.c[1]-view.cy)*view.k,'400 10px '+col('--mono'),'rgba(228,232,226,.55)');});
+  }
+}
+function toWorld(x,y){return [(x-W/2)/view.k+view.cx,(H/2-y)/view.k+view.cy];}
+function hit(x,y){
+  var w=toWorld(x,y);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+  for(var pass=0;pass<2;pass++)for(var i=feats.length-1;i>=0;i--){var f=feats[i],b=f.bb;if(!f.st||(pass===0)===(f.st==='us')||w[0]<b[0]||w[0]>b[2]||w[1]<b[1]||w[1]>b[3])continue;if(ctx.isPointInPath(f.path,w[0],w[1],'evenodd')){ctx.restore();return f;}}
+  ctx.restore();return null;
+}
+function zoomAt(x,y,m){var w=toWorld(x,y);var k=Math.max(home.k*0.8,Math.min(home.k*60,view.k*m));view.k=k;view.cx=w[0]-(x-W/2)/k;view.cy=w[1]+(y-H/2)/k;draw();}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function where(f){return f.lab||('Royce tract '+f.num+' · '+(f.states||''));}
+function holder(f,s){return s==='us'?(f.succ?cap(f.succ):'United States')+', since '+fdate(f.end):s==='res'?'Reservation of the '+f.nat+', since '+fdate(f.r0):'Held by the '+f.nat;}
+function pointer(){
+  var pts={}, moved=0, last=null, pinch=0, tip=document.getElementById('tip');
+  cv.addEventListener('wheel',function(e){e.preventDefault();var r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*0.0015));},{passive:false});
+  cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];moved=0;last=[e.clientX,e.clientY];cv.classList.add('drag');pinch=0;});
+  cv.addEventListener('pointermove',function(e){
+    var r=cv.getBoundingClientRect(), ids=Object.keys(pts);
+    if(pts[e.pointerId]){
+      pts[e.pointerId]=[e.clientX,e.clientY];
+      if(ids.length===2){var a=pts[ids[0]],b=pts[ids[1]],dd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,dd/pinch);pinch=dd;moved=9;return;}
+      var dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY];view.cx-=dx/view.k;view.cy+=dy/view.k;tip.style.display='none';draw();return;
+    }
+    var f=hit(e.clientX-r.left,e.clientY-r.top);
+    if(f!==hov){hov=f;draw();}
+    if(f){tip.innerHTML='<b>'+esc(holder(f,f.st))+'</b><br><span class="d">'+esc(where(f))+'</span>';
+      tip.style.display='block';var tx=e.clientX-r.left+14,ty=e.clientY-r.top+14;if(tx+330>W)tx=Math.max(4,e.clientX-r.left-334);if(ty+90>H)ty=e.clientY-r.top-90;tip.style.left=tx+'px';tip.style.top=ty+'px';}
+    else tip.style.display='none';
+  });
+  function up(e){var r=cv.getBoundingClientRect();if(pts[e.pointerId]&&moved<5){sel=hit(e.clientX-r.left,e.clientY-r.top);side();draw();}delete pts[e.pointerId];pinch=0;if(!Object.keys(pts).length)cv.classList.remove('drag');}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(e){delete pts[e.pointerId];pinch=0;cv.classList.remove('drag');});
+  cv.addEventListener('pointerleave',function(){tip.style.display='none';if(hov){hov=null;draw();}});
+}
+function setYear(y){
+  year=y; document.getElementById('slider').value=y; document.getElementById('ybox').value=y; document.getElementById('year').textContent=y;
+  var i=y-Y0;
+  document.getElementById('c1').textContent=fnum(D.held[i]); document.getElementById('c2').textContent=fnum(D.resv[i]); document.getElementById('c3').textContent=fnum(D.named-D.held[i]);
+  document.getElementById('froze').style.display=(D.royce_end&&y>D.royce_end)?'block':'none';
+  chartDraw(); if(!sel)side(); draw();
+}
+function start(){if(year>=Y1)setYear(Y0);playing=true;document.getElementById('play').textContent='Pause';tick();}
+function stop(){playing=false;document.getElementById('play').textContent='Play';clearTimeout(timer);}
+function tick(){timer=setTimeout(function(){if(!playing)return;if(year>=Y1){if(document.getElementById('repeat').checked){setYear(Y0);tick();}else stop();return;}setYear(year+1);tick();},1000/(+document.getElementById('speed').value));}
+
+var ch=document.getElementById('chart'), cx2=ch.getContext('2d');
+function chartInit(){ch.addEventListener('click',function(e){var r=ch.getBoundingClientRect();var t=(e.clientX-r.left-36)/(r.width-42);stop();setYear(Math.max(Y0,Math.min(Y1,Math.round(Y0+t*(Y1-Y0)))));});}
+function chartDraw(){
+  if(!D)return;var w=ch.clientWidth,h=ch.clientHeight;ch.width=w*dpr;ch.height=h*dpr;cx2.setTransform(dpr,0,0,dpr,0,0);cx2.clearRect(0,0,w,h);
+  var L=36,R=6,T=6,B=16,max=D.named,X=function(y){return L+(y-Y0)/(Y1-Y0)*(w-L-R);},Yf=function(v){return h-B-v/max*(h-T-B);};
+  cx2.font='10px '+col('--mono');cx2.fillStyle=C.dim;cx2.strokeStyle=C.line;cx2.lineWidth=1;
+  [0,1000,max].forEach(function(v,i){cx2.beginPath();cx2.moveTo(L,Yf(v));cx2.lineTo(w-R,Yf(v));cx2.stroke();cx2.textAlign='right';cx2.textBaseline='middle';cx2.fillText(v?(v/1000).toFixed(1)+'bn':'0',L-4,Yf(v));});
+  cx2.textAlign='center';cx2.textBaseline='top';[1800,1850,1900,1950,2000].forEach(function(y){cx2.fillText(y,X(y),h-B+3);});
+  function line(arr,to,c,lw){cx2.beginPath();for(var y=Y0;y<=to;y++){var p=[X(y),Yf(arr[y-Y0])];y===Y0?cx2.moveTo(p[0],p[1]):cx2.lineTo(p[0],p[1]);}cx2.strokeStyle=c;cx2.lineWidth=lw;cx2.stroke();}
+  line(D.held,Y1,'#47554f',1.2);line(D.resv,Y1,'#47554f',1.2);line(D.held,year,C.amber,2);line(D.resv,year,C.ink,1.5);
+  cx2.beginPath();cx2.arc(X(year),Yf(D.held[year-Y0]),3.5,0,7);cx2.fillStyle=C.amber;cx2.fill();
+}
+function story(f){
+  var h='<ul>';
+  if(f.cls==='n'&&f.hn){return '<p class="note">'+esc(f.hn)+'</p>';}
+  if(f.cls==='n'){return '<p class="note">A reservation promised in a treaty of '+fdate(f.e[0].d)+' that the Senate never ratified. It is not drawn as held ground.</p>';}
+  if(f.r0){
+    if(!f.inset)h+='<li>Held by the '+esc(f.nat)+' before it was bounded as a reservation.</li>';
+    h+='<li><span class="mono">'+fdate(f.r0)+'</span><br>Set apart as a reservation of the '+esc(f.nat)+(f.inf?' <span style="color:var(--dim)">(read from the tract’s first entry and its position inside ground already ceded; not confirmed)</span>':'')+'.</li>';
+  } else h+='<li>Held by the '+esc(f.nat)+'.</li>';
+  if(f.r0p)h+='<li style="color:var(--dim)">Set apart on paper '+fdate(f.r0p)+'; shown from '+f.r0+', when the people moved onto it.</li>';
+  if(f.succ&&f.end)h+='<li><span class="mono">'+fdate(f.end)+'</span><br>Passed to '+esc(f.succ)+'.</li>';
+  else if(f.endp)h+='<li><span class="mono">'+fdate(f.endp)+'</span><br>Passed to the United States on paper.</li><li><span class="mono">'+f.end+'</span><br>The people were moved off. The map changes here.</li>';
+  else if(f.end)h+='<li><span class="mono">'+fdate(f.end)+'</span><br>Passed to the United States on paper. The date is the signing or order; the people may have left earlier or later.</li>';
+  else h+=f.r0?(f.lab?'<li>Still a reservation today.</li>':'<li>Still a reservation when the record ends in 1894.</li>'):'<li>Still held when this map ends.</li>';
+  return h+'</ul>';
+}
+function side(){
+  var el=document.getElementById('side'),h='';
+  if(sel){
+    var f=sel;
+    h+='<button id="back">← Back</button><h2>'+esc(f.nat)+'</h2><div class="note" style="color:var(--dim)">'+esc(where(f))+' · '+fnum(f.acres)+' acres as drawn</div>';
+    h+='<div class="k">Who held it</div>'+story(f);
+    if(f.hn&&f.cls!=='n')h+='<p class="note"><b style="color:var(--ink)">'+(f.lab?'About this ground.':'Checked by hand.')+'</b> '+esc(f.hn)+' <span style="color:var(--faint)">Basis: '+esc(f.hb)+(f.gb?'; '+esc(f.gb):'')+'.</span></p>';
+    if(f.gr){var gc=0,gg=0;f.gr.forEach(function(x){if(x[0]<=year){gc=x[1];gg=x[2];}});var gl=f.gr[f.gr.length-1];
+      h+='<div class="k">Passed into individual title</div><div class="mono">'+(gc?fnum(gc)+' acres by '+year+' ('+Math.round(100*gc/f.acres)+'%)':'none yet in '+year)+'; '+fnum(gl[1])+' acres by '+gl[0]+'</div><p class="note" style="margin-top:4px">'+fnum(gg)+' acres sold as Royal Patent Grants and later land patents by '+year+(f.awa&&year>=1855?', and '+fnum(f.awa)+' acres of Land Commission Awards':'')+'. Each made an individual owner.</p>';}
+    if(f.aw){var an=f.aw[0]+f.aw[2]+f.aw[3]+f.aw[5];h+='<div class="k">Land Commission Awards on it</div><div class="mono">'+fnum(an)+' awards</div><p class="note" style="margin-top:4px">'+fnum(f.aw[0])+' of 50 acres or less, '+fnum(f.aw[1])+' acres together; '+f.aw[2]+' larger, '+fnum(f.aw[4])+' acres together'+(f.aw[5]?'; '+f.aw[5]+' whose indexed area is bigger than this land, left out as unresolved':'')+'; '+f.aw[3]+' with no area read. '+(f.awa?fnum(f.awa)+' acres of awards are counted as individual title here from 1855. ':(f.ti?'This land was already in individual title from 1848, so the awards change nothing in the totals. ':''))+'Awards were made 1846–55 and the index gives no dates, so they appear in 1855.</p>';}
+    if(f.pa){var pa=0,po=0;f.pa.forEach(function(x){if(x[0]<=year){pa=x[1];po=x[2];}});var pl=f.pa[f.pa.length-1];
+      h+='<div class="k">Patented out of this reservation</div><div class="mono">'+fnum(pa+po)+' acres by '+year+' ('+Math.min(100,Math.round(100*(pa+po)/f.acres))+'%)</div><p class="note" style="margin-top:4px">'+fnum(pa)+' acres to Native allottees and '+fnum(po)+' to others by '+year+'; '+fnum(pl[1])+' and '+fnum(pl[2])+' by '+pl[0]+'. From the federal patents placed inside this tract. Each patent ended group holding on that piece.</p>';}
+    if(f.cls==='x')h+='<p class="note">Not in the classing used here; shown as held until its last schedule entry.</p>';
+    if(f.e.length){h+='<div class="k">Entries in Royce’s schedule</div><ul>';
+    f.e.forEach(function(x){h+='<li><span class="mono">'+fdate(x.d)+'</span><div class="links">'+(x.r?'<a href="'+esc(x.r)+'" target="_blank" rel="noopener">Royce schedule page</a>':'')+(x.k?'<a href="'+esc(x.k)+'" target="_blank" rel="noopener">Treaty text</a>':'')+'</div></li>';});
+    h+='</ul>';}
+    if(f.nations&&f.nations!==f.nat)h+='<div class="k">Named in the schedule as</div><div style="font-size:13px;color:var(--dim)">'+esc(f.nations)+'</div>';
+    if(!f.lab)h+='<div class="k">Within a federal reservation today</div><div class="mono">'+(f.res_share>=0.005?Math.round(f.res_share*100)+'% of the drawn area':'none, or under 1%')+'</div>';
+    if(f.maps.length){h+='<div class="k">Royce map</div><div class="links">'+f.maps.map(function(m){return m.u?'<a href="'+esc(m.u)+'" target="_blank" rel="noopener">'+esc(m.n)+'</a>':esc(m.n);}).join('')+'</div>';}
+    if(f.stat||f.eo){h+='<div class="k">Other documents</div><div class="links">'+(f.stat?'<a href="'+esc(f.stat)+'" target="_blank" rel="noopener">Statute</a>':'')+(f.eo?'<a href="'+esc(f.eo)+'" target="_blank" rel="noopener">Executive order</a>':'')+'</div>';}
+    if(f.counties){h+='<div class="k">Present counties</div><div style="font-size:12px;color:var(--dim)">'+esc(f.counties)+'</div>';}
+    if(f.today){h+='<div class="k">Present-day tribes listed by the Forest Service</div><div style="font-size:12px;color:var(--dim)">'+esc(f.today)+'</div>';}
+    el.innerHTML=h; document.getElementById('back').addEventListener('click',function(){sel=null;side();draw();}); el.scrollTop=0; return;
+  }
+  var list=[];
+  if(pickN){
+    feats.forEach(function(f){if(f.cls==='n'||!inPick(f))return;if(f.r0)list.push({f:f,d:f.r0,t:'Reservation set apart'});if(f.end)list.push({f:f,d:f.end,t:f.r0?'Reservation passed to the United States':'Passed to the United States'});if(!f.r0&&!f.end)list.push({f:f,d:'9999',t:'Held'});});
+    h+='<h3>'+esc(pickN)+': the ground through time</h3><p class="note">Every tract where the '+esc(pickN)+' are named, alone or with others, in date order. Click one to see it.</p>';
+  } else {
+    feats.forEach(function(f){if(f.ry===year)list.push({f:f,d:f.r0,t:'Reservation set apart'});if(f.ey===year)list.push({f:f,d:f.end,t:f.r0?'Reservation passed to the United States':'Passed to the United States'});});
+    h+='<h3>Changes in '+year+'</h3>';
+  }
+  list.forEach(function(o){if(o.f.pt&&o.t.indexOf('Reservation')<0)o.t=o.f.pt;});
+  // many small pieces that changed together (the Hawaiian lands) are listed as one row
+  var seen={},list2=[];list.forEach(function(o){var g=o.f.grp;if(!g){list2.push(o);return;}var k=g+o.d;if(seen[k]){seen[k].n++;seen[k].ac+=o.f.acres;}else{seen[k]={f:o.f,d:o.d,t:o.t,n:1,ac:o.f.acres,grp:1};list2.push(seen[k]);}});list=list2;
+  list.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
+  if(list.length){h+='<ul>';list.forEach(function(o){h+='<li class="pick" data-i="'+o.f.i+'"><span class="mono">'+(o.d==='9999'?'':fdate(o.d))+'</span> · '+o.t+' · '+esc(o.f.states||'')+'<br><span style="color:var(--dim);font-size:12px">'+esc(o.f.nat)+' · '+(o.grp?o.n+' lands, '+fnum(o.ac):fnum(o.f.acres))+' acres</span></li>';});h+='</ul>';}
+  else h+='<p class="note">'+(year<D.years[0]?'The record begins with the Treaty of Fort Stanwix, 22 October 1784. Before it, every tract is shown with the nation later named for it.':'No changes dated this year.')+'</p>';
+  h+='<h3 style="margin-top:16px">About this map</h3>'+
+  '<p>The map shows who held each piece of ground at the end of the chosen year. Native nations held land as a group, so a tract is shown for its nation, in that nation’s colour, until the date it passed to the United States. A reservation is shown the same way, hatched, for the nation moved onto it or kept within it. Ground that has passed to another government is grey: in the lower 48, public domain of the United States, with no individual owner yet. Over it, pale squares show individual title arriving: each is 10 km across and grows lighter as federal patents cover more of it (a first patent, then 10, 40 and 70 per cent of the ground). Only federal patents are drawn, so Texas and the states that granted their own land stay dark.</p>'+
+  '<p class="note"><b style="color:var(--ink)">Where the lines and names come from.</b> The tracts are the numbered areas of Charles C. Royce’s <i>Indian Land Cessions in the United States</i> (1899), digitized by the U.S. Forest Service. Whether a tract was a cession or a reservation, its dates and the nation’s name follow Claudio Saunt’s <i>Invasion of America</i> (eHistory, University of Georgia). Royce drew what federal clerks recorded; where two nations used the same ground, his tracts overlap. Ground is shown as held for as long as any nation named over it still holds it, the smaller tract on top.</p>'+
+  '<p class="note"><b style="color:var(--ink)">What the dates are.</b> Where a record gives the year the people actually moved, the map changes in that year ('+feats.filter(function(f){return f.gb;}).length+' tracts so far, among them the Choctaw, Creek, Chickasaw, Cherokee and Seminole homelands). Everywhere else it changes on the day a treaty was signed or an order issued, though people were often moved years later, or settlers arrived years earlier. '+feats.filter(function(f){return f.inf;}).length+' tracts are read as reservations from their first entry and their position inside ground already ceded. Kansas and Indian Territory have been corrected by hand ('+feats.filter(function(f){return f.hn;}).length+' tracts in all carry a hand note; each says what it rests on). Elsewhere, land assigned to a removed nation may be missing or misdated.</p>'+
+  '<p class="note"><b style="color:var(--ink)">Alaska and Hawaiʻi.</b> Both are drawn as insets, not to the scale of the main map. No treaty was made in Alaska. Each people’s country is drawn from the Alaska Native Language Center’s map of traditional territories at about 1900, and is shown as held until Congress ended Native title on 18 December 1971. From then, teal squares show land patented to Native corporations, pale squares land patented to individuals, and blue-grey squares grants to the State of Alaska, all from the federal patent records. The patents are classed by who received them, because a third carry no authority code. Subsurface-only patents are left out, and corporation land held under interim conveyance, not yet patented, is not in the record. Kodiak and the Aleutian Islands are grey from the start: Russian fur traders had taken them by force by 1784 and the 1760s. In Hawaiʻi all land was held under the king and chiefs until the Māhele of 1848. The chiefs’ lands then became individual property and are drawn pale; the Crown and Government lands stayed with the Kingdom until its overthrow on 17 January 1893, growing lighter as parts were sold as grants or confirmed as Land Commission Awards; zoomed in, a dot on a land from 1855 stands for the Land Commission Awards made on it. Which lands were which follows the Act of 7 June 1848 and the award and grant indexes; lands not named there are counted as chiefs’ lands. After 1894 no lower-48 tract changes hands on the map, because the federal schedule stops there; the patent squares and the reservation totals carry on from the patent records.</p>'+
+  '<p class="note"><b style="color:var(--ink)">What is missing.</b> Land with no tract is dark: Texas, most of the original states, and other ground taken without a treaty Royce recorded. After 1894 only dated additions are drawn: in Arizona and the Navajo country from the University of Arizona Library’s decade maps, and a few large ones elsewhere by hand. Reservation ground of today with no dated source is left as it stood in 1894, and outside Kansas and Indian Territory reservations ended between 1887 and 1894 may still appear as held. Colour follows the first nation named when several are; hover or click for the full list.</p>'+
+  '<p class="note">Sources: University of Arizona Library, <a href="https://geodata.lib.arizona.edu/catalog/uarizona-arizona-amerindianreservations-1910" target="_blank" rel="noopener">American Indian Reservations, Arizona</a> (decade maps 1900–1980); Krauss, Holton, Kerr and West, <a href="https://www.uaf.edu/anla/collections/map/" target="_blank" rel="noopener">Indigenous Peoples and Languages of Alaska</a> (Alaska Native Language Center and UAA Institute of Social and Economic Research, 2011; CC BY 4.0); State of Hawaiʻi ahupuaʻa layer; U.S. Forest Service, <a href="https://data-usfs.hub.arcgis.com/datasets/usfs::tribal-lands-ceded-to-the-united-states-feature-layer" target="_blank" rel="noopener">Tribal Lands Ceded to the United States</a>; Claudio Saunt, <a href="https://usg.maps.arcgis.com/apps/webappviewer/index.html?id=eb6ca76e008543a89349ff2517db47e6" target="_blank" rel="noopener">Invasion of America</a>; Kappler, <i>Indian Affairs: Laws and Treaties</i>; Royce maps at the Library of Congress; U.S. Census Bureau outlines (2023). Treaty scans: <a href="https://digitreaties.org/" target="_blank" rel="noopener">IDA Treaties Explorer</a>.</p>';
+  el.innerHTML=h;
+}
+function pickRow(li){sel=feats[+li.getAttribute('data-i')];var b=sel.bb,k=Math.min(W/(b[2]-b[0]),H/(b[3]-b[1]))*0.45;view.cx=(b[0]+b[2])/2;view.cy=(b[1]+b[3])/2;view.k=Math.max(home.k,Math.min(home.k*20,k));
+    var y=sel.ry!==null?sel.ry:(sel.ey!==null?sel.ey-1:year);if(pickN){stop();year=Math.max(Y0,Math.min(Y1,y));document.getElementById('slider').value=year;document.getElementById('ybox').value=year;document.getElementById('year').textContent=year;var i=year-Y0;document.getElementById('c1').textContent=fnum(D.held[i]);document.getElementById('c2').textContent=fnum(D.resv[i]);document.getElementById('c3').textContent=fnum(D.named-D.held[i]);chartDraw();}
+    side();draw();}
+})();
+</script>
+</body>
+</html>
