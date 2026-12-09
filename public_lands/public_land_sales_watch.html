@@ -161,7 +161,15 @@ let D,states,proj,path,zoom,svg,gRoot,k=1,sel=null,dates=[],thru;
 function route(){const h=location.hash==='#summary'?'summary':'map';for(const v of['map','summary']){document.getElementById('v-'+v).classList.toggle('on',v===h);document.getElementById('nav-'+v).toggleAttribute('aria-current',v===h);if(v===h)document.getElementById('nav-'+v).setAttribute('aria-current','page')}if(h==='map')drawMap()}
 window.addEventListener('hashchange',route);
 
-Promise.all([fetch('public_land_sales_watch/tracker.json').then(r=>r.json()),fetch('public_land_sales_watch/states.json').then(r=>r.json())]).then(([d,us])=>{
+const TRACKER='public_land_sales_watch/tracker.json';
+// The server lets browsers keep tracker.json for two days; 'no-cache' makes the browser check for a newer copy on every load.
+const getTracker=()=>fetch(TRACKER,{cache:'no-cache'}).then(r=>r.json());
+// While the page is open, check for new daily data every 30 minutes and whenever the tab comes back into view; reload if it changed.
+let lastCheck=Date.now();
+const checkNew=()=>{if(!D)return;lastCheck=Date.now();getTracker().then(n=>{if(n.updated!==D.updated||n.events.length!==D.events.length)location.reload()}).catch(()=>{})};
+setInterval(checkNew,30*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastCheck>5*60*1000)checkNew()});
+Promise.all([getTracker(),fetch('public_land_sales_watch/states.json').then(r=>r.json())]).then(([d,us])=>{
   D=d;states=topojson.feature(us,us.objects.states);
   document.getElementById('sub').textContent=`Interior's plan to sell federal land, tracked daily since ${fdate(D.tracking_started)}. Updated ${fdate(D.updated)}.`;
   dates=[...new Set(D.events.filter(e=>e.date>=D.plan_date).map(e=>e.date))].sort();
