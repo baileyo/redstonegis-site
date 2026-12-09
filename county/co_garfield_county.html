@@ -82,6 +82,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .chain li.weak::before{border-style:dashed;border-color:var(--weak)}
 .chain li.weak .who{opacity:.8}
 .chain li.break{margin-top:6px;border-top:2px dashed var(--weak)}
+/* step 8 link tiers: proven solid green ring, probable dashed teal, weak dashed red with a tinted dot */
+.chain li.t-proven::before{border-color:var(--complete)}
+.chain li.t-probable::before{border-style:dashed;border-color:var(--nbr)}
+.chain li.t-weak::before{border-style:dashed;border-color:var(--weak);background:color-mix(in srgb,var(--weak) 30%,var(--panel))}
+.chain li.t-weak .who{opacity:.8}
+.chain .why{font-size:11.5px;color:var(--muted)}
+.tier{display:inline-block;font-family:var(--f-body);font-size:10.5px;font-weight:600;letter-spacing:.03em;padding:0 6px;border-radius:999px;color:var(--panel)}
+.tier.proven{background:var(--complete)}.tier.probable{background:var(--nbr)}.tier.weak{background:var(--weak)}
 .chain .when{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
 .chain .who{font-size:13px}
 .flag{font-size:11px;font-weight:600;color:var(--weak);text-transform:uppercase;letter-spacing:.05em}
@@ -158,6 +166,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
           <button id="m-status" aria-pressed="true">Chain status</button>
           <button id="m-root" aria-pressed="false">Root by land</button>
           <button id="m-back" aria-pressed="false">Traced back to</button>
+          <button id="m-conf" aria-pressed="false">Confidence since 1940</button>
           <button id="m-sev" aria-pressed="false">Severed rights</button>
           <button id="m-year" aria-pressed="false">Activity in year</button>
         </div>
@@ -193,7 +202,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <div class="wrap after" style="padding-top:0">
   <div class="caveats">
-    <p><b>How to read this.</b> Chains come from the Garfield County Clerk &amp; Recorder online index (guest search, no document images), linked to parcels by legal description, plat, related document number, or names. Links marked with a dashed ring are name-only matches recorded before 1945, when the index carries no legal descriptions. A red dashed rule marks a name break, where the next grantor is not a grantee of the previous conveyance. Root by land is the BLM patent under most of the parcel. A deed counts as a link only when its indexed section or subdivision lies on the parcel's land, and a chain's patent must lie on the patents under the parcel. Chains that stop short are joined, where names meet, to a forward trace from that patent. For subdivision lots, the chain before the plat is traced once for the whole subdivision, from the developer who platted it back toward the patent; those links read “by subdivision plat” and “by developer, before the plat”.</p>
+    <p><b>How to read this.</b> Chains come from the Garfield County Clerk &amp; Recorder online index (guest search, no document images), linked to parcels by legal description, plat, related document number, or names. Each link has a confidence score out of 100: up to 50 for how the names connect (a recorder cross-reference or full-name match scores high, a surname-only or tax-deed match low), up to 40 for the land (the deed indexed on the parcel's own section or subdivision scores highest; a blank legal scores well before 1950, when the index carries almost none, and lower after; a neighboring section scores less), and up to 10 for the kind of deed. Links scoring 75 or more are <b>proven</b> (solid green ring), 60 to 74 <b>probable</b> (dashed teal: right owner, land not confirmed), and under 60 <b>weak</b> (dashed red). "Proven back to" follows proven links only; "probably back to" lets probable links through. A red dashed rule marks a name break, where the next grantor is not a grantee of the previous conveyance. Root by land is the BLM patent under most of the parcel. A deed counts as a link only when its indexed section or subdivision lies on the parcel's land, and a chain's patent must lie on the patents under the parcel. Chains that stop short are joined, where names meet, to a forward trace from that patent. For subdivision lots, the chain before the plat is traced once for the whole subdivision, from the developer who platted it back toward the patent; those links read “by subdivision plat” and “by developer, before the plat”.</p>
     <p><b>Gaps.</b> Patent shapes and serials come from BLM MLRS, which has no issue dates or patentee names, so most patents are undated and early patent activity is mostly missing from the timeline. In seven of the largest townships, a few very common names returned more results than the index will show, so some older links there may be missing. Chains for partial parcels list exact and probable links only, at most 60.</p>
     <p><b>Timeline for a selection.</b> When parcels or a township are selected, the timeline counts each instrument once: every link in the parcels' chains, severances, and instruments recorded against the land they came from (the subdivision plat and the original patent), plus the patent issue year where BLM or the county has one.</p>
   </div></div>
@@ -220,6 +229,7 @@ const T=towns.features, twpByKey=new Map(T.map(f=>[f.properties.key,f]));
 const label=s=>({complete:"Complete chain",probable_neighbor:"Complete only through neighboring-section deeds",probable_patent:"Probable patent (not located on this land)",partial:"Partial chain",root_only:"Patent only",none:"No chain"}[s]||s);
 function landRoot(L){if(!L)return '<span class="empty">No patent under the parcel</span>';const q=patById.get(L.patent)?.properties;
   return `<span class="mono">${esc(q?q.serial:L.patent)}</span> · ${L.pct??"?"}% of parcel${q&&q.patentee?` · <b>${esc(q.patentee)}</b>`:""}<div class="note" style="margin:2px 0 0">${L.basis==="deeds"?"The deed chain reaches this patent"+(L.joined?" (joined by tracing forward from the patent)":""):"Deeds not yet connected to it"}${L.secs?` · footprint ${esc(L.secs)}`:""}</div>`}
+const tierOf=s=>s>=75?"proven":s>=60?"probable":"weak";
 const stCol={complete:"--complete",probable_neighbor:"--nbr",probable_patent:"--probable",partial:"--partial",root_only:"--root"};
 
 /* ---- stats ---- */
@@ -233,7 +243,8 @@ $("#stats").innerHTML=[
  ['<span class="dot" style="background:var(--root)"></span>'+fmt(S.status.root_only||0),"patent only"],
  [S.median_back,"median traced back to"],
  [fmt(S.by1940??0),"proven to 1940 or earlier"],
- [fmt(S.prob1940??0),"probably to 1940 (incl. neighboring sections)"],
+ [fmt(S.prob1940??0),"probably to 1940 (through probable links)"],
+ [S.tiers?fmt(S.tiers.proven||0)+" / "+fmt(S.tiers.probable||0)+" / "+fmt(S.tiers.weak||0):"–","links proven / probable / weak"],
  [fmt(S.by1950),"proven to 1950 or earlier"],
  [fmt(S.severances.mineral||0)+" / "+fmt(S.severances.water||0),"mineral / water severed"],
  [fmt(S.instruments),"instruments"]
@@ -258,11 +269,12 @@ const CELL=8; let grid;
 let mode="status", year=1910, showPat=false, selId=null, hoverId=null, selTwp=null, selSet=new Set(), selKind=null;
 const backScale=d3.scaleSequential(d3.interpolateYlGnBu).domain([2026,1890]);
 let pal={};
-function readPal(){for(const k of ["--complete","--nbr","--probable","--partial","--root","--none","--deeds","--patents","--mineral","--water","--plats","--hi","--fg","--panel","--accent","--muted","--bg"])pal[k]=css(k)}
+function readPal(){for(const k of ["--weak","--nbr","--probable","--partial","--root","--none","--deeds","--patents","--mineral","--water","--plats","--hi","--fg","--panel","--accent","--muted","--bg"])pal[k]=css(k)}
 function color(p){
   if(mode==="status")return pal[stCol[p.st]||"--none"];
   if(mode==="root")return p.rb==="d"?pal["--deeds"]:p.rb==="l"?pal["--patents"]:pal["--none"];
   if(mode==="back")return p.ub==null?pal["--none"]:backScale(p.ub);
+  if(mode==="conf")return pal[{p:"--complete",b:"--nbr",w:"--weak",s:"--partial"}[p.c40]||"--none"];
   if(mode==="sev"){const m=p.sv.includes("m")||p.sv.includes("g"),w=p.sv.includes("w");return m&&w?pal["--plats"]:m?pal["--mineral"]:w?pal["--water"]:pal["--none"]}
   return p.y.includes(year)?pal["--hi"]:pal["--none"];
 }
@@ -306,7 +318,7 @@ canvas.addEventListener("pointermove",ev=>{
   const f=hit(ev),r=box.getBoundingClientRect();const id=f?f.properties.id:null;
   if(id!==hoverId){hoverId=id;draw()}
   if(!f){tip.hidden=true;return}
-  const p=f.properties;tip.innerHTML=`<b>${esc(p.o||"Unknown owner")}</b><br><span class="mono">${p.id}</span> · ${p.ac??"?"} ac · ${twpByKey.get(p.t)?.properties.label||""}<br>${label(p.st)}${p.ub?", proven back to "+p.ub:""}${p.pb!=null?", probably "+p.pb:""}`;
+  const p=f.properties;tip.innerHTML=`<b>${esc(p.o||"Unknown owner")}</b><br><span class="mono">${p.id}</span> · ${p.ac??"?"} ac · ${twpByKey.get(p.t)?.properties.label||""}<br>${label(p.st)}${p.ub?", proven back to "+p.ub:""}${p.pb!=null?", probably "+p.pb:""}${p.cs!=null?"<br>Weakest link "+p.cs+"/100 ("+tierOf(p.cs)+")":""}`;
   tip.hidden=false;let x=ev.clientX-r.left+12,y=ev.clientY-r.top+12;if(x>r.width-270)x-=280;if(y>r.height-80)y-=90;tip.style.left=x+"px";tip.style.top=y+"px"});
 canvas.addEventListener("pointerleave",()=>{tip.hidden=true;if(hoverId){hoverId=null;draw()}});
 let down=null;canvas.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);
@@ -319,11 +331,12 @@ function legend(){
   if(mode==="status")L.innerHTML=[["--complete","Complete: patent to today"],["--nbr","Complete only through neighboring-section deeds"],["--probable","Probable patent (not located on this land)"],["--partial","Partial: gaps in the chain"],["--root","Patent only: no deeds linked"],["--none","No chain"]].map(([c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
   else if(mode==="root")L.innerHTML=[["--deeds","Deed chain reaches the patent under the land"],["--patents","Root by land only: deeds not yet connected"],["--none","No patent under the parcel"]].map(([c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
   else if(mode==="back"){const st=d3.range(0,1.01,.1).map(t=>backScale(2026-t*(2026-1890))).join(",");L.innerHTML=`<span>Unbroken chain reaches back to: 2026<span class="ramp" style="background:linear-gradient(90deg,${st})"></span>1890</span><span><span class="dot" style="background:var(--none)"></span>No verified run</span>`}
+  else if(mode==="conf"){const c=S.c40||{};L.innerHTML=[["--complete","Proven back to 1940 (or to its patent)",c.p],["--nbr","Probably back to 1940 (through a probable link)",c.b],["--weak","A weak link after 1940",c.w],["--partial","Chain stops after 1940",c.s],["--none","No chain",null]].map(([k,t,n])=>`<span><span class="dot" style="background:var(${k})"></span>${t}${n!=null?" ("+fmt(n)+")":""}</span>`).join("")}
   else if(mode==="sev")L.innerHTML=[["--mineral","Mineral or oil and gas rights severed"],["--water","Water rights conveyed or reserved"],["--plats","Both"],["--none","None found"]].map(([c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
   else L.innerHTML=`<span><span class="dot" style="background:var(--hi)"></span>Parcel has a linked instrument recorded in ${year}</span>`;
 }
 function paint(){draw();legend()}
-const modes={status:"#m-status",root:"#m-root",back:"#m-back",sev:"#m-sev",year:"#m-year"};
+const modes={status:"#m-status",root:"#m-root",back:"#m-back",conf:"#m-conf",sev:"#m-sev",year:"#m-year"};
 function setMode(m){mode=m;for(const [k,t] of Object.entries(modes))$(t).setAttribute("aria-pressed",k===m);paint()}
 for(const [m,s] of Object.entries(modes))$(s).onclick=()=>setMode(m);
 const retheme=()=>{readPal();paint();drawTL()};
@@ -371,21 +384,22 @@ async function show(id){
   const back=()=>{$("#toTwp").onclick=()=>tw?openTwp(p.t,false):townList()};back();
   let d;try{d=(await loadTwp(p.t))[id]||{}}catch(e){side.innerHTML=head+`<p class="empty">Could not load this township's chains (${esc(e.message)}).</p>`;back();return}
   if(selId!==id)return;
-  const links=d.links||[];let prev=null,breaks=0,weak=0,nb=0;
+  const links=d.links||[];let prev=null,breaks=0;const tc={proven:0,probable:0,weak:0};
   const items=links.map(l=>{
-    const y=l.rec_date?+l.rec_date.slice(0,4):null;const isNb=/^neighboring/.test(l.link_basis||"");if(isNb)nb++;const isWeak=isNb||(l.link_basis==="name"&&y!=null&&y<1945);if(isWeak&&!isNb)weak++;
+    const t=l.tier||(l.confidence==="possible"?"weak":"probable");tc[t]=(tc[t]||0)+1;const why=(S.why||[])[l.w]||"";
     let br=false;if(conveys(l.doc_type)){if(prev){const a=keys(prev),b=keys(l.grantors);br=![...b].some(x=>a.has(x));if(br)breaks++}prev=l.grantees}
-    return `<li class="${isWeak?"weak":""} ${br?"break":""}">${br?'<div class="flag">Name break: grantor not in previous grantees</div>':""}
-      <div class="when"><span>${esc(l.rec_date)}</span><span>Rec. ${esc(l.reception_nb)}${l.book?` · Bk ${esc(l.book)} Pg ${esc(l.page)}`:""}</span><span>${esc(l.confidence)}, by ${esc(l.link_basis)}</span></div>
-      <div class="who"><b>${esc(l.doc_type)}</b>${l.estate&&l.estate!=="surface"?` (${esc(l.estate)})`:""}: ${esc((l.grantors||[]).join("; "))} → ${esc((l.grantees||[]).join("; "))}</div></li>`}).join("");
+    return `<li class="t-${t} ${br?"break":""}">${br?'<div class="flag">Name break: grantor not in previous grantees</div>':""}
+      <div class="when"><span>${esc(l.rec_date)}</span><span>Rec. ${esc(l.reception_nb)}${l.book?` · Bk ${esc(l.book)} Pg ${esc(l.page)}`:""}</span><span class="tier ${t}">${t}${l.score!=null?" "+l.score:""}</span><span>by ${esc(l.link_basis)}</span></div>
+      <div class="who"><b>${esc(l.doc_type)}</b>${l.estate&&l.estate!=="surface"?` (${esc(l.estate)})`:""}: ${esc((l.grantors||[]).join("; "))} → ${esc((l.grantees||[]).join("; "))}</div>${why?`<div class="why">${esc(why)}</div>`:""}</li>`}).join("");
   const pats=(d.patents||[]).map(pid=>{const q=patById.get(pid)?.properties;return q?`<div><span class="mono">${esc(q.serial)}</span> · ${esc(q.authority)} · ${q.acres??"?"} ac${q.patentee?` · <b>${esc(q.patentee)}</b>`:""}${q.issue_date?` · ${esc(q.issue_date)}`:""}</div>`:`<div class="mono">${esc(pid)}</div>`}).join("")||'<span class="empty">None linked</span>';
   const sv=(d.sev||[]).map(s=>`<div>${esc(s.year)} · <b>${esc(s.estate.replace("_"," and "))}</b>${s.reserved_to?` to ${esc(s.reserved_to)}`:""} <span class="mono">(Rec. ${esc(s.created_by)})</span></div>`).join("")||'<span class="empty">None found in the index</span>';
   side.innerHTML=head+`<dl class="kv">
       <dt>Parcel</dt><dd class="mono">${esc(p.id)}</dd><dt>Township</dt><dd>${esc(tw?.label)}</dd><dt>Acres</dt><dd>${p.ac??"?"}</dd>
       <dt>Legal</dt><dd>${esc(d.legal)}</dd><dt>Last sale</dt><dd>${esc(d.last_sale)||"none recorded"}</dd>
-      <dt>Proven back to</dt><dd>${p.ub??"no proven run"}</dd>${p.pb!=null?`<dt>Probably back to</dt><dd>${p.pb} <span class="hint">(through neighboring-section deeds)</span></dd>`:""}<dt>Root by land</dt><dd>${landRoot(d.land)}</dd><dt>Patents under parcel</dt><dd>${pats}</dd><dt>Severances</dt><dd>${sv}</dd></dl>
+      <dt>Proven back to</dt><dd>${p.ub??"no proven run"}</dd>${p.pb!=null?`<dt>Probably back to</dt><dd>${p.pb} <span class="hint">(through probable links)</span></dd>`:""}${p.cs!=null?`<dt>Weakest link</dt><dd><span class="tier ${tierOf(p.cs)}">${tierOf(p.cs)} ${p.cs}</span> <span class="hint">of 100</span></dd>`:""}<dt>Root by land</dt><dd>${landRoot(d.land)}</dd><dt>Patents under parcel</dt><dd>${pats}</dd><dt>Severances</dt><dd>${sv}</dd></dl>
     ${links.length?`<div><h3 style="font-size:1rem">Chain of title, oldest first (${links.length} links)</h3>
-      ${weak||breaks||nb?`<p class="note">${nb?nb+" link"+(nb>1?"s":"")+" through a deed indexed on a neighboring section, not proven to cover this parcel. ":""}${weak?weak+" name-only link"+(weak>1?"s":"")+" before 1945. ":""}${breaks?breaks+" name break"+(breaks>1?"s":"")+" to check against the documents.":""}</p>`:""}
+      <p class="hint" style="margin:2px 0 6px"><span class="tier proven">proven ${tc.proven}</span> <span class="tier probable">probable ${tc.probable}</span> <span class="tier weak">weak ${tc.weak}</span></p>
+      ${tc.weak||tc.probable||breaks?`<p class="note">${tc.weak?tc.weak+" weak link"+(tc.weak>1?"s":"")+": the deed may not be how this land passed. ":""}${tc.probable?tc.probable+" probable link"+(tc.probable>1?"s":"")+": right owner, but the land is not confirmed (no legal in the index, or a neighboring section). ":""}${breaks?breaks+" name break"+(breaks>1?"s":"")+" to check against the documents.":""}</p>`:""}
       <ol class="chain">${items}</ol></div>`:`<p class="empty">No deeds linked yet. Only the root patent is known.</p>`}`;
   back();
 }
@@ -405,7 +419,8 @@ function showMulti(){
 
 /* ---- timeline ---- */
 const series=[["deeds","--deeds","Deeds"],["mortgages_liens","--liens","Mortgages and liens"],["mineral_oilgas","--mineral","Mineral, oil and gas"],["water","--water","Water"],["plats","--plats","Plats"],["patents_recorded","--patents","Patents recorded"],["other","--other","Other"]];
-$("#tlLegend").innerHTML=series.map(([,c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
+$("#tlLegend").innerHTML=series.map(([,c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("")+
+  `<span>Links strip: <span class="dot" style="background:var(--complete)"></span>proven <span class="dot" style="background:var(--nbr)"></span>probable <span class="dot" style="background:var(--weak)"></span>weak</span>`;
 const countyY=timeline.years;let Y=countyY,stack=d3.stack().keys(series.map(s=>s[0]))(Y),filt=null,filtToken=0;const tl=d3.select("#tl");
 const CODE={d:"deeds",l:"mortgages_liens",m:"mineral_oilgas",w:"water",p:"plats",r:"patents_recorded",o:"other"};
 function setTL(years){Y=years;stack=d3.stack().keys(series.map(s=>s[0]))(Y);drawTL();yearInfo()}
@@ -421,13 +436,14 @@ async function setFilter(f){
   const rows=new Map(countyY.map(r=>[r.year,{year:r.year,patents_issued:0,patents_recorded:0,deeds:0,mortgages_liens:0,mineral_oilgas:0,water:0,plats:0,other:0,parcels_active:0}]));
   for(const [y,c] of seen.values()){const r=rows.get(y);if(r)r[CODE[c]]++}
   for(const [y,s] of act){const r=rows.get(y);if(r)r.parcels_active=s.size}
+  for(const id of f.ids){for(const l of all[id]?.links||[]){const r=rows.get(+String(l.rec_date||"").slice(0,4));if(r&&l.tier)r["links_"+l.tier]=(r["links_"+l.tier]||0)+1}}
   for(const pid of pats){const y=+String(patById.get(pid)?.properties.issue_date||"").slice(0,4);const r=rows.get(y);if(r)r.patents_issued++}
   $("#tlTitle").textContent=`Recordings per year for ${f.label} (${fmt(seen.size)} instruments)`;
   setTL([...rows.values()]);
 }
 $("#tlAll").onclick=()=>{selTwp=null;townList()};
 function drawTL(){
-  const Wt=Math.max(640,$("#tl").clientWidth),Ht=Math.max(80,$("#tl").clientHeight||190),m={l:38,r:8,t:6,b:18};
+  const Wt=Math.max(640,$("#tl").clientWidth),Ht=Math.max(80,$("#tl").clientHeight||190),m={l:38,r:8,t:6,b:32};
   tl.attr("viewBox",`0 0 ${Wt} ${Ht}`).selectAll("*").remove();
   const x=d3.scaleBand().domain(Y.map(d=>d.year)).range([m.l,Wt-m.r]).paddingInner(.15);
   const y=d3.scaleLinear().domain([0,Math.max(1,d3.max(stack.at(-1),d=>d[1]))]).nice().range([Ht-m.b,m.t]);
@@ -437,8 +453,14 @@ function drawTL(){
   tl.append("g").selectAll("text").data(Y.filter(d=>d.year%10===0)).join("text").attr("x",d=>x(d.year)+x.bandwidth()/2).attr("y",Ht-6).attr("text-anchor","middle").text(d=>d.year);
   tl.append("rect").attr("class","cur").attr("x",x(year)-1).attr("width",x.bandwidth()+2).attr("y",m.t).attr("height",Ht-m.b-m.t);
   stack.forEach((s,i)=>tl.append("g").attr("fill",css(series[i][1])).selectAll("rect").data(s).join("rect").attr("x",d=>x(d.data.year)).attr("width",x.bandwidth()).attr("y",d=>y(d[1])).attr("height",d=>Math.max(0,y(d[0])-y(d[1]))));
-  tl.append("g").selectAll("rect").data(Y).join("rect").attr("class","hit").attr("x",d=>x(d.year)).attr("width",x.step()).attr("y",m.t).attr("height",Ht-m.b-m.t)
-    .on("click",(e,d)=>setYear(d.year)).append("title").text(d=>`${d.year}: `+series.map(s=>`${s[2]} ${fmt(d[s[0]])}`).join(", "));
+  /* step 8: chain links recorded each year, by tier, as a 100% strip under the bars (weak on top) */
+  const s0=Ht-m.b+3,sh=10,lt=d=>(d.links_proven||0)+(d.links_probable||0)+(d.links_weak||0);
+  tl.append("text").attr("x",m.l-6).attr("y",s0+8).attr("text-anchor","end").text("links");
+  for(const [k,c,off] of [["links_proven","--complete",d=>0],["links_probable","--nbr",d=>d.links_proven||0],["links_weak","--weak",d=>(d.links_proven||0)+(d.links_probable||0)]])
+    tl.append("g").attr("fill",css(c)).selectAll("rect").data(Y.filter(lt)).join("rect").attr("x",d=>x(d.year)).attr("width",x.bandwidth())
+      .attr("y",d=>s0+sh*(1-(off(d)+(d[k]||0))/lt(d))).attr("height",d=>sh*(d[k]||0)/lt(d));
+  tl.append("g").selectAll("rect").data(Y).join("rect").attr("class","hit").attr("x",d=>x(d.year)).attr("width",x.step()).attr("y",m.t).attr("height",Ht-m.t-18)
+    .on("click",(e,d)=>setYear(d.year)).append("title").text(d=>`${d.year}: `+series.map(s=>`${s[2]} ${fmt(d[s[0]])}`).join(", ")+(lt(d)?`. Chain links: ${fmt(d.links_proven||0)} proven, ${fmt(d.links_probable||0)} probable, ${fmt(d.links_weak||0)} weak`:""));
 }
 function yearInfo(){const d=Y.find(r=>r.year===year)||{};const tot=series.reduce((a,s)=>a+(d[s[0]]||0),0);
   $("#yearinfo").textContent=`${year}: ${fmt(tot)} instruments recorded${filt?"":" in the county"}, ${fmt(d.parcels_active||0)} parcels touched${d.patents_issued?`, ${d.patents_issued} patent${d.patents_issued>1?"s":""} issued`:""}.`}
