@@ -11,19 +11,19 @@
 /* Layout: header + stat strip, then a two-column workbench (map | parcel ledger), timeline band underneath. Stacks on phones. */
 :root{
   --bg:#f3f5f2; --panel:#ffffff; --fg:#1b2520; --muted:#5d6b64; --line:#d6ddd8; --accent:#2c5c86;
-  --complete:#2f7d4f; --partial:#c48a1d; --root:#8b7fae; --none:#c9d0cb;
+  --complete:#2f7d4f; --nbr:#3f8f8a; --probable:#8fa32e; --partial:#c48a1d; --root:#8b7fae; --none:#c9d0cb;
   --deeds:#2c5c86; --liens:#9aa7a0; --mineral:#a4552f; --water:#2b8c9b; --plats:#6c5a99; --patents:#2f7d4f; --other:#cfd6d1;
   --weak:#b0473a; --hi:#e2b33a;
   --f-display:"Source Serif 4", Georgia, serif; --f-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#121815; --panel:#1a221e; --fg:#e4ebe6; --muted:#9aa9a1; --line:#2d3833; --accent:#7fb0dc;
-  --complete:#5cb883; --partial:#e0aa44; --root:#a99ed0; --none:#38423d;
+  --complete:#5cb883; --nbr:#6cc0b6; --probable:#b3c552; --partial:#e0aa44; --root:#a99ed0; --none:#38423d;
   --deeds:#7fb0dc; --liens:#64716a; --mineral:#d98a5f; --water:#5cc2cf; --plats:#a594d8; --patents:#5cb883; --other:#3a4540;
   --weak:#e07a6c; --hi:#f0c95a; color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#121815; --panel:#1a221e; --fg:#e4ebe6; --muted:#9aa9a1; --line:#2d3833; --accent:#7fb0dc;
-  --complete:#5cb883; --partial:#e0aa44; --root:#a99ed0; --none:#38423d;
+  --complete:#5cb883; --nbr:#6cc0b6; --probable:#b3c552; --partial:#e0aa44; --root:#a99ed0; --none:#38423d;
   --deeds:#7fb0dc; --liens:#64716a; --mineral:#d98a5f; --water:#5cc2cf; --plats:#a594d8; --patents:#5cb883; --other:#3a4540;
   --weak:#e07a6c; --hi:#f0c95a; color-scheme:dark }
 *{box-sizing:border-box}
@@ -216,20 +216,24 @@ for(const fc of [parcels,patents,towns])fc.features.forEach(f=>fixWind(f.geometr
 const P=parcels.features.filter(f=>f.geometry), byId=new Map(P.map(f=>[f.properties.id,f]));
 const patById=new Map(patents.features.map(f=>[f.properties.patent_id,f]));
 const T=towns.features, twpByKey=new Map(T.map(f=>[f.properties.key,f]));
-const label=s=>({complete:"Complete chain",partial:"Partial chain",root_only:"Patent only",none:"No chain"}[s]||s);
+const label=s=>({complete:"Complete chain",probable_neighbor:"Complete only through neighboring-section deeds",probable_patent:"Probable patent (not located on this land)",partial:"Partial chain",root_only:"Patent only",none:"No chain"}[s]||s);
 function landRoot(L){if(!L)return '<span class="empty">No patent under the parcel</span>';const q=patById.get(L.patent)?.properties;
   return `<span class="mono">${esc(q?q.serial:L.patent)}</span> · ${L.pct??"?"}% of parcel${q&&q.patentee?` · <b>${esc(q.patentee)}</b>`:""}<div class="note" style="margin:2px 0 0">${L.basis==="deeds"?"The deed chain reaches this patent"+(L.joined?" (joined by tracing forward from the patent)":""):"Deeds not yet connected to it"}${L.secs?` · footprint ${esc(L.secs)}`:""}</div>`}
-const stCol={complete:"--complete",partial:"--partial",root_only:"--root"};
+const stCol={complete:"--complete",probable_neighbor:"--nbr",probable_patent:"--probable",partial:"--partial",root_only:"--root"};
 
 /* ---- stats ---- */
 const S=summary;
 $("#stats").innerHTML=[
  [fmt(S.parcels),"private parcels"],
  ['<span class="dot" style="background:var(--complete)"></span>'+fmt(S.status.complete||0),"complete chains"],
+ ['<span class="dot" style="background:var(--nbr)"></span>'+fmt(S.status.probable_neighbor||0),"complete via neighboring sections"],
+ ['<span class="dot" style="background:var(--probable)"></span>'+fmt(S.status.probable_patent||0),"probable patent"],
  ['<span class="dot" style="background:var(--partial)"></span>'+fmt(S.status.partial||0),"partial"],
  ['<span class="dot" style="background:var(--root)"></span>'+fmt(S.status.root_only||0),"patent only"],
  [S.median_back,"median traced back to"],
- [fmt(S.by1950),"reach 1950 or earlier"],
+ [fmt(S.by1940??0),"proven to 1940 or earlier"],
+ [fmt(S.prob1940??0),"probably to 1940 (incl. neighboring sections)"],
+ [fmt(S.by1950),"proven to 1950 or earlier"],
  [fmt(S.severances.mineral||0)+" / "+fmt(S.severances.water||0),"mineral / water severed"],
  [fmt(S.instruments),"instruments"]
 ].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
@@ -253,7 +257,7 @@ const CELL=8; let grid;
 let mode="status", year=1910, showPat=false, selId=null, hoverId=null, selTwp=null, selSet=new Set(), selKind=null;
 const backScale=d3.scaleSequential(d3.interpolateYlGnBu).domain([2026,1890]);
 let pal={};
-function readPal(){for(const k of ["--complete","--partial","--root","--none","--deeds","--patents","--mineral","--water","--plats","--hi","--fg","--panel","--accent","--muted","--bg"])pal[k]=css(k)}
+function readPal(){for(const k of ["--complete","--nbr","--probable","--partial","--root","--none","--deeds","--patents","--mineral","--water","--plats","--hi","--fg","--panel","--accent","--muted","--bg"])pal[k]=css(k)}
 function color(p){
   if(mode==="status")return pal[stCol[p.st]||"--none"];
   if(mode==="root")return p.rb==="d"?pal["--deeds"]:p.rb==="l"?pal["--patents"]:pal["--none"];
@@ -301,7 +305,7 @@ canvas.addEventListener("pointermove",ev=>{
   const f=hit(ev),r=box.getBoundingClientRect();const id=f?f.properties.id:null;
   if(id!==hoverId){hoverId=id;draw()}
   if(!f){tip.hidden=true;return}
-  const p=f.properties;tip.innerHTML=`<b>${esc(p.o||"Unknown owner")}</b><br><span class="mono">${p.id}</span> · ${p.ac??"?"} ac · ${twpByKey.get(p.t)?.properties.label||""}<br>${label(p.st)}${p.ub?", back to "+p.ub:""}`;
+  const p=f.properties;tip.innerHTML=`<b>${esc(p.o||"Unknown owner")}</b><br><span class="mono">${p.id}</span> · ${p.ac??"?"} ac · ${twpByKey.get(p.t)?.properties.label||""}<br>${label(p.st)}${p.ub?", proven back to "+p.ub:""}${p.pb!=null?", probably "+p.pb:""}`;
   tip.hidden=false;let x=ev.clientX-r.left+12,y=ev.clientY-r.top+12;if(x>r.width-270)x-=280;if(y>r.height-80)y-=90;tip.style.left=x+"px";tip.style.top=y+"px"});
 canvas.addEventListener("pointerleave",()=>{tip.hidden=true;if(hoverId){hoverId=null;draw()}});
 let down=null;canvas.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);
@@ -311,7 +315,7 @@ canvas.addEventListener("click",ev=>{if(down&&Math.hypot(ev.clientX-down[0],ev.c
 
 function legend(){
   const L=$("#legend");
-  if(mode==="status")L.innerHTML=[["--complete","Complete: patent to today"],["--partial","Partial: gaps in the chain"],["--root","Patent only: no deeds linked"],["--none","No chain"]].map(([c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
+  if(mode==="status")L.innerHTML=[["--complete","Complete: patent to today"],["--nbr","Complete only through neighboring-section deeds"],["--probable","Probable patent (not located on this land)"],["--partial","Partial: gaps in the chain"],["--root","Patent only: no deeds linked"],["--none","No chain"]].map(([c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
   else if(mode==="root")L.innerHTML=[["--deeds","Deed chain reaches the patent under the land"],["--patents","Root by land only: deeds not yet connected"],["--none","No patent under the parcel"]].map(([c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
   else if(mode==="back"){const st=d3.range(0,1.01,.1).map(t=>backScale(2026-t*(2026-1890))).join(",");L.innerHTML=`<span>Unbroken chain reaches back to: 2026<span class="ramp" style="background:linear-gradient(90deg,${st})"></span>1890</span><span><span class="dot" style="background:var(--none)"></span>No verified run</span>`}
   else if(mode==="sev")L.innerHTML=[["--mineral","Mineral or oil and gas rights severed"],["--water","Water rights conveyed or reserved"],["--plats","Both"],["--none","None found"]].map(([c,t])=>`<span><span class="dot" style="background:var(${c})"></span>${t}</span>`).join("");
@@ -329,11 +333,11 @@ new MutationObserver(retheme).observe(document.documentElement,{attributes:true,
 const side=$("#side");
 let sortKey="parcels",sortDir=-1;
 const pct=(n,d)=>d?Math.round(100*n/d):0;
-function bar(p){const t=p.parcels||1;return `<span class="bar"><i style="width:${100*p.complete/t}%;background:var(--complete)"></i><i style="width:${100*p.partial/t}%;background:var(--partial)"></i><i style="width:${100*p.root_only/t}%;background:var(--root)"></i></span>`}
+function bar(p){const t=p.parcels||1;return `<span class="bar"><i style="width:${100*p.complete/t}%;background:var(--complete)"></i><i style="width:${100*(p.probable_neighbor||0)/t}%;background:var(--nbr)"></i><i style="width:${100*(p.probable_patent||0)/t}%;background:var(--probable)"></i><i style="width:${100*p.partial/t}%;background:var(--partial)"></i><i style="width:${100*p.root_only/t}%;background:var(--root)"></i></span>`}
 function townList(){
   selId=null;selSet=new Set();selKind=null;draw();setFilter(null);
   const rows=T.map(f=>f.properties).filter(p=>p.parcels).sort((a,b)=>sortDir*((a[sortKey]??0)-(b[sortKey]??0))||a.label.localeCompare(b.label));
-  side.innerHTML=`<div><h2>Townships</h2><p class="sub" style="font-size:12.5px">Click a township to zoom in, or click a parcel on the map. Shift, Ctrl or Cmd-click to select several parcels. The timeline follows your selection. Bars show complete, partial and patent-only shares.</p></div>
+  side.innerHTML=`<div><h2>Townships</h2><p class="sub" style="font-size:12.5px">Click a township to zoom in, or click a parcel on the map. Shift, Ctrl or Cmd-click to select several parcels. The timeline follows your selection. Bars show complete, probable-patent, partial and patent-only shares.</p></div>
   <div class="twpwrap"><table class="twptable"><thead><tr><th data-k="label">Township</th><th data-k="parcels">Parcels</th><th data-k="complete">Complete</th><th data-k="median_back">Median back to</th><th>Status</th></tr></thead>
   <tbody>${rows.map(p=>`<tr data-k="${p.key}" class="${p.key===selTwp?"on":""}"><td class="mono">${p.label}</td><td>${fmt(p.parcels)}</td><td>${fmt(p.complete)}</td><td>${p.median_back??"–"}</td><td>${bar(p)}</td></tr>`).join("")}</tbody></table></div>`;
   side.querySelector("thead").onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=k==="label"?1:-1}townList()};
@@ -347,7 +351,7 @@ function openTwp(k,zoomIn){
   if(zoomIn)zoomTo(f._b,60);draw();
   const comp=P.filter(x=>x.properties.t===k&&x.properties.st==="complete").map(x=>x.properties);
   side.innerHTML=`<div><button class="back" id="toList">← All townships</button><h2 style="margin-top:4px">${p.label}</h2></div>
-   <dl class="kv"><dt>Private parcels</dt><dd>${fmt(p.parcels)}</dd><dt>Complete</dt><dd>${fmt(p.complete)} (${pct(p.complete,p.parcels)}%)</dd><dt>Partial</dt><dd>${fmt(p.partial)} (${pct(p.partial,p.parcels)}%)</dd><dt>Patent only</dt><dd>${fmt(p.root_only)} (${pct(p.root_only,p.parcels)}%)</dd><dt>Median back to</dt><dd>${p.median_back??"–"}</dd><dt>Reach 1950 or earlier</dt><dd>${fmt(p.by1950)}</dd></dl>
+   <dl class="kv"><dt>Private parcels</dt><dd>${fmt(p.parcels)}</dd><dt>Complete</dt><dd>${fmt(p.complete)} (${pct(p.complete,p.parcels)}%)</dd><dt>Complete via neighboring sections</dt><dd>${fmt(p.probable_neighbor||0)} (${pct(p.probable_neighbor||0,p.parcels)}%)</dd><dt>Probable patent</dt><dd>${fmt(p.probable_patent||0)} (${pct(p.probable_patent||0,p.parcels)}%)</dd><dt>Partial</dt><dd>${fmt(p.partial)} (${pct(p.partial,p.parcels)}%)</dd><dt>Patent only</dt><dd>${fmt(p.root_only)} (${pct(p.root_only,p.parcels)}%)</dd><dt>Median back to</dt><dd>${p.median_back??"–"}</dd><dt>Proven to 1940 or earlier</dt><dd>${fmt(p.by1940??0)}</dd><dt>Probably to 1940</dt><dd>${fmt(p.prob1940??0)}</dd><dt>Proven to 1950 or earlier</dt><dd>${fmt(p.by1950)}</dd></dl>
    <div><h3 style="font-size:1rem">Complete chains (${comp.length})</h3>${comp.length?`<div class="quick" id="quick" style="margin-top:6px">${comp.map(c=>`<button data-id="${c.id}" title="${esc(c.o)}">${c.id}</button>`).join("")}</div>`:'<p class="empty">None in this township yet. Click a parcel on the map to read its partial chain.</p>'}</div>`;
   $("#toList").onclick=()=>{selTwp=null;townList()};
   const q=$("#quick");if(q)q.onclick=e=>{const b=e.target.closest("button");if(b){show(b.dataset.id);zoomTo(byId.get(b.dataset.id)._b,300)}};
@@ -366,9 +370,9 @@ async function show(id){
   const back=()=>{$("#toTwp").onclick=()=>tw?openTwp(p.t,false):townList()};back();
   let d;try{d=(await loadTwp(p.t))[id]||{}}catch(e){side.innerHTML=head+`<p class="empty">Could not load this township's chains (${esc(e.message)}).</p>`;back();return}
   if(selId!==id)return;
-  const links=d.links||[];let prev=null,breaks=0,weak=0;
+  const links=d.links||[];let prev=null,breaks=0,weak=0,nb=0;
   const items=links.map(l=>{
-    const y=l.rec_date?+l.rec_date.slice(0,4):null;const isWeak=l.link_basis==="name"&&y!=null&&y<1945;if(isWeak)weak++;
+    const y=l.rec_date?+l.rec_date.slice(0,4):null;const isNb=/^neighboring/.test(l.link_basis||"");if(isNb)nb++;const isWeak=isNb||(l.link_basis==="name"&&y!=null&&y<1945);if(isWeak&&!isNb)weak++;
     let br=false;if(conveys(l.doc_type)){if(prev){const a=keys(prev),b=keys(l.grantors);br=![...b].some(x=>a.has(x));if(br)breaks++}prev=l.grantees}
     return `<li class="${isWeak?"weak":""} ${br?"break":""}">${br?'<div class="flag">Name break: grantor not in previous grantees</div>':""}
       <div class="when"><span>${esc(l.rec_date)}</span><span>Rec. ${esc(l.reception_nb)}${l.book?` · Bk ${esc(l.book)} Pg ${esc(l.page)}`:""}</span><span>${esc(l.confidence)}, by ${esc(l.link_basis)}</span></div>
@@ -378,9 +382,9 @@ async function show(id){
   side.innerHTML=head+`<dl class="kv">
       <dt>Parcel</dt><dd class="mono">${esc(p.id)}</dd><dt>Township</dt><dd>${esc(tw?.label)}</dd><dt>Acres</dt><dd>${p.ac??"?"}</dd>
       <dt>Legal</dt><dd>${esc(d.legal)}</dd><dt>Last sale</dt><dd>${esc(d.last_sale)||"none recorded"}</dd>
-      <dt>Traced back to</dt><dd>${p.ub??"no verified run"}</dd><dt>Root by land</dt><dd>${landRoot(d.land)}</dd><dt>Patents under parcel</dt><dd>${pats}</dd><dt>Severances</dt><dd>${sv}</dd></dl>
+      <dt>Proven back to</dt><dd>${p.ub??"no proven run"}</dd>${p.pb!=null?`<dt>Probably back to</dt><dd>${p.pb} <span class="hint">(through neighboring-section deeds)</span></dd>`:""}<dt>Root by land</dt><dd>${landRoot(d.land)}</dd><dt>Patents under parcel</dt><dd>${pats}</dd><dt>Severances</dt><dd>${sv}</dd></dl>
     ${links.length?`<div><h3 style="font-size:1rem">Chain of title, oldest first (${links.length} links)</h3>
-      ${weak||breaks?`<p class="note">${weak?weak+" name-only link"+(weak>1?"s":"")+" before 1945. ":""}${breaks?breaks+" name break"+(breaks>1?"s":"")+" to check against the documents.":""}</p>`:""}
+      ${weak||breaks||nb?`<p class="note">${nb?nb+" link"+(nb>1?"s":"")+" through a deed indexed on a neighboring section, not proven to cover this parcel. ":""}${weak?weak+" name-only link"+(weak>1?"s":"")+" before 1945. ":""}${breaks?breaks+" name break"+(breaks>1?"s":"")+" to check against the documents.":""}</p>`:""}
       <ol class="chain">${items}</ol></div>`:`<p class="empty">No deeds linked yet. Only the root patent is known.</p>`}`;
   back();
 }
@@ -391,7 +395,7 @@ function showMulti(){
   const c=d3.rollup(ps,v=>v.length,p=>p.st);
   side.innerHTML=`<div><button class="back" id="clearSel">← Clear selection</button><h2 style="margin-top:4px">${ps.length} parcels selected</h2>
     <p class="hint">Shift, Ctrl or Cmd-click parcels on the map to add or remove them. The timeline shows their recordings together.</p></div>
-    <dl class="kv"><dt>Complete</dt><dd>${c.get("complete")||0}</dd><dt>Partial</dt><dd>${c.get("partial")||0}</dd><dt>Patent only</dt><dd>${c.get("root_only")||0}</dd><dt>Acres</dt><dd>${fmt(Math.round(d3.sum(ps,p=>p.ac||0)))}</dd></dl>
+    <dl class="kv"><dt>Complete</dt><dd>${c.get("complete")||0}</dd><dt>Complete via neighboring sections</dt><dd>${c.get("probable_neighbor")||0}</dd><dt>Probable patent</dt><dd>${c.get("probable_patent")||0}</dd><dt>Partial</dt><dd>${c.get("partial")||0}</dd><dt>Patent only</dt><dd>${c.get("root_only")||0}</dd><dt>Acres</dt><dd>${fmt(Math.round(d3.sum(ps,p=>p.ac||0)))}</dd></dl>
     <div class="sellist">${ps.map(p=>`<div><span class="dot" style="background:var(${stCol[p.st]||"--none"})"></span><button class="back mono" data-id="${p.id}">${p.id}</button><span>${esc(p.o)}</span></div>`).join("")}</div>`;
   $("#clearSel").onclick=()=>townList();
   side.querySelector(".sellist").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.id)};
