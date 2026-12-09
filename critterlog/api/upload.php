@@ -1,0 +1,106 @@
+<?php
+// POST /critterlog/api/upload.php
+// Header: X-Upload-Key: <one of upload_keys>
+// Body: {"observer_email": "...", "records": [ {obs_id, observed_at (epoch ms), lat, lon, ...} ]}
+// Saves new records as drafts and emails the observer one review link for the batch.
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['error' => 'POST only'], 405);
+$c = config();
+
+$key = $_SERVER['HTTP_X_UPLOAD_KEY'] ?? '';
+$okKey = false;
+foreach ($c['upload_keys'] as $k) if ($key !== '' && hash_equals($k, $key)) $okKey = true;
+if (!$okKey) json_out(['error' => 'Bad upload key'], 401);
+
+$body = json_decode((string) file_get_contents('php://input'), true);
+if (!is_array($body)) json_out(['error' => 'Body must be JSON'], 400);
+
+$email = strtolower(trim((string) ($body['observer_email'] ?? '')));
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['error' => 'observer_email is missing or invalid'], 400);
+$allowed = array_map('strtolower', $c['allowed_observers'] ?? []);
+if ($allowed && !in_array($email, $allowed, true)) json_out(['error' => 'This email is not on the pilot list'], 403);
+
+$records = $body['records'] ?? [];
+if (!is_array($records) || count($records) === 0) json_out(['error' => 'No records'], 400);
+if (count($records) > 200) json_out(['error' => 'Send at most 200 records at a time'], 413);
+
+$species = species_list();
+$pdo = db();
+$token = bin2hex(random_bytes(24));
+$expires = now_ms() + (int) ($c['review_days'] ?? 30) * 86400 * 1000;
+$now = now_ms();
+$accepted = [];
+$skipped = [];
+
+$num = fn($v) => ($v === null || $v === '') ? null : (is_numeric($v) ? 0 + $v : null);
+$str = fn($v, int $max) => mb_substr(trim((string) ($v ?? '')), 0, $max);
+
+$find = $pdo->prepare('SELECT status, observer_email FROM observations WHERE obs_id = ?');
+$insert = $pdo->prepare('INSERT INTO observations
+    (obs_id, observer_email, observed_at, lat, lon, gps_accuracy_m, speed_kmh, heading_deg, fix_age_ms,
+     obs_type, species_code, species_name, species_spoken, count, notes, status, source, device_trip_id,
+     review_token, review_expires, created_at, updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,\'draft\',?,?,?,?,?,?)');
+$update = $pdo->prepare('UPDATE observations SET observed_at=?, lat=?, lon=?, gps_accuracy_m=?, speed_kmh=?,
+    heading_deg=?, fix_age_ms=?, obs_type=?, species_code=?, species_name=?, species_spoken=?, count=?, notes=?,
+    device_trip_id=?, review_token=?, review_expires=?, updated_at=? WHERE obs_id=?');
+
+$pdo->beginTransaction();
+foreach ($records as $r) {
+    $id = strtolower((string) ($r['obs_id'] ?? ''));
+    if (!preg_match('/^[0-9a-f-]{36}$/', $id)) { $skipped[] = ['obs_id' => $id, 'reason' => 'bad obs_id']; continue; }
+    $observedAt = (int) ($r['observed_at'] ?? 0);
+    if ($observedAt <= 0) { $skipped[] = ['obs_id' => $id, 'reason' => 'bad observed_at']; continue; }
+    $lat = $num($r['lat'] ?? null);
+    $lon = $num($r['lon'] ?? null);
+    if ($lat !== null && ($lat < -90 || $lat > 90)) $lat = null;
+    if ($lon !== null && ($lon < -180 || $lon > 180)) $lon = null;
+    $type = in_array($r['obs_type'] ?? '', ['roadkill', 'live'], true) ? $r['obs_type'] : 'unknown';
+    $code = isset($species[$r['species_code'] ?? '']) ? $r['species_code'] : 'UNKN';
+    $count = max(1, min(999, (int) ($r['count'] ?? 1)));
+    $vals = [
+        $observedAt, $lat, $lon, $num($r['gps_accuracy_m'] ?? null), $num($r['speed_kmh'] ?? null),
+        $num($r['heading_deg'] ?? null), $num($r['fix_age_ms'] ?? null), $type, $code, $species[$code],
+        $str($r['species_spoken'] ?? '', 255), $count, $str($r['notes'] ?? '', 2000),
+        $str($r['device_trip_id'] ?? '', 36) ?: null,
+    ];
+
+    $find->execute([$id]);
+    $existing = $find->fetch();
+    if ($existing) {
+        if ($existing['observer_email'] !== $email) { $skipped[] = ['obs_id' => $id, 'reason' => 'belongs to another observer']; continue; }
+        if ($existing['status'] !== 'draft') { $accepted[] = $id; continue; } // already reviewed; phone can mark it uploaded
+        $update->execute(array_merge($vals, [$token, $expires, $now, $id]));
+    } else {
+        $source = $str($r['source'] ?? 'voice_app', 24) ?: 'voice_app';
+        $insert->execute(array_merge([$id, $email], array_slice($vals, 0, 13),
+            [$source, $vals[13], $token, $expires, $now, $now]));
+    }
+    $accepted[] = $id;
+}
+$pdo->commit();
+
+// Email one review link for everything that is still a draft in this batch.
+$drafts = $pdo->prepare("SELECT obs_id, observed_at, obs_type, species_name, count FROM observations
+    WHERE review_token = ? AND status = 'draft' ORDER BY observed_at");
+$drafts->execute([$token]);
+$rows = $drafts->fetchAll();
+$mailed = false;
+if ($rows) {
+    $link = rtrim($c['base_url'], '/') . '/review.php?t=' . $token;
+    $items = '';
+    foreach ($rows as $row) {
+        $items .= '<li>' . h(local_time((int) $row['observed_at'])) . ': ' . h(ucfirst($row['obs_type'])) . ', '
+            . h($row['species_name']) . ' &times; ' . (int) $row['count'] . '</li>';
+    }
+    $n = count($rows);
+    $html = "<p>You logged $n sighting" . ($n > 1 ? 's' : '') . " with Critter Log:</p><ul>$items</ul>"
+        . "<p><a href=\"" . h($link) . "\" style=\"font-size:18px\">Review, edit and submit</a></p>"
+        . "<p style=\"color:#666\">Nothing appears on the public map until you submit it. This link works for "
+        . (int) ($c['review_days'] ?? 30) . " days.</p>";
+    $mailed = send_mail($email, "Critter Log: review $n sighting" . ($n > 1 ? 's' : ''), $html);
+}
+
+json_out(['accepted' => $accepted, 'skipped' => $skipped, 'review_email_sent' => $mailed]);

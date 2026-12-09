@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "region": "Roaring Fork, Crystal River and Colorado River valleys, Colorado",
+  "species": [
+    {
+      "code": "MUDE",
+      "name": "Mule deer",
+      "aliases": [
+        "deer",
+        "mule deer",
+        "muley",
+        "doe",
+        "buck",
+        "fawn"
+      ]
+    },
+    {
+      "code": "ELK",
+      "name": "Elk",
+      "aliases": [
+        "elk",
+        "cow elk",
+        "bull elk",
+        "calf"
+      ]
+    },
+    {
+      "code": "MOOS",
+      "name": "Moose",
+      "aliases": [
+        "moose"
+      ]
+    },
+    {
+      "code": "BHSH",
+      "name": "Bighorn sheep",
+      "aliases": [
+        "bighorn",
+        "bighorn sheep",
+        "sheep",
+        "ram",
+        "ewe"
+      ]
+    },
+    {
+      "code": "PRON",
+      "name": "Pronghorn",
+      "aliases": [
+        "pronghorn",
+        "antelope"
+      ]
+    },
+    {
+      "code": "BLBE",
+      "name": "Black bear",
+      "aliases": [
+        "bear",
+        "black bear",
+        "cub"
+      ]
+    },
+    {
+      "code": "MTLI",
+      "name": "Mountain lion",
+      "aliases": [
+        "lion",
+        "mountain lion",
+        "cougar",
+        "puma"
+      ]
+    },
+    {
+      "code": "BOBC",
+      "name": "Bobcat",
+      "aliases": [
+        "bobcat"
+      ]
+    },
+    {
+      "code": "COYO",
+      "name": "Coyote",
+      "aliases": [
+        "coyote"
+      ]
+    },
+    {
+      "code": "REFO",
+      "name": "Red fox",
+      "aliases": [
+        "fox",
+        "red fox"
+      ]
+    },
+    {
+      "code": "BADG",
+      "name": "American badger",
+      "aliases": [
+        "badger"
+      ]
+    },
+    {
+      "code": "RACC",
+      "name": "Raccoon",
+      "aliases": [
+        "raccoon",
+        "coon"
+      ]
+    },
+    {
+      "code": "STSK",
+      "name": "Striped skunk",
+      "aliases": [
+        "skunk"
+      ]
+    },
+    {
+      "code": "PORC",
+      "name": "Porcupine",
+      "aliases": [
+        "porcupine"
+      ]
+    },
+    {
+      "code": "YBMA",
+      "name": "Yellow-bellied marmot",
+      "aliases": [
+        "marmot",
+        "rock chuck",
+        "whistle pig"
+      ]
+    },
+    {
+      "code": "BEAV",
+      "name": "Beaver",
+      "aliases": [
+        "beaver"
+      ]
+    },
+    {
+      "code": "MUSK",
+      "name": "Muskrat",
+      "aliases": [
+        "muskrat"
+      ]
+    },
+    {
+      "code": "RABB",
+      "name": "Rabbit or hare",
+      "aliases": [
+        "rabbit",
+        "cottontail",
+        "jackrabbit",
+        "hare",
+        "bunny"
+      ]
+    },
+    {
+      "code": "SQUI",
+      "name": "Squirrel or chipmunk",
+      "aliases": [
+        "squirrel",
+        "chipmunk"
+      ]
+    },
+    {
+      "code": "WITU",
+      "name": "Wild turkey",
+      "aliases": [
+        "turkey"
+      ]
+    },
+    {
+      "code": "RAPT",
+      "name": "Raptor",
+      "aliases": [
+        "hawk",
+        "eagle",
+        "owl",
+        "falcon",
+        "raptor"
+      ]
+    },
+    {
+      "code": "CORV",
+      "name": "Raven or magpie",
+      "aliases": [
+        "raven",
+        "crow",
+        "magpie"
+      ]
+    },
+    {
+      "code": "BIRD",
+      "name": "Other bird",
+      "aliases": [
+        "bird"
+      ]
+    },
+    {
+      "code": "SNAK",
+      "name": "Snake",
+      "aliases": [
+        "snake"
+      ]
+    },
+    {
+      "code": "DOME",
+      "name": "Domestic animal",
+      "aliases": [
+        "dog",
+        "cat",
+        "cow",
+        "horse"
+      ]
+    },
+    {
+      "code": "UNKN",
+      "name": "Unknown",
+      "aliases": [
+        "unknown",
+        "not sure",
+        "other"
+      ]
+    }
+  ]
+}
