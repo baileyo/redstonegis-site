@@ -98,9 +98,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #tl .grid line{stroke:var(--line)}
 #tl rect.hit{fill:transparent;cursor:pointer}
 #tl rect.cur{fill:var(--hi);opacity:.28}
-.yearrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.yearrow{display:flex;align-items:center;gap:12px}
 #year{flex:1 1 240px;accent-color:var(--accent)}
 #yearlab{font-family:var(--f-display);font-size:1.3rem;font-weight:650;font-variant-numeric:tabular-nums;min-width:4ch}
+#yearinfo{margin:0;font-size:12.5px;line-height:1.4;min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .caveats{font-size:12.5px;color:var(--muted);display:grid;gap:4px;max-width:90ch}
 .caveats p{margin:0}
 #loading{color:var(--muted)}
@@ -184,8 +185,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div class="yearrow">
       <span id="yearlab">1910</span>
       <input type="range" id="year" min="1883" max="2026" value="1910" aria-label="Year">
-      <span class="sub" id="yearinfo" style="margin:0"></span>
     </div>
+    <p class="sub" id="yearinfo" aria-live="polite"></p>
   </section>
 
 </div>
