@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c100f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land Offices Time Series</title>
+<meta name="claude:search" content="A dark, time-slider map of the United States General Land Office district offices from 1785 to 2025. Offices appear as sized circles in the years they issued land patents, over a shaded grid of the median distance from each patented parcel to its office. Play the years, hover an office or cell, or list the offices open in a year.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script defer src="/analytics/rs.js"></script>
+<style>
+/* Layout: one-screen instrument, as on states.html. Masthead, map canvas with a side panel, time bar along the bottom. */
+:root{
+  --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835;
+  --land:#161d1b; --border:#47554f; --accent:#e9a24a;
+  --f-state:#1c2623; --f-terr:#1b2433;
+  --k0:#2f6f73; --k1:#4f9a7e; --k2:#b9b35a; --k3:#d9853f; --k4:#c9474f;
+  --display:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box} [hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;display:flex;flex-direction:column;overflow:hidden}
+.gut{padding-left:16px;padding-right:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding-block:10px 0;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:8px;min-width:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(20px,2.4vw,27px);margin:0;letter-spacing:.01em;text-wrap:balance}
+h1 em{color:var(--accent)}
+.by{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto;align-self:flex-end}
+nav a{color:var(--muted);text-decoration:none;padding:8px 12px 9px;font-weight:500;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+a{color:var(--accent)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px}
+#stage{position:relative;min-height:0;min-width:0}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#map.drag{cursor:grabbing}
+#bigyear{position:absolute;right:16px;bottom:8px;font-family:var(--display);font-size:clamp(44px,7vw,84px);line-height:1;color:var(--ink);opacity:.9;pointer-events:none;font-variant-numeric:tabular-nums}
+#status{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none;text-align:center;padding:20px}
+#tip{position:absolute;max-width:300px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:8px 10px;font-size:13px;line-height:1.4;pointer-events:none;z-index:3}
+#tip b{font-weight:600;font-size:15px} #tip .d{color:var(--muted)}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:32px;height:32px;padding:0;font-size:18px;line-height:1}
+aside{border-left:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.stat .n{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 16px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.legend .t{width:100%;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border:1px solid var(--border);display:inline-block}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--accent);display:inline-block}
+.opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule);font-size:13px}
+.opts label{display:inline-flex;align-items:center;gap:6px}
+h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600;padding:12px 16px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#list{flex:1;min-height:0;overflow-y:auto;padding:0 8px 12px}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;border-radius:0;padding:7px 8px;font-size:13px;line-height:1.4;color:var(--ink)}
+.row:hover,.row.cur{background:var(--bg)} .row.new{border-left-color:var(--accent)}
+.row b{font-weight:600} .row .d{color:var(--muted);font-family:var(--mono);font-size:12px}
+.empty{color:var(--muted);padding:8px;font-size:13px;line-height:1.5}
+details{border-top:1px solid var(--rule);padding:10px 16px;font-size:13px;line-height:1.5;color:var(--muted);max-height:45%;overflow-y:auto}
+details summary{cursor:pointer;color:var(--ink)} details p{margin:8px 0 0}
+footer{border-top:1px solid var(--rule);padding-block:8px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;grid-row:1/3}
+.track{min-width:0}
+#spark{display:block;width:100%;height:46px;cursor:pointer}
+#year{display:block;width:100%;margin:0;padding:0;border:0;background:none;accent-color:var(--accent)}
+.ticks{position:relative;height:14px;margin:0 8px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%)}
+button,select,input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:6px 10px}
+button,select{cursor:pointer} button:hover{border-color:var(--muted)}
+#play{min-width:76px;border-color:var(--accent);color:var(--accent);font-weight:600}
+#yearnum{width:78px;font-family:var(--mono)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:820px){
+  body{overflow:auto;height:auto} html{height:auto}
+  main{display:contents} #stage{height:62vh;order:1} footer{order:2;grid-template-columns:1fr} .ctl{grid-row:auto}
+  aside{order:3;border-left:0;border-top:1px solid var(--rule)} #list{max-height:50vh} details{max-height:none}
+}
+</style>
+</head>
+<body>
+<header class="gut">
+  <div class="brand">
+    <h1>The Land Office <em>and the trip to it</em></h1>
+    <span class="by">Federal GLO patents · 30 states · 1785–2025</span>
+  </div>
+  <nav aria-label="Site"><a href="states.html">State boundaries</a><a href="counties.html">County boundaries</a><a href="federal.html">Federal lands</a><a href="veterans.html">Veterans</a><a href="women.html">Women</a><a href="holders.html">Large holders</a><a href="parcels.html">Parcels</a><a href="progress.html">Progress &amp; methods</a><a href="index.html">All GLO patents →</a></nav>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="map" role="img" aria-label="Map of United States General Land Office district offices in the selected year, with the median distance from each patented parcel to its office"></canvas>
+    <div id="bigyear" aria-hidden="true"></div>
+    <div id="status">Loading land offices…</div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Show the whole country" title="Whole country">⌂</button></div>
+    <div id="tip" hidden></div>
+  </div>
+  <aside>
+    <div class="stats">
+      <div class="stat"><div class="n" id="s-open">–</div><div class="l">Offices open</div></div>
+      <div class="stat"><div class="n" id="s-pat">–</div><div class="l">Patents this year</div></div>
+      <div class="stat"><div class="n" id="s-km">–</div><div class="l">Median km to office</div></div>
+      <div class="stat"><div class="n" id="s-dec">–</div><div class="l">Distance shading</div></div>
+    </div>
+    <div class="legend">
+      <div class="t">Median distance, parcel to office, in the decade</div>
+      <span><i class="sw" style="background:var(--k0)"></i>&lt; 25 km</span>
+      <span><i class="sw" style="background:var(--k1)"></i>25–50</span>
+      <span><i class="sw" style="background:var(--k2)"></i>50–100</span>
+      <span><i class="sw" style="background:var(--k3)"></i>100–200</span>
+      <span><i class="sw" style="background:var(--k4)"></i>200 km +</span>
+      <span><i class="dot"></i>Office issuing patents this year (size = patents)</span>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="o-cells" checked> Distance shading</label>
+      <label><input type="checkbox" id="o-off" checked> Offices</label>
+      <label><input type="checkbox" id="o-lab" checked> Names</label>
+      <label><input type="checkbox" id="o-rec"> Recorded office only</label>
+    </div>
+    <h2><span id="list-h">Offices</span></h2>
+    <div id="list"></div>
+    <details>
+      <summary>About this map</summary>
+      <p>Every federal land patent in the Bureau of Land Management's General Land Office records for the 30 public-land states names the district land office where the entry was made and paid for. This map places each office in its town and follows it from the first year it issued patents to the last. A circle shows the office in each year it issued patents, sized by the number of patents.</p>
+      <p>The shading is the median straight-line distance from the patented parcel to its office for all patents in each half-degree cell in the decade of the selected year. It is the shortest possible trip; the real one by road, river or trail was longer.</p>
+      <p>Office towns are placed from the USGS Geographic Names Information System, choosing the same-named place nearest the office's patents. Renamed offices are placed at the later town, for example Kanesville at Council Bluffs, Linkville at Klamath Falls and Genesee at Flint. A few vanished towns are placed by hand, approximately: Cahawba, Chocchuma, Creelsburg, Oak Lake, Buchanan and Sparta. The Tallapoosa District office in Alabama is not placed.</p>
+      <p>About 13% of patents carry no district office: modern records say "Assigned for Automation", "Washington Office" or a state office, and some old index entries are blank. For these the office is inferred: the office most patents in the same township and decade went through, else in the same township, else the nearest office open that year. Tested on patents whose office is recorded, the township-and-decade rule picks the right office 91–97% of the time. Tick "Recorded office only" to shrink each office's circles to the share of its patents that name it on record (the shading still counts every patent). Cancelled patents are not counted, and the office years are those of its first and last patents, not its legal opening and closing.</p>
+      <p>Source: U.S. Bureau of Land Management, General Land Office Records (glorecords.blm.gov). Redstone GIS, 2026. CC BY 4.0.</p>
+    </details>
+  </aside>
+</main>
+<footer class="gut">
+  <div class="ctl">
+    <button id="play" aria-pressed="false">▶ Play</button>
+    <label for="yearnum" class="by">Year</label>
+    <input type="number" id="yearnum" min="1785" max="2025" step="1">
+    <label for="speed" class="by">Speed</label>
+    <select id="speed"><option value="2">2 yr/s</option><option value="5" selected>5 yr/s</option><option value="12">12 yr/s</option></select>
+    <label><input type="checkbox" id="loop" checked> Repeat</label>
+  </div>
+  <div class="track">
+    <canvas id="spark" aria-hidden="true"></canvas>
+    <input type="range" id="year" min="1785" max="2025" step="1" aria-label="Year">
+    <div class="ticks" id="ticks"></div>
+  </div>
+</footer>
+<script>
+(async function(){
+const Y0=1785, Y1=2025;
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={land:css('--land'),border:css('--border'),muted:css('--muted'),ink:css('--ink'),accent:css('--accent'),bg:css('--bg'),st:css('--f-state'),te:css('--f-terr')};
+const KC=[css('--k0'),css('--k1'),css('--k2'),css('--k3'),css('--k4')];
+const kcls=m=>m<25?0:m<50?1:m<100?2:m<200?3:4;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n.toLocaleString('en-US');
+
+let meta, xy, D;
+try{
+  const [j,b,d]=await Promise.all([fetch('state_ts.json').then(r=>{if(!r.ok)throw 0;return r.json()}),
+    fetch('state_ts.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>fetch('state_ts_xy.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer)),
+    fetch('landoffice_ts.json').then(r=>{if(!r.ok)throw 0;return r.json()})]);
+  meta=j; xy=new Uint16Array(b); D=d;
+}catch(e){ $('status').textContent='The map files did not load. Check that state_ts.json, state_ts.bin and landoffice_ts.json sit beside this page.'; return; }
+$('status').hidden=true;
+const PRESENT=meta.present;
+
+const ringN=meta.rings, ringOff=new Uint32Array(ringN.length+1);
+for(let i=0;i<ringN.length;i++) ringOff[i+1]=ringOff[i]+ringN[i];
+function mk(r0,rn){ const o={r0,rn,path:null,x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  for(let v=ringOff[r0]*2,e=ringOff[r0+rn]*2;v<e;v+=2){const x=xy[v],y=xy[v+1];if(x<o.x0)o.x0=x;if(x>o.x1)o.x1=x;if(y<o.y0)o.y0=y;if(y>o.y1)o.y1=y} return o }
+function path(o){ if(o.path) return o.path; const p=new Path2D();
+  for(let r=o.r0;r<o.r0+o.rn;r++){let v=ringOff[r]*2;const e=ringOff[r+1]*2;p.moveTo(xy[v],xy[v+1]);for(v+=2;v<e;v+=2)p.lineTo(xy[v],xy[v+1]);p.closePath()} return o.path=p }
+const FE=meta.feats.map((a,i)=>Object.assign(mk(a[11],a[12]),{type:a[2],s:a[3],e:a[4]}));
+const LAND=FE.filter(f=>f.e>=PRESENT);
+const HOME={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9}; for(const b of LAND){HOME.x0=Math.min(HOME.x0,b.x0);HOME.y0=Math.min(HOME.y0,b.y0);HOME.x1=Math.max(HOME.x1,b.x1);HOME.y1=Math.max(HOME.y1,b.y1)}
+
+// offices: [name, state, X, Y, firstYear, lastYear, total, recordShare, counts[first..last]]
+const OF=D.offices.map((a,i)=>({i,name:a[0],st:a[1],x:a[2],y:a[3],a:a[4],b:a[5],tot:a[6],rec:a[7],c:a[8]}));
+const at=(o,y)=>(y<o.a||y>o.b)?0:(o.c[y-o.a]||0);
+const yrs=new Map(D.years.map(r=>[r[0],r])); const kmMax=Math.max(...D.years.map(r=>r[2]));
+$('ticks').innerHTML=[1800,1825,1850,1875,1900,1925,1950,1975,2000].map(y=>`<span style="left:${(y-Y0)/(Y1-Y0)*100}%">${y}</span>`).join('');
+
+const cv=$('map'), ctx=cv.getContext('2d'), sp=$('spark'), sx=sp.getContext('2d');
+let year=1855, playing=false, k=1, tx=0, ty=0, W=0, H=0, dpr=1, active=[], openO=[], sel=null, hover=null, need=true, cells=[];
+function fit(b,pad=24){k=Math.min((W-2*pad)/(b.x1-b.x0),(H-2*pad)/(b.y1-b.y0));tx=(W-(b.x1-b.x0)*k)/2-b.x0*k;ty=(H-(b.y1-b.y0)*k)/2-b.y0*k;need=true}
+function resize(){dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();const first=!W;const cx=(W/2-tx)/k,cy=(H/2-ty)/k;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
+  if(first)fit(HOME);else{tx=W/2-cx*k;ty=H/2-cy*k}
+  const s=sp.getBoundingClientRect();sp.width=s.width*dpr;sp.height=s.height*dpr;need=true;drawSpark()}
+new ResizeObserver(resize).observe($('stage'));
+
+function setYear(y){
+  year=Math.max(Y0,Math.min(Y1,Math.round(y)));
+  const n=year*10000+1231; active=FE.filter(f=>f.s<=n&&f.e>=n);
+  openO=OF.filter(o=>year>=o.a&&year<=o.b);
+  const dec=Math.floor(year/10)*10; cells=D.cells[dec]||[];
+  const r=yrs.get(year);
+  $('year').value=year; if(document.activeElement!==$('yearnum'))$('yearnum').value=year; $('bigyear').textContent=year;
+  $('s-open').textContent=openO.length; $('s-pat').textContent=r?fmt(r[1]):'0'; $('s-km').textContent=r?r[2]:'–'; $('s-dec').textContent=dec+'s';
+  renderList(); drawSpark(); need=true;
+}
+function rad(n){return n?Math.max(2.2,2+16*Math.sqrt(Math.min(n,20000)/20000)):0}
+function draw(){
+  need=false; ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=C.bg; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
+  ctx.fillStyle=C.land; for(const s of LAND) ctx.fill(path(s));
+  for(const f of active){ctx.fillStyle=f.type===2?C.te:C.st; ctx.fill(path(f),'evenodd')}
+  if($('o-cells').checked){ ctx.globalAlpha=1;
+    for(const c of cells){ctx.fillStyle=KC[kcls(c[3])]; const ca=Math.cos(c[6]),sa=Math.sin(c[6]),w=c[4]+1,h=c[5]+1;
+      ctx.beginPath(); ctx.moveTo(c[0]+(-w*ca+h*sa),c[1]+(-w*sa-h*ca)); ctx.lineTo(c[0]+(w*ca+h*sa),c[1]+(w*sa-h*ca));
+      ctx.lineTo(c[0]+(w*ca-h*sa),c[1]+(w*sa+h*ca)); ctx.lineTo(c[0]+(-w*ca-h*sa),c[1]+(-w*sa+h*ca)); ctx.closePath(); ctx.fill()} ctx.globalAlpha=1 }
+  ctx.lineJoin='round'; ctx.lineWidth=1/k; ctx.strokeStyle=C.border; for(const f of active) ctx.stroke(path(f));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if($('o-off').checked){
+    const rec=$('o-rec').checked;
+    for(const o of openO){ const n=at(o,year)*(rec?o.rec:1); const x=o.x*k+tx,y=o.y*k+ty; if(x<-30||x>W+30||y<-30||y>H+30) continue;
+      const r=rad(n);
+      ctx.beginPath(); ctx.arc(x,y,r||2.2,0,7);
+      if(n){ctx.fillStyle=C.accent; ctx.globalAlpha=0.85; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=C.bg; ctx.lineWidth=1; ctx.stroke()}
+      else {ctx.strokeStyle=C.accent; ctx.lineWidth=1; ctx.stroke()}
+      if(o===hover||o===sel){ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,(r||2.2)+3,0,7); ctx.stroke()} }
+    if($('o-lab').checked) labels();
+  }
+}
+function labels(){
+  ctx.font='500 12px '+css('--ui'); ctx.textBaseline='middle'; ctx.textAlign='left'; const placed=[];
+  const L=openO.map(o=>({o,n:at(o,year)})).filter(v=>v.n>0).sort((a,b)=>b.n-a.n);
+  for(const {o,n} of L){ const x=o.x*k+tx,y=o.y*k+ty, r=rad(n), w=ctx.measureText(o.name).width, rr=[x+r+3,y-7,x+r+5+w,y+7];
+    if(rr[2]>W||rr[0]<0||y<8||y>H-8) continue; if(placed.some(q=>rr[0]<q[2]&&rr[2]>q[0]&&rr[1]<q[3]&&rr[3]>q[1])) continue;
+    placed.push(rr); ctx.lineWidth=3; ctx.strokeStyle=C.bg; ctx.globalAlpha=.7; ctx.strokeText(o.name,rr[0],y); ctx.globalAlpha=1; ctx.fillStyle=C.ink; ctx.fillText(o.name,rr[0],y);
+    if(placed.length>60) break }
+}
+function drawSpark(){
+  const w=sp.width,h=sp.height,pad=8*dpr; if(!w) return; sx.clearRect(0,0,w,h);
+  const X=y=>pad+(y-Y0)/(Y1-Y0)*(w-2*pad), Yc=c=>h-2-(Math.min(c,kmMax)/kmMax)*(h-14*dpr);
+  sx.beginPath(); let st=false; for(let y=Y0;y<=Y1;y++){const r=yrs.get(y); if(!r||r[1]<50){st=false;continue} st?sx.lineTo(X(y),Yc(r[2])):sx.moveTo(X(y),Yc(r[2])); st=true}
+  sx.strokeStyle=C.muted; sx.lineWidth=1.5*dpr; sx.stroke();
+  const r=yrs.get(year), x=X(year); sx.strokeStyle=C.accent; sx.lineWidth=dpr; sx.beginPath(); sx.moveTo(x,h); sx.lineTo(x,r?Yc(r[2]):h); sx.stroke();
+  if(r){sx.fillStyle=C.accent; sx.beginPath(); sx.arc(x,Yc(r[2]),3*dpr,0,7); sx.fill()}
+  sx.font=(11*dpr)+'px '+css('--mono'); sx.fillStyle=C.muted; sx.textAlign='left'; sx.textBaseline='top'; sx.fillText('Median km, parcel to land office (years with 50+ patents)',pad,2);
+  if(r){sx.fillStyle=C.ink; sx.textAlign=x>w*0.8?'right':'left'; sx.textBaseline='bottom'; sx.fillText(r[2]+' km',x+(x>w*0.8?-7:7)*dpr,Math.max(Yc(r[2])+4*dpr,26*dpr))}
+}
+function rowHTML(o){ const n=at(o,year);
+  return `<button class="row${n?' new':''}${o===sel?' cur':''}" data-i="${o.i}"><b>${esc(o.name)}</b> <span class="d">${esc(o.st)}</span><br><span class="d">${n?fmt(n)+' patents in '+year+' · ':'no patents in '+year+' · '}${o.a}–${o.b} · ${fmt(o.tot)} in all</span></button>` }
+function renderList(){
+  const rows=openO.slice().sort((a,b)=>at(b,year)-at(a,year)||b.tot-a.tot);
+  $('list-h').textContent=`Offices in ${year}: ${rows.length}`;
+  $('list').innerHTML=rows.length?rows.map(rowHTML).join(''):'<div class="empty">No district office issued patents in '+year+'.</div>';
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('.row'); if(!b) return; const o=OF[+b.dataset.i]; stop(); sel=o;
+  const s=Math.max(k,0.06); k=s; tx=W/2-o.x*k; ty=H/2-o.y*k; renderList(); need=true});
+
+const tip=$('tip');
+function pickOff(mx,my){ if(!$('o-off').checked) return null; let best=null,bd=1e9;
+  for(const o of openO){const x=o.x*k+tx,y=o.y*k+ty,d=Math.hypot(x-mx,y-my),r=Math.max(6,rad(at(o,year))+2); if(d<=r&&d<bd){bd=d;best=o}} return best }
+function pickCell(mx,my){ if(!$('o-cells').checked) return null; const px=(mx-tx)/k,py=(my-ty)/k;
+  for(const c of cells){const dx=px-c[0],dy=py-c[1],ca=Math.cos(c[6]),sa=Math.sin(c[6]); if(Math.abs(dx*ca+dy*sa)<=c[4]&&Math.abs(-dx*sa+dy*ca)<=c[5]) return c} return null }
+function showTip(mx,my){
+  const o=pickOff(mx,my); let h='';
+  if(o){ const n=at(o,year); h=`<b>${esc(o.name)}</b> <span class="d">${esc(o.st)}</span><br>${n?fmt(n)+' patents in '+year:'No patents in '+year}<br><span class="d">Issued patents ${o.a}–${o.b} · ${fmt(o.tot)} in all · ${Math.round(o.rec*100)}% with the office on record</span>` }
+  else { const c=pickCell(mx,my); if(c) h=`<b>${c[3]} km</b> median to the land office<br><span class="d">${fmt(c[2])} patents in this half-degree cell, ${Math.floor(year/10)*10}s</span>` }
+  if(o!==hover){hover=o;need=true}
+  if(!h){tip.hidden=true;return} tip.innerHTML=h; tip.hidden=false;
+  const tw=tip.offsetWidth,th=tip.offsetHeight; tip.style.left=Math.max(4,Math.min(W-tw-4,mx+14))+'px'; tip.style.top=Math.max(4,my+th+18>H?my-th-10:my+14)+'px' }
+
+const pts=new Map(); let moved=0, pd=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);moved=0;cv.classList.add('drag');if(pts.size===2){const a=[...pts.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+cv.addEventListener('pointermove',e=>{ const p=pts.get(e.pointerId);
+  if(!p){ if(e.pointerType==='mouse'&&!playing) showTip(e.offsetX,e.offsetY); return }
+  const dx=e.offsetX-p[0],dy=e.offsetY-p[1]; moved+=Math.abs(dx)+Math.abs(dy); pts.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(pts.size===1){tx+=dx;ty+=dy}else if(pts.size===2){const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);zoomAt((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,d/(pd||d));pd=d}
+  tip.hidden=true; need=true });
+function up(e){ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); cv.classList.remove('drag');
+  if(moved<5&&e.type==='pointerup'){ sel=pickOff(e.offsetX,e.offsetY); renderList(); need=true; if(e.pointerType!=='mouse') showTip(e.offsetX,e.offsetY) } }
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{hover=null;tip.hidden=true;need=true});
+function zoomAt(mx,my,f){const nk=Math.max(0.005,Math.min(3,k*f));tx=mx-(mx-tx)*nk/k;ty=my-(my-ty)*nk/k;k=nk;need=true}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*0.0015))},{passive:false});
+$('zin').onclick=()=>zoomAt(W/2,H/2,1.6); $('zout').onclick=()=>zoomAt(W/2,H/2,1/1.6); $('zhome').onclick=()=>fit(HOME);
+['o-cells','o-off','o-lab','o-rec'].forEach(id=>$(id).onchange=()=>{need=true});
+
+let acc=0,last=0;
+function stop(){playing=false;$('play').textContent='▶ Play';$('play').setAttribute('aria-pressed','false')}
+function start(){ if(year>=Y1)setYear(Y0); playing=true;acc=0;hover=null;tip.hidden=true;$('play').textContent='❚❚ Pause';$('play').setAttribute('aria-pressed','true')}
+$('play').onclick=()=>playing?stop():start();
+$('year').oninput=e=>{stop();setYear(+e.target.value)};
+$('yearnum').onchange=e=>{stop();setYear(+e.target.value||year)};
+sp.addEventListener('click',e=>{const r=sp.getBoundingClientRect();stop();setYear(Y0+(e.clientX-r.left-8)/(r.width-16)*(Y1-Y0))});
+document.addEventListener('keydown',e=>{ if(/INPUT|SELECT|BUTTON/.test(e.target.tagName)) return;
+  if(e.key===' '){e.preventDefault();playing?stop():start()} else if(e.key==='ArrowRight'){stop();setYear(year+1)} else if(e.key==='ArrowLeft'){stop();setYear(year-1)} });
+function frame(t){
+  if(playing){ acc+=Math.min(0.25,(t-last)/1000)*(+$('speed').value); if(acc>=1){const s=Math.floor(acc);acc-=s; if(year+s>Y1){ if($('loop').checked)setYear(Y0); else{setYear(Y1);stop()} } else setYear(year+s)} }
+  last=t; if(need)draw(); requestAnimationFrame(frame);
+}
+resize(); setYear(year); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
