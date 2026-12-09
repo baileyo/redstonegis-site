@@ -1,11 +1,195 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Critter Log | Redstone GIS</title></head>
-<body style="font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
-<h1>Critter Log</h1>
-<p>Wildlife and roadkill sightings logged by voice while driving, in the Roaring Fork, Crystal River and Colorado River valleys.</p>
-<p>The public map is coming soon. Published sightings are available now as
-<a href="api/observations.php">GeoJSON</a> or <a href="api/observations.php?format=csv">CSV</a>.</p>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critter Log: wildlife and roadkill map | Redstone GIS</title>
+<meta name="description" content="Wildlife and roadkill sightings logged by voice while driving in the Roaring Fork, Crystal River and Colorado River valleys, Colorado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Public+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --redstone:#A61C00; --oxide:#6B1200; --basalt:#2A1410; --shell:#FBF1EE; --blush:#E6B8AF; --live:#2E7D32; --unknown:#7A7A7A;
+          --display:'Big Shoulders Display', sans-serif; --body:'Public Sans', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: var(--body); color: var(--basalt); background: var(--shell); display: flex; flex-direction: column; }
+  header { background: var(--basalt); color: #fff; padding: 10px 18px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header h1 { font-family: var(--display); font-weight: 900; font-size: 28px; margin: 0; letter-spacing: .5px; }
+  header p { margin: 0; font-size: 14px; color: var(--blush); }
+  header a { color: var(--blush); font-size: 14px; margin-left: auto; }
+  .wrap { flex: 1; display: flex; min-height: 0; }
+  aside { width: 300px; padding: 16px; overflow-y: auto; background: #fff; border-right: 1px solid var(--blush); }
+  #map { flex: 1; }
+  h2 { font-family: var(--display); font-weight: 700; font-size: 20px; margin: 18px 0 8px; color: var(--oxide); }
+  h2:first-child { margin-top: 0; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 3px; }
+  select, input { width: 100%; font: inherit; font-size: 15px; padding: 6px; border: 1px solid #ccc; border-radius: 6px; }
+  .row { display: flex; gap: 8px; } .row > div { flex: 1; min-width: 0; }
+  aside { overflow-x: hidden; }
+  .stats { display: flex; gap: 10px; margin: 6px 0; }
+  .stat { flex: 1; background: var(--shell); border-radius: 8px; padding: 8px; text-align: center; }
+  .stat b { display: block; font-family: var(--display); font-size: 26px; }
+  .stat span { font-size: 12px; }
+  .legend div { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 4px 0; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+  .ring { width: 18px; height: 18px; border-radius: 50%; border: 2px dashed var(--unknown); }
+  .top li { font-size: 14px; margin: 3px 0; }
+  .top { padding-left: 20px; margin: 4px 0; }
+  .dl a { display: inline-block; margin: 4px 8px 4px 0; color: var(--redstone); font-weight: 600; }
+  .note { font-size: 12.5px; color: #555; line-height: 1.45; }
+  .leaflet-popup-content { font-family: var(--body); font-size: 14px; line-height: 1.4; }
+  .leaflet-popup-content h3 { margin: 0 0 4px; font-family: var(--display); font-size: 20px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; color: #fff; }
+  @media (max-width: 760px) {
+    .wrap { flex-direction: column-reverse; }
+    aside { width: 100%; max-height: 45vh; border-right: 0; border-top: 1px solid var(--blush); }
+    #map { min-height: 55vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Critter Log</h1>
+  <p>Wildlife and roadkill sightings, logged by voice while driving</p>
+  <a href="/">Redstone GIS</a>
+</header>
+<div class="wrap">
+  <aside>
+    <h2>Sightings</h2>
+    <div class="stats">
+      <div class="stat"><b id="nRoadkill">0</b><span>roadkill</span></div>
+      <div class="stat"><b id="nLive">0</b><span>live</span></div>
+      <div class="stat"><b id="nAnimals">0</b><span>animals</span></div>
+    </div>
+
+    <h2>Filter</h2>
+    <label for="fType">Type</label>
+    <select id="fType"><option value="">All</option><option value="roadkill">Roadkill</option><option value="live">Live</option></select>
+    <label for="fSpecies">Species</label>
+    <select id="fSpecies"><option value="">All species</option></select>
+    <div class="row">
+      <div><label for="fFrom">From</label><input type="date" id="fFrom"></div>
+      <div><label for="fTo">To</label><input type="date" id="fTo"></div>
+    </div>
+
+    <h2>Most reported</h2>
+    <ol class="top" id="top"></ol>
+
+    <h2>Legend</h2>
+    <div class="legend">
+      <div><span class="dot" style="background:var(--redstone)"></span>Roadkill</div>
+      <div><span class="dot" style="background:var(--live)"></span>Live animal</div>
+      <div><span class="dot" style="background:var(--unknown)"></span>Type not recorded</div>
+      <div><span class="ring"></span>Location rounded to about 1 km (sensitive species)</div>
+    </div>
+    <p class="note">Bigger dots mean more animals at that spot.</p>
+
+    <h2>Download</h2>
+    <div class="dl"><a id="dlGeo" href="api/observations.php">GeoJSON</a><a id="dlCsv" href="api/observations.php?format=csv">CSV</a></div>
+    <p class="note">Downloads follow the filters above. The GeoJSON link can be added to ArcGIS Online as a layer from a URL.</p>
+
+    <h2>About</h2>
+    <p class="note">Sightings are recorded hands-free with the open-source Critter Log Android app: the driver says "Critter Log", the phone saves the GPS position and time, then asks for the type, species and count. Each sighting is reviewed by the person who recorded it before it appears here. Pilot area: Roaring Fork, Crystal River and Colorado River valleys, Colorado.</p>
+  </aside>
+  <div id="map"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const COLORS = { roadkill: '#A61C00', live: '#2E7D32', unknown: '#7A7A7A' };
+const LABELS = { roadkill: 'Roadkill', live: 'Live', unknown: 'Type not recorded' };
+
+const map = L.map('map', { zoomControl: true }).setView([39.38, -107.2], 9);
+const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 19, attribution: 'Tiles &copy; Esri' }).addTo(map);
+const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 19, attribution: 'Imagery &copy; Esri' });
+const streets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
+L.control.layers({ 'Topographic': topo, 'Imagery': imagery, 'Streets': streets }).addTo(map);
+L.control.scale({ imperial: true, metric: true }).addTo(map);
+
+const layer = L.layerGroup().addTo(map);
+let all = [];
+let firstFit = true;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = iso => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+function query() {
+  const p = new URLSearchParams();
+  const t = document.getElementById('fType').value; if (t) p.set('type', t);
+  const s = document.getElementById('fSpecies').value; if (s) p.set('species', s);
+  const f = document.getElementById('fFrom').value; if (f) p.set('from', f);
+  const to = document.getElementById('fTo').value; if (to) p.set('to', to);
+  return p;
+}
+
+function draw() {
+  const p = query();
+  const type = p.get('type'), sp = p.get('species');
+  const from = p.get('from') ? new Date(p.get('from') + 'T00:00:00-07:00') : null;
+  const to = p.get('to') ? new Date(p.get('to') + 'T23:59:59-07:00') : null;
+  const shown = all.filter(f => {
+    const o = f.properties, d = new Date(o.observed_at);
+    return (!type || o.obs_type === type) && (!sp || o.species_code === sp) && (!from || d >= from) && (!to || d <= to);
+  });
+
+  layer.clearLayers();
+  const bounds = [];
+  shown.forEach(f => {
+    const o = f.properties, [lon, lat] = f.geometry.coordinates;
+    const color = COLORS[o.obs_type] || COLORS.unknown;
+    const r = 6 + Math.min(10, Math.sqrt(o.count) * 2.5);
+    const opts = o.location_rounded
+      ? { radius: r + 4, color: color, weight: 2, dashArray: '4 4', fillColor: color, fillOpacity: 0.25 }
+      : { radius: r, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.9 };
+    const popup = `<h3>${esc(o.species_name)}${o.count > 1 ? ' &times; ' + o.count : ''}</h3>`
+      + `<span class="tag" style="background:${color}">${esc(LABELS[o.obs_type] || o.obs_type)}</span><br>`
+      + `${esc(when(o.observed_at))}`
+      + (o.road_name ? `<br>${esc(o.road_name)}${o.milepost != null ? ', mile ' + esc(o.milepost) : ''}` : '')
+      + (o.notes ? `<br><i>${esc(o.notes)}</i>` : '')
+      + (o.location_rounded ? '<br><span class="note">Location rounded to about 1 km to protect this species.</span>'
+         : (o.gps_accuracy_m != null ? `<br><span class="note">GPS accuracy &plusmn;${esc(o.gps_accuracy_m)} m</span>` : ''));
+    L.circleMarker([lat, lon], opts).bindPopup(popup).addTo(layer);
+    bounds.push([lat, lon]);
+  });
+  if (firstFit && bounds.length) { map.fitBounds(bounds, { maxZoom: 13, padding: [30, 30] }); firstFit = false; }
+
+  const sum = (k) => shown.filter(f => f.properties.obs_type === k).length;
+  document.getElementById('nRoadkill').textContent = sum('roadkill');
+  document.getElementById('nLive').textContent = sum('live');
+  document.getElementById('nAnimals').textContent = shown.reduce((a, f) => a + (f.properties.count || 1), 0);
+
+  const bySpecies = {};
+  shown.forEach(f => { const n = f.properties.species_name; bySpecies[n] = (bySpecies[n] || 0) + (f.properties.count || 1); });
+  const top = Object.entries(bySpecies).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  document.getElementById('top').innerHTML = top.length
+    ? top.map(([n, c]) => `<li>${esc(n)}: ${c}</li>`).join('')
+    : '<li>No sightings match these filters.</li>';
+
+  const qs = p.toString();
+  document.getElementById('dlGeo').href = 'api/observations.php' + (qs ? '?' + qs : '');
+  p.set('format', 'csv');
+  document.getElementById('dlCsv').href = 'api/observations.php?' + p.toString();
+}
+
+Promise.all([
+  fetch('api/observations.php').then(r => r.json()),
+  fetch('species.json').then(r => r.json()),
+]).then(([geo, sp]) => {
+  all = geo.features || [];
+  const present = new Set(all.map(f => f.properties.species_code));
+  const sel = document.getElementById('fSpecies');
+  sp.species.filter(s => present.has(s.code)).forEach(s => {
+    const o = document.createElement('option'); o.value = s.code; o.textContent = s.name; sel.appendChild(o);
+  });
+  draw();
+}).catch(() => {
+  document.getElementById('top').innerHTML = '<li>Could not load sightings. Try again later.</li>';
+});
+['fType', 'fSpecies', 'fFrom', 'fTo'].forEach(id => document.getElementById(id).addEventListener('change', draw));
+</script>
 </body>
 </html>
