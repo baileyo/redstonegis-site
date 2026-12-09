@@ -12,7 +12,16 @@ function config(): array {
         dirname(__DIR__, 3) . '/critterlog_config.php', // ~/critterlog_config.php on DreamHost
     ]);
     foreach ($paths as $p) {
-        if (is_file($p)) { $cfg = require $p; return $cfg; }
+        if (is_file($p)) {
+            try {
+                $loaded = require $p;
+            } catch (Throwable $e) {
+                fail(500, 'critterlog_config.php has an error on line ' . $e->getLine() . ': ' . $e->getMessage());
+            }
+            if (!is_array($loaded)) fail(500, 'critterlog_config.php must end with "return [ ... ];"');
+            $cfg = $loaded;
+            return $cfg;
+        }
     }
     http_response_code(500);
     header('Content-Type: text/plain');
@@ -23,11 +32,16 @@ function db(): PDO {
     static $pdo = null;
     if ($pdo) return $pdo;
     $c = config();
-    $pdo = new PDO($c['db_dsn'], $c['db_user'] ?? null, $c['db_pass'] ?? null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
-    ensure_schema($pdo);
+    try {
+        $pdo = new PDO($c['db_dsn'], $c['db_user'] ?? null, $c['db_pass'] ?? null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+        ensure_schema($pdo);
+    } catch (Throwable $e) {
+        error_log('Critter Log DB error: ' . $e->getMessage());
+        fail(500, 'Database connection failed. Open critterlog/api/health.php?key=YOUR_UPLOAD_KEY for details.');
+    }
     return $pdo;
 }
 
@@ -61,6 +75,14 @@ function ensure_schema(PDO $pdo): void {
         updated_at BIGINT NOT NULL,
         published_at BIGINT NULL
     )");
+}
+
+/** Plain-text error for the browser or app, instead of a blank 500 page. */
+function fail(int $code, string $msg): void {
+    http_response_code($code);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "Critter Log: $msg\n";
+    exit;
 }
 
 function now_ms(): int { return (int) floor(microtime(true) * 1000); }
