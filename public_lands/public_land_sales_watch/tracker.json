@@ -1,8 +1,46 @@
 {
- "updated": "2026-12-03",
+ "updated": "2026-12-09",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
+  {
+   "id": "p-2026-12-03-washco-ut",
+   "date": "2026-12-03",
+   "cat": "parcel",
+   "kind": "Legislated conveyance (bill passed Senate; not enacted)",
+   "title": "About 1,691.4 acres in eight parcels to be sold on request to the Washington County Water Conservancy District or St. George (H.R. 2317, secs. 901-903)",
+   "place": "Washington County, UT (eight parcels; no legal description in the bill)",
+   "state": "UT",
+   "lat": 37.0965,
+   "lon": -113.5684,
+   "precision": "city (plotted at St. George; the eight parcels are spread across the county and no township or section is given)",
+   "acres": 1691.4,
+   "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
+   "recipient": "Washington County Water Conservancy District or City of St. George",
+   "deadline": "",
+   "status": "Passed Senate 2026-12-03; awaits the House",
+   "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
+   "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan."
+  },
+  {
+   "id": "p-2026-12-03-nv-hr2317",
+   "date": "2026-12-03",
+   "cat": "parcel",
+   "kind": "Legislated sales and conveyances (bill passed Senate; not enacted)",
+   "title": "Northern Nevada sales, conveyances, Tribal trust land and wilderness in H.R. 2317 (Douglas, Pershing, Washoe, Elko, Lyon counties and Carson City)",
+   "place": "Northern Nevada (several counties)",
+   "state": "NV",
+   "lat": null,
+   "lon": null,
+   "precision": "unknown (many tracts in several counties; not plotted)",
+   "acres": null,
+   "authority": "H.R. 2317 as passed by the Senate, Titles I-VIII (not law)",
+   "recipient": "Counties, cities, Tribes and buyers named in the bill",
+   "deadline": "",
+   "status": "Passed Senate 2026-12-03; awaits the House",
+   "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
+   "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan."
+  },
   {
    "id": "p-2026-12-03-lv-15",
    "date": "2026-12-03",
@@ -232,23 +270,80 @@
    "note": "Over the 2,500-acre threshold for referral to Congress. Dated before the plan; on the watch list because of its size."
   },
   {
-   "id": "d-2026-12-03-signing",
+   "id": "d-2026-12-03-senate-hr2317",
    "date": "2026-12-03",
    "cat": "decision",
-   "kind": "White House (reported, not confirmed)",
-   "title": "President reported to sign the permitting bill (BAAJA, H.R. 2347) today",
-   "place": "White House, Washington, DC",
+   "kind": "Congress",
+   "title": "Senate passes H.R. 2317 by unanimous consent with a West-wide Federal Land Commission (sec. 915) and a Utah land sale added",
+   "place": "U.S. Capitol, Washington, DC",
    "state": "DC",
-   "lat": 38.8977,
-   "lon": -77.0365,
-   "precision": "building (signing location from news reports; not confirmed)",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
    "acres": null,
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Reported for 2026-12-03; not confirmed as signed when checked",
-   "link": "https://www.yahoo.com/news/politics/articles/trump-sign-energy-permitting-bill-152501520.html",
-   "note": "Reuters (White House official) and AP report the signing is planned for Thursday. No land sale provision found in anything read; bill text not read."
+   "status": "Passed Senate with Rosen amendment SA 7039; returns to the House; still not on the House Clerk's list for the week of 2026-12-07 (as updated 2026-12-08, 7:23 p.m.) or the Majority Leader's schedule",
+   "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf",
+   "note": "Sec. 915: four Western governors appointed by the Interior Secretary (one each on the Speaker's and Senate Majority Leader's recommendation), 16 contiguous Western states plus Alaska, report and draft legislation in 1 to 3 years, to include extending the Southern Nevada sale model. Does not rest on the strategic plan. 2026-12-09: no House floor action found; the bill status record (as of 2026-12-08) shows none since Senate passage. Outdoor Alliance (2026-12-08) says the House could vote as soon as 2026-12-09 (unconfirmed; not on the posted schedule); an opponent group says the bill is likely dead if not voted on by the week of 2026-12-14 (its view)."
+  },
+  {
+   "id": "d-2026-12-01-senr",
+   "date": "2026-12-01",
+   "cat": "decision",
+   "kind": "Congress (committee)",
+   "title": "Senate Energy and Natural Resources Committee orders H.R. 2317 reported with a substitute adding the commission and the Utah conveyance",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building (the committee meets in the Dirksen Building; plotted at the Capitol)",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Ordered reported 2026-12-01; reported 2026-12-02 without written report",
+   "link": "https://www.energy.senate.gov/hearings/business-meeting-to-consider-nominations-and-pending-legislation-dec-1-2026/",
+   "note": "Official tally not seen; the Mountain West News Bureau (2026-12-08) reports Sen. Wyden was the only committee member to oppose it, and press accounts say Sen. Padilla objected to the late additions. The committee substitute was later withdrawn on the floor and replaced by SA 7039."
+  },
+  {
+   "id": "d-2026-12-03-burgum",
+   "date": "2026-12-03",
+   "cat": "decision",
+   "kind": "Interior",
+   "title": "Secretary Burgum: land sales could support housing near fast-growing Western cities; names the Salt Lake area and Boise",
+   "place": "Interior Department, Washington, DC",
+   "state": "DC",
+   "lat": 38.8946,
+   "lon": -77.0425,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Remarks to reporters; no parcels, process, timetable or buyers",
+   "link": "https://thehill.com/policy/energy-environment/6258388-burgum-public-land-sales-new-housing/",
+   "note": "Said a tenth of one percent of about 700 million acres would be roughly 700,000 acres (an illustration, not an announced target) and that no national park acre would be sold."
+  },
+  {
+   "id": "d-2026-12-03-signing",
+   "date": "2026-12-03",
+   "cat": "decision",
+   "kind": "White House",
+   "title": "President signs the permitting bill (BAAJA, H.R. 2347) at the Interior Department",
+   "place": "Interior Department, Washington, DC",
+   "state": "DC",
+   "lat": 38.8946,
+   "lon": -77.0425,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Signed 2026-12-03; public law number not seen",
+   "link": "https://www.whitehouse.gov/releases/2026/12/president-trump-signs-landmark-permitting-reform-to-cut-energy-bills-and-get-america-building-again/",
+   "note": "Now law. No land sale, disposal or conveyance provision found in anything read; enrolled text not read. The Senate passed a technical-changes bill, S. 5848, on 2026-12-03."
   },
   {
    "id": "d-2026-12-01-house-floor",
@@ -363,6 +458,63 @@
    "status": "Policy direction only",
    "link": "https://www.doi.gov/sites/default/files/documents/2026-11/doi-strategic-plan-2026-11-10.pdf",
    "note": "Objective 4.2. No acreage, parcels, states, maps or timetable."
+  },
+  {
+   "id": "s-2026-12-05-wcwcd",
+   "date": "2026-12-05",
+   "cat": "position",
+   "kind": "Locality seeking to buy (through a bill, not under the plan)",
+   "title": "Washington County Water Conservancy District says it wants the eight parcels and worked with Sen. Lee; St. George mayor supports",
+   "place": "St. George, Washington County, UT",
+   "state": "UT",
+   "lat": 37.0965,
+   "lon": -113.5684,
+   "precision": "city",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Seeking ownership through H.R. 2317; not counted as a request to buy under the strategic plan",
+   "link": "https://www.sltrib.com/news/2026/12/05/nevada-lands-bill-could-sell-off/",
+   "note": "Planned for reservoirs, a well and a pump station. Southern Utah Wilderness Alliance and Conserve Southwest Utah object."
+  },
+  {
+   "id": "s-2026-12-04-rosen-amodei",
+   "date": "2026-12-04",
+   "cat": "position",
+   "kind": "Members of Congress",
+   "title": "Sen. Rosen and Rep. Amodei hail Senate passage of H.R. 2317 and press for House action before the Congress ends",
+   "place": "Nevada",
+   "state": "NV",
+   "lat": 39.1638,
+   "lon": -119.7674,
+   "precision": "state (plotted at the capital)",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Support the bill",
+   "link": "https://amodei.house.gov/in-the-news/senate-passes-northern-nevada-lands-package-unanimous-consent",
+   "note": "Neither release mentions the commission or the Utah sale."
+  },
+  {
+   "id": "s-2026-12-02-lombardo-rsic",
+   "date": "2026-12-02",
+   "cat": "position",
+   "kind": "Governor; Tribe (on H.R. 2317)",
+   "title": "Gov. Lombardo and the Reno-Sparks Indian Colony reported as supporting the Nevada lands bill",
+   "place": "Nevada",
+   "state": "NV",
+   "lat": 39.1638,
+   "lon": -119.7674,
+   "precision": "state (plotted at the capital)",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Support the bill",
+   "link": "https://thenevadaindependent.com/article/after-last-minute-revamp-will-congress-push-through-major-nevada-public-lands-bill",
+   "note": "Nevada Independent report, written before Senate passage. Support is for the Nevada bill, not a statement on the strategic plan."
   },
   {
    "id": "s-2026-12-02-risch",
@@ -640,6 +792,24 @@
    "authorized_interim": 9563,
    "pending": 925,
    "historic": 2721924
+  },
+  {
+   "date": "2026-12-05",
+   "authorized_interim": 9563,
+   "pending": 925,
+   "historic": 2721924
+  },
+  {
+   "date": "2026-12-08",
+   "authorized_interim": 9563,
+   "pending": 925,
+   "historic": 2721924
+  },
+  {
+   "date": "2026-12-09",
+   "authorized_interim": 9563,
+   "pending": 925,
+   "historic": 2721924
   }
  ],
  "deadlines": [
@@ -652,20 +822,36 @@
    "what": "House passed BAAJA 249-176 (rule adopted 213-210)"
   },
   {
+   "date": "2026-12-01",
+   "what": "Senate Energy and Natural Resources Committee ordered H.R. 2317 reported with the commission and Utah conveyance added"
+  },
+  {
    "date": "2026-12-03",
    "what": "BLM planning-rule public information session, 5 p.m. MT (virtual; registration required)"
   },
   {
    "date": "2026-12-03",
-   "what": "Reported: President to sign BAAJA (not confirmed as signed)"
+   "what": "President signed BAAJA (H.R. 2347) at the Interior Department"
+  },
+  {
+   "date": "2026-12-03",
+   "what": "Senate passed H.R. 2317 by unanimous consent (Federal Land Commission, sec. 915; Utah sale); returns to the House, no date set"
   },
   {
    "date": "2026-12-10",
    "what": "Planning rule: OMB information-collection comments due; Tribal session 5 p.m. MT"
   },
   {
+   "date": "2026-12-17",
+   "what": "House reported to adjourn for the year (last likely day for H.R. 2317 before the holidays; unofficial)"
+  },
+  {
    "date": "2026-12-28",
    "what": "Comments due: 10-acre Clark County direct sale (FR 2026-23080)"
+  },
+  {
+   "date": "2027-01-03",
+   "what": "119th Congress ends; H.R. 2317 dies if the House has not agreed to the Senate amendment"
   },
   {
    "date": "2027-01-04",
