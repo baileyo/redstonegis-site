@@ -6,16 +6,596 @@
 <link rel="icon" href="data:,">
 <title>Public Land Sales Watch</title>
 <link rel="canonical" href="https://redstonegis.com/public_lands/public_land_sales_watch.html">
-<meta name="description" content="Daily tracker of the Interior Department's plan to sell federal public lands: a map of sale notices, conveyances, decisions and official positions, with comment deadlines and BLM sale-case counts.">
+<meta name="description" content="Daily tracker of the Interior Department's plan to sell federal public lands: a map of parcel outlines, sale notices, conveyances, decisions and official positions, with comment deadlines and BLM sale-case counts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+position: absolute;
+left: 0;
+top: 0;
+}
+.leaflet-container {
+overflow: hidden;
+}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+-webkit-user-select: none;
+-moz-user-select: none;
+user-select: none;
+-webkit-user-drag: none;
+}
+.leaflet-tile::selection {
+background: transparent;
+}
+.leaflet-safari .leaflet-tile {
+image-rendering: -webkit-optimize-contrast;
+}
+.leaflet-safari .leaflet-tile-container {
+width: 1600px;
+height: 1600px;
+-webkit-transform-origin: 0 0;
+}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+display: block;
+}
+.leaflet-container .leaflet-overlay-pane svg {
+max-width: none !important;
+max-height: none !important;
+}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+max-width: none !important;
+max-height: none !important;
+width: auto;
+padding: 0;
+}
+.leaflet-container img.leaflet-tile {
+mix-blend-mode: plus-lighter;
+}
+.leaflet-container.leaflet-touch-zoom {
+-ms-touch-action: pan-x pan-y;
+touch-action: pan-x pan-y;
+}
+.leaflet-container.leaflet-touch-drag {
+-ms-touch-action: pinch-zoom;
+touch-action: none;
+touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+-ms-touch-action: none;
+touch-action: none;
+}
+.leaflet-container {
+-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+filter: inherit;
+visibility: hidden;
+}
+.leaflet-tile-loaded {
+visibility: inherit;
+}
+.leaflet-zoom-box {
+width: 0;
+height: 0;
+-moz-box-sizing: border-box;
+box-sizing: border-box;
+z-index: 800;
+}
+.leaflet-overlay-pane svg {
+-moz-user-select: none;
+}
+.leaflet-pane         { z-index: 400; }
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+.leaflet-vml-shape {
+width: 1px;
+height: 1px;
+}
+.lvml {
+behavior: url(#default#VML);
+display: inline-block;
+position: absolute;
+}
+.leaflet-control {
+position: relative;
+z-index: 800;
+pointer-events: visiblePainted;
+pointer-events: auto;
+}
+.leaflet-top,
+.leaflet-bottom {
+position: absolute;
+z-index: 1000;
+pointer-events: none;
+}
+.leaflet-top {
+top: 0;
+}
+.leaflet-right {
+right: 0;
+}
+.leaflet-bottom {
+bottom: 0;
+}
+.leaflet-left {
+left: 0;
+}
+.leaflet-control {
+float: left;
+clear: both;
+}
+.leaflet-right .leaflet-control {
+float: right;
+}
+.leaflet-top .leaflet-control {
+margin-top: 10px;
+}
+.leaflet-bottom .leaflet-control {
+margin-bottom: 10px;
+}
+.leaflet-left .leaflet-control {
+margin-left: 10px;
+}
+.leaflet-right .leaflet-control {
+margin-right: 10px;
+}
+.leaflet-fade-anim .leaflet-popup {
+opacity: 0;
+-webkit-transition: opacity 0.2s linear;
+-moz-transition: opacity 0.2s linear;
+transition: opacity 0.2s linear;
+}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+opacity: 1;
+}
+.leaflet-zoom-animated {
+-webkit-transform-origin: 0 0;
+-ms-transform-origin: 0 0;
+transform-origin: 0 0;
+}
+svg.leaflet-zoom-animated {
+will-change: transform;
+}
+.leaflet-zoom-anim .leaflet-zoom-animated {
+-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+-moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+-webkit-transition: none;
+-moz-transition: none;
+transition: none;
+}
+.leaflet-zoom-anim .leaflet-zoom-hide {
+visibility: hidden;
+}
+.leaflet-interactive {
+cursor: pointer;
+}
+.leaflet-grab {
+cursor: -webkit-grab;
+cursor:    -moz-grab;
+cursor:         grab;
+}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+cursor: crosshair;
+}
+.leaflet-popup-pane,
+.leaflet-control {
+cursor: auto;
+}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+cursor: move;
+cursor: -webkit-grabbing;
+cursor:    -moz-grabbing;
+cursor:         grabbing;
+}
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+pointer-events: none;
+}
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+pointer-events: visiblePainted;
+pointer-events: auto;
+}
+.leaflet-container {
+background: #ddd;
+outline-offset: 1px;
+}
+.leaflet-container a {
+color: #0078A8;
+}
+.leaflet-zoom-box {
+border: 2px dotted #38f;
+background: rgba(255,255,255,0.5);
+}
+.leaflet-container {
+font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+font-size: 12px;
+font-size: 0.75rem;
+line-height: 1.5;
+}
+.leaflet-bar {
+box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+border-radius: 4px;
+}
+.leaflet-bar a {
+background-color: #fff;
+border-bottom: 1px solid #ccc;
+width: 26px;
+height: 26px;
+line-height: 26px;
+display: block;
+text-align: center;
+text-decoration: none;
+color: black;
+}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+background-position: 50% 50%;
+background-repeat: no-repeat;
+display: block;
+}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+background-color: #f4f4f4;
+}
+.leaflet-bar a:first-child {
+border-top-left-radius: 4px;
+border-top-right-radius: 4px;
+}
+.leaflet-bar a:last-child {
+border-bottom-left-radius: 4px;
+border-bottom-right-radius: 4px;
+border-bottom: none;
+}
+.leaflet-bar a.leaflet-disabled {
+cursor: default;
+background-color: #f4f4f4;
+color: #bbb;
+}
+.leaflet-touch .leaflet-bar a {
+width: 30px;
+height: 30px;
+line-height: 30px;
+}
+.leaflet-touch .leaflet-bar a:first-child {
+border-top-left-radius: 2px;
+border-top-right-radius: 2px;
+}
+.leaflet-touch .leaflet-bar a:last-child {
+border-bottom-left-radius: 2px;
+border-bottom-right-radius: 2px;
+}
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+font: bold 18px 'Lucida Console', Monaco, monospace;
+text-indent: 1px;
+}
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+font-size: 22px;
+}
+.leaflet-control-layers {
+box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+background: #fff;
+border-radius: 5px;
+}
+.leaflet-control-layers-toggle {
+background-image: url(images/layers.png);
+width: 36px;
+height: 36px;
+}
+.leaflet-retina .leaflet-control-layers-toggle {
+background-image: url(images/layers-2x.png);
+background-size: 26px 26px;
+}
+.leaflet-touch .leaflet-control-layers-toggle {
+width: 44px;
+height: 44px;
+}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+display: none;
+}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+display: block;
+position: relative;
+}
+.leaflet-control-layers-expanded {
+padding: 6px 10px 6px 6px;
+color: #333;
+background: #fff;
+}
+.leaflet-control-layers-scrollbar {
+overflow-y: scroll;
+overflow-x: hidden;
+padding-right: 5px;
+}
+.leaflet-control-layers-selector {
+margin-top: 2px;
+position: relative;
+top: 1px;
+}
+.leaflet-control-layers label {
+display: block;
+font-size: 13px;
+font-size: 1.08333em;
+}
+.leaflet-control-layers-separator {
+height: 0;
+border-top: 1px solid #ddd;
+margin: 5px -10px 5px -6px;
+}
+.leaflet-default-icon-path {
+background-image: url(images/marker-icon.png);
+}
+.leaflet-container .leaflet-control-attribution {
+background: #fff;
+background: rgba(255, 255, 255, 0.8);
+margin: 0;
+}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+padding: 0 5px;
+color: #333;
+line-height: 1.4;
+}
+.leaflet-control-attribution a {
+text-decoration: none;
+}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+text-decoration: underline;
+}
+.leaflet-attribution-flag {
+display: inline !important;
+vertical-align: baseline !important;
+width: 1em;
+height: 0.6669em;
+}
+.leaflet-left .leaflet-control-scale {
+margin-left: 5px;
+}
+.leaflet-bottom .leaflet-control-scale {
+margin-bottom: 5px;
+}
+.leaflet-control-scale-line {
+border: 2px solid #777;
+border-top: none;
+line-height: 1.1;
+padding: 2px 5px 1px;
+white-space: nowrap;
+-moz-box-sizing: border-box;
+box-sizing: border-box;
+background: rgba(255, 255, 255, 0.8);
+text-shadow: 1px 1px #fff;
+}
+.leaflet-control-scale-line:not(:first-child) {
+border-top: 2px solid #777;
+border-bottom: none;
+margin-top: -2px;
+}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+border-bottom: 2px solid #777;
+}
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+box-shadow: none;
+}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+border: 2px solid rgba(0,0,0,0.2);
+background-clip: padding-box;
+}
+.leaflet-popup {
+position: absolute;
+text-align: center;
+margin-bottom: 20px;
+}
+.leaflet-popup-content-wrapper {
+padding: 1px;
+text-align: left;
+border-radius: 12px;
+}
+.leaflet-popup-content {
+margin: 13px 24px 13px 20px;
+line-height: 1.3;
+font-size: 13px;
+font-size: 1.08333em;
+min-height: 1px;
+}
+.leaflet-popup-content p {
+margin: 17px 0;
+margin: 1.3em 0;
+}
+.leaflet-popup-tip-container {
+width: 40px;
+height: 20px;
+position: absolute;
+left: 50%;
+margin-top: -1px;
+margin-left: -20px;
+overflow: hidden;
+pointer-events: none;
+}
+.leaflet-popup-tip {
+width: 17px;
+height: 17px;
+padding: 1px;
+margin: -10px auto 0;
+pointer-events: auto;
+-webkit-transform: rotate(45deg);
+-moz-transform: rotate(45deg);
+-ms-transform: rotate(45deg);
+transform: rotate(45deg);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+background: white;
+color: #333;
+box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+}
+.leaflet-container a.leaflet-popup-close-button {
+position: absolute;
+top: 0;
+right: 0;
+border: none;
+text-align: center;
+width: 24px;
+height: 24px;
+font: 16px/24px Tahoma, Verdana, sans-serif;
+color: #757575;
+text-decoration: none;
+background: transparent;
+}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+color: #585858;
+}
+.leaflet-popup-scrolled {
+overflow: auto;
+}
+.leaflet-oldie .leaflet-popup-content-wrapper {
+-ms-zoom: 1;
+}
+.leaflet-oldie .leaflet-popup-tip {
+width: 24px;
+margin: 0 auto;
+-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+}
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+border: 1px solid #999;
+}
+.leaflet-div-icon {
+background: #fff;
+border: 1px solid #666;
+}
+.leaflet-tooltip {
+position: absolute;
+padding: 6px;
+background-color: #fff;
+border: 1px solid #fff;
+border-radius: 3px;
+color: #222;
+white-space: nowrap;
+-webkit-user-select: none;
+-moz-user-select: none;
+-ms-user-select: none;
+user-select: none;
+pointer-events: none;
+box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+.leaflet-tooltip.leaflet-interactive {
+cursor: pointer;
+pointer-events: auto;
+}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+position: absolute;
+pointer-events: none;
+border: 6px solid transparent;
+background: transparent;
+content: "";
+}
+.leaflet-tooltip-bottom {
+margin-top: 6px;
+}
+.leaflet-tooltip-top {
+margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+left: 50%;
+margin-left: -6px;
+}
+.leaflet-tooltip-top:before {
+bottom: 0;
+margin-bottom: -12px;
+border-top-color: #fff;
+}
+.leaflet-tooltip-bottom:before {
+top: 0;
+margin-top: -12px;
+margin-left: -6px;
+border-bottom-color: #fff;
+}
+.leaflet-tooltip-left {
+margin-left: -6px;
+}
+.leaflet-tooltip-right {
+margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+top: 50%;
+margin-top: -6px;
+}
+.leaflet-tooltip-left:before {
+right: 0;
+margin-right: -12px;
+border-left-color: #fff;
+}
+.leaflet-tooltip-right:before {
+left: 0;
+margin-left: -12px;
+border-right-color: #fff;
+}
+@media print {
+.leaflet-control {
+-webkit-print-color-adjust: exact;
+print-color-adjust: exact;
+}
+}
+</style>
+<style>
 /* VOICE: a field office's working map — plain, exact, every mark sourced.
-   IDEA: a BLM land status sheet with a case ledger beside it.
-   PICTURE: an Albers map of the US with sale actions, decisions and positions pinned; zoomable.
-   COLOUR and TYPE: white ground, survey-buff land, carmine for parcels, prussian for decisions, olive for positions; Public Sans.
-   LAYOUT: map and ledger side by side, stacking under 900px; a Summary view of counts, deadlines and MLRS snapshots. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14171b);--ink:light-dark(#15191e,#e8e6df);--mute:light-dark(#5a6068,#a2a6ab);--land:light-dark(#ece6d3,#2a2e30);--edge:light-dark(#ffffff,#14171b);--line:light-dark(#dcd8cc,#33383d);--card:light-dark(#f7f6f2,#1b1f24);--parcel:light-dark(#b4231a,#ff6b5e);--decision:light-dark(#0b4f8a,#6fb0ee);--position:light-dark(#5d6b23,#b5c46a)}
+   IDEA: a BLM land status sheet: survey-grade parcel outlines over the land manager map, with a case ledger beside it.
+   PICTURE: a zoomable map with topographic or imagery basemap, BLM land status, county lines and the parcels themselves.
+   COLOUR and TYPE: white ground, carmine parcels, prussian decisions, olive positions; Public Sans.
+   LAYOUT: map and ledger side by side, stacking under 900px; Summary view of counts, deadlines and MLRS snapshots. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14171b);--ink:light-dark(#15191e,#e8e6df);--mute:light-dark(#5a6068,#a2a6ab);--land:light-dark(#ece6d3,#2a2e30);--edge:light-dark(#ffffff,#14171b);--line:light-dark(#dcd8cc,#33383d);--card:light-dark(#f7f6f2,#1b1f24);--parcel:light-dark(#b4231a,#ff6b5e);--decision:light-dark(#0b4f8a,#6fb0ee);--position:light-dark(#5d6b23,#b5c46a);--county:light-dark(#b9b2a0,#4a4f55)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
@@ -27,33 +607,44 @@ nav{display:flex;gap:6px}
 nav a{padding:10px 16px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .view{display:none}.view.on{display:block}
-.mapwrap{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);min-height:calc(100vh - 110px)}
-.fig{position:relative;min-height:420px;border-right:1px solid var(--line)}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.state{fill:var(--land);stroke:var(--edge);stroke-width:1}
-.mk{cursor:pointer;stroke:var(--bg)}
-.mk.sel{stroke:var(--ink)}
-.mk.future{fill-opacity:.25}
-.badge{font:700 10px "Public Sans",sans-serif;fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:central}
-.tools{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
-button,select,input[type=range]{font:inherit;font-size:14px}
-button{min-height:40px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);height:calc(100vh - 110px);min-height:520px}
+.mapcol{position:relative;border-right:1px solid var(--line)}
+#map{position:absolute;inset:0;background:var(--card);font:inherit}
+.leaflet-container{font-family:"Public Sans",system-ui,sans-serif}
+.tools{position:absolute;left:56px;top:10px;z-index:800;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 68px)}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--decision);outline-offset:2px}
-.legend{position:absolute;left:12px;bottom:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px}
-.legend label{display:flex;gap:8px;align-items:center;min-height:30px;cursor:pointer}
+.panel{position:absolute;z-index:800;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;box-shadow:0 1px 4px #0002}
+.legend{left:10px;bottom:24px;max-width:min(330px,calc(100% - 20px))}
+.legend summary{list-style-position:inside}
+.towns{font:600 12px "Public Sans",sans-serif;color:#3d434a;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.legend label{display:flex;gap:8px;align-items:center;min-height:28px;cursor:pointer}
+.legend .k{display:flex;gap:8px;align-items:center;min-height:24px}
+.base{right:10px;top:10px;display:grid;gap:6px}
+.base .row{display:flex;gap:4px}
+.base button{min-height:34px;padding:4px 10px;font-size:13px}
+.note{left:56px;top:62px;max-width:360px;display:none}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
-aside{padding:16px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 110px);overflow:auto}
+.sw{width:16px;height:12px;display:inline-block;flex:none;border:2px solid var(--parcel);background:color-mix(in srgb,var(--parcel) 30%,transparent)}
+.sw.ctx{border-style:dashed;background:none}
+.sma{width:12px;height:12px;display:inline-block;flex:none;border:1px solid #0003}
+.pin{display:grid;place-items:center;border-radius:50%;border:2px solid #fff;color:#fff;font:700 11px "Public Sans",sans-serif;box-shadow:0 1px 3px #0006;cursor:pointer}
+.pin.future{opacity:.45}
+.pin.sel{outline:3px solid var(--ink);outline-offset:1px}
+aside{padding:16px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 .through{display:grid;gap:4px;font-size:14px}
 .through input{width:100%;min-height:36px}
 .detail{background:var(--card);border-radius:8px;padding:14px;font-size:15px}
 .detail h3{margin:0 0 4px;font-size:17px;line-height:1.25}
 .detail dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:2px 10px;margin:8px 0 0;font-size:14px}
 .detail dt{color:var(--mute)}.detail dd{margin:0}
-.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-radius:0;border-width:0 0 1px;text-align:left;width:100%;min-height:44px}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 6px;cursor:pointer;background:none;border-radius:0;border-width:0 0 1px;border-color:var(--line);text-align:left;width:100%;min-height:44px}
 .ev:hover{background:var(--card)}
 .ev .d{font-size:13px;color:var(--mute);white-space:nowrap}
 .ev .t{font-size:15px;line-height:1.3}
 .ev .p{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:11px;font-weight:600;border:1px solid var(--parcel);color:var(--parcel);border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px}
 .small{font-size:13px;color:var(--mute)}
 .band{padding:clamp(20px,3vw,40px) max(3vw,16px)}
 h2{font-size:22px;line-height:1.2;margin:0 0 12px}
@@ -70,15 +661,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar i{display:block;height:14px;background:var(--parcel);border-radius:2px}
 .bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .sm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.sm .fig{min-height:130px;border:0}
+.fig{position:relative;min-height:130px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .sm h4{margin:0;font-size:14px;font-weight:600}
-.dl li{margin:6px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}.dl{padding-left:0;list-style:none}
+.dl{padding-left:0;list-style:none}.dl li{margin:6px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}
 .dl time{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .past{color:var(--mute);text-decoration:line-through}
-pre,.scroll{overflow-x:auto}
-@media(max-width:900px){.mapwrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:62vh;border-right:0;border-bottom:1px solid var(--line)}aside{max-height:none}.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.sm{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:900px){.mapwrap{grid-template-columns:minmax(0,1fr);height:auto}.mapcol{height:68vh;min-height:420px;border-right:0;border-bottom:1px solid var(--line)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.legend:not([open]){padding:4px 10px}.tools{left:50px}.tools button{min-height:34px;padding:4px 8px;font-size:13px}.legend{font-size:12px;bottom:44px}.base{top:auto;bottom:44px;right:10px}.legend{max-width:calc(100% - 150px)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.sm{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -93,17 +682,21 @@ pre,.scroll{overflow-x:auto}
 
 <section class="view" id="v-map">
   <div class="mapwrap">
-    <div class="fig" id="fig">
-      <svg id="svg" role="img" aria-label="Map of tracked public land events"></svg>
+    <div class="mapcol">
+      <div id="map" role="region" aria-label="Map of tracked public land events"></div>
       <div class="tools">
-        <button data-z="us">Whole US</button><button data-z="lv">Las Vegas Valley</button><button data-z="dc">Washington, DC</button>
-        <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
+        <button data-z="us">Whole US</button><button data-z="lv">Las Vegas Valley</button><button data-z="ut">Southern Utah</button><button data-z="dc">Washington, DC</button>
       </div>
-      <div class="legend" id="legend"></div>
+      <div class="panel base" id="base">
+        <div class="row"><button data-b="topo" aria-pressed="true">Topo</button><button data-b="img" aria-pressed="false">Imagery</button><button data-b="plain" aria-pressed="false">Plain</button></div>
+        <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="smaBox" checked> Federal land managers</label>
+      </div>
+      <div class="panel note" id="note"></div>
+      <details class="panel legend" id="legendBox" open><summary style="cursor:pointer;font-weight:600;min-height:28px">Legend</summary><div id="legend"></div></details>
     </div>
     <aside>
       <div class="through"><label for="thru">Showing events through <b id="thruLbl"></b></label><input type="range" id="thru" min="0" max="0" step="1"></div>
-      <div class="detail" id="detail"><p class="small" style="margin:0">Pick a marker or a list item. Pale markers are scheduled or reported for a later date. Several events at one place share a marker with a count.</p></div>
+      <div class="detail" id="detail"><p class="small" style="margin:0">Pick a marker, an outline or a list item. Outlined parcels zoom to their boundaries. Pale markers are scheduled or reported for a later date; a number means several events at one place.</p></div>
       <div id="list"></div>
       <div id="unmapped"></div>
     </aside>
@@ -118,7 +711,7 @@ pre,.scroll{overflow-x:auto}
       <div>
         <h2>Land actions logged</h2>
         <table class="stack" id="actions"></table>
-        <p class="small">Acres as stated in the notice or MLRS record. Withdrawals keep land in federal hands and are not counted as disposals.</p>
+        <p class="small">Acres as stated in the notice, bill or MLRS record. Leases and withdrawals keep land in federal hands and are not counted as disposals.</p>
       </div>
       <div>
         <h2>Acres in disposal notices, by state</h2>
@@ -131,7 +724,7 @@ pre,.scroll{overflow-x:auto}
   <div class="band" style="border-top:1px solid var(--line)">
     <h2>BLM sale-case layer (MLRS), daily counts</h2>
     <div class="sm" id="sm"></div>
-    <p class="small">From the Land_Tenure/Sales_Case_Disp service. No snapshot was taken on 2026-11-27 or 2026-11-28.</p>
+    <p class="small">From the Land_Tenure/Sales_Case_Disp service. Days without a dot had no snapshot.</p>
   </div>
   <div class="band grid2" style="border-top:1px solid var(--line)">
     <div>
@@ -142,118 +735,168 @@ pre,.scroll{overflow-x:auto}
       <h2>Before the plan (2026 baseline)</h2>
       <table class="stack" id="baseline"></table>
       <p class="small" id="ctx"></p>
+      <h2 style="margin-top:28px">About the map</h2>
+      <p class="small">Parcel outlines come from BLM's sale-case layer, which BLM draws from each case's legal description, or are split from BLM's survey (PLSS) section outlines where a notice gives the legal description but no case outline exists. Dashed outlines show only the survey section that contains the land. Basemaps: Esri topographic and imagery; land manager colors from BLM's national Surface Management Agency map. None of these is a survey.</p>
     </div>
   </div>
 </section>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
 {
+const DATA='public_land_sales_watch/';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT={parcel:{label:'Land actions (parcels)',v:'--parcel'},decision:{label:'Decisions (Interior, Congress)',v:'--decision'},position:{label:'Positions (states, counties, Tribes, delegations)',v:'--position'}};
-const col=c=>`var(${CAT[c].v})`;
+const okUrl=u=>/^https?:\/\//.test(u||'');
+const CAT={parcel:{label:'Land actions',v:'--parcel'},decision:{label:'Decisions (Interior, Congress, White House)',v:'--decision'},position:{label:'Positions (states, counties, Tribes, delegations)',v:'--position'}};
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+const col=c=>cssv(CAT[c].v);
 const fmt=n=>n==null?'':Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const fdate=d=>{if(!d)return'';const [y,m,dd]=d.split('-');return new Date(Date.UTC(+y,+m-1,+dd)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})};
 const show={parcel:true,decision:true,position:true};
-let D,states,proj,path,zoom,svg,gRoot,k=1,sel=null,dates=[],thru;
+let D,P={},states,counties,map,thru,dates=[],sel=null,mk={},shapes={},baseOn='topo',tilesOK=false,offline=false;
+const layers={};
+const TOWNS=[['Las Vegas',36.17,-115.14],['North Las Vegas',36.2,-115.12],['Henderson',36.04,-114.98],['Summerlin',36.19,-115.31],['St. George',37.1,-113.58],['Ivins',37.17,-113.68],['Kanab',37.05,-112.53],['Orderville',37.28,-112.64],['Safford',32.83,-109.71],['Rock Springs',41.59,-109.2],['Green River',41.53,-109.47],['Deadwood',44.38,-103.73],['Lead',44.35,-103.77],['Boise',43.62,-116.2],['Salt Lake City',40.76,-111.89],['Reno',39.53,-119.81],['Carson City',39.16,-119.77],['Albuquerque',35.08,-106.65],['Santa Fe',35.69,-105.94],['Helena',46.59,-112.04],['Cheyenne',41.14,-104.82],['Buffalo',44.35,-106.7],['Moab',38.57,-109.55]];
 
-function route(){const h=location.hash==='#summary'?'summary':'map';for(const v of['map','summary']){document.getElementById('v-'+v).classList.toggle('on',v===h);document.getElementById('nav-'+v).toggleAttribute('aria-current',v===h);if(v===h)document.getElementById('nav-'+v).setAttribute('aria-current','page')}if(h==='map')drawMap()}
+function route(){const h=location.hash==='#summary'?'summary':'map';for(const v of['map','summary']){document.getElementById('v-'+v).classList.toggle('on',v===h);const a=document.getElementById('nav-'+v);v===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}if(h==='map'&&map)setTimeout(()=>map.invalidateSize(),0)}
 window.addEventListener('hashchange',route);
 
-const TRACKER='public_land_sales_watch/tracker.json';
-// The server lets browsers keep tracker.json for two days; 'no-cache' makes the browser check for a newer copy on every load.
-const getTracker=()=>fetch(TRACKER,{cache:'no-cache'}).then(r=>r.json());
-// While the page is open, check for new daily data every 30 minutes and whenever the tab comes back into view; reload if it changed.
-let lastCheck=Date.now();
-const checkNew=()=>{if(!D)return;lastCheck=Date.now();getTracker().then(n=>{if(n.updated!==D.updated||n.events.length!==D.events.length)location.reload()}).catch(()=>{})};
-setInterval(checkNew,30*60*1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastCheck>5*60*1000)checkNew()});
-Promise.all([getTracker(),fetch('public_land_sales_watch/states.json').then(r=>r.json())]).then(([d,us])=>{
-  D=d;states=topojson.feature(us,us.objects.states);
+const get=f=>fetch(DATA+f).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
+Promise.all([get('tracker.json'),get('states.json'),get('counties.json').catch(()=>null),get('parcels.json').catch(()=>({parcels:{}}))]).then(([d,us,co,pa])=>{
+  D=d;P=pa.parcels||{};states=topojson.feature(us,us.objects.states);
+  if(co)counties=topojson.mesh(co,co.objects.counties,(a,b)=>a!==b&&Math.floor(a.id/1000)===Math.floor(b.id/1000));
   document.getElementById('sub').textContent=`Interior's plan to sell federal land, tracked daily since ${fdate(D.tracking_started)}. Updated ${fdate(D.updated)}.`;
   dates=[...new Set(D.events.filter(e=>e.date>=D.plan_date).map(e=>e.date))].sort();
   const r=document.getElementById('thru');r.max=dates.length-1;r.value=dates.length-1;thru=dates.at(-1);
-  r.addEventListener('input',()=>{thru=dates[+r.value];renderMarks();renderList()});
-  legend();summary();route();
+  r.addEventListener('input',()=>{thru=dates[+r.value];render()});
+  route();buildMap();summary();
 }).catch(err=>{document.getElementById('detail').textContent='Could not load the tracker data: '+err});
 
-function legend(){
-  document.getElementById('legend').innerHTML=Object.entries(CAT).map(([c,o])=>`<label><input type="checkbox" data-c="${c}" checked> <span class="dot" style="background:${col(c)}"></span>${esc(o.label)}</label>`).join('');
-  document.querySelectorAll('#legend input').forEach(i=>i.addEventListener('change',()=>{show[i.dataset.c]=i.checked;renderMarks();renderList()}));
-}
+function geomOf(e){return P[e.id]?.geometry||null}
+function anchor(e){const g=geomOf(e);if(g){const g1=g.type==='MultiPolygon'?{type:'Polygon',coordinates:g.coordinates[0]}:g;return L.geoJSON(g1).getBounds().getCenter()}return e.lat==null?null:L.latLng(e.lat,e.lon)}
 const visible=()=>D.events.filter(e=>show[e.cat]&&e.date>=D.plan_date&&e.date<=thru);
-const keyOf=e=>e.lat==null?null:e.lat.toFixed(3)+','+e.lon.toFixed(3);
 
-function drawMap(){
-  if(!D)return;
-  svg=d3.select('#svg');const el=svg.node(),W=el.clientWidth,H=el.clientHeight;if(!W)return;
-  proj=d3.geoAlbersUsa().fitExtent([[12,60],[W-12,H-12]],states);path=d3.geoPath(proj);
-  svg.selectAll('*').remove();gRoot=svg.append('g');
-  gRoot.append('g').selectAll('path').data(states.features).join('path').attr('class','state').attr('d',path);
-  gRoot.append('g').attr('id','marks');
-  zoom=d3.zoom().scaleExtent([1,60]).on('zoom',ev=>{k=ev.transform.k;gRoot.attr('transform',ev.transform);gRoot.selectAll('.state').attr('stroke-width',1/k);renderMarks()});
-  svg.call(zoom);renderMarks();renderList();
+function buildMap(){
+  map=L.map('map',{zoomSnap:.5,worldCopyJump:false,attributionControl:true}).setView([39.5,-104],4);
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  map.createPane('vec');map.getPane('vec').style.zIndex=300;
+  map.createPane('sma');map.getPane('sma').style.zIndex=250;
+  map.createPane('ctx');map.getPane('ctx').style.zIndex=390;
+  layers.topo=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Basemap &copy; Esri and contributors'});
+  layers.img=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
+  layers.sma=L.tileLayer('https://gis.blm.gov/arcgis/rest/services/lands/BLM_Natl_SMA_Cached_without_PriUnk/MapServer/tile/{z}/{y}/{x}',{pane:'sma',opacity:.5,maxNativeZoom:14,maxZoom:19,attribution:'Land managers: BLM'});
+  layers.land=L.geoJSON(states,{pane:'vec',interactive:false,style:()=>({color:cssv('--edge'),weight:1.2,fillColor:cssv('--land'),fillOpacity:1})});
+  layers.lines=L.geoJSON(states,{pane:'vec',interactive:false,style:()=>({color:'#5a6068',weight:1.2,fill:false,opacity:.7})});
+  if(counties)layers.counties=L.geoJSON(counties,{pane:'vec',interactive:false,style:()=>({color:cssv('--county'),weight:.7,opacity:.9,fill:false})});
+  layers.topo.on('tileload',()=>{tilesOK=true});
+  layers.topo.addTo(map);layers.sma.addTo(map);layers.lines.addTo(map);
+  setTimeout(()=>{if(!tilesOK)goOffline()},6000);
+  map.on('zoomend',()=>{syncCounties();render()});
+  layers.towns=L.layerGroup(TOWNS.map(([n,la,lo])=>L.marker([la,lo],{interactive:false,keyboard:false,icon:L.divIcon({className:'towns',iconSize:null,html:'<span style="position:relative;left:6px;top:-8px">&#9679; '+esc(n)+'</span>'})}))) ;
+  if(window.innerWidth<600)document.getElementById('legendBox').removeAttribute('open');
+  layers.shapes=L.layerGroup().addTo(map);layers.marks=L.layerGroup().addTo(map);
+  legend();syncCounties();render();
+  document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>setBase(b.dataset.b)));
+  document.getElementById('smaBox').addEventListener('change',e=>{if(offline)return;e.target.checked?layers.sma.addTo(map):map.removeLayer(layers.sma);legend()});
+}
+function goOffline(){
+  offline=true;baseOn='plain';
+  for(const k of['topo','img','sma'])map.removeLayer(layers[k]);
+  map.removeLayer(layers.lines);layers.land.addTo(map);syncCounties();
+  document.getElementById('base').style.display='none';
+  const n=document.getElementById('note');n.style.display='block';
+  n.innerHTML='Basemap tiles cannot load in this viewer, so the map shows state and county lines only. Reload to try again; normally this page adds topographic, imagery and land manager layers.';
+  legend();
+}
+function setBase(b){
+  if(offline)return;baseOn=b;
+  for(const k of['topo','img'])map.removeLayer(layers[k]);
+  map.removeLayer(layers.land);map.removeLayer(layers.lines);
+  if(b==='plain')layers.land.addTo(map);else{layers[b].addTo(map);layers.lines.addTo(map)}
+  document.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));
+  syncCounties();
+}
+function syncCounties(){const z=map.getZoom();if(layers.counties){z>=6?layers.counties.addTo(map):map.removeLayer(layers.counties)}if(layers.towns){(z>=7&&baseOn==='plain')?layers.towns.addTo(map):map.removeLayer(layers.towns)}}
+function legend(){
+  const sma=!offline&&document.getElementById('smaBox')?.checked;
+  document.getElementById('legend').innerHTML=Object.entries(CAT).map(([c,o])=>`<label><input type="checkbox" data-c="${c}" ${show[c]?'checked':''}> <span class="dot" style="background:${col(c)}"></span>${esc(o.label)}</label>`).join('')+
+  `<div class="k"><span class="sw"></span>Parcel outline</div><div class="k"><span class="sw ctx"></span>Survey section containing the land</div>`+
+  (sma?`<div class="k" style="flex-wrap:wrap;gap:4px 10px"><span style="display:flex;gap:4px;align-items:center"><span class="sma" style="background:rgb(254,230,121)"></span>BLM</span><span style="display:flex;gap:4px;align-items:center"><span class="sma" style="background:rgb(204,235,197)"></span>Forest Service</span><span style="display:flex;gap:4px;align-items:center"><span class="sma" style="background:rgb(202,189,220)"></span>Park Service</span><span style="display:flex;gap:4px;align-items:center"><span class="sma" style="background:rgb(127,204,167)"></span>Fish &amp; Wildlife</span><span style="display:flex;gap:4px;align-items:center"><span class="sma" style="background:rgb(253,180,108)"></span>Tribal (BIA)</span><span style="display:flex;gap:4px;align-items:center"><span class="sma" style="background:rgb(251,180,206)"></span>Defense</span><span style="display:flex;gap:4px;align-items:center"><span class="sma" style="background:rgb(179,227,238)"></span>State</span></div>`:'');
+  document.querySelectorAll('#legend input').forEach(i=>i.addEventListener('change',()=>{show[i.dataset.c]=i.checked;render()}));
 }
 function groups(){
-  const m=new Map();for(const e of visible()){const key=keyOf(e);if(!key)continue;const p=proj([e.lon,e.lat]);if(!p)continue;if(!m.has(key))m.set(key,{key,p,ev:[]});m.get(key).ev.push(e)}
-  return [...m.values()].map(g=>{g.ev.sort((a,b)=>b.date.localeCompare(a.date));const ac=d3.sum(g.ev,e=>e.cat==='parcel'?e.acres||0:0);g.r=(ac?Math.max(6,Math.min(18,3+Math.sqrt(ac)*0.9)):7);g.cat=g.ev[0].cat;g.future=g.ev.every(e=>e.date>D.updated);return g}).sort((a,b)=>b.r-a.r);
+  const m=new Map();
+  for(const e of visible()){const a=anchor(e);if(!a)continue;const key=a.lat.toFixed(3)+','+a.lng.toFixed(3);if(!m.has(key))m.set(key,{key,a,ev:[]});m.get(key).ev.push(e)}
+  return [...m.values()].map(g=>{g.ev.sort((x,y)=>y.date.localeCompare(x.date));g.cat=g.ev[0].cat;g.future=g.ev.every(e=>e.date>D.updated);const ac=d3.sum(g.ev,e=>e.cat==='parcel'?e.acres||0:0);g.r=ac?Math.max(16,Math.min(34,12+Math.sqrt(ac)*1.1)):18;g.outlined=g.ev.every(e=>geomOf(e)&&!P[e.id].context);return g});
 }
-function renderMarks(){
-  if(!gRoot)return;const gs=groups(),M=gRoot.select('#marks');
-  const n=M.selectAll('g.m').data(gs,g=>g.key).join(en=>{const g=en.append('g').attr('class','m');g.append('circle').attr('class','mk');g.append('text').attr('class','badge');g.append('title');return g});
-  n.attr('transform',g=>`translate(${g.p[0]},${g.p[1]})`).on('click',(ev,g)=>pick(g.key));
-  n.select('circle').attr('r',g=>g.r/k).attr('fill',g=>col(g.cat)).attr('stroke-width',g=>(g.key===sel?3:1.5)/k).classed('sel',g=>g.key===sel).classed('future',g=>g.future);
-  n.select('text').text(g=>g.ev.length>1?g.ev.length:'').attr('font-size',10/k+'px');
-  n.select('title').text(g=>g.ev.map(e=>e.date+' '+e.title).join('\n'));
+function render(){
+  if(!map)return;
+  layers.shapes.clearLayers();layers.marks.clearLayers();shapes={};mk={};
+  const z=map.getZoom();
+  for(const e of visible()){
+    const g=geomOf(e);if(!g)continue;const ctx=!!P[e.id].context;
+    const lay=L.geoJSON(g,{pane:ctx?'ctx':'overlayPane',style:()=>({color:cssv('--parcel'),weight:ctx?2:2.5,dashArray:ctx?'6 5':null,fillColor:cssv('--parcel'),fillOpacity:ctx?0:.32})});
+    lay.bindTooltip(esc(e.title),{sticky:true});lay.on('click',()=>pickEvent(e.id,false));
+    lay.addTo(layers.shapes);shapes[e.id]=lay;
+  }
+  for(const g of groups()){
+    if(g.outlined&&z>=12)continue;
+    const c=col(g.cat),s=g.r;
+    const icon=L.divIcon({className:'',iconSize:[s,s],html:`<div class="pin${g.future?' future':''}${g.key===sel?' sel':''}" style="width:${s}px;height:${s}px;background:${c}">${g.ev.length>1?g.ev.length:''}</div>`});
+    const m=L.marker(g.a,{icon,keyboard:true,title:g.ev.map(e=>e.date+' '+e.title).join('\n')}).on('click',()=>{sel=g.key;detail(g.ev);render()});
+    m.addTo(layers.marks);mk[g.key]=g;
+  }
+  renderList();
 }
 function renderList(){
   const ev=visible().slice().sort((a,b)=>b.date.localeCompare(a.date));
   document.getElementById('thruLbl').textContent=fdate(thru);
-  document.getElementById('list').innerHTML=`<h2 style="font-size:17px;margin:0 0 4px">${ev.length} events</h2>`+ev.map(e=>`<button class="ev" data-id="${esc(e.id)}"><span class="dot" style="background:${col(e.cat)};margin-top:6px"></span><span><span class="d">${esc(fdate(e.date))}${e.date>D.updated?' · ahead':''}</span><br><span class="t">${esc(e.title)}</span><br><span class="p">${esc(e.place)}${e.acres?' · '+fmt(e.acres)+' ac':''}</span></span></button>`).join('');
-  document.querySelectorAll('#list .ev').forEach(b=>b.addEventListener('click',()=>{const e=D.events.find(x=>x.id===b.dataset.id);if(e.lat==null){detail([e]);return}pick(keyOf(e),true,e.id)}));
-  const un=D.events.filter(e=>e.lat==null&&show[e.cat]);
+  document.getElementById('list').innerHTML=`<h2 style="font-size:17px;margin:0 0 4px">${ev.length} events</h2>`+ev.map(e=>`<button class="ev" data-id="${esc(e.id)}"><span class="dot" style="background:${col(e.cat)};margin-top:6px"></span><span><span class="d">${esc(fdate(e.date))}${e.date>D.updated?' · ahead':''}</span><br><span class="t">${esc(e.title)}${geomOf(e)&&!P[e.id].context?'<span class="tag">outlined</span>':''}</span><br><span class="p">${esc(e.place)}${e.acres?' · '+fmt(e.acres)+' ac':''}</span></span></button>`).join('');
+  document.querySelectorAll('#list .ev').forEach(b=>b.addEventListener('click',()=>pickEvent(b.dataset.id,true)));
+  const un=D.events.filter(e=>!anchor(e)&&show[e.cat]);
   document.getElementById('unmapped').innerHTML=un.length?`<h2 style="font-size:17px;margin:8px 0 4px">Not mappable yet</h2>`+un.map(e=>`<p class="small" style="margin:4px 0"><b>${esc(e.title)}</b><br>${esc(e.note)}</p>`).join(''):'';
 }
-function pick(key,fly,firstId){
-  sel=key;const g=groups().find(x=>x.key===key);renderMarks();if(!g)return;
-  if(firstId)g.ev.sort((a,b)=>(b.id===firstId)-(a.id===firstId));
-  detail(g.ev);
-  if(fly){const el=svg.node(),s=Math.max(k,6);svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(el.clientWidth/2-s*g.p[0],el.clientHeight/2-s*g.p[1]).scale(s))}
+function pickEvent(id,fly){
+  const e=D.events.find(x=>x.id===id);if(!e)return;
+  const a=anchor(e);
+  if(!a){detail([e]);return}
+  const g=groups().find(x=>x.ev.some(y=>y.id===id));sel=g?g.key:null;
+  detail(g?[e,...g.ev.filter(x=>x.id!==id)]:[e]);
+  if(fly){const s=shapes[id];if(s&&!P[id].context)map.flyToBounds(s.getBounds(),{maxZoom:15.5,padding:[40,40],duration:.8});else if(s)map.flyToBounds(s.getBounds(),{maxZoom:13,padding:[40,40],duration:.8});else map.flyTo(a,e.state==='DC'?14:Math.max(map.getZoom(),9),{duration:.8})}
+  render();
 }
 function detail(evs){
-  document.getElementById('detail').innerHTML=evs.map(e=>`<div style="margin-bottom:12px"><span class="small">${esc(fdate(e.date))} · ${esc(e.kind)}</span><h3>${esc(e.title)}</h3><dl>
-  <dt>Place</dt><dd>${esc(e.place)}</dd><dt>Location</dt><dd>${esc(e.precision)}</dd>
+  document.getElementById('detail').innerHTML=evs.map(e=>{const p=P[e.id];return `<div style="margin-bottom:12px"><span class="small">${esc(fdate(e.date))} · ${esc(e.kind)}</span><h3>${esc(e.title)}</h3><dl>
+  <dt>Place</dt><dd>${esc(e.place)}</dd><dt>${p?'Outline':'Location'}</dt><dd>${esc(p?p.source:e.precision)}</dd>
   ${e.acres?`<dt>Acres</dt><dd>${fmt(e.acres)}</dd>`:''}${e.authority?`<dt>Authority</dt><dd>${esc(e.authority)}</dd>`:''}${e.recipient?`<dt>Buyer</dt><dd>${esc(e.recipient)}</dd>`:''}${e.status?`<dt>Status</dt><dd>${esc(e.status)}</dd>`:''}${e.deadline?`<dt>Deadline</dt><dd>${esc(fdate(e.deadline))}</dd>`:''}
-  </dl>${e.note?`<p style="margin:8px 0 0;font-size:14px">${esc(e.note)}</p>`:''}${/^https?:/.test(e.link)?`<p style="margin:6px 0 0;font-size:14px"><a href="${esc(e.link)}" target="_blank" rel="noopener">Source</a></p>`:''}</div>`).join('');
+  </dl>${e.note?`<p style="margin:8px 0 0;font-size:14px">${esc(e.note)}</p>`:''}${okUrl(e.link)?`<p style="margin:6px 0 0;font-size:14px"><a href="${esc(e.link)}" target="_blank" rel="noopener">Source</a>${p&&!p.context?` · <a href="#" data-zoom="${esc(e.id)}">Zoom to outline</a>`:''}</p>`:''}</div>`}).join('');
+  document.querySelectorAll('[data-zoom]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();const s=shapes[a.dataset.zoom];if(s)map.flyToBounds(s.getBounds(),{maxZoom:15.5,padding:[40,40],duration:.8})}));
 }
-const Z={us:null,lv:[-115.2,36.13,30],dc:[-77.026,38.892,40]};
-document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>{const z=Z[b.dataset.z],el=svg.node();if(!z){svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity);return}const p=proj([z[0],z[1]]);svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(el.clientWidth/2-z[2]*p[0],el.clientHeight/2-z[2]*p[1]).scale(z[2]))}));
-document.getElementById('zin').onclick=()=>svg.transition().call(zoom.scaleBy,2);
-document.getElementById('zout').onclick=()=>svg.transition().call(zoom.scaleBy,.5);
-let lastWH='';const figRO=new ResizeObserver(()=>{const f=document.getElementById('fig'),wh=f.clientWidth+'x'+f.clientHeight;if(wh===lastWH)return;lastWH=wh;if(document.getElementById('v-map').classList.contains('on'))drawMap()});figRO.observe(document.getElementById('fig'));
+const Z={us:[[24,-125],[50,-66]],lv:[[35.95,-115.42],[36.33,-114.9]],ut:[[36.95,-114.1],[37.5,-112.4]],dc:[[38.884,-77.05],[38.9,-77.0]]};
+document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>map&&map.flyToBounds(Z[b.dataset.z],{duration:.8})));
 
 function summary(){
-  const P=D.events.filter(e=>e.cat==='parcel'&&e.date>=D.plan_date);
-  const disp=P.filter(e=>/Sale notice|R&PP/.test(e.kind)&&!/not a sale/i.test(e.kind));
-  const pat=P.filter(e=>/Patent issued/.test(e.kind));
+  const P0=D.events.filter(e=>e.cat==='parcel'&&e.date>=D.plan_date);
+  const disp=P0.filter(e=>/Sale notice|R&PP/.test(e.kind)&&!/not a sale/i.test(e.kind));
+  const pat=P0.filter(e=>/Patent issued/.test(e.kind));
   const days=Math.round((Date.parse(D.updated)-Date.parse(D.tracking_started))/864e5)+1;
   const s0=D.snapshots[0],sN=D.snapshots.at(-1);
   document.getElementById('sumTitle').textContent=`Since the plan (${fdate(D.plan_date)}) and tracking began (${fdate(D.tracking_started)})`;
-  const K=[[disp.length,'disposal notices in the Federal Register'],[fmt(d3.sum(disp,e=>e.acres)),'acres in those notices'],[pat.length,`patent issued (${fmt(d3.sum(pat,e=>e.acres))} acres)`],[D.stats.requests_to_buy,'states, counties or Tribes asking to buy'],[(sN.pending-s0.pending>=0?'+':'')+(sN.pending-s0.pending),'change in pending sale cases (MLRS)'],[days,'days tracked']];
+  const K=[[disp.length,'disposal notices in the Federal Register'],[fmt(d3.sum(disp,e=>e.acres)),'acres in those notices'],[pat.length,`patent${pat.length===1?'':'s'} issued (${fmt(d3.sum(pat,e=>e.acres))} acres)`],[D.stats.requests_to_buy,'states, counties or Tribes asking to buy under the plan'],[(sN.pending-s0.pending>=0?'+':'')+(sN.pending-s0.pending),'change in pending sale cases (MLRS)'],[days,'days tracked']];
   document.getElementById('kpis').innerHTML=K.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const rows=D.events.filter(e=>e.cat==='parcel').sort((a,b)=>b.date.localeCompare(a.date));
-  document.getElementById('actions').innerHTML='<thead><tr><th>Date</th><th>Place</th><th>Action</th><th class="n">Acres</th><th>Deadline</th></tr></thead><tbody>'+rows.map(e=>`<tr><td style="white-space:nowrap">${esc(e.date)}</td><td>${esc(e.place.replace(/ \(.*\)/,''))}</td><td>${/^https?:/.test(e.link)?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.kind)}</a>`:esc(e.kind)}</td><td class="n">${fmt(e.acres)}</td><td style="white-space:nowrap">${esc(e.deadline)}</td></tr>`).join('')+'</tbody>';
+  document.getElementById('actions').innerHTML='<thead><tr><th>Date</th><th>Place</th><th>Action</th><th class="n">Acres</th><th>Deadline</th></tr></thead><tbody>'+rows.map(e=>`<tr><td style="white-space:nowrap">${esc(e.date)}</td><td>${esc(e.place.replace(/ \(.*\)/,''))}</td><td>${okUrl(e.link)?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.kind)}</a>`:esc(e.kind)}</td><td class="n">${fmt(e.acres)}</td><td style="white-space:nowrap">${esc(e.deadline)}</td></tr>`).join('')+'</tbody>';
   const bs=d3.rollups(disp,v=>d3.sum(v,e=>e.acres),e=>e.state).sort((a,b)=>b[1]-a[1]),mx=d3.max(bs,b=>b[1])||1;
   document.getElementById('bars').innerHTML=bs.map(([s,a])=>`<div class="bar"><b>${esc(s)}</b><span><i style="width:${a/mx*100}%"></i></span><em>${fmt(a)} ac</em></div>`).join('');
-  document.getElementById('deadlines').innerHTML=D.deadlines.map(x=>`<li class="${x.date<D.updated?'past':''}"><time>${esc(fdate(x.date))}</time> ${esc(x.what)}</li>`).join('');
+  document.getElementById('deadlines').innerHTML=D.deadlines.map(x=>`<li class="${x.date<D.updated?'past':''}"><time>${esc(fdate(x.date))}</time><span>${esc(x.what)}</span></li>`).join('');
   const pos=D.events.filter(e=>e.cat==='position').sort((a,b)=>b.date.localeCompare(a.date));
-  document.getElementById('positions').innerHTML='<thead><tr><th>Date</th><th>Who</th><th>Stance</th></tr></thead><tbody>'+pos.map(e=>`<tr><td style="white-space:nowrap">${esc(e.date)}</td><td><a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title)}</a></td><td>${esc(e.status)}</td></tr>`).join('')+`<tr><td></td><td>Named supporters outside Congress: ${esc(D.stats.named_supporters.join('; '))}</td><td>Support</td></tr></tbody>`;
+  document.getElementById('positions').innerHTML='<thead><tr><th>Date</th><th>Who</th><th>Stance</th></tr></thead><tbody>'+pos.map(e=>`<tr><td style="white-space:nowrap">${esc(e.date)}</td><td>${okUrl(e.link)?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title)}</a>`:esc(e.title)}</td><td>${esc(e.status)}</td></tr>`).join('')+`<tr><td></td><td>Named supporters outside Congress: ${esc(D.stats.named_supporters.join('; '))}</td><td>Support</td></tr></tbody>`;
   document.getElementById('baseline').innerHTML='<thead><tr><th>Date</th><th>Place</th><th>Action</th><th class="n">Acres</th></tr></thead><tbody>'+D.baseline.map(b=>`<tr><td>${esc(b.date)}</td><td>${esc(b.place)}</td><td>${esc(b.action)}</td><td class="n">${b.acres==null?'not stated':fmt(b.acres)}</td></tr>`).join('')+'</tbody>';
   document.getElementById('ctx').textContent=`For scale: the 2025 onX / TRCP map counts ${fmt(D.stats.eligible_acres_onx_trcp_2025)} acres already listed as eligible for disposal in BLM resource management plans. Eligible is not scheduled.`;
   const S=[['authorized_interim','Authorized / interim'],['pending','Pending'],['historic','Historic']];
   const sm=document.getElementById('sm');sm.innerHTML=S.map(([f,l])=>`<div><h4>${l}: ${fmt(sN[f])}</h4><span class="small">${sN[f]-s0[f]===0?'no change':(sN[f]-s0[f]>0?'+':'')+(sN[f]-s0[f])+' since '+esc(fdate(s0.date))}</span><div class="fig"><svg data-f="${f}"></svg></div></div>`).join('');
-  sm.querySelectorAll('svg').forEach(s=>{const f=s.dataset.f;const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const x=d3.scaleUtc().domain(d3.extent(D.snapshots,d=>new Date(d.date))).range([8,W-8]);const ex=d3.extent(D.snapshots,d=>d[f]),pad=Math.max(2,(ex[1]-ex[0]));const y=d3.scaleLinear().domain([ex[0]-pad,ex[1]+pad]).range([H-22,10]);const ln=d3.line().curve(d3.curveStepAfter).x(d=>x(new Date(d.date))).y(d=>y(d[f]));s.innerHTML=`<path d="${ln(D.snapshots)}" fill="none" stroke="var(--decision)" stroke-width="2"/>`+D.snapshots.map(d=>`<circle cx="${x(new Date(d.date))}" cy="${y(d[f])}" r="2.5" fill="var(--decision)"/>`).join('')+`<text x="8" y="${H-4}" font-size="12" fill="var(--mute)">${esc(fdate(s0.date).replace(/, \d+$/,''))}</text><text x="${W-8}" y="${H-4}" font-size="12" text-anchor="end" fill="var(--mute)">${esc(fdate(sN.date).replace(/, \d+$/,''))}</text>`};const ro=new ResizeObserver(draw);ro.observe(s)});
+  sm.querySelectorAll('svg').forEach(s=>{const f=s.dataset.f;const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const x=d3.scaleUtc().domain(d3.extent(D.snapshots,d=>new Date(d.date))).range([8,W-8]);const ex=d3.extent(D.snapshots,d=>d[f]),pad=Math.max(2,(ex[1]-ex[0]));const y=d3.scaleLinear().domain([ex[0]-pad,ex[1]+pad]).range([H-22,10]);const ln=d3.line().curve(d3.curveStepAfter).x(d=>x(new Date(d.date))).y(d=>y(d[f]));s.innerHTML=`<path d="${ln(D.snapshots)}" fill="none" stroke="${cssv('--decision')}" stroke-width="2"/>`+D.snapshots.map(d=>`<circle cx="${x(new Date(d.date))}" cy="${y(d[f])}" r="2.5" fill="${cssv('--decision')}"/>`).join('')+`<text x="8" y="${H-4}" font-size="12" fill="${cssv('--mute')}">${esc(fdate(s0.date).replace(/, \d+$/,''))}</text><text x="${W-8}" y="${H-4}" font-size="12" text-anchor="end" fill="${cssv('--mute')}">${esc(fdate(sN.date).replace(/, \d+$/,''))}</text>`};const ro=new ResizeObserver(draw);ro.observe(s)});
 }
 }
 </script>
