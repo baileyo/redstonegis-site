@@ -1,6 +1,6 @@
 # Critter Log server
 
-Server side of the Critter Log app ([baileyo/wildlife-roadkill-app](https://github.com/baileyo/wildlife-roadkill-app)).
+Server side of the Critter Log app ([baileyo/critterlog](https://github.com/baileyo/critterlog)).
 Plain PHP 8 + MySQL, deployed with the rest of redstonegis.com.
 
 | File | What it does |
