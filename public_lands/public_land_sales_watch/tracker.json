@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -134,7 +134,7 @@
    "deadline": "2027-01-04",
    "status": "Comment period; bidding opens 2027-02-09",
    "link": "https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23587.pdf",
-   "note": "Largest parcel 37.5 acres. Also lifts an R&PP classification from 4.88 acres so it can be sold. Does not cite the strategic plan."
+   "note": "Largest parcel 37.5 acres. Also lifts an R&PP classification from 4.88 acres so it can be sold. Does not cite the strategic plan. BLM has posted the notice as a PDF on blm.gov (read 2026-12-10); its 20 serials: NVNV106334775, NVNV106334776, NVNV106334792, NVNV106334783, NVNV106381471, NVNV105860623, NVNV106381488, NVNV106381489, NVNV106334777, NVNV106740767, NVNV106740769, NVNV106380173, NVNV106380168, NVNV106380171, NVNV106380175, NVNV106380214, NVNV106740768, NVNV106740777, NVNV106740778, NVNV106740779. Per-parcel prices to be posted at least 30 days before the sale."
   },
   {
    "id": "p-2026-11-19-ivins",
@@ -284,9 +284,9 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Passed Senate with Rosen amendment SA 7039; returns to the House; still not on the House Clerk's list for the week of 2026-12-07 (as updated 2026-12-08, 7:23 p.m.) or the Majority Leader's schedule",
+   "status": "Passed Senate with Rosen amendment SA 7039; returns to the House; not taken up through the House session of 2026-12-09 (Clerk's bill list for that day)",
    "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf",
-   "note": "Sec. 915: four Western governors appointed by the Interior Secretary (one each on the Speaker's and Senate Majority Leader's recommendation), 16 contiguous Western states plus Alaska, report and draft legislation in 1 to 3 years, to include extending the Southern Nevada sale model. Does not rest on the strategic plan. 2026-12-09: no House floor action found; the bill status record (as of 2026-12-08) shows none since Senate passage. Outdoor Alliance (2026-12-08) says the House could vote as soon as 2026-12-09 (unconfirmed; not on the posted schedule); an opponent group says the bill is likely dead if not voted on by the week of 2026-12-14 (its view)."
+   "note": "Sec. 915: four Western governors appointed by the Interior Secretary (one each on the Speaker's and Senate Majority Leader's recommendation), 16 contiguous Western states plus Alaska, report and draft legislation in 1 to 3 years, to include extending the Southern Nevada sale model. Does not rest on the strategic plan. 2026-12-09: no House floor action found; the bill status record (as of 2026-12-08) shows none since Senate passage. Outdoor Alliance (2026-12-08) says the House could vote as soon as 2026-12-09 (unconfirmed; not on the posted schedule); an opponent group says the bill is likely dead if not voted on by the week of 2026-12-14 (its view). 2026-12-10: the House met 2026-12-09 and passed two other land conveyance bills under suspension but not H.R. 2317. Rep. Amodei (Great Basin Sun, 2026-12-10) calls passage a coin flip; routes he names are a suspension vote or a ride on a larger spending package."
   },
   {
    "id": "d-2026-12-01-senr",
@@ -686,6 +686,63 @@
    "status": "Resolution failed; a revised version may return",
    "link": "https://www.moabtimes.com/articles/grand-county-splits-over-public-lands-resolution-criticizing-utahs-disposal-request/",
    "note": "Six days before the Interior plan and not about it; the resolution addressed Utah's 2024 disposal request."
+  },
+  {
+   "id": "s-2026-12-10-amodei-westerman",
+   "date": "2026-12-10",
+   "cat": "position",
+   "kind": "Members of Congress",
+   "title": "Rep. Amodei: he and Natural Resources Chairman Westerman are comfortable with the Senate changes to the Nevada lands bill; passage a coin flip",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Support the Senate-passed bill (as reported by Amodei; Westerman's own statement not seen)",
+   "link": "https://www.greatbasinsun.com/article/1190,amodei-nevada-lands-bill-down-to-the-wire",
+   "note": "Great Basin Sun, 2026-12-10. Amodei says talks are under way with ranking Democrat Huffman (position not stated), and calls the commission advisory, saying Congress would still have to pass any transfer. The article gives no bill number. Does not cite the strategic plan."
+  },
+  {
+   "id": "p-2026-12-09-ouray-crystal",
+   "date": "2026-12-09",
+   "cat": "parcel",
+   "kind": "Legislated conveyance (bill passed House; not a sale)",
+   "title": "House passes S. 2754, Crystal Reservoir Conveyance Act: about 45 acres of Forest Service land to the City of Ouray, CO",
+   "place": "Ouray County, CO",
+   "state": "CO",
+   "lat": 38.0228,
+   "lon": -107.6714,
+   "precision": "city (named recipient, Ouray); reservoir site not mapped",
+   "acres": 45,
+   "authority": "Act of Congress (S. 2754); quitclaim deed at no cost to the city",
+   "recipient": "City of Ouray, Colorado",
+   "deadline": "",
+   "status": "Passed House by voice vote under suspension 2026-12-09; a Senate bill, so it goes to the President if the House text matches the Senate's (not confirmed)",
+   "link": "https://www.congress.gov/119/bills/s2754/BILLS-119s2754is.htm",
+   "note": "Reservoir, Full Moon Dam and about 45 acres, per the introduced text; land to stay open space with public access, reverts at the Secretary's discretion if misused. Map dated 2025-06-23, no legal description. Floor action from the House Clerk's bill list for 2026-12-09. Does not cite the strategic plan."
+  },
+  {
+   "id": "p-2026-12-09-geese-house",
+   "date": "2026-12-09",
+   "cat": "parcel",
+   "kind": "Legislated conveyance (bill passed House; ANCSA, not a sale)",
+   "title": "House passes H.R. 8674, Geese House Site Conveyance Act: about 21,600 acres of Denali National Park and Preserve to Doyon, Limited",
+   "place": "Denali National Park and Preserve, near Lake Minchumina, AK",
+   "state": "AK",
+   "lat": 63.88,
+   "lon": -152.31,
+   "precision": "approximate (nearest community, Lake Minchumina)",
+   "acres": 21578,
+   "authority": "ANCSA sec. 14(h)(8) (historic site selection of 1978)",
+   "recipient": "Doyon, Limited (Alaska Native regional corporation)",
+   "deadline": "",
+   "status": "Passed House by voice vote under suspension 2026-12-09; goes to the Senate (companion S. 4399)",
+   "link": "https://www.govinfo.gov/content/pkg/BILLS-119s4399is/html/BILLS-119s4399is.htm",
+   "note": "Acreage and legal description (T. 11, R. 20 W., Fairbanks Meridian, all sections less exclusions; BLM serials AKAK106451023, -025, -027, -029) are from the Senate companion S. 4399; the House text was not read. Doyon gives 21,598 acres. Land could not be resold except to the United States; no mining. Over 2,500 acres but by statute, not a BLM sale. Does not cite the strategic plan."
   }
  ],
  "baseline": [
@@ -838,8 +895,16 @@
    "what": "Senate passed H.R. 2317 by unanimous consent (Federal Land Commission, sec. 915; Utah sale); returns to the House, no date set"
   },
   {
+   "date": "2026-12-09",
+   "what": "House passed two land conveyance bills by voice vote (S. 2754, Ouray CO; H.R. 8674, Geese House AK); H.R. 2317 not taken up"
+  },
+  {
    "date": "2026-12-10",
    "what": "Planning rule: OMB information-collection comments due; Tribal session 5 p.m. MT"
+  },
+  {
+   "date": "2026-12-11",
+   "what": "Federal funding deadline; House last votes this week (Amodei names a spending package as one route for H.R. 2317)"
   },
   {
    "date": "2026-12-17",
