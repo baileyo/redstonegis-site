@@ -12,6 +12,10 @@ on:
         description: 'Upload the result to the website'
         type: boolean
         default: false
+      save:
+        description: 'Save the small output files to the firecost-media branch for checking'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy
@@ -20,6 +24,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +47,17 @@ jobs:
           ls out/data | wc -l
           du -sh out
 
+      - name: Save a copy for checking
+        if: github.event_name != 'schedule' && inputs.save
+        run: |
+          mkdir keep keep/data && cp out/*.json keep/ && cp out/data/b0.json keep/data/
+          ls -S out/data | head -2 | while read f; do cp "out/data/$f" keep/data/; done
+          ls out/data | grep '^b' | sort -t b -k 2 -n | tail -2 | while read f; do cp "out/data/$f" keep/data/; done
+          cd keep && git init -q -b firecost-media
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "Refresh output for checking"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" firecost-media
+
       - name: Set up SSH key
         if: github.event_name == 'schedule' || inputs.upload
         run: |
@@ -57,5 +74,6 @@ jobs:
           DEST="${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:redstonegis.com/FireCost"
           rsync -rlz --checksum -e "$SSH" out/data/ "$DEST/data/"
           rsync -lz --checksum -e "$SSH" out/timeline.json "$DEST/timeline.json"
+          rsync -lz --checksum -e "$SSH" out/lite.json "$DEST/lite.json"
           rsync -lz --checksum -e "$SSH" out/fires.json "$DEST/fires.json"
           rsync -lz --checksum -e "$SSH" out/asof.json "$DEST/asof.json"

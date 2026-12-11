@@ -22,3 +22,4 @@ GLO/glo_acres_grid.txt
 
 # Build scripts for the progress pages
 tools/
+FireCost/lite.json

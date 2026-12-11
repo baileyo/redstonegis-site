@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Rebuild the data behind redstonegis.com/FireCost from the live WFIGS services.
 
-Writes fires.json, timeline.json, asof.json and data/*.json into the output folder given on the command line.
-Fires: 2026 wildfires with a reported cost above zero or 500 acres or more.
+Writes fires.json, lite.json, timeline.json, asof.json and data/*.json into the output folder given on the command line.
+Fires: every 2026 wildfire in WFIGS. Those with a reported cost above zero or 500 acres or more go to fires.json with
+their full record; the rest go to lite.json as compact columns. Any fire with a mapped perimeter gets its time series.
 Stops with an error, writing nothing useful, if the services return too little to trust.
 """
 import json, math, os, shutil, sys, time, urllib.parse, urllib.request
@@ -182,9 +183,9 @@ def build_fire(f, recs):
 def main():
     t0 = time.time()
     where = (f"IncidentTypeCategory='WF' AND FireDiscoveryDateTime >= TIMESTAMP '{YEAR}-01-01 00:00:00' "
-             f"AND FireDiscoveryDateTime < TIMESTAMP '{YEAR + 1}-01-01 00:00:00' AND (EstimatedCostToDate > 0 OR IncidentSize >= 500)")
+             f"AND FireDiscoveryDateTime < TIMESTAMP '{YEAR + 1}-01-01 00:00:00' ")
     fires, seen = [], set()
-    for ft in pages(INCID, where, I_FIELDS, 1000):
+    for ft in pages(INCID, where, I_FIELDS, 2000):
         p, g = ft['properties'], ft.get('geometry')
         u = s(p.get('UniqueFireIdentifier'))
         if not u or u in seen or not g or g.get('type') != 'Point':
@@ -200,21 +201,42 @@ def main():
                           pers=int(n(p.get('TotalIncidentPersonnel'), 0)) or None, org=s(p.get('IncidentManagementOrganization')),
                           cx=s(p.get('IncidentComplexityLevel')), desc=s(p.get('IncidentShortDescription')), cpx=s(p.get('CpxName')),
                           mod=ms(p.get('ModifiedOnDateTime_dt')), da=n(p.get('DiscoveryAcres')), pc=n(p.get('PercentContained')), fat=None))
-    total = sum(f['cost'] or 0 for f in fires)
-    print(f'incidents {len(fires)}, cost ${total:,.0f}, {round(time.time() - t0)} s', flush=True)
-    # the November 3, 2026 extract had 1,774 fires and $4.29 billion; far less than that means a bad answer, not a real change
-    if len(fires) < 1500 or total < 3.5e9:
+    everyone = fires
+    total = sum(f['cost'] or 0 for f in everyone)
+    fires = [f for f in everyone if f['cost'] or f['ac'] >= 500]
+    lite = [f for f in everyone if not (f['cost'] or f['ac'] >= 500)]
+    print(f'incidents {len(everyone)}, with a cost or 500 acres {len(fires)}, cost ${total:,.0f}, {round(time.time() - t0)} s', flush=True)
+    # December 11, 2026: 40,019 wildfires, 1,825 of them with a cost or 500 acres, $4.30 billion.
+    # Far less than that means a bad answer, not a real change.
+    if len(everyone) < 25000 or len(fires) < 1500 or total < 3.5e9:
         raise SystemExit('Too few fires or too little cost came back; leaving the published data as it is.')
     fires.sort(key=lambda f: (-(f['cost'] or 0), -f['ac'], f['id']))
+    lite.sort(key=lambda f: (-f['ac'], f['id']))
 
-    raw, by_id = {}, {f['id']: f for f in fires}
+    raw, by_id = {}, {f['id']: f for f in everyone}
+    # which of the smaller fires have a mapped perimeter at all
+    stats = json.dumps([dict(statisticType='count', onStatisticField='OBJECTID', outStatisticFieldName='n')])
+    have, off = set(), 0
+    while True:
+        out = post(PERIM, dict(where=f"attr_UniqueFireIdentifier LIKE '{YEAR}-%' AND poly_FeatureCategory LIKE 'Wildfire%'", f='json',
+                               groupByFieldsForStatistics='attr_UniqueFireIdentifier', outStatistics=stats, resultOffset=off, resultRecordCount=2000))
+        feats = out.get('features', [])
+        have.update(ft['attributes'].get('attr_UniqueFireIdentifier') for ft in feats)
+        off += len(feats)
+        if not feats or not out.get('exceededTransferLimit'):
+            break
+    small_ids = [f['id'] for f in lite if f['id'] in have]
+    print(f'fires with a perimeter record {len(have)}, of the smaller fires {len(small_ids)}', flush=True)
+    nbig = len(fires)
     ids = [f['id'] for f in fires]
-    nrec = 0
-    for i in range(0, len(ids), 40):
-        chunk = ids[i:i + 40]
+    work = [ids[i:i + 40] for i in range(0, len(ids), 40)] + [small_ids[i:i + 150] for i in range(0, len(small_ids), 150)]
+    nrec, ndone = 0, 0
+    for chunk in work:
+        i = ndone
+        ndone += len(chunk)
         inlist = ','.join("'" + u.replace("'", "''") + "'" for u in chunk)
         recs = {}
-        for ft in pages(PERIM, f'attr_UniqueFireIdentifier IN ({inlist})', P_FIELDS, 100, maxAllowableOffset=0.00004, geometryPrecision=6):
+        for ft in pages(PERIM, f'attr_UniqueFireIdentifier IN ({inlist})', P_FIELDS, 100 if len(chunk) <= 40 else 400, maxAllowableOffset=0.00004, geometryPrecision=6):
             p = ft['properties']
             u = p.get('attr_UniqueFireIdentifier')
             if u not in by_id or not str(p.get('poly_FeatureCategory') or '').startswith('Wildfire'):
@@ -231,8 +253,8 @@ def main():
             d = build_fire(by_id[u], rs)
             if d:
                 raw[u] = d
-        print(f'perimeters: fires {min(i + 40, len(ids))}/{len(ids)}, records {nrec}, mapped {len(raw)}, {round(time.time() - t0)} s', flush=True)
-    if len(raw) < 800:
+        print(f'perimeters: fires {ndone}/{len(ids) + len(small_ids)}, records {nrec}, mapped {len(raw)}, {round(time.time() - t0)} s', flush=True)
+    if sum(1 for u in ids if u in raw) < 800:
         raise SystemExit('Too few fires came back with perimeters; leaving the published data as it is.')
 
     data_dir = os.path.join(OUT, 'data')
@@ -248,9 +270,11 @@ def main():
             nb += 1
             cur, size = {}, 0
 
-    for f in fires:
+    for f in fires + lite:
         d = raw.get(f['id'])
+        full = f
         f = {k: v for k, v in f.items() if v is not None}
+        full['f'] = None
         if d:
             text = json.dumps(d, separators=(',', ':'))
             f['n'], f['ng'] = len(d['steps']), len(d['per'])
@@ -273,14 +297,28 @@ def main():
                 cur[f['id']] = d
                 size += len(text)
                 f['f'] = nb
+            full['f'] = f['f']
         out.append(f)
     flush()
+    out, small = out[:nbig], lite
+    # the smaller fires as compact columns: id without the year, minutes since January 1, cause as a letter
+    m0 = day0 // 60000
+    mins = lambda t: None if t is None else int(t // 60000 - m0)  # noqa: E731
+    cols = dict(
+        id=[f['id'][5:] if f['id'].startswith(f'{YEAR}-') else '=' + f['id'] for f in small],
+        name=[f['name'] or '' for f in small], st=[f['st'] for f in small], cnty=[f['cnty'] or '' for f in small],
+        lat=[round(f['lat'], 4) for f in small], lon=[round(f['lon'], 4) for f in small],
+        disc=[mins(f['disc']) for f in small], end=[mins(f['cont'] or f['out'] or f['mod']) for f in small],
+        ac=[f['ac'] for f in small], da=[round(f['da'], 1) if f['da'] else 0 for f in small],
+        c1=[(f['c1'] or '?')[0] for f in small], f=[-2 if f['f'] is None else f['f'] for f in small],
+        fat=[f['fat'] or 0 for f in small] if any(f['fat'] for f in small) else None)
+    json.dump({k: v for k, v in cols.items() if v is not None}, open(os.path.join(OUT, 'lite.json'), 'w'), separators=(',', ':'))
     json.dump(out, open(os.path.join(OUT, 'fires.json'), 'w'), separators=(',', ':'))
     json.dump(dict(t0=day0, f=tl), open(os.path.join(OUT, 'timeline.json'), 'w'), separators=(',', ':'))
-    json.dump(dict(t=int(time.time() * 1000), fires=len(out), mapped=len(raw), cost=total), open(os.path.join(OUT, 'asof.json'), 'w'))
+    json.dump(dict(t=int(time.time() * 1000), fires=len(out), mapped=len(raw), cost=total, all=len(everyone), acres=round(sum(f['ac'] for f in everyone))), open(os.path.join(OUT, 'asof.json'), 'w'))
     mb = sum(os.path.getsize(os.path.join(data_dir, x)) for x in os.listdir(data_dir)) / 1e6
     top = out[0]
-    print(f'DONE fires {len(out)}, mapped {len(raw)}, bundles {nb}, data files {len(os.listdir(data_dir))}, {mb:.1f} MB, '
+    print(f'DONE all fires {len(everyone)}, lite.json {os.path.getsize(os.path.join(OUT, "lite.json")) / 1e6:.1f} MB, detailed fires {len(out)}, mapped {len(raw)}, bundles {nb}, data files {len(os.listdir(data_dir))}, {mb:.1f} MB, '
           f'costliest {top["name"]} ${top.get("cost", 0):,.0f}, {round(time.time() - t0)} s')
     for u in ('2026-COSJF-000536', '2026-WAOWF-260406'):
         if u in raw:
