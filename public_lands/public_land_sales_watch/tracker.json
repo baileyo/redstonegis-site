@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -476,7 +476,7 @@
    "deadline": "",
    "status": "Seeking ownership through H.R. 2317; not counted as a request to buy under the strategic plan",
    "link": "https://www.sltrib.com/news/2026/12/05/nevada-lands-bill-could-sell-off/",
-   "note": "Planned for reservoirs, a well and a pump station. Southern Utah Wilderness Alliance and Conserve Southwest Utah object."
+   "note": "Planned for reservoirs, a well and a pump station. Southern Utah Wilderness Alliance and Conserve Southwest Utah object. KUTV (2026-12-08): district manager Zach Renstrom says the eight parcels (1,691 acres) would be bought with impact fees on new homes, that the district will go through NEPA, and that the land stays open for recreation until needed."
   },
   {
    "id": "s-2026-12-04-rosen-amodei",
@@ -743,6 +743,63 @@
    "status": "Passed House by voice vote under suspension 2026-12-09; goes to the Senate (companion S. 4399)",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119s4399is/html/BILLS-119s4399is.htm",
    "note": "Acreage and legal description (T. 11, R. 20 W., Fairbanks Meridian, all sections less exclusions; BLM serials AKAK106451023, -025, -027, -029) are from the Senate companion S. 4399; the House text was not read. Doyon gives 21,598 acres. Land could not be resold except to the United States; no mining. Over 2,500 acres but by statute, not a BLM sale. Does not cite the strategic plan."
+  },
+  {
+   "id": "p-2026-12-11-az-huachuca",
+   "date": "2026-12-11",
+   "cat": "parcel",
+   "kind": "Military withdrawal, Public Land Order 7968 (not a sale)",
+   "title": "Public Land Order 7968 withdraws 1,840 acres of federal subsurface at the John R. Fox Range, Fort Huachuca, for 20 years",
+   "place": "Fort Huachuca, AZ (Gila and Salt River Meridian, T. 20 S., R. 20 E., secs. 33, 34; T. 21 S., R. 20 E., secs. 10, 11, 13, 15, 24; T. 20 S., R. 21 E., secs. 19, 31)",
+   "state": "AZ",
+   "lat": 31.65,
+   "lon": -110.29,
+   "precision": "approximate (computed from the townships)",
+   "acres": 1840,
+   "authority": "FLPMA sec. 204 (43 U.S.C. 1714); Pub. L. 106-65 sec. 2872(g)",
+   "recipient": "",
+   "deadline": "",
+   "status": "Effective 2026-12-11",
+   "link": "https://www.federalregister.gov/documents/2026/12/11/2026-25260/public-land-order-no-7968-john-r-fox-range-fort-huachuca-withdrawal-arizona",
+   "note": "FR 2026-25260, signed by Deputy Secretary MacGregor. Closes the subsurface to mining claims and mineral and geothermal leasing (not to mineral materials sales) for Army training; also reserves 53.48 acres of non-federal land (T. 21 S., R. 20 E., sec. 4, lot 1) once acquired. Transfers no title; does not cite the strategic plan."
+  },
+  {
+   "id": "d-2026-12-09-s5848",
+   "date": "2026-12-09",
+   "cat": "decision",
+   "kind": "Congress (floor)",
+   "title": "House agrees to S. 5848, technical changes to BAAJA, under suspension; goes to the President",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Passed House; awaiting signature",
+   "link": "https://www.deseret.com/politics/2026/12/09/baaja-amendment-passes-congress/",
+   "note": "Deseret News (2026-12-09) reports House approval on Wednesday 2026-12-09 under suspension, no tally given; one aggregator dates the voice vote 2026-12-10. Changes concern historic-preservation review (NHPA sec. 106); no account read mentions a land sale, disposal or FLPMA provision. Text not read."
+  },
+  {
+   "id": "d-2026-12-09-cr",
+   "date": "2026-12-09",
+   "cat": "decision",
+   "kind": "Congress (floor)",
+   "title": "House passes further continuing resolution 344-74, funding most agencies to 2027-03-19; no land-sale provision reported",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Passed House (Roll no. 343, H. Res. 1689 on H.R. 1520); Senate action not confirmed",
+   "link": "https://www.ajc.com/news/2026/12/the-house-passes-a-short-term-government-funding-bill-to-avoid-a-looming-shutdown/",
+   "note": "AP via AJC (updated 2026-12-10). Also gives full-year VA, military construction and legislative branch funding. Rep. Amodei had named a spending package as one route for H.R. 2317; no account read says the Nevada lands bill or the commission is in it (text not read). Speaker Johnson said the House may stay in session next week."
   }
  ],
  "baseline": [
@@ -899,12 +956,16 @@
    "what": "House passed two land conveyance bills by voice vote (S. 2754, Ouray CO; H.R. 8674, Geese House AK); H.R. 2317 not taken up"
   },
   {
+   "date": "2026-12-09",
+   "what": "House passed a further continuing resolution 344-74 (to 2027-03-19) and S. 5848, BAAJA technical changes; H.R. 2317 not taken up"
+  },
+  {
    "date": "2026-12-10",
    "what": "Planning rule: OMB information-collection comments due; Tribal session 5 p.m. MT"
   },
   {
    "date": "2026-12-11",
-   "what": "Federal funding deadline; House last votes this week (Amodei names a spending package as one route for H.R. 2317)"
+   "what": "Original federal funding deadline; House last votes scheduled this week (House passed a further CR to 2027-03-19 on 2026-12-09; Speaker says the House may stay next week)"
   },
   {
    "date": "2026-12-17",
