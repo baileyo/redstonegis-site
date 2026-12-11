@@ -10,8 +10,16 @@ return [
     // The phone app sends one of these keys with every upload. Use a long random string.
     'upload_keys' => ['CHANGE-ME-to-a-long-random-string'],
 
-    // Pilot: only these email addresses may upload records (lowercase).
+    // Pilot: only these email addresses may upload records (lowercase). Each one can set a password
+    // on /critterlog/account.php and sign in on the app. More people can be added on that page.
     'allowed_observers' => ['you@example.com'],
+
+    // Who can add people and turn accounts off on account.php. Defaults to allowed_observers.
+    'admin_emails' => ['you@example.com'],
+
+    // Older app versions (before sign-in) upload with the shared key above. Once every phone
+    // has the new app and is signed in, set this to false so only signed-in accounts can upload.
+    'allow_upload_key' => true,
 
     // Sender for review emails. Must be an address on a domain hosted at DreamHost.
     'mail_from' => 'critterlog@redstonegis.com',

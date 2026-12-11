@@ -1,7 +1,9 @@
 <?php
 // POST /critterlog/api/upload.php
-// Header: X-Upload-Key: <one of upload_keys>
-// Body: {"observer_email": "...", "records": [ {obs_id, observed_at (epoch ms), lat, lon, ...} ]}
+// Header: X-Critterlog-Token: <token from login.php>   (signed-in user; records belong to that account)
+//   or, older app versions: X-Upload-Key: <one of upload_keys> plus "observer_email" in the body.
+//   Set 'allow_upload_key' => false in the config to turn the shared key off once every phone signs in.
+// Body: {"records": [ {obs_id, observed_at (epoch ms), lat, lon, ...} ]}
 // Saves new records as drafts and emails the observer one review link for the batch.
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
@@ -9,18 +11,26 @@ require __DIR__ . '/lib.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['error' => 'POST only'], 405);
 $c = config();
 
-$key = $_SERVER['HTTP_X_UPLOAD_KEY'] ?? '';
-$okKey = false;
-foreach ($c['upload_keys'] as $k) if ($key !== '' && hash_equals($k, $key)) $okKey = true;
-if (!$okKey) json_out(['error' => 'Bad upload key'], 401);
-
 $body = json_decode((string) file_get_contents('php://input'), true);
 if (!is_array($body)) json_out(['error' => 'Body must be JSON'], 400);
 
-$email = strtolower(trim((string) ($body['observer_email'] ?? '')));
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['error' => 'observer_email is missing or invalid'], 400);
-$allowed = array_map('strtolower', $c['allowed_observers'] ?? []);
-if ($allowed && !in_array($email, $allowed, true)) json_out(['error' => 'This email is not on the pilot list'], 403);
+if (!empty($_SERVER['HTTP_X_CRITTERLOG_TOKEN'])) {
+    // Signed-in account: the records belong to it, whatever the body says.
+    $user = app_user();
+    if (!$user) json_out(['error' => 'Your sign-in has expired or was turned off. Sign in again.', 'signed_out' => true], 401);
+    $email = $user['email'];
+} else {
+    if (($c['allow_upload_key'] ?? true) === false) json_out(['error' => 'Sign in to upload.', 'signed_out' => true], 401);
+    $key = $_SERVER['HTTP_X_UPLOAD_KEY'] ?? '';
+    $okKey = false;
+    foreach ($c['upload_keys'] ?? [] as $k) if ($key !== '' && hash_equals((string) $k, $key)) $okKey = true;
+    if (!$okKey) json_out(['error' => 'Bad upload key'], 401);
+
+    $email = strtolower(trim((string) ($body['observer_email'] ?? '')));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['error' => 'observer_email is missing or invalid'], 400);
+    $allowed = array_map('strtolower', $c['allowed_observers'] ?? []);
+    if ($allowed && !in_array($email, $allowed, true)) json_out(['error' => 'This email is not on the pilot list'], 403);
+}
 
 $records = $body['records'] ?? [];
 if (!is_array($records) || count($records) === 0) json_out(['error' => 'No records'], 400);
