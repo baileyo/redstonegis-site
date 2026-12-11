@@ -104,7 +104,7 @@ aside{overflow-y:auto} #list{flex:1 0 auto;min-height:120px;overflow-y:visible} 
   <div id="stage">
     <canvas id="map" role="img" aria-label="Map of protected private land in the United States: land owned by nonprofits and other private owners, and conservation easements, by the selected year"></canvas>
     <div id="bigyear" aria-hidden="true"></div>
-    <div id="status">Loading 175,000 tracts…</div>
+    <div id="status">Loading 370,000 tracts…</div>
     <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Show the whole country" title="Whole country">⌂</button></div>
     <div id="tip" hidden></div>
   </div>
@@ -119,6 +119,7 @@ aside{overflow-y:auto} #list{flex:1 0 auto;min-height:120px;overflow-y:visible} 
     <div class="opts">
       <label for="state">State</label>
       <select id="state"><option value="-1">All states</option></select>
+      <label><input type="checkbox" id="o-g4"> Land rated GAP 4</label>
       <label><input type="checkbox" id="o-und" checked> Land with no date</label>
       <label><input type="checkbox" id="o-lines" checked> State lines</label>
     </div>
@@ -126,12 +127,13 @@ aside{overflow-y:auto} #list{flex:1 0 auto;min-height:120px;overflow-y:visible} 
     <div id="list"></div>
     <details>
       <summary>About this map</summary>
-      <p>This page shows private land in the United States that is protected for conservation, and who holds the protection. There are two kinds. <b>Owned land</b> belongs outright to a nonprofit such as a land trust, or to another private owner who has set it aside. <b>Easements</b> are permanent limits on what may be done with land that stays in private hands; the holder of the easement, which may be a nonprofit, a federal, state or local agency, or a private party, enforces them. About 45.3 million acres in all, 37.2 million of them under easement.</p>
-      <p><b>Source.</b> U.S. Geological Survey, <a href="https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview">Protected Areas Database of the United States</a> 4.1: its fee records whose owner or manager is private or nonprofit, and all of its easement records, which come from the National Conservation Easement Database. One group is taken from elsewhere: the Fish and Wildlife Service's own easements, 14.9 million acres and mostly wetland and grassland easements in the Dakotas and Montana, come from the Service's National Realty Tracts layer, because it gives the year each tract was acquired and the database does not. Only land the database rates as managed for conservation or multiple use (GAP status 1 to 3) is included.</p>
-      <p><b>Drawing.</b> Tracts of 500 acres or more, about 15,500 of them holding two thirds of the acreage, are drawn as outlines. Smaller tracts are squares of their true area placed at the centre of the tract, with a minimum size so that they can be seen. Outlines are simplified: to about 400 metres for tracts over 2,000 acres and 150 metres for the rest.</p>
-      <p><b>Dates.</b> The year is the one the source records for the easement or purchase. About a fifth of the acreage (8.7 million acres) has no year; land owned by private owners other than nonprofits and easements held by state agencies are the least often dated. Undated land is drawn paler and stays on the map in every year; the box in the options hides it. Land dated before 1960 (about 191,000 acres) is on the map from the start.</p>
+      <p>This page shows private land in the United States that is protected for conservation, and who holds the protection. There are two kinds. <b>Owned land</b> belongs outright to a nonprofit such as a land trust, or to another private owner who has set it aside. <b>Easements</b> are permanent limits on what may be done with land that stays in private hands; the holder of the easement, which may be a nonprofit, a federal, state or local agency, or a private party, enforces them. The page opens on the 45.3 million acres the source rates as managed for conservation (GAP 1 to 3), 37.2 million of them under easement. A further 29.7 million acres rated GAP 4 can be switched on in the options, for 75 million in all.</p>
+      <p><b>Source.</b> U.S. Geological Survey, <a href="https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview">Protected Areas Database of the United States</a> 4.1: its fee records whose owner or manager is private or nonprofit, and all of its easement records, which come from the National Conservation Easement Database. One group is taken from elsewhere: the Fish and Wildlife Service's own easements, 14.9 million acres and mostly wetland and grassland easements in the Dakotas and Montana, come from the Service's National Realty Tracts layer, because it gives the year each tract was acquired and the database does not. </p>
+      <p><b>GAP rating.</b> The database rates each tract from GAP 1 (managed to stay natural) to GAP 4 (no known requirement to keep the land in natural cover). GAP 4 here is mostly easements that protect farmland, ranchland and working forest from development, and private parks. It is left off when the page opens; the box in the options adds it.</p>
+      <p><b>Drawing.</b> Tracts of 500 acres or more, about 21,900 of them with GAP 4 counted, holding two thirds of the acreage, are drawn as outlines. Smaller tracts are squares of their true area placed at the centre of the tract, with a minimum size so that they can be seen. Outlines are simplified: to about 400 metres for tracts over 2,000 acres and 150 metres for the rest.</p>
+      <p><b>Dates.</b> The year is the one the source records for the easement or purchase. Nearly a fifth of the acreage rated GAP 1 to 3 (8.0 million acres) has no year, and nearly a quarter with GAP 4 counted (17.4 million); land owned by private owners other than nonprofits is the least often dated. For New York's Department of Environmental Conservation easements, which the database leaves undated, the year is the one the Department's own easement layer gives, matched by name or, failing that, by position (750,000 acres). Undated land is drawn paler and stays on the map in every year; the box in the options hides it. Land dated before 1960 (about 191,000 acres, or 246,000 with GAP 4) is on the map from the start.</p>
       <p><b>Holders.</b> Names are as the database gives them, with spellings of the same body merged where they differ only in capitals, punctuation, a leading “The”, a trailing “Inc.” or a state abbreviation (and The Nature Conservancy with its state chapters). Other duplicates remain. Where no name is given the land is listed under the agency, or as not named. A holder's type is the database's own.</p>
-      <p><b>Limits.</b> Easement records are given voluntarily and the database's own makers say it is incomplete, more so in some states than others. An easement and owned land can overlap, and the overlap is not removed, so the total is a little high. About 21,000 records of under half an acre are left out. The Fish and Wildlife Service tracts are not rated in the database one by one; the database rates that agency's easements GAP 2 almost without exception, and the page shows them so. Alaska and Hawaii are insets, Alaska at about a third of its true size.</p>
+      <p><b>Limits.</b> Easement records are given voluntarily and the database's own makers say it is incomplete, more so in some states than others. An easement and owned land can overlap, and the overlap is not removed, so the total is a little high. About 40,000 records of under half an acre are left out. The Fish and Wildlife Service tracts are not rated in the database one by one; the database rates that agency's easements GAP 2 almost without exception, and the page shows them so. Alaska and Hawaii are insets, Alaska at about a third of its true size.</p>
     </details>
   </aside>
 </main>
@@ -205,7 +207,8 @@ const ser=Array.from({length:NC},()=>new Float64Array(NY)), und=new Float64Array
 const hAc=new Float64Array(HN.length), hN=new Uint32Array(HN.length);
 let top=[], cnt=0, nh=0;
 
-const inState=i=>selState<0||ST[i]===selState;
+let g4=false;
+const inState=i=>(selState<0||ST[i]===selState)&&(g4||GP[i]!==4);
 const on=i=>shown[K[i]]&&inState(i)&&(YR[i]?YR[i]<=year:$('o-und').checked);
 function series(){ for(const s of ser)s.fill(0); und.fill(0);
   for(let i=0;i<N;i++){ if(!inState(i)) continue; if(!YR[i]){ und[K[i]]+=AC[i]; continue } ser[K[i]][Math.max(0,YR[i]-Y0)]+=AC[i] }
@@ -226,21 +229,27 @@ function buildLegend(){ $('legend').innerHTML=CL.map((t,c)=>`<button data-k="${c
   `<div class="note">Million acres. Land with no recorded date is drawn paler and counted in every year.</div>` }
 $('legend').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const c=+b.dataset.k; shown[c]=!shown[c]; b.setAttribute('aria-pressed',shown[c]); refresh() });
 
+const cache=document.createElement('canvas'), cctx=cache.getContext('2d'); let cv0=null, moving=0, mtimer=0;
+function touch(){ moving=1; clearTimeout(mtimer); mtimer=setTimeout(()=>{ moving=0; need=true },160) }
 function draw(){
-  need=false; ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=C.bg; ctx.fillRect(0,0,cv.width,cv.height);
+  need=false;
+  if(moving&&cv0&&cache.width===cv.width){ const sc=k/cv0.k; ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=C.bg; ctx.fillRect(0,0,cv.width,cv.height); ctx.setTransform(sc,0,0,sc,dpr*(tx-cv0.tx*sc),dpr*(ty-cv0.ty*sc)); ctx.drawImage(cache,0,0); return }
+  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=C.bg; ctx.fillRect(0,0,cv.width,cv.height);
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
   ctx.fillStyle=C.inus; for(const s of LANDF) ctx.fill(spath(s),'evenodd');
   if($('o-lines').checked){ ctx.lineJoin='round'; ctx.lineWidth=0.9/k; ctx.strokeStyle='rgba(228,232,226,.30)'; for(const f of LANDF) ctx.stroke(spath(f)) }
   const vx0=-tx/k,vy0=-ty/k,vx1=(W-tx)/k,vy1=(H-ty)/k, minHs=0.7/k, showU=$('o-und').checked;
   let lc=-1, la=-1; ctx.lineWidth=0.6/k;
   for(let i=0;i<N;i++){
-    const c=K[i]; if(!shown[c]) continue; const yr=YR[i]; if(yr?yr>year:!showU) continue; if(selState>=0&&ST[i]!==selState) continue;
+    const c=K[i]; if(!shown[c]) continue; const yr=YR[i]; if(yr?yr>year:!showU) continue; if(selState>=0&&ST[i]!==selState) continue; if(!g4&&GP[i]===4) continue;
     const x=X[i],y=Y[i], r=i<NO?RAD[i]:HS[i]; if(x+r<vx0||x-r>vx1||y+r<vy0||y-r>vy1) continue;
     let a=yr?0.9:0.5; if(selHolder>=0&&HD[i]!==selHolder) a=0.13;
     if(c!==lc){ ctx.fillStyle=COL[c]; ctx.strokeStyle=COL[c]; lc=c } if(a!==la){ ctx.globalAlpha=a; la=a }
     if(i<NO&&r*k>2.5){ const p=path(i); ctx.fill(p,'evenodd'); if(a>0.2) ctx.stroke(p) }
     else { const h=HS[i]>minHs?HS[i]:minHs; ctx.fillRect(x-h,y-h,2*h,2*h) } }
   ctx.globalAlpha=1;
+  if(cache.width!==cv.width||cache.height!==cv.height){ cache.width=cv.width; cache.height=cv.height } cctx.setTransform(1,0,0,1,0,0); cctx.drawImage(cv,0,0); cv0={k,tx,ty};
+  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
   const ring=(i,col,w)=>{ ctx.strokeStyle=col; ctx.lineWidth=w/k; if(i<NO&&RAD[i]*k>4) ctx.stroke(path(i)); else { const h=Math.max(HS[i],4/k); ctx.strokeRect(X[i]-h,Y[i]-h,2*h,2*h) } };
   if(hover>=0&&hover!==selRec) ring(hover,C.ink,1.4); if(selRec>=0) ring(selRec,'#fff',2.4);
 }
@@ -280,7 +289,7 @@ function selectRec(i,zoom){ selRec=i; if(i>=0&&zoom){ const r=Math.max(i<NO?RAD[
 $('list').addEventListener('click',e=>{ const b=e.target.closest('[data-h],[data-r]'); if(!b) return; if(b.dataset.h!==undefined) selectHolder(+b.dataset.h); else selectRec(+b.dataset.r,true) });
 $('clear').onclick=()=>selectHolder(-1);
 $('state').onchange=e=>{ selState=+e.target.value; selRec=-1; series(); if(selHolder>=0){ selHolder=-1 } refresh(); if(selState>=0){ const b=boxOf(i=>ST[i]===selState); if(b.x1>b.x0) fit(b,30) } else fit(HOME) };
-$('o-und').onchange=refresh; $('o-lines').onchange=()=>{need=true};
+$('o-und').onchange=refresh; $('o-g4').onchange=e=>{ g4=e.target.checked; series(); refresh() }; $('o-lines').onchange=()=>{need=true};
 
 // ---- pointer
 function pick(mx,my){ const px=(mx-tx)/k,py=(my-ty)/k,m=5/k; let best=-1,bs=1e9;
@@ -296,14 +305,14 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(
 cv.addEventListener('pointermove',e=>{ const p=pts.get(e.pointerId);
   if(!p){ if(e.pointerType==='mouse'&&!playing){const h=pick(e.offsetX,e.offsetY); if(h!==hover){hover=h;need=true} showTip(h,e.offsetX,e.offsetY)} return }
   const dx=e.offsetX-p[0],dy=e.offsetY-p[1]; moved+=Math.abs(dx)+Math.abs(dy); pts.set(e.pointerId,[e.offsetX,e.offsetY]);
-  if(pts.size===1){tx+=dx;ty+=dy}else if(pts.size===2){const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);zoomAt((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,d/(pdist||d));pdist=d}
+  touch(); if(pts.size===1){tx+=dx;ty+=dy}else if(pts.size===2){const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);zoomAt((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,d/(pdist||d));pdist=d}
   tip.hidden=true; need=true });
 function up(e){ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); cv.classList.remove('drag');
   if(moved<5&&e.type==='pointerup'){ stop(); const i=pick(e.offsetX,e.offsetY); selRec=i; if(i>=0&&selHolder!==HD[i]){ selHolder=HD[i]; renderList(); $('list').scrollTop=0 } need=true; if(e.pointerType!=='mouse')showTip(i,e.offsetX,e.offsetY) } }
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
 cv.addEventListener('pointerleave',()=>{hover=-1;tip.hidden=true;need=true});
 function zoomAt(mx,my,f){const nk=Math.max(0.005,Math.min(3,k*f));tx=mx-(mx-tx)*nk/k;ty=my-(my-ty)*nk/k;k=nk;need=true}
-cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*0.0015))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();touch();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*0.0015))},{passive:false});
 $('zin').onclick=()=>zoomAt(W/2,H/2,1.6); $('zout').onclick=()=>zoomAt(W/2,H/2,1/1.6); $('zhome').onclick=()=>fit(HOME);
 
 let acc=0,last=0;
