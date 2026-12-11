@@ -26,9 +26,6 @@ return [
 
     'base_url' => 'https://redstonegis.com/critterlog',
 
-    // Species shown at a rounded location (about 1 km) on the public map.
-    'sensitive_species' => ['BHSH', 'MTLI'],
-
     // How long a review link works, in days.
     'review_days' => 30,
 ];

@@ -2,12 +2,10 @@
 // GET /critterlog/api/observations.php            -> GeoJSON of published sightings
 // GET /critterlog/api/observations.php?format=csv -> the same as CSV (for ArcGIS or Excel)
 // Optional filters: type=roadkill|live, species=MUDE, from=YYYY-MM-DD, to=YYYY-MM-DD
-// Observer emails are never included. Sensitive species are rounded to about 1 km.
+// Observer emails are never included. Every sighting is shown at its exact location.
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
-$c = config();
-$sensitive = $c['sensitive_species'] ?? [];
 $where = ["status = 'published'", 'lat IS NOT NULL', 'lon IS NOT NULL'];
 $args = [];
 if (in_array($_GET['type'] ?? '', ['roadkill', 'live'], true)) { $where[] = 'obs_type = ?'; $args[] = $_GET['type']; }
@@ -25,9 +23,7 @@ $stmt->execute($args);
 
 $out = [];
 foreach ($stmt->fetchAll() as $r) {
-    $rounded = in_array($r['species_code'], $sensitive, true);
     $lat = (float) $r['lat']; $lon = (float) $r['lon'];
-    if ($rounded) { $lat = round($lat, 2); $lon = round($lon, 2); }
     $out[] = [
         'obs_id' => $r['obs_id'],
         'observed_at' => iso((int) $r['observed_at']),
@@ -37,7 +33,6 @@ foreach ($stmt->fetchAll() as $r) {
         'count' => (int) $r['count'],
         'notes' => $r['notes'],
         'gps_accuracy_m' => $r['gps_accuracy_m'] === null ? null : round((float) $r['gps_accuracy_m']),
-        'location_rounded' => $rounded,
         'road_name' => $r['road_name'],
         'milepost' => $r['milepost'] === null ? null : (float) $r['milepost'],
         'source' => $r['source'],
@@ -52,8 +47,8 @@ if (($_GET['format'] ?? '') === 'csv') {
     header('Access-Control-Allow-Origin: *');
     $f = fopen('php://output', 'w');
     fputcsv($f, ['obs_id', 'observed_at', 'obs_type', 'species_code', 'species_name', 'count', 'notes',
-        'gps_accuracy_m', 'location_rounded', 'road_name', 'milepost', 'source', 'lat', 'lon']);
-    foreach ($out as $o) { $o['location_rounded'] = $o['location_rounded'] ? 'yes' : 'no'; fputcsv($f, array_values($o)); }
+        'gps_accuracy_m', 'road_name', 'milepost', 'source', 'lat', 'lon']);
+    foreach ($out as $o) { fputcsv($f, array_values($o)); }
     exit;
 }
 
