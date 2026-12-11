@@ -124,6 +124,8 @@ if os.path.exists(vt):
         c2 = [cl(x) for x in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)]
         if len(c2) >= 5 and c2[4].endswith("%"): rows.append((c2[0], int(c2[1].replace(",", "")), c2[2], int(c2[4][:-1])))
     json.dump(rows, open(f"{WORK}/vt_cov.json", "w"))
+else:  # the Vermont lot pages were retired (Dec 2026); the lots are on parcels.html; keep the town coverage table
+    shutil.copy(os.path.join(HERE, "vt_cov.json"), f"{WORK}/vt_cov.json")
 shutil.copy(os.path.join(HERE, "docs.txt"), f"{WORK}/docs.txt")
 print("main grid", gname, "| territory grid", terr_grid, "| states", len(meta["states"]))
 sys.path.insert(0, HERE); import history, datetime, zoneinfo
