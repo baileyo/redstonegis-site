@@ -82,6 +82,15 @@ def rnd(c):
 
 
 def poly(geom):
+    """A clean polygon, or None when the source shape cannot be repaired."""
+    try:
+        return _poly(geom)
+    except Exception as e:  # noqa: BLE001
+        print('   skipped a bad perimeter shape:', str(e)[:100], flush=True)
+        return None
+
+
+def _poly(geom):
     """A valid polygon geometry, or None."""
     if not geom:
         return None
@@ -250,7 +259,11 @@ def main():
                 f['pers'] = max(f['pers'] or 0, int(pe))
             recs.setdefault(u, []).append((p, poly(ft.get('geometry'))))
         for u, rs in recs.items():
-            d = build_fire(by_id[u], rs)
+            try:
+                d = build_fire(by_id[u], rs)
+            except Exception as e:  # noqa: BLE001
+                print('   skipped the perimeters of', u, str(e)[:100], flush=True)
+                d = None
             if d:
                 raw[u] = d
         print(f'perimeters: fires {ndone}/{len(ids) + len(small_ids)}, records {nrec}, mapped {len(raw)}, {round(time.time() - t0)} s', flush=True)

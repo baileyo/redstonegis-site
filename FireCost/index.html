@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Cost of Fire, 2026</title>
-<meta name="description" content="What it cost to fight the wildfires of 2026: every fire with a reported cost or 500 acres or more, mapped over time.">
+<meta name="description" content="What it cost to fight the wildfires of 2026: every wildfire recorded in WFIGS, with its cost, size, cause and growth over time.">
 <meta name="theme-color" content="#A61C00">
 <script defer src="/analytics/rs.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,6 +75,7 @@ main{position:relative;min-height:0;min-width:0;background:var(--sea)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 #nat{position:absolute;inset:0;width:100%;height:100%;display:block;background:var(--sea)}
+#natc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#nat[hidden]+#natc{display:none}
 #nat .s{fill:var(--land);stroke:var(--state);stroke-width:.8;cursor:pointer}
 #nat .s:hover{fill:var(--panel2)}
 #nat .s.on{fill:var(--white);stroke:var(--ink2);stroke-width:1.6}
@@ -255,14 +256,14 @@ main{display:flex;flex-direction:column}
   <ol id="roster"></ol>
   <details class="note"><summary>How these numbers were made</summary><ul>
     <li><b>Updates:</b> the fire list, costs, acres, causes and perimeters are rebuilt from WFIGS once a day. This copy was extracted <span class="asof">November 3, 2026</span>. Structure, death and injury figures from public reports are updated by hand, not daily.</li>
-    <li><b>Fires:</b> wildfires in WFIGS discovered since January 1, 2026 that report an estimated cost above zero or reached 500 acres or more. Prescribed burns and complex parent records are excluded.</li>
-    <li><b>Cost:</b> the WFIGS estimated cost to date, as entered by each incident. It covers fighting the fire, not property loss, recovery or economic damage. Many small fires never report a cost; they show as not reported and add nothing to the totals, so the totals are low.</li>
+    <li><b>Fires:</b> every wildfire in WFIGS discovered since January 1, 2026, <span class="nfires">about 40,000</span> in all. Prescribed burns and complex parent records are excluded. Fires that report a cost or reached 500 acres carry their full record and are ranked first, by cost. The rest, under 500 acres with no cost reported, are ranked after them by acres and carry a shorter record: name, place, dates, size and cause. On the U.S. and state maps they are drawn as small dots; on a state map a dot can be selected to open its fire.</li>
+    <li><b>Cost:</b> the WFIGS estimated cost to date, as entered by each incident. It covers fighting the fire, not property loss, recovery or economic damage. Most fires never report a cost; they show as not reported and add nothing to the cost totals, so those totals are low. Cost per acre divides all reported cost by the acres of every fire, with or without a cost.</li>
     <li><b>Cost over time:</b> each step shows the highest cost reported up to that date on the perimeter records. The last step, marked "Latest cost report," is the figure on the incident record when the data was extracted.</li>
     <li><b>Final estimate:</b> the incident's own projection of final cost, where one was entered.</li>
     <li><b>Acres:</b> the ranked list uses the incident's reported size. The time series uses the mapped perimeter acres, so the two can differ slightly.</li>
     <li><b>Timing:</b> perimeters are dated by the record's modified date, which can trail the actual mapping time. The animation keeps the last perimeter of each UTC day and drops records that shrink, since those are remaps or errors.</li>
     <li><b>Active fire edge:</b> the red edge marks where a perimeter differs from the one before it. Edges that did not move are drawn as a plain outline, and steps that only update cost show no red edge. Movement smaller than about 10 to 60 meters, depending on fire size, is not marked.</li>
-    <li><b>Fires not mapped:</b> <span class="nunmapped">749</span> fires have no perimeter on record. They appear in the lists, totals and U.S. map, with a map of the reported location only.</li>
+    <li><b>Fires not mapped:</b> <span class="nunmapped">749</span> fires have no perimeter on record, nearly all of them small. They appear in the lists, totals and overview maps, with a map of the reported location only.</li>
     <li><b>Fire start:</b> the point of origin on the WFIGS incident record. A few points sit outside the first mapped perimeter, since both are reported separately.</li>
     <li><b>Ignition cause:</b> the FireCause field in WFIGS (Human, Natural or Undetermined), with the general and specific cause where an investigator entered one.</li>
     <li><b>Structures, deaths and injuries:</b> WFIGS does not carry structure or injury counts. Structures destroyed and damaged, and injuries, come from news and agency reports for 46 fires: the 25 costliest plus those listed in Wikipedia's 2026 United States wildfires table. Each fire's figure links to its source. Deaths use the larger of the WFIGS fatality count and the reported count for each fire. All of these totals are incomplete: a fire or state with no figure may still have had losses, and "at least" counts are added at their minimum.</li>
@@ -304,7 +305,7 @@ main{display:flex;flex-direction:column}
   <div class="mapbox">
   <div id="map" role="application" aria-label="Map of the fire perimeter over time"></div>
   <div id="veil" role="status" hidden><span class="spin" aria-hidden="true"></span><span>Loading map layers…</span></div>
-  <svg id="nat" role="img" aria-label="Equal area map of fires by state" hidden></svg>
+  <svg id="nat" role="img" aria-label="Equal area map of fires by state" hidden></svg><canvas id="natc" aria-hidden="true"></canvas>
   </div>
   <div class="hud" id="title"><div class="thead"><h2 id="fname">Loading fires…</h2><div class="fnav" id="fnav"><button id="prev" type="button" aria-label="Previous fire by cost">&#8249;</button><button id="next" type="button" aria-label="Next fire by cost">&#8250;</button></div></div><div class="meta" id="fmeta"></div><div class="meta" id="fcause" hidden></div><div class="meta" id="ffacts"></div><div class="warn" id="fdmg" hidden></div><div class="warn" id="fwarn" hidden></div></div>
   <div class="hud" id="deck">
@@ -344,7 +345,7 @@ main{display:flex;flex-direction:column}
 (async function(){
 const $=s=>document.querySelector(s), DAY=864e5;
 /* V stamps data requests so a daily refresh is picked up; ASOF is when the fire data was last rebuilt from WFIGS */
-let V='20261114a',ASOF=Date.UTC(2026,10,3,18);
+let V='20261211a',ASOF=Date.UTC(2026,10,3,18);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const num=n=>Math.round(n).toLocaleString('en-US');
@@ -362,7 +363,7 @@ const ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO
 const LIVE=true;
 let basemap=LIVE?'relief':'plain', ownOn=LIVE, tileErr=0;
 let fires=[], cache=new Map(), cur=null, step=0, playing=false, timer=null, speed=1, shown={a:0,b:0}, national=false;
-try{const a=await (await fetch('asof.json',{cache:'no-store'})).json();if(a&&a.t>1.7e12){ASOF=a.t;V+='-'+Math.floor(a.t/36e5)}}catch(e){}
+let AS={};try{const a=await (await fetch('asof.json',{cache:'no-store'})).json();if(a&&a.t>1.7e12){AS=a;ASOF=a.t;V+='-'+Math.floor(a.t/36e5)}}catch(e){}
 const asofLong=new Date(ASOF).toLocaleDateString('en-US',{timeZone:'America/Denver',month:'long',day:'numeric',year:'numeric'}),asofDay=asofLong.replace(/, \d+$/,'');
 document.querySelectorAll('.asof').forEach(e=>e.textContent=asofLong);
 try{ fires=await (await fetch('fires.json?v='+V)).json(); }catch(e){ $('#lede').textContent='The fire list did not load. Reload the page to try again.'; return; }
@@ -389,9 +390,27 @@ function natSeries(){
   return Array.from({length:n},(_,d)=>({t:T0+d*DAY,a:A[d],c:C[d],n:N[d]}))}
 const SER=()=>national?nat:cur.steps;
 fetch('timeline.json?v='+V).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.f){TL=j;fires.forEach(f=>delete f._tl);if(national)showAll(stateSel)}}).catch(()=>{});
-$('#lede').innerHTML=`<b>${num(totals.n)} wildfires</b> in 2026 reported a firefighting cost or burned 500 acres or more. Together they cost an estimated <b>${money(totals.cost)}</b> to fight and burned <b>${(totals.ac/1e6).toFixed(1)} million acres</b>, January 1 to ${asofDay}.`;
-document.querySelectorAll('.nunmapped').forEach(e=>e.textContent=num(fires.filter(f=>f.f==null).length));
-$('#sp-lede').innerHTML=$('#lede').innerHTML;
+/* the headline counts every wildfire in WFIGS; until the smaller fires arrive it uses the totals stored with the extract */
+let liteDone=false,pendingHash='';
+function setLede(){
+  const n=liteDone?totals.n:Math.max(AS.all||0,totals.n),ac=liteDone?totals.ac:Math.max(AS.acres||0,totals.ac);
+  $('#lede').innerHTML=`<b>${num(n)} wildfires</b> were recorded in WFIGS in 2026, burning <b>${(ac/1e6).toFixed(1)} million acres</b>. The <b>${num(totals.nc)}</b> that reported a firefighting cost came to an estimated <b>${money(totals.cost)}</b>, January 1 to ${asofDay}.`;
+  $('#sp-lede').innerHTML=$('#lede').innerHTML;
+  document.querySelectorAll('.nunmapped').forEach(e=>e.textContent=liteDone?num(fires.filter(f=>f.f==null).length):'Most');
+  document.querySelectorAll('.nfires').forEach(e=>e.textContent=num(n));
+}
+setLede();
+/* fires under 500 acres with no reported cost arrive as compact columns and join the same list, ranked after the rest by acres */
+function addLite(L){
+  const CA={H:'Human',N:'Natural',U:'Undetermined'},base=fires.length,t=m=>m==null?null:T0+m*6e4;
+  for(let i=0;i<L.id.length;i++){const id=L.id[i][0]==='='?L.id[i].slice(1):'2026-'+L.id[i],fat=L.fat?L.fat[i]:0;
+    fires.push({id,name:title(L.name[i]||'')||'Unnamed fire',st:L.st[i],cnty:L.cnty[i],lat:L.lat[i],lon:L.lon[i],disc:t(L.disc[i]),mod:t(L.end[i]),ac:L.ac[i]||0,da:L.da[i]||0,c1:CA[L.c1[i]]||'',
+      f:L.f[i]===-2?undefined:L.f[i],po:1,cost:0,cpa:null,rank:base+i+1,lite:1,sd:0,sdp:0,sm:0,dth:fat||0,inj:0,fat})}
+  liteDone=true;totals=statsFor(fires);setLede();
+  if(pendingHash&&fires.some(f=>f.id===pendingHash)&&!national){const h=pendingHash;pendingHash='';go(h,false);return}
+  pendingHash='';
+  if(national)showAll(stateSel);else{renderRoster();if(cur&&cur.meta){$('#next').disabled=cur.meta.rank>=fires.length;$('#fmeta').textContent=$('#fmeta').textContent.replace(/ of [\d,]+ /,` of ${num(fires.length)} `)}}
+}
 /* opening screen: the map loads underneath, and playback and rotation wait until it is dismissed */
 let splashDone;const splashGone=new Promise(r=>splashDone=r),splash=$('#splash');
 function enter(){if(splash.classList.contains('out'))return;splash.classList.add('out');setTimeout(()=>{splash.hidden=true;splash.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()})},550);splashDone()}
@@ -402,7 +421,8 @@ $('#enter').focus({preventScroll:true});
 try{DMG=await (await fetch('damage.json?v='+V)).json()}catch(e){}
 /* toll per fire: structures and injuries from public reports, deaths as the larger of WFIGS and those reports */
 fires.forEach(f=>{const g=DMG[f.id]||{};f.sd=g.d||0;f.sdp=g.p?1:0;f.sm=g.m||0;f.dth=Math.max(f.fat||0,g.k||0);f.inj=g.i||0});
-totals=statsFor(fires);
+totals=statsFor(fires);setLede();
+fetch('lite.json?v='+V).then(r=>r.ok?r.json():null).then(L=>{if(L&&L.id)addLite(L);else{liteDone=true;setLede()}}).catch(()=>{liteDone=true;setLede()});
 const plural=(n,w,ws)=>num(n)+' '+(n===1?w:ws||w+'s');
 const tollShort=f=>[f.sd?`${num(f.sd)}${f.sdp?'+':''} structures destroyed`.replace(/^1 structures/,'1 structure'):'',f.sm?`${num(f.sm)} damaged`:'',f.dth?plural(f.dth,'death'):'',f.inj?plural(f.inj,'injury','injuries'):''].filter(Boolean).join(' · ');
 function tollHTML(t,scope){
@@ -713,11 +733,11 @@ function renderRoster(){
   const q=$('#q').value.trim().toLowerCase(),s=$('#sort').value;
   if(national&&!stateSel){stateRoster(q,s);return}
   const list=listNow();
-  const more=list.length>400&&!q?list.length-400:0;
+  const more=list.length>400?list.length-400:0;
   roster.innerHTML=(more?list.slice(0,400):list).map(f=>`<li><button class="row" type="button" data-id="${f.id}" ${cur&&cur.meta.id===f.id&&!national?'aria-current="true"':''}>
     <span class="rk">${f.rank}</span><span class="nm">${esc(f.name)}<small>${esc(f.st)}</small></span><span class="val">${SORTV[s](f)}</span>
     <span class="sub"><span>${num(f.ac)} ac · ${date(f.disc)}${f.f==null?' · not mapped':''}</span><span>${s==='cost'||s==='disc'?(perAc(f.cpa)||''):(money(f.cost)||'cost n/r')}</span></span><span class="cz">Cause: ${esc(causeShort(f))}</span>${tollShort(f)?`<span class="dz">${tollShort(f)}</span>`:''}</button></li>`).join('')||'<li class="empty">No fires match that search.</li>';
-  if(more)roster.insertAdjacentHTML('beforeend',`<li class="empty">${num(more)} more fires. Search by name, county or state to find them.</li>`);
+  if(more)roster.insertAdjacentHTML('beforeend',`<li class="empty">${num(more)} more fires. ${q?'Narrow the search':'Search by name, county or state'} to find them.</li>`);
   if(stateSel)roster.insertAdjacentHTML('afterbegin','<li><button class="back" type="button" data-back="1">All states</button></li>');
 }
 roster.addEventListener('click',e=>{const b=e.target.closest('.row,.back');if(!b)return;if(b.dataset.back)showAll();else if(b.dataset.st)showAll(b.dataset.st);else go(b.dataset.id,true)});
@@ -928,7 +948,7 @@ async function go(id,auto,instant){
   curBB=bb;map.setMinZoom(0);const tok=my;map.once('moveend',()=>{if(tok===fitTok&&!national)map.setMinZoom(Math.max(0,map.getZoom()-1.5))});
   ctxVis();const ctxDone=loadCtx(d);
   $('#fname').textContent=meta.name;
-  $('#fmeta').textContent=`Fire ${meta.rank} of ${num(fires.length)} by cost · ${[[meta.cnty,meta.st].filter(Boolean).join(', '),meta.desc].filter(Boolean).join(' · ')}`;
+  $('#fmeta').textContent=`Fire ${meta.rank} of ${num(fires.length)} ${meta.cost?'by cost':'by cost, then acres'} · ${[[meta.cnty,meta.st].filter(Boolean).join(', '),meta.desc].filter(Boolean).join(' · ')}`;
   $('#fcause').hidden=false;$('#fcause').textContent='Ignition cause: '+causeLong(meta);
   const facts=[meta.own?`Started on ${/^[A-Z]{2,}/.test(meta.own)?meta.own:meta.own.toLowerCase()} land`:'',`Discovered ${date(meta.disc)}`,meta.cont?`Contained ${date(meta.cont)}`:'',meta.pers>=10?`Peak of ${num(meta.pers)} personnel`:''].filter(Boolean);
   $('#ffacts').textContent=facts.join(' · ');
@@ -967,14 +987,14 @@ function stateRoster(q,s){
 }
 const CAUSE={Human:'#c8321f',Natural:'#2e7fb8',Undetermined:'#9a8f80'};
 const SIZE={cause:'Estimated cost',cost:'Estimated cost',ac:'Fire acres',pers:'Peak personnel',cnt:'Fires',sd:'Structures destroyed',dth:'Deaths',inj:'Injuries'},TOLL=k=>k==='sd'||k==='dth'||k==='inj';
-let natR=null,natBg={};
+let natR=null,natBg={},natPP={},natLite=[];
 const measure=f=>sizeBy==='cnt'?1:f[sizeBy==='cause'?'cost':sizeBy]||0;
 const fmtM=v=>sizeBy==='cost'||sizeBy==='cause'?money(v):sizeBy==='pers'||TOLL(sizeBy)?num(v):num(v)+' ac';
 function natKey(){
   if(sizeBy==='cnt'||!natR)return `<div>Each circle is one fire. Select a state or a circle.</div>`;
   const m=natR.max,vals=[...new Set([m,m/4,m/16].map(v=>{const p=10**Math.floor(Math.log10(v)),r=Math.round(v/p)*p;return TOLL(sizeBy)?Math.round(r):r}).filter(v=>v>=(TOLL(sizeBy)?1:0)))];
   if(TOLL(sizeBy)&&!natR.any)return `<div>No ${SIZE[sizeBy].toLowerCase()} were found in reports for these fires.</div>`;
-  const hint=sizeBy==='cost'||sizeBy==='cause'?'<div>Small dashed circles report no cost.</div>':TOLL(sizeBy)?'<div>Only fires with a reported figure are drawn.</div>':'';
+  const hint=sizeBy==='cost'||sizeBy==='cause'?'<div>Small dashed circles report no cost.</div><div>Gray dots are fires under 500 acres with no cost reported.</div>':TOLL(sizeBy)?'<div>Only fires with a reported figure are drawn.</div>':'';
   const l=natList(natT),cz=sizeBy==='cause'?`<div class="lh" style="border:0;margin:0;padding:0">Ignition cause</div>${Object.entries(CAUSE).map(([k,c])=>{const g=l.filter(f=>f.c1===k);return `<div><span class="sw" style="background:${c};border-color:${c};border-radius:50%;width:13px;height:13px"></span>${k}: ${num(g.length)} fires, ${money(g.reduce((a,f)=>a+f.cost,0))||'$0'}</div>`}).join('')}`:'';
   return `${cz}<div class="lh" style="border:0;margin:0;padding:0">${SIZE[sizeBy]}</div><div class="key${sizeBy==='cause'?' open':''}">${vals.map(v=>{const d=2*natR.r(v);return `<span><i style="width:${d}px;height:${d}px"></i>${fmtM(v)}</span>`}).join('')}</div>${hint}`;
 }
@@ -988,16 +1008,25 @@ function drawNat(){
   const path=d3.geoPath(proj),list=natList(natT);
   const vals=natList(null).map(measure),max=Math.max(...vals,1),rmax=narrow?(feat?26:17):(feat?40:32);
   natR={max,any:vals.some(v=>v>0),r:v=>Math.max(TOLL(sizeBy)?4:2.2,Math.sqrt(v/max)*rmax)};el.dataset.mode=sizeBy;
-  const dots=list.map(f=>{const p=proj([f.lon,f.lat]),v=measure(f);return p&&(!TOLL(sizeBy)||v>0)&&{f,p,v}}).filter(Boolean).sort((a,b)=>b.v-a.v);
+  const key=[W,H,stateSel,narrow].join();if(natPP.key!==key)natPP={key,m:new Map()};
+  const PP=f=>{let p=natPP.m.get(f.id);if(p===undefined){p=proj([f.lon,f.lat])||null;natPP.m.set(f.id,p)}return p};
+  const dots=list.map(f=>{if(f.lite)return null;const p=PP(f),v=measure(f);return p&&(!TOLL(sizeBy)||v>0)&&{f,p,v}}).filter(Boolean).sort((a,b)=>b.v-a.v);
+  /* the smaller fires, tens of thousands of them, are drawn as dots on a canvas over the map */
+  {const cv=$('#natc'),dpr=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);natLite=[];const toll=TOLL(sizeBy),byAc=sizeBy==='ac',r0=sizeBy==='cnt'?(feat?2.2:1.1):feat?1.5:1;
+   g.beginPath();for(const f of list){if(!f.lite)continue;const v=measure(f);if(toll&&!v)continue;const p=PP(f);if(!p)continue;
+     const r=toll?natR.r(v):byAc?Math.max(r0,Math.sqrt(v/max)*rmax):r0;g.moveTo(p[0]+r,p[1]);g.arc(p[0],p[1],r,0,6.2832);natLite.push(p[0],p[1],f.id)}
+   g.globalAlpha=toll?.6:byAc||sizeBy==='cnt'?.5:.42;g.fillStyle=css(toll?'--basalt':byAc||sizeBy==='cnt'?'--costline':'--ink3');g.fill();g.globalAlpha=1}
   const nst=Object.fromEntries(Object.entries(ST).map(([k,v])=>[v,k])),money$=sizeBy==='cost'||sizeBy==='cause';
   el.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const key=[W,H,stateSel,narrow].join();
   if(natBg.key!==key)natBg={key,h:STATES.features.map(f=>{const d=path(f);if(!d)return '';const a=nst[f.properties.name],on=feat===f;return `<path class="s${on?' on':feat?' off':''}" d="${d}" data-st="${a||''}"><title>${esc(f.properties.name)}</title></path>`}).join('')
    +(feat?`<path class="co" d="${path(base.co)||''}"/>`:'')};
   el.innerHTML=natBg.h+dots.map(({f,p,v})=>{const nr=money$&&!f.cost,r=sizeBy==='cnt'?(feat?6:3.2):nr?2.2:natR.r(v);const co=sizeBy==='cause'&&!nr?` style="fill:${CAUSE[f.c1]||'#9a8f80'};fill-opacity:.7;stroke:#fff;stroke-width:.8"`:'';return `<circle${co} class="${nr?'nr':''}" data-id="${f.id}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}"><title>${esc(f.name)}, ${esc(f.st)}: ${money(f.cost)||'cost not reported'}, ${num(f.ac)} ac, cause: ${esc(f.c1||'not reported')}${tollShort(f)?', '+tollShort(f):''}</title></circle>`}).join('');
   legend();
 }
-$('#nat').addEventListener('click',e=>{const t=e.target;if(t.dataset.id)go(t.dataset.id,true);else if(t.dataset.st&&fires.some(f=>f.st===t.dataset.st))showAll(t.dataset.st)});
+$('#nat').addEventListener('click',e=>{const t=e.target;if(t.dataset.id){go(t.dataset.id,true);return}
+  const b=$('#nat').getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,bd=49;for(let i=0;i<natLite.length;i+=3){const d=(natLite[i]-x)**2+(natLite[i+1]-y)**2;if(d<bd){bd=d;best=natLite[i+2]}}
+  if(best&&stateSel)go(best,true);else if(t.dataset.st&&fires.some(f=>f.st===t.dataset.st))showAll(t.dataset.st)});
 $('#sizeBy').addEventListener('change',e=>{sizeBy=e.target.value;if(sizeBy==='cause'||TOLL(sizeBy))legOpen=true;drawNat()});
 function showAll(st){
   stop();orbitOn(false);fitTok++;$('#veil').hidden=true;national=true;stateSel=st||null;renderRoster();$('#fnav').hidden=true;$('#all').setAttribute('aria-pressed','true');$('#all').textContent='Return to the costliest fire';
@@ -1011,7 +1040,7 @@ function showAll(st){
   const tl=$('#toll');tl.hidden=false;tl.innerHTML=tollHTML(t,st?'in '+(ST[st]||st):'nationwide');
   shown={a:t.ac,b:t.cost};applyLayers();drawNat();drawChart();
 }
-function route(){const h=location.hash.slice(1);if(h==='all-fires'){started=true;showAll()}else if(/^state-[A-Z]{2}$/.test(h)&&ST[h.slice(6)]){started=true;showAll(h.slice(6))}else{const first=!started;started=true;go(fires.some(f=>f.id===h)?h:fires[0].id,first,first)}}
+function route(){const h=location.hash.slice(1);if(h==='all-fires'){started=true;showAll()}else if(/^state-[A-Z]{2}$/.test(h)&&ST[h.slice(6)]){started=true;showAll(h.slice(6))}else{const first=!started;started=true;const ok=fires.some(f=>f.id===h);pendingHash=!ok&&!liteDone&&/^\d{4}-/.test(h)?h:'';go(ok?h:fires[0].id,first,first)}}
 let started=false;
 addEventListener('hashchange',route);
 $('#prev').addEventListener('click',()=>cur&&cur.meta.rank>1&&go(fires[cur.meta.rank-2].id,false));

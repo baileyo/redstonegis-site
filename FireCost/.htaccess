@@ -1,0 +1,4 @@
+# Compress the data files; the fire lists are large and plain text
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/json application/geo+json text/plain
+</IfModule>
