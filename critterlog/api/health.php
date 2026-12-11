@@ -23,6 +23,9 @@ try {
     ensure_schema($pdo);
     $n = $pdo->query('SELECT COUNT(*) FROM observations')->fetchColumn();
     echo "Table observations: ok ($n rows)\n";
+    $u = $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+    $pw = $pdo->query('SELECT COUNT(*) FROM users WHERE password_hash IS NOT NULL')->fetchColumn();
+    echo "Accounts: $u ($pw with a password)\n";
 } catch (Throwable $e) {
     echo "Database: FAILED\n" . $e->getMessage() . "\n";
     if (str_contains($e->getMessage(), 'getaddrinfo') || str_contains($e->getMessage(), 'Name or service')) {
@@ -31,3 +34,5 @@ try {
 }
 echo "Mail from: " . ($c['mail_from'] ?? '(missing)') . "\n";
 echo "Allowed observers: " . implode(', ', $c['allowed_observers'] ?? []) . "\n";
+echo "Admins: " . implode(', ', admin_emails()) . "\n";
+echo "Shared upload key (older app versions): " . ((($c['allow_upload_key'] ?? true) === false) ? 'off' : 'on') . "\n";

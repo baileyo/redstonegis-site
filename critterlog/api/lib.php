@@ -75,6 +75,146 @@ function ensure_schema(PDO $pdo): void {
         updated_at BIGINT NOT NULL,
         published_at BIGINT NULL
     )");
+    // Accounts. Same SQL works on MySQL and SQLite (local tests), so ids are random hex, not AUTO_INCREMENT.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS users (
+        user_id VARCHAR(32) NOT NULL PRIMARY KEY,
+        email VARCHAR(190) NOT NULL UNIQUE,
+        display_name VARCHAR(80) NULL,
+        password_hash VARCHAR(255) NULL,
+        role VARCHAR(16) NOT NULL DEFAULT 'observer',
+        active INT NOT NULL DEFAULT 1,
+        failed_logins INT NOT NULL DEFAULT 0,
+        locked_until BIGINT NULL,
+        created_at BIGINT NOT NULL,
+        last_login_at BIGINT NULL
+    )");
+    // One row per signed-in phone. Only a SHA-256 of the token is stored.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS app_tokens (
+        token_hash VARCHAR(64) NOT NULL PRIMARY KEY,
+        user_id VARCHAR(32) NOT NULL,
+        device_name VARCHAR(80) NULL,
+        created_at BIGINT NOT NULL,
+        last_used_at BIGINT NULL,
+        revoked_at BIGINT NULL
+    )");
+    // "Set your password" links (new accounts and forgotten passwords). Single use, 1 hour.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS password_links (
+        token_hash VARCHAR(64) NOT NULL PRIMARY KEY,
+        user_id VARCHAR(32) NOT NULL,
+        expires_at BIGINT NOT NULL,
+        used_at BIGINT NULL
+    )");
+}
+
+// ---------- Accounts ----------
+
+function admin_emails(): array {
+    $c = config();
+    $list = $c['admin_emails'] ?? $c['allowed_observers'] ?? [];
+    return array_map(fn($e) => strtolower(trim((string) $e)), $list);
+}
+
+function find_user_by_email(string $email): ?array {
+    $q = db()->prepare('SELECT * FROM users WHERE email = ?');
+    $q->execute([strtolower(trim($email))]);
+    return $q->fetch() ?: null;
+}
+
+function find_user(string $id): ?array {
+    $q = db()->prepare('SELECT * FROM users WHERE user_id = ?');
+    $q->execute([$id]);
+    return $q->fetch() ?: null;
+}
+
+/** Creates the account if it does not exist yet. Returns the user row. */
+function create_user(string $email, string $role = 'observer', ?string $name = null): array {
+    $email = strtolower(trim($email));
+    $existing = find_user_by_email($email);
+    if ($existing) return $existing;
+    db()->prepare('INSERT INTO users (user_id, email, display_name, role, created_at) VALUES (?,?,?,?,?)')
+        ->execute([bin2hex(random_bytes(16)), $email, $name, $role, now_ms()]);
+    return find_user_by_email($email);
+}
+
+/**
+ * Looks up an account for sign-in or a password link. People on admin_emails or allowed_observers
+ * in the config get an account made automatically the first time, so the pilot needs no manual setup.
+ */
+function user_for_email(string $email): ?array {
+    $email = strtolower(trim($email));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return null;
+    $u = find_user_by_email($email);
+    if ($u) return $u;
+    if (in_array($email, admin_emails(), true)) return create_user($email, 'admin');
+    $allowed = array_map('strtolower', config()['allowed_observers'] ?? []);
+    if (in_array($email, $allowed, true)) return create_user($email, 'observer');
+    return null;
+}
+
+/** Checks email + password with a lockout after repeated failures. Returns [user|null, error message]. */
+function check_password(string $email, string $password): array {
+    $generic = 'Email or password is wrong.';
+    $u = user_for_email($email);
+    if (!$u || !$u['password_hash']) {
+        password_verify($password, '$2y$10$1V0kd8kX0Rra03iTIRWQduKE29E5pgGH9difD8H.zeW4Y8dF25zD.'); // similar timing
+        return [null, $u ? 'No password set yet. Use "Set or reset password" first.' : $generic];
+    }
+    if (!(int) $u['active']) return [null, 'This account is turned off. Ask the Critter Log admin.'];
+    if ($u['locked_until'] && (int) $u['locked_until'] > now_ms()) {
+        return [null, 'Too many wrong passwords. Try again in 15 minutes, or reset your password.'];
+    }
+    if (!password_verify($password, $u['password_hash'])) {
+        $fails = (int) $u['failed_logins'] + 1;
+        $lock = $fails >= 5 ? now_ms() + 15 * 60 * 1000 : null;
+        db()->prepare('UPDATE users SET failed_logins = ?, locked_until = ? WHERE user_id = ?')
+            ->execute([$lock ? 0 : $fails, $lock, $u['user_id']]);
+        return [null, $generic];
+    }
+    $upd = 'UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = ?' .
+        (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT) ? ', password_hash = ?' : '') . ' WHERE user_id = ?';
+    $args = [now_ms()];
+    if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT)) $args[] = password_hash($password, PASSWORD_DEFAULT);
+    $args[] = $u['user_id'];
+    db()->prepare($upd)->execute($args);
+    return [$u, ''];
+}
+
+/** New sign-in token for the phone app. The plain token is returned once and never stored. */
+function issue_app_token(string $userId, string $device): string {
+    $token = bin2hex(random_bytes(32));
+    db()->prepare('INSERT INTO app_tokens (token_hash, user_id, device_name, created_at) VALUES (?,?,?,?)')
+        ->execute([hash('sha256', $token), $userId, mb_substr(trim($device), 0, 80) ?: 'Phone', now_ms()]);
+    return $token;
+}
+
+/** The signed-in user for an app request (X-Critterlog-Token header), or null. */
+function app_user(): ?array {
+    $token = trim((string) ($_SERVER['HTTP_X_CRITTERLOG_TOKEN'] ?? ''));
+    if (!preg_match('/^[0-9a-f]{64}$/', $token)) return null;
+    $q = db()->prepare('SELECT u.*, t.token_hash FROM app_tokens t JOIN users u ON u.user_id = t.user_id
+        WHERE t.token_hash = ? AND t.revoked_at IS NULL');
+    $q->execute([hash('sha256', $token)]);
+    $u = $q->fetch();
+    if (!$u || !(int) $u['active']) return null;
+    db()->prepare('UPDATE app_tokens SET last_used_at = ? WHERE token_hash = ?')->execute([now_ms(), $u['token_hash']]);
+    return $u;
+}
+
+/** Emails a single-use "set your password" link. */
+function send_password_link(array $user, string $intro): bool {
+    $c = config();
+    $token = bin2hex(random_bytes(24));
+    db()->prepare('INSERT INTO password_links (token_hash, user_id, expires_at) VALUES (?,?,?)')
+        ->execute([hash('sha256', $token), $user['user_id'], now_ms() + 3600 * 1000]);
+    $base = rtrim($c['base_url'], '/');
+    $link = $base . '/account.php?set=' . $token;
+    $html = email_html('Set your password', $base,
+        '<p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#141414">' . h($intro) . '</p>'
+        . '<p style="margin:22px 0"><a href="' . h($link) . '" style="display:inline-block;background:#F2B705;color:#141414;'
+        . 'font-weight:700;font-size:17px;text-decoration:none;padding:13px 22px;border-radius:10px">Set password &rarr;</a></p>'
+        . '<p style="margin:0;font-size:13px;line-height:1.5;color:#5A5A5A">This link works once, for 1 hour. '
+        . 'If you did not ask for it, you can ignore this email.</p>');
+    return send_mail($user['email'], 'Critter Log: set your password', $html);
 }
 
 /** Plain-text error for the browser or app, instead of a blank 500 page. */
