@@ -15,6 +15,7 @@ if (!$rows) { http_response_code(404); exit('Nothing to review here. The records
 if ((int) $rows[0]['review_expires'] < now_ms()) { http_response_code(410); exit('This review link has expired.'); }
 
 $message = '';
+$mapLink = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $now = now_ms();
     $upd = $pdo->prepare('UPDATE observations SET obs_type=?, species_code=?, species_name=?, count=?, notes=?,
@@ -41,6 +42,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $message = "Saved. $published on the map, $kept kept as draft, $deleted deleted.";
     $load->execute([$token]);
     $rows = $load->fetchAll();
+    // Offer to open the results map with this drive's published sightings highlighted.
+    $newIds = [];
+    foreach ($rows as $row) {
+        if ($row['status'] === 'published' && $row['lat'] !== null && $row['lon'] !== null) $newIds[] = $row['obs_id'];
+    }
+    if ($newIds) $mapLink = './?new=' . implode(',', $newIds);
 }
 
 $markers = [];
@@ -80,6 +87,16 @@ foreach ($rows as $row) {
   .msg { background: #D5ECF0; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; }
   .hint { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
   .cl-header .cl-word { font-size: 26px; }
+  dialog.ask { border: 0; border-radius: 14px; padding: 0; max-width: 360px; width: calc(100% - 32px); box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+  dialog.ask::backdrop { background: rgba(20,20,20,.55); }
+  .ask-head { background: var(--ink); color: var(--paper); padding: 14px 18px; display: flex; align-items: center; gap: 10px; }
+  .ask-head img { width: 32px; height: 32px; }
+  .ask-head b { font-family: var(--display); font-weight: 900; font-size: 19px; line-height: 1.15; }
+  .ask-body { padding: 14px 18px 18px; }
+  .ask-body p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .ask-btns { display: flex; gap: 10px; }
+  .ask-btns .cl-btn { flex: 1; text-align: center; font-size: 17px; padding: 12px; }
+  .ask-btns .no { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
 </style>
 </head>
 <body>
@@ -89,7 +106,19 @@ foreach ($rows as $row) {
   <a class="cl-by" href="./">Critter Log map</a>
 </header>
 <main>
-<?php if ($message): ?><div class="msg"><?= h($message) ?> <a href="./">See the map</a></div><?php endif; ?>
+<?php if ($message): ?><div class="msg"><?= h($message) ?> <a href="<?= h($mapLink ?: './') ?>">See the map</a></div><?php endif; ?>
+<?php if ($mapLink): $n = count($newIds); ?>
+<dialog class="ask" id="ask" aria-labelledby="ask-title">
+  <div class="ask-head"><img src="assets/critterlog-sign.svg" alt=""><b id="ask-title">Do you want to see it on the map?</b></div>
+  <div class="ask-body">
+    <p><?= $n ?> sighting<?= $n === 1 ? ' is' : 's are' ?> now on the Critter Log map. Yours will be highlighted alongside everyone else's.</p>
+    <div class="ask-btns">
+      <a class="cl-btn" id="ask-yes" href="<?= h($mapLink) ?>">Yes</a>
+      <form method="dialog" style="flex:1;display:flex"><button class="cl-btn no" style="flex:1" value="no">No</button></form>
+    </div>
+  </div>
+</dialog>
+<?php endif; ?>
 <div id="map"></div>
 <p class="hint">Drag a marker to fix a location. Choose "Submit to map" to publish a sighting, then press Save.</p>
 <form method="post">
@@ -161,6 +190,8 @@ markers.forEach((m, i) => {
 });
 if (bounds.length) map.fitBounds(bounds, { maxZoom: 15, padding: [30, 30] });
 else map.setView([39.38, -107.2], 9); // Roaring Fork Valley
+const ask = document.getElementById('ask');
+if (ask) { if (ask.showModal) ask.showModal(); else ask.setAttribute('open', ''); document.getElementById('ask-yes').focus(); }
 </script>
 </body>
 </html>

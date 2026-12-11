@@ -36,6 +36,18 @@
   .top b { text-align: right; font-weight: 600; }
   .dl { display: flex; gap: 8px; }
   .note { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  /* Sightings just submitted from the review page (?new=id,id): pulsing yellow ring on top of the normal symbol. */
+  .cl-new { background: none; border: 0; pointer-events: none; }
+  .cl-new i { position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--accent); box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); }
+  .cl-new i + i { animation: cl-pulse 1.8s ease-out infinite; }
+  @keyframes cl-pulse { from { transform: scale(1); opacity: .95; } to { transform: scale(2.1); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cl-new i + i { animation: none; display: none; } }
+  .cl-newbar { background: var(--ink); color: var(--paper); border-radius: 10px; padding: 9px 12px; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 300px; }
+  .cl-newbar b { color: var(--accent); }
+  .cl-newbar .cl-btn { padding: 5px 10px; font-size: 13px; }
+  .cl-newbar .clear { background: transparent; color: var(--mist); border: 1px solid #555; }
+  .cl-tag.new { background: var(--accent); color: var(--ink); }
+  #legendNew { display: none; }
   @media (max-width: 760px) {
     .wrap { flex-direction: column-reverse; }
     aside { width: 100%; max-height: 45vh; border-right: 0; border-top: 1px solid var(--line); }
@@ -78,6 +90,7 @@
       <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="#1F7A8C" stroke="#fff" stroke-width="2.5"/></svg>Live animal</div>
       <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="#8A8A8A" stroke="#fff" stroke-width="2.5"/></svg>Type not recorded</div>
       <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#1F7A8C" fill-opacity=".2" stroke="#1F7A8C" stroke-width="2" stroke-dasharray="4 3"/></svg>Location rounded to about 1 km (sensitive species)</div>
+      <div id="legendNew"><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="none" stroke="#141414" stroke-width="6"/><circle cx="14" cy="14" r="10" fill="none" stroke="#F2B705" stroke-width="3"/></svg>Your new sightings</div>
     </div>
     <p class="note">Bigger symbols mean more animals at that spot.</p>
 
@@ -113,8 +126,15 @@ L.control.layers({ 'Topographic': topo, 'Imagery': imagery, 'Streets': streets }
 L.control.scale({ imperial: true, metric: true }).addTo(map);
 
 const layer = L.layerGroup().addTo(map);
+const highlight = L.layerGroup().addTo(map);
 let all = [];
 let firstFit = true;
+
+// ?new=id,id comes from the review page's "Do you want to see it on the map?" prompt.
+const newIds = new Set((new URLSearchParams(location.search).get('new') || '').toLowerCase().split(',')
+  .filter(id => /^[0-9a-f-]{36}$/.test(id)));
+let newBounds = null;
+let newMarkers = [];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const when = iso => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -139,7 +159,9 @@ function draw() {
   });
 
   layer.clearLayers();
-  const bounds = [];
+  highlight.clearLayers();
+  newMarkers = [];
+  const bounds = [], fresh = [];
   shown.forEach(f => {
     const o = f.properties, [lon, lat] = f.geometry.coordinates;
     const color = COLORS[o.obs_type] || COLORS.unknown;
@@ -147,7 +169,8 @@ function draw() {
     const opts = o.location_rounded
       ? { radius: r + 4, color: color, weight: 2, dashArray: '4 4', fillColor: color, fillOpacity: 0.25 }
       : { radius: r, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.9 };
-    const popup = `<h3>${esc(o.species_name)}${o.count > 1 ? ' &times; ' + o.count : ''}</h3>`
+    const isNew = newIds.has(o.obs_id);
+    const popup = (isNew ? '<span class="cl-tag new">Just added</span>' : '') + `<h3>${esc(o.species_name)}${o.count > 1 ? ' &times; ' + o.count : ''}</h3>`
       + `<span class="cl-tag" style="background:${color}">${LABELS[o.obs_type] || esc(o.obs_type)}</span><br>`
       + `${esc(when(o.observed_at))}`
       + (o.road_name ? `<br>${esc(o.road_name)}${o.milepost != null ? ', mile ' + esc(o.milepost) : ''}` : '')
@@ -159,8 +182,18 @@ function draw() {
       : L.circleMarker([lat, lon], opts);
     m.bindPopup(popup).addTo(layer);
     bounds.push([lat, lon]);
+    if (isNew) {
+      const d = Math.round((o.obs_type === 'roadkill' && !o.location_rounded ? r * 2.2 : r * 2) + 14);
+      L.marker([lat, lon], { interactive: false, keyboard: false, zIndexOffset: 1000,
+        icon: L.divIcon({ className: 'cl-new', iconSize: [d, d], iconAnchor: [d / 2, d / 2], html: '<i></i><i></i>' }) }).addTo(highlight);
+      if (m.setZIndexOffset) m.setZIndexOffset(900); else m.bringToFront();
+      fresh.push([lat, lon]);
+      newMarkers.push(m);
+    }
   });
-  if (firstFit && bounds.length) { map.fitBounds(bounds, { maxZoom: 13, padding: [30, 30] }); firstFit = false; }
+  newBounds = fresh.length ? L.latLngBounds(fresh) : null;
+  if (firstFit && newIds.size) { showNewBar(fresh.length); firstFit = false; zoomToNew(true); }
+  else if (firstFit && bounds.length) { map.fitBounds(bounds, { maxZoom: 13, padding: [30, 30] }); firstFit = false; }
 
   const sum = (k) => shown.filter(f => f.properties.obs_type === k).length;
   document.getElementById('nRoadkill').textContent = sum('roadkill');
@@ -181,8 +214,41 @@ function draw() {
   document.getElementById('dlCsv').href = 'api/observations.php?' + p.toString();
 }
 
+function zoomToNew(openOne) {
+  if (!newBounds) return;
+  map.fitBounds(newBounds.pad(0.2), { maxZoom: 15, padding: [40, 40] });
+  if (openOne && newMarkers.length === 1) newMarkers[0].openPopup();
+}
+
+function clearNew() {
+  newIds.clear();
+  history.replaceState(null, '', location.pathname);
+  document.getElementById('legendNew').style.display = 'none';
+  if (newBar) { newBar.remove(); newBar = null; }
+  draw();
+}
+
+let newBar = null;
+function showNewBar(found) {
+  newBar = L.control({ position: 'topright' });
+  newBar.onAdd = () => {
+    const div = L.DomUtil.create('div', 'cl-newbar');
+    L.DomEvent.disableClickPropagation(div);
+    div.innerHTML = found
+      ? `<span>Your <b>${found} new sighting${found === 1 ? '' : 's'}</b> ${found === 1 ? 'is' : 'are'} highlighted.</span>`
+        + '<button class="cl-btn zoom">Zoom to them</button><button class="cl-btn clear">Clear</button>'
+      : '<span>Your new sightings are not showing yet. Refresh in a minute.</span><button class="cl-btn clear">OK</button>';
+    const z = div.querySelector('.zoom'); if (z) z.onclick = () => zoomToNew(false);
+    div.querySelector('.clear').onclick = clearNew;
+    return div;
+  };
+  newBar.addTo(map);
+  if (found) document.getElementById('legendNew').style.display = 'flex';
+}
+
 Promise.all([
-  fetch('api/observations.php').then(r => r.json()),
+  // Skip the 60 s cache when arriving from the review page, so just-published sightings are included.
+  fetch('api/observations.php' + (newIds.size ? '?_=' + Date.now() : '')).then(r => r.json()),
   fetch('species.json').then(r => r.json()),
 ]).then(([geo, sp]) => {
   all = geo.features || [];
