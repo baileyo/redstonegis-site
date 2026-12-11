@@ -1,29 +1,29 @@
-/* Critter Log brand ("Valley at dusk"). Shared by the results map and the review page. */
+/* Critter Log brand ("Highway sign"). Shared by the results map and the review page. */
 :root {
-  --spruce:#1E2B24; --spruce-2:#2B3B31; --gold:#E8A33D; --gold-ink:#8A5A12;
-  --roadkill:#B23A1E; --live:#3F7D58; --unknown:#7A7F7A;
-  --snow:#F5F2EA; --line:#D8D2C4; --mist:#C9D2C7; --muted:#5A635C;
-  --display:'Big Shoulders Display', 'Arial Narrow', sans-serif;
-  --body:'Public Sans', system-ui, sans-serif;
+  --ink:#141414; --ink-2:#2A2A2A; --accent:#F2B705; --accent-hover:#FFC727; --accent-ink:#7A5C00;
+  --roadkill:#D0451B; --live:#1F7A8C; --unknown:#8A8A8A;
+  --paper:#F6F6F3; --line:#D6D6D0; --mist:#CFCFCF; --muted:#5A5A5A;
+  --display:'Overpass', 'Arial Black', sans-serif;
+  --body:'Overpass', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-body { font-family: var(--body); color: var(--spruce); background: var(--snow); margin: 0; }
+body { font-family: var(--body); color: var(--ink); background: var(--paper); margin: 0; }
 a { color: var(--roadkill); }
-.cl-header { background: var(--spruce); color: var(--snow); padding: 10px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.cl-header img { width: 38px; height: 38px; display: block; }
-.cl-word { font-family: var(--display); font-weight: 900; font-size: 30px; line-height: 1; text-transform: uppercase; letter-spacing: .5px; margin: 0; color: var(--snow); text-decoration: none; }
-.cl-word span { color: var(--gold); }
+.cl-header { background: var(--ink); color: var(--paper); padding: 10px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cl-header img { width: 40px; height: 40px; display: block; }
+.cl-word { font-family: var(--display); font-weight: 900; font-size: 28px; line-height: 1; text-transform: uppercase; letter-spacing: .3px; margin: 0; color: var(--paper); text-decoration: none; }
+.cl-word span { color: var(--accent); }
 .cl-header p { margin: 0; font-size: 14px; color: var(--mist); }
 .cl-header .cl-by { margin-left: auto; color: var(--mist); font-size: 13px; }
-.cl-btn { display: inline-block; font: inherit; font-weight: 700; font-size: 14px; background: var(--gold); color: var(--spruce); border: 0; border-radius: 8px; padding: 9px 14px; text-decoration: none; cursor: pointer; }
-.cl-btn:hover { background: #F0B65A; }
-.cl-btn-dark { background: var(--spruce); color: var(--gold); }
-.cl-btn-dark:hover { background: var(--spruce-2); }
-select, input, textarea { font: inherit; font-size: 15px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--spruce); width: 100%; }
-select:focus, input:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+.cl-btn { display: inline-block; font: inherit; font-weight: 700; font-size: 14px; background: var(--accent); color: var(--ink); border: 0; border-radius: 8px; padding: 9px 14px; text-decoration: none; cursor: pointer; }
+.cl-btn:hover { background: var(--accent-hover); }
+.cl-btn-dark { background: var(--ink); color: var(--accent); }
+.cl-btn-dark:hover { background: var(--ink-2); }
+select, input, textarea { font: inherit; font-size: 15px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
+select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 .cl-tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: #fff; }
 .cl-pin-roadkill, .cl-pin-live, .cl-pin-draft { background: none; border: 0; }
 .leaflet-container { font-family: var(--body); }
 .leaflet-popup-content { font-size: 14px; line-height: 1.45; }
-.leaflet-popup-content h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 900; font-size: 22px; }
+.leaflet-popup-content h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 900; font-size: 20px; }
 @media (max-width: 760px) { .cl-header p { display: none; } }

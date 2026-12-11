@@ -57,10 +57,10 @@ foreach ($rows as $row) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Review sightings | Critter Log</title>
 <link rel="icon" type="image/svg+xml" href="assets/critterlog-mark.svg">
-<meta name="theme-color" content="#1E2B24">
+<meta name="theme-color" content="#141414">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="assets/brand.css">
 <style>
@@ -68,23 +68,23 @@ foreach ($rows as $row) {
   #map { height: 320px; border-radius: 12px; margin-bottom: 12px; }
   .card { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(30,43,36,.12); scroll-margin-top: 12px; }
   .card h2 { font-size: 16px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .num { width: 24px; height: 24px; border-radius: 50%; background: var(--gold); border: 2px solid var(--spruce); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .num { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 2px solid var(--ink); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
   .meta { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-  label { font-size: 13px; font-weight: 600; color: var(--spruce); display: block; }
+  label { font-size: 13px; font-weight: 600; color: var(--ink); display: block; }
   select, input, textarea { margin-top: 3px; font-size: 16px; }
   textarea { min-height: 48px; }
   .status { margin-left: auto; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 2px 9px; }
-  .published { background: #DCEBDF; color: #2C5A3E; } .draft { background: #F3E3C2; color: var(--gold-ink); }
+  .published { background: #D5ECF0; color: #155666; } .draft { background: #F3E3C2; color: var(--accent-ink); }
   button.cl-btn { font-size: 18px; padding: 14px 20px; width: 100%; border-radius: 10px; position: sticky; bottom: 12px; box-shadow: 0 4px 14px rgba(30,43,36,.25); }
-  .msg { background: #DCEBDF; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; }
+  .msg { background: #D5ECF0; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; }
   .hint { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
   .cl-header .cl-word { font-size: 26px; }
 </style>
 </head>
 <body>
 <header class="cl-header">
-  <a href="./"><img src="assets/critterlog-pin.svg" alt="Critter Log map"></a>
+  <a href="./"><img src="assets/critterlog-sign.svg" alt="Critter Log map"></a>
   <h1 class="cl-word">Review <span><?= count($rows) ?> sighting<?= count($rows) === 1 ? '' : 's' ?></span></h1>
   <a class="cl-by" href="./">Critter Log map</a>
 </header>
@@ -148,8 +148,8 @@ L.control.layers({ 'Streets': streets, 'Imagery': imagery }).addTo(map);
 const bounds = [];
 markers.forEach((m, i) => {
   const icon = L.divIcon({ className: 'cl-pin-draft', iconSize: [30, 30], iconAnchor: [15, 15],
-    html: '<svg width="30" height="30" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11.5" fill="#E8A33D" stroke="#1E2B24" stroke-width="2"/>'
-      + '<text x="14" y="18.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1E2B24" font-family="Public Sans, sans-serif">' + (i + 1) + '</text></svg>' });
+    html: '<svg width="30" height="30" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11.5" fill="#F2B705" stroke="#141414" stroke-width="2"/>'
+      + '<text x="14" y="18.5" text-anchor="middle" font-size="12" font-weight="700" fill="#141414" font-family="Overpass, sans-serif">' + (i + 1) + '</text></svg>' });
   const mk = L.marker([m.lat, m.lon], { draggable: true, icon }).addTo(map).bindTooltip((i + 1) + '. ' + m.label);
   mk.on('dragend', () => {
     const p = mk.getLatLng();

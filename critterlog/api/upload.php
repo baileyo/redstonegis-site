@@ -95,20 +95,20 @@ if ($rows) {
     $items = '';
     foreach ($rows as $row) {
         $rk = $row['obs_type'] === 'roadkill';
-        $sym = $rk ? '<span style="color:#B23A1E">&#9670;</span>'
-            : ($row['obs_type'] === 'live' ? '<span style="color:#3F7D58">&#9679;</span>' : '<span style="color:#7A7F7A">&#9679;</span>');
+        $sym = $rk ? '<span style="color:#D0451B">&#9670;</span>'
+            : ($row['obs_type'] === 'live' ? '<span style="color:#1F7A8C">&#9679;</span>' : '<span style="color:#8A8A8A">&#9679;</span>');
         $type = $row['obs_type'] === 'unknown' ? 'type not recorded' : $row['obs_type'];
-        $items .= '<tr><td style="padding:6px 0;border-bottom:1px solid #EEE9DD;font-size:15px;color:#1E2B24">' . $sym . '&nbsp; <b>'
+        $items .= '<tr><td style="padding:6px 0;border-bottom:1px solid #E6E6E0;font-size:15px;color:#141414">' . $sym . '&nbsp; <b>'
             . h($row['species_name']) . ' &times; ' . (int) $row['count'] . '</b> &middot; ' . h($type)
-            . '<br><span style="font-size:13px;color:#5A635C">' . h(local_time((int) $row['observed_at'])) . '</span></td></tr>';
+            . '<br><span style="font-size:13px;color:#5A5A5A">' . h(local_time((int) $row['observed_at'])) . '</span></td></tr>';
     }
     $title = "$n sighting" . ($n > 1 ? 's' : '') . ' to review';
     $html = email_html($title, $base,
-        '<p style="margin:0 0 12px;font-size:15px;color:#1E2B24">You logged these with Critter Log:</p>'
+        '<p style="margin:0 0 12px;font-size:15px;color:#141414">You logged these with Critter Log:</p>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' . $items . '</table>'
-        . '<p style="margin:22px 0"><a href="' . h($link) . '" style="display:inline-block;background:#E8A33D;color:#1E2B24;'
+        . '<p style="margin:22px 0"><a href="' . h($link) . '" style="display:inline-block;background:#F2B705;color:#141414;'
         . 'font-weight:700;font-size:17px;text-decoration:none;padding:13px 22px;border-radius:10px">Review and submit &rarr;</a></p>'
-        . '<p style="margin:0;font-size:13px;line-height:1.5;color:#5A635C">Nothing appears on the public map until you submit it. This link works for '
+        . '<p style="margin:0;font-size:13px;line-height:1.5;color:#5A5A5A">Nothing appears on the public map until you submit it. This link works for '
         . (int) ($c['review_days'] ?? 30) . ' days.</p>');
     $mailed = send_mail($email, "Critter Log: review $n sighting" . ($n > 1 ? 's' : ''), $html);
 }
