@@ -1,6 +1,6 @@
 # Critter Log server
 
-Server side of the Critter Log app ([baileyo/wildlife-roadkill-app](https://github.com/baileyo/wildlife-roadkill-app)).
+Server side of the Critter Log app ([baileyo/critterlog](https://github.com/baileyo/critterlog)).
 Plain PHP 8 + MySQL, deployed with the rest of redstonegis.com.
 
 | File | What it does |
@@ -10,6 +10,7 @@ Plain PHP 8 + MySQL, deployed with the rest of redstonegis.com.
 | `api/observations.php` | Published records as GeoJSON (default) or CSV (`?format=csv`). Filters: `type`, `species`, `from`, `to`. |
 | `species.json` | Same species list as the app. |
 | `api/config.sample.php` | Template for the server config, which lives outside the web folder. |
+| `assets/` | Brand: `brand.css` (palette and type shared by the map and review page), the mark as SVG, and PNGs for email and phone home screens. |
 
 The table is created automatically on the first request.
 

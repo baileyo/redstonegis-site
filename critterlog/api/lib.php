@@ -115,6 +115,24 @@ function local_time(int $ms): string {
     return $d->format('M j, Y g:i A T');
 }
 
+/** Branded HTML email shell: table layout and inline styles so it renders in Gmail, Outlook and phone mail apps. */
+function email_html(string $title, string $base, string $body): string {
+    $mark = h($base . '/assets/critterlog-sign-96.png');
+    return '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F6F6F3">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F6F3"><tr><td align="center" style="padding:20px 10px">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:12px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">'
+        . '<tr><td style="background:#141414;padding:14px 22px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+        . '<td style="padding-right:10px"><img src="' . $mark . '" width="32" height="32" alt="" style="display:block"></td>'
+        . '<td style="font-family:\'Arial Black\',Arial,sans-serif;font-weight:900;font-size:22px;letter-spacing:.5px;color:#FFFFFF">CRITTER <span style="color:#F2B705">LOG</span></td>'
+        . '</tr></table></td></tr>'
+        . '<tr><td style="padding:22px 24px 26px">'
+        . '<h1 style="margin:0 0 14px;font-family:\'Arial Black\',Arial,sans-serif;font-size:24px;line-height:1.15;color:#141414">' . h($title) . '</h1>'
+        . $body . '</td></tr>'
+        . '<tr><td style="background:#F6F6F3;padding:12px 24px;font-size:12px;color:#5A5A5A">Critter Log &middot; a Redstone GIS project &middot; '
+        . '<a href="' . h($base . '/') . '" style="color:#5A5A5A">see the map</a></td></tr>'
+        . '</table></td></tr></table></body></html>';
+}
+
 function send_mail(string $to, string $subject, string $html): bool {
     $c = config();
     $headers = [

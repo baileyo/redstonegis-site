@@ -56,29 +56,38 @@ foreach ($rows as $row) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Review sightings | Critter Log</title>
+<link rel="icon" type="image/svg+xml" href="assets/critterlog-mark.svg">
+<meta name="theme-color" content="#141414">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/brand.css">
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; color: #1d2a1d; background: #f6f5f0; }
-  header { background: #2f4a2f; color: #fff; padding: 14px 18px; }
-  header h1 { margin: 0; font-size: 20px; }
   main { max-width: 820px; margin: 0 auto; padding: 16px; }
-  #map { height: 320px; border-radius: 8px; margin-bottom: 16px; }
-  .card { background: #fff; border-radius: 8px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .card h2 { font-size: 16px; margin: 0 0 4px; }
-  .meta { color: #666; font-size: 13px; margin-bottom: 10px; }
+  #map { height: 320px; border-radius: 12px; margin-bottom: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(30,43,36,.12); scroll-margin-top: 12px; }
+  .card h2 { font-size: 16px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .num { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 2px solid var(--ink); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-  label { font-size: 13px; color: #444; display: block; }
-  select, input, textarea { width: 100%; box-sizing: border-box; font-size: 16px; padding: 6px; margin-top: 3px; }
+  label { font-size: 13px; font-weight: 600; color: var(--ink); display: block; }
+  select, input, textarea { margin-top: 3px; font-size: 16px; }
   textarea { min-height: 48px; }
-  .status { font-weight: 600; }
-  .published { color: #2e7d32; } .draft { color: #8a6d00; }
-  button { font-size: 18px; padding: 12px 20px; background: #2f4a2f; color: #fff; border: 0; border-radius: 8px; width: 100%; }
-  .msg { background: #e8f5e9; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; }
-  .hint { font-size: 13px; color: #666; }
+  .status { margin-left: auto; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 2px 9px; }
+  .published { background: #D5ECF0; color: #155666; } .draft { background: #F3E3C2; color: var(--accent-ink); }
+  button.cl-btn { font-size: 18px; padding: 14px 20px; width: 100%; border-radius: 10px; position: sticky; bottom: 12px; box-shadow: 0 4px 14px rgba(30,43,36,.25); }
+  .msg { background: #D5ECF0; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .cl-header .cl-word { font-size: 26px; }
 </style>
 </head>
 <body>
-<header><h1>Critter Log: review sightings</h1></header>
+<header class="cl-header">
+  <a href="./"><img src="assets/critterlog-sign.svg" alt="Critter Log map"></a>
+  <h1 class="cl-word">Review <span><?= count($rows) ?> sighting<?= count($rows) === 1 ? '' : 's' ?></span></h1>
+  <a class="cl-by" href="./">Critter Log map</a>
+</header>
 <main>
 <?php if ($message): ?><div class="msg"><?= h($message) ?> <a href="./">See the map</a></div><?php endif; ?>
 <div id="map"></div>
@@ -87,8 +96,8 @@ foreach ($rows as $row) {
 <input type="hidden" name="t" value="<?= h($token) ?>">
 <?php foreach ($rows as $i => $row): $id = h($row['obs_id']); ?>
   <div class="card" id="card-<?= $id ?>">
-    <h2><?= $i + 1 ?>. <?= h(local_time((int) $row['observed_at'])) ?>
-      <span class="status <?= h($row['status']) ?>">(<?= $row['status'] === 'published' ? 'on the map' : 'draft' ?>)</span></h2>
+    <h2><span class="num"><?= $i + 1 ?></span> <?= h(local_time((int) $row['observed_at'])) ?>
+      <span class="status <?= h($row['status']) ?>"><?= $row['status'] === 'published' ? 'On the map' : 'Draft' ?></span></h2>
     <div class="meta">
       <?= $row['lat'] !== null ? 'GPS ' . h(number_format((float) $row['lat'], 5) . ', ' . number_format((float) $row['lon'], 5))
           . ($row['gps_accuracy_m'] !== null ? ' &plusmn;' . (int) round((float) $row['gps_accuracy_m']) . ' m' : '') : 'No GPS fix: drag the marker or type a location' ?>
@@ -124,7 +133,7 @@ foreach ($rows as $row) {
       <textarea name="r[<?= $id ?>][notes]"><?= h($row['notes']) ?></textarea></label>
   </div>
 <?php endforeach; ?>
-<button type="submit">Save</button>
+<button type="submit" class="cl-btn cl-btn-dark">Save</button>
 </form>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -138,7 +147,10 @@ const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/service
 L.control.layers({ 'Streets': streets, 'Imagery': imagery }).addTo(map);
 const bounds = [];
 markers.forEach((m, i) => {
-  const mk = L.marker([m.lat, m.lon], { draggable: true }).addTo(map).bindTooltip((i + 1) + '. ' + m.label);
+  const icon = L.divIcon({ className: 'cl-pin-draft', iconSize: [30, 30], iconAnchor: [15, 15],
+    html: '<svg width="30" height="30" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11.5" fill="#F2B705" stroke="#141414" stroke-width="2"/>'
+      + '<text x="14" y="18.5" text-anchor="middle" font-size="12" font-weight="700" fill="#141414" font-family="Overpass, sans-serif">' + (i + 1) + '</text></svg>' });
+  const mk = L.marker([m.lat, m.lon], { draggable: true, icon }).addTo(map).bindTooltip((i + 1) + '. ' + m.label);
   mk.on('dragend', () => {
     const p = mk.getLatLng();
     document.getElementById('lat-' + m.id).value = p.lat.toFixed(6);
