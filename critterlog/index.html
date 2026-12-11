@@ -89,7 +89,6 @@
       <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)" fill="#D0451B" stroke="#fff" stroke-width="2.5"/></svg>Roadkill</div>
       <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="#1F7A8C" stroke="#fff" stroke-width="2.5"/></svg>Live animal</div>
       <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="#8A8A8A" stroke="#fff" stroke-width="2.5"/></svg>Type not recorded</div>
-      <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#1F7A8C" fill-opacity=".2" stroke="#1F7A8C" stroke-width="2" stroke-dasharray="4 3"/></svg>Location rounded to about 1 km (sensitive species)</div>
       <div id="legendNew"><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="none" stroke="#141414" stroke-width="6"/><circle cx="14" cy="14" r="10" fill="none" stroke="#F2B705" stroke-width="3"/></svg>Your new sightings</div>
     </div>
     <p class="note">Bigger symbols mean more animals at that spot.</p>
@@ -166,24 +165,21 @@ function draw() {
     const o = f.properties, [lon, lat] = f.geometry.coordinates;
     const color = COLORS[o.obs_type] || COLORS.unknown;
     const r = 6 + Math.min(10, Math.sqrt(o.count) * 2.5);
-    const opts = o.location_rounded
-      ? { radius: r + 4, color: color, weight: 2, dashArray: '4 4', fillColor: color, fillOpacity: 0.25 }
-      : { radius: r, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.9 };
+    const opts = { radius: r, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.9 };
     const isNew = newIds.has(o.obs_id);
     const popup = (isNew ? '<span class="cl-tag new">Just added</span>' : '') + `<h3>${esc(o.species_name)}${o.count > 1 ? ' &times; ' + o.count : ''}</h3>`
       + `<span class="cl-tag" style="background:${color}">${LABELS[o.obs_type] || esc(o.obs_type)}</span><br>`
       + `${esc(when(o.observed_at))}`
       + (o.road_name ? `<br>${esc(o.road_name)}${o.milepost != null ? ', mile ' + esc(o.milepost) : ''}` : '')
       + (o.notes ? `<br><i>${esc(o.notes)}</i>` : '')
-      + (o.location_rounded ? '<br><span class="note">Location rounded to about 1 km to protect this species.</span>'
-         : (o.gps_accuracy_m != null ? `<br><span class="note">GPS accuracy &plusmn;${esc(o.gps_accuracy_m)} m</span>` : ''));
-    const m = (o.obs_type === 'roadkill' && !o.location_rounded)
+      + (o.gps_accuracy_m != null ? `<br><span class="note">GPS accuracy &plusmn;${esc(o.gps_accuracy_m)} m</span>` : '');
+    const m = o.obs_type === 'roadkill'
       ? L.marker([lat, lon], { icon: diamondIcon(r * 3, color), keyboard: true, title: o.species_name })
       : L.circleMarker([lat, lon], opts);
     m.bindPopup(popup).addTo(layer);
     bounds.push([lat, lon]);
     if (isNew) {
-      const d = Math.round((o.obs_type === 'roadkill' && !o.location_rounded ? r * 2.2 : r * 2) + 14);
+      const d = Math.round((o.obs_type === 'roadkill' ? r * 2.2 : r * 2) + 14);
       L.marker([lat, lon], { interactive: false, keyboard: false, zIndexOffset: 1000,
         icon: L.divIcon({ className: 'cl-new', iconSize: [d, d], iconAnchor: [d / 2, d / 2], html: '<i></i><i></i>' }) }).addTo(highlight);
       if (m.setZIndexOffset) m.setZIndexOffset(900); else m.bringToFront();
