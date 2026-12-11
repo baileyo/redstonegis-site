@@ -5,61 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Critter Log: wildlife and roadkill map | Redstone GIS</title>
 <meta name="description" content="Wildlife and roadkill sightings logged by voice while driving in the Roaring Fork, Crystal River and Colorado River valleys, Colorado.">
+<link rel="icon" type="image/svg+xml" href="assets/critterlog-mark.svg">
+<link rel="apple-touch-icon" href="assets/critterlog-mark-192.png">
+<meta property="og:image" content="https://redstonegis.com/critterlog/assets/critterlog-mark-192.png">
+<meta name="theme-color" content="#1E2B24">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Public+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Public+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/brand.css">
 <style>
-  :root { --redstone:#A61C00; --oxide:#6B1200; --basalt:#2A1410; --shell:#FBF1EE; --blush:#E6B8AF; --live:#2E7D32; --unknown:#7A7A7A;
-          --display:'Big Shoulders Display', sans-serif; --body:'Public Sans', system-ui, sans-serif; }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body { font-family: var(--body); color: var(--basalt); background: var(--shell); display: flex; flex-direction: column; }
-  header { background: var(--basalt); color: #fff; padding: 10px 18px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  header h1 { font-family: var(--display); font-weight: 900; font-size: 28px; margin: 0; letter-spacing: .5px; }
-  header p { margin: 0; font-size: 14px; color: var(--blush); }
-  header a { color: var(--blush); font-size: 14px; margin-left: auto; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; }
   .wrap { flex: 1; display: flex; min-height: 0; }
-  aside { width: 300px; padding: 16px; overflow-y: auto; background: #fff; border-right: 1px solid var(--blush); }
+  aside { width: 310px; padding: 16px 18px; overflow-y: auto; overflow-x: hidden; background: var(--snow); border-right: 1px solid var(--line); }
   #map { flex: 1; }
-  h2 { font-family: var(--display); font-weight: 700; font-size: 20px; margin: 18px 0 8px; color: var(--oxide); }
+  h2 { font-family: var(--display); font-weight: 700; font-size: 21px; margin: 20px 0 8px; color: var(--spruce); }
   h2:first-child { margin-top: 0; }
   label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 3px; }
-  select, input { width: 100%; font: inherit; font-size: 15px; padding: 6px; border: 1px solid #ccc; border-radius: 6px; }
   .row { display: flex; gap: 8px; } .row > div { flex: 1; min-width: 0; }
-  aside { overflow-x: hidden; }
-  .stats { display: flex; gap: 10px; margin: 6px 0; }
-  .stat { flex: 1; background: var(--shell); border-radius: 8px; padding: 8px; text-align: center; }
-  .stat b { display: block; font-family: var(--display); font-size: 26px; }
-  .stat span { font-size: 12px; }
-  .legend div { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 4px 0; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
-  .ring { width: 18px; height: 18px; border-radius: 50%; border: 2px dashed var(--unknown); }
-  .top li { font-size: 14px; margin: 3px 0; }
-  .top { padding-left: 20px; margin: 4px 0; }
-  .dl a { display: inline-block; margin: 4px 8px 4px 0; color: var(--redstone); font-weight: 600; }
-  .note { font-size: 12.5px; color: #555; line-height: 1.45; }
-  .leaflet-popup-content { font-family: var(--body); font-size: 14px; line-height: 1.4; }
-  .leaflet-popup-content h3 { margin: 0 0 4px; font-family: var(--display); font-size: 20px; }
-  .tag { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: #fff; border-radius: 10px; padding: 8px 4px; text-align: center; border-top: 4px solid var(--gold); }
+  .stat.rk { border-color: var(--roadkill); } .stat.lv { border-color: var(--live); }
+  .stat b { display: block; font-family: var(--display); font-weight: 900; font-size: 30px; line-height: 1.1; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .legend div { display: flex; align-items: center; gap: 10px; font-size: 14px; margin: 6px 0; }
+  .legend svg { flex: none; }
+  .top { list-style: none; padding: 0; margin: 4px 0; }
+  .top li { display: grid; grid-template-columns: 1fr 90px 28px; align-items: center; gap: 8px; font-size: 14px; margin: 5px 0; }
+  .top i { display: block; height: 8px; border-radius: 4px; background: var(--gold); }
+  .top b { text-align: right; font-weight: 600; }
+  .dl { display: flex; gap: 8px; }
+  .note { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
   @media (max-width: 760px) {
     .wrap { flex-direction: column-reverse; }
-    aside { width: 100%; max-height: 45vh; border-right: 0; border-top: 1px solid var(--blush); }
+    aside { width: 100%; max-height: 45vh; border-right: 0; border-top: 1px solid var(--line); }
     #map { min-height: 55vh; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>Critter Log</h1>
+<header class="cl-header">
+  <img src="assets/critterlog-pin.svg" alt="">
+  <h1 class="cl-word">Critter <span>Log</span></h1>
   <p>Wildlife and roadkill sightings, logged by voice while driving</p>
-  <a href="/">Redstone GIS</a>
+  <a class="cl-by" href="/">a Redstone GIS project</a>
 </header>
 <div class="wrap">
   <aside>
     <h2>Sightings</h2>
     <div class="stats">
-      <div class="stat"><b id="nRoadkill">0</b><span>roadkill</span></div>
-      <div class="stat"><b id="nLive">0</b><span>live</span></div>
+      <div class="stat rk"><b id="nRoadkill">0</b><span>roadkill</span></div>
+      <div class="stat lv"><b id="nLive">0</b><span>live</span></div>
       <div class="stat"><b id="nAnimals">0</b><span>animals</span></div>
     </div>
 
@@ -74,19 +70,19 @@
     </div>
 
     <h2>Most reported</h2>
-    <ol class="top" id="top"></ol>
+    <ul class="top" id="top"></ul>
 
     <h2>Legend</h2>
     <div class="legend">
-      <div><span class="dot" style="background:var(--redstone)"></span>Roadkill</div>
-      <div><span class="dot" style="background:var(--live)"></span>Live animal</div>
-      <div><span class="dot" style="background:var(--unknown)"></span>Type not recorded</div>
-      <div><span class="ring"></span>Location rounded to about 1 km (sensitive species)</div>
+      <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)" fill="#B23A1E" stroke="#fff" stroke-width="2.5"/></svg>Roadkill</div>
+      <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="#3F7D58" stroke="#fff" stroke-width="2.5"/></svg>Live animal</div>
+      <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="#7A7F7A" stroke="#fff" stroke-width="2.5"/></svg>Type not recorded</div>
+      <div><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#3F7D58" fill-opacity=".2" stroke="#3F7D58" stroke-width="2" stroke-dasharray="4 3"/></svg>Location rounded to about 1 km (sensitive species)</div>
     </div>
-    <p class="note">Bigger dots mean more animals at that spot.</p>
+    <p class="note">Bigger symbols mean more animals at that spot.</p>
 
     <h2>Download</h2>
-    <div class="dl"><a id="dlGeo" href="api/observations.php">GeoJSON</a><a id="dlCsv" href="api/observations.php?format=csv">CSV</a></div>
+    <div class="dl"><a class="cl-btn" id="dlGeo" href="api/observations.php">GeoJSON</a><a class="cl-btn" id="dlCsv" href="api/observations.php?format=csv">CSV</a></div>
     <p class="note">Downloads follow the filters above. The GeoJSON link can be added to ArcGIS Online as a layer from a URL.</p>
 
     <h2>About</h2>
@@ -97,8 +93,14 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const COLORS = { roadkill: '#A61C00', live: '#2E7D32', unknown: '#7A7A7A' };
-const LABELS = { roadkill: 'Roadkill', live: 'Live', unknown: 'Type not recorded' };
+const COLORS = { roadkill: '#B23A1E', live: '#3F7D58', unknown: '#7A7F7A' };
+const LABELS = { roadkill: '&#9670; Roadkill', live: '&#9679; Live', unknown: 'Type not recorded' };
+// Roadkill is a road-sign diamond, live a circle: shape carries the meaning as well as color.
+function diamondIcon(size, color) {
+  const s = Math.round(size);
+  return L.divIcon({ className: 'cl-pin-roadkill', iconSize: [s, s], iconAnchor: [s / 2, s / 2], popupAnchor: [0, -s / 2],
+    html: `<svg width="${s}" height="${s}" viewBox="0 0 28 28"><rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)" fill="${color}" stroke="#fff" stroke-width="2.5"/></svg>` });
+}
 
 const map = L.map('map', { zoomControl: true }).setView([39.38, -107.2], 9);
 const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
@@ -146,13 +148,16 @@ function draw() {
       ? { radius: r + 4, color: color, weight: 2, dashArray: '4 4', fillColor: color, fillOpacity: 0.25 }
       : { radius: r, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.9 };
     const popup = `<h3>${esc(o.species_name)}${o.count > 1 ? ' &times; ' + o.count : ''}</h3>`
-      + `<span class="tag" style="background:${color}">${esc(LABELS[o.obs_type] || o.obs_type)}</span><br>`
+      + `<span class="cl-tag" style="background:${color}">${LABELS[o.obs_type] || esc(o.obs_type)}</span><br>`
       + `${esc(when(o.observed_at))}`
       + (o.road_name ? `<br>${esc(o.road_name)}${o.milepost != null ? ', mile ' + esc(o.milepost) : ''}` : '')
       + (o.notes ? `<br><i>${esc(o.notes)}</i>` : '')
       + (o.location_rounded ? '<br><span class="note">Location rounded to about 1 km to protect this species.</span>'
          : (o.gps_accuracy_m != null ? `<br><span class="note">GPS accuracy &plusmn;${esc(o.gps_accuracy_m)} m</span>` : ''));
-    L.circleMarker([lat, lon], opts).bindPopup(popup).addTo(layer);
+    const m = (o.obs_type === 'roadkill' && !o.location_rounded)
+      ? L.marker([lat, lon], { icon: diamondIcon(r * 3, color), keyboard: true, title: o.species_name })
+      : L.circleMarker([lat, lon], opts);
+    m.bindPopup(popup).addTo(layer);
     bounds.push([lat, lon]);
   });
   if (firstFit && bounds.length) { map.fitBounds(bounds, { maxZoom: 13, padding: [30, 30] }); firstFit = false; }
@@ -165,8 +170,9 @@ function draw() {
   const bySpecies = {};
   shown.forEach(f => { const n = f.properties.species_name; bySpecies[n] = (bySpecies[n] || 0) + (f.properties.count || 1); });
   const top = Object.entries(bySpecies).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const most = top.length ? top[0][1] : 1;
   document.getElementById('top').innerHTML = top.length
-    ? top.map(([n, c]) => `<li>${esc(n)}: ${c}</li>`).join('')
+    ? top.map(([n, c]) => `<li><span>${esc(n)}</span><i style="width:${Math.max(6, Math.round(c / most * 100))}%"></i><b>${c}</b></li>`).join('')
     : '<li>No sightings match these filters.</li>';
 
   const qs = p.toString();

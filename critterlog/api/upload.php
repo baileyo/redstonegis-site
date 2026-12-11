@@ -89,17 +89,27 @@ $drafts->execute([$token]);
 $rows = $drafts->fetchAll();
 $mailed = false;
 if ($rows) {
-    $link = rtrim($c['base_url'], '/') . '/review.php?t=' . $token;
+    $base = rtrim($c['base_url'], '/');
+    $link = $base . '/review.php?t=' . $token;
+    $n = count($rows);
     $items = '';
     foreach ($rows as $row) {
-        $items .= '<li>' . h(local_time((int) $row['observed_at'])) . ': ' . h(ucfirst($row['obs_type'])) . ', '
-            . h($row['species_name']) . ' &times; ' . (int) $row['count'] . '</li>';
+        $rk = $row['obs_type'] === 'roadkill';
+        $sym = $rk ? '<span style="color:#B23A1E">&#9670;</span>'
+            : ($row['obs_type'] === 'live' ? '<span style="color:#3F7D58">&#9679;</span>' : '<span style="color:#7A7F7A">&#9679;</span>');
+        $type = $row['obs_type'] === 'unknown' ? 'type not recorded' : $row['obs_type'];
+        $items .= '<tr><td style="padding:6px 0;border-bottom:1px solid #EEE9DD;font-size:15px;color:#1E2B24">' . $sym . '&nbsp; <b>'
+            . h($row['species_name']) . ' &times; ' . (int) $row['count'] . '</b> &middot; ' . h($type)
+            . '<br><span style="font-size:13px;color:#5A635C">' . h(local_time((int) $row['observed_at'])) . '</span></td></tr>';
     }
-    $n = count($rows);
-    $html = "<p>You logged $n sighting" . ($n > 1 ? 's' : '') . " with Critter Log:</p><ul>$items</ul>"
-        . "<p><a href=\"" . h($link) . "\" style=\"font-size:18px\">Review, edit and submit</a></p>"
-        . "<p style=\"color:#666\">Nothing appears on the public map until you submit it. This link works for "
-        . (int) ($c['review_days'] ?? 30) . " days.</p>";
+    $title = "$n sighting" . ($n > 1 ? 's' : '') . ' to review';
+    $html = email_html($title, $base,
+        '<p style="margin:0 0 12px;font-size:15px;color:#1E2B24">You logged these with Critter Log:</p>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' . $items . '</table>'
+        . '<p style="margin:22px 0"><a href="' . h($link) . '" style="display:inline-block;background:#E8A33D;color:#1E2B24;'
+        . 'font-weight:700;font-size:17px;text-decoration:none;padding:13px 22px;border-radius:10px">Review and submit &rarr;</a></p>'
+        . '<p style="margin:0;font-size:13px;line-height:1.5;color:#5A635C">Nothing appears on the public map until you submit it. This link works for '
+        . (int) ($c['review_days'] ?? 30) . ' days.</p>');
     $mailed = send_mail($email, "Critter Log: review $n sighting" . ($n > 1 ? 's' : ''), $html);
 }
 
