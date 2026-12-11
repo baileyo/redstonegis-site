@@ -223,6 +223,8 @@ const map = new maplibregl.Map({
 map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
 map.addControl(new maplibregl.ScaleControl({unit: 'imperial'}), 'bottom-left');
 map.touchZoomRotate.disableRotation();
+// if the background map itself never arrives, say so instead of sitting on 'Loading…'
+setTimeout(() => { if (!map.loaded() && !fills.length) hint.textContent = 'The background map (openfreemap.org) is slow to load. Try reloading the page.'; }, 20000);
 
 let mode = 'year';
 let Y0 = 1788, Y1 = 2025, tmode = 'cum', yFrom = 1788, yTo = 2025, YD = null, gst = '', gkind = 'n';
@@ -246,17 +248,22 @@ map.on('load', async () => {
   for (const [st, files] of Object.entries(man.states)) for (const f of files) entries.push({st, ...f});
   // large grants first so ordinary parcels draw on top
   entries.sort((a, b) => (b.file.includes('_large') ? 1 : 0) - (a.file.includes('_large') ? 1 : 0));
-  for (const e of entries) {
+  // read every file's header at once (not one after another), each with a time limit,
+  // so one slow or missing file can't hold the whole map on 'Loading…'
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej('timeout'), ms))]);
+  const heads = await Promise.all(entries.map(e => {
+    const pm = new pmtiles.PMTiles(TILES + e.file); protocol.add(pm);
+    return withTimeout(pm.getHeader(), 20000).catch(() => null);
+  }));
+  for (const [i, e] of entries.entries()) {
     const id = e.file.replace('.pmtiles', ''), large = e.file.includes('_large');
     const url = TILES + e.file;
-    const pm = new pmtiles.PMTiles(url); protocol.add(pm);
-    try {
-      const h = await pm.getHeader();
-      if (!large) {
-        const b = bounds[e.st] || [180, 90, -180, -90];
-        bounds[e.st] = [Math.min(b[0], h.minLon), Math.min(b[1], h.minLat), Math.max(b[2], h.maxLon), Math.max(b[3], h.maxLat)];
-      }
-    } catch(err) { console.warn('skipped', e.file); continue; }   // a file not yet on the server is skipped
+    const h = heads[i];
+    if (!h) { console.warn('skipped', e.file); continue; }   // a file not yet on the server, or too slow, is skipped
+    if (!large) {
+      const b = bounds[e.st] || [180, 90, -180, -90];
+      bounds[e.st] = [Math.min(b[0], h.minLon), Math.min(b[1], h.minLat), Math.max(b[2], h.maxLon), Math.max(b[3], h.maxLat)];
+    }
     map.addSource(id, {type: 'vector', url: 'pmtiles://' + url, promoteId: 'acc'});
     map.addLayer({id: id + '-f', type: 'fill', source: id, 'source-layer': 'parcels', minzoom: e.minzoom,
       paint: {'fill-color': colorExpr(), 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.95, 0.62]}}, firstSymbol);
