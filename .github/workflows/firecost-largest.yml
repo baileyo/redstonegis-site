@@ -1,4 +1,4 @@
-name: Capture largest-fire animation frames
+name: Capture Cost of Fire animation frames
 
 # One-off, run by hand. Records frames of the live
 # Cost of Fire page for the homepage animation and saves them to the firecost-largest-frames
