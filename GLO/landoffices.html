@@ -127,8 +127,8 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
       <p>Every federal land patent in the Bureau of Land Management's General Land Office records for the 30 public-land states names the district land office where the entry was made and paid for. This map places each office in its town and follows it from the first year it issued patents to the last. A circle shows the office in each year it issued patents, sized by the number of patents.</p>
       <p>The shading is the median straight-line distance from the patented parcel to its office for all patents in each half-degree cell in the decade of the selected year. It is the shortest possible trip; the real one by road, river or trail was longer.</p>
       <p>Office towns are placed from the USGS Geographic Names Information System, choosing the same-named place nearest the office's patents. Renamed offices are placed at the later town, for example Kanesville at Council Bluffs, Linkville at Klamath Falls and Genesee at Flint. A few vanished towns are placed by hand, approximately: Cahawba, Chocchuma, Creelsburg, Oak Lake, Buchanan and Sparta. The Tallapoosa District office in Alabama is not placed.</p>
-      <p>About 13% of patents carry no district office: modern records say "Assigned for Automation", "Washington Office" or a state office, and some old index entries are blank. For these the office is inferred: the office most patents in the same township and decade went through, else in the same township, else the nearest office open that year. Tested on patents whose office is recorded, the township-and-decade rule picks the right office 91–97% of the time. Tick "Recorded office only" to shrink each office's circles to the share of its patents that name it on record (the shading still counts every patent). Cancelled patents are not counted, and the office years are those of its first and last patents, not its legal opening and closing.</p>
-      <p>Source: U.S. Bureau of Land Management, General Land Office Records (glorecords.blm.gov). Redstone GIS, 2026. CC BY 4.0.</p>
+      <p>About 13% of patents carry no district office: modern records say "Assigned for Automation", "Washington Office" or a state office, and some old index entries are blank. For these the office is inferred: the office most patents in the same township and decade went through, else in the same township, else the nearest office open that year. Tested on patents whose office is recorded, the township-and-decade rule picks the right office 91–97% of the time. Tick "Recorded office only" to shrink each office's circles to the share of its patents that name it on record (the shading still counts every patent). Cancelled patents are not counted, and where the National Archives' guide to the General Land Office records (Record Group 49) gives the years of an office's records, the office is shown open in those years; for the other offices (about half, mostly in Michigan, Missouri, Wisconsin, Minnesota, Alabama, Florida and Oklahoma) the years run from its first to its last patents. Patents often name an office that had closed years before, because they were issued long after the entry.</p>
+      <p>Sources: U.S. Bureau of Land Management, General Land Office Records (glorecords.blm.gov); National Archives, Guide to Federal Records, Record Group 49, section 49.9, Records of District Land Offices. Redstone GIS, 2026. CC BY 4.0.</p>
     </details>
   </aside>
 </main>
@@ -179,7 +179,9 @@ const LAND=FE.filter(f=>f.e>=PRESENT);
 const HOME={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9}; for(const b of LAND){HOME.x0=Math.min(HOME.x0,b.x0);HOME.y0=Math.min(HOME.y0,b.y0);HOME.x1=Math.max(HOME.x1,b.x1);HOME.y1=Math.max(HOME.y1,b.y1)}
 
 // offices: [name, state, X, Y, firstYear, lastYear, total, recordShare, counts[first..last]]
-const OF=D.offices.map((a,i)=>({i,name:a[0],st:a[1],x:a[2],y:a[3],a:a[4],b:a[5],tot:a[6],rec:a[7],c:a[8]}));
+const OF=D.offices.map((a,i)=>({i,name:a[0],st:a[1],x:a[2],y:a[3],a:a[4],b:a[5],tot:a[6],rec:a[7],c:a[8],sp:a[9]||[]}));
+const isOpen=(o,y)=>o.sp.length?o.sp.some(s=>y>=s[0]&&y<=s[1]):(y>=o.a&&y<=o.b);
+const spanTxt=o=>o.sp.length?'Open '+o.sp.map(s=>s[0]+'–'+s[1]).join(', ')+' (National Archives)':'Issued patents '+o.a+'–'+o.b;
 const at=(o,y)=>(y<o.a||y>o.b)?0:(o.c[y-o.a]||0);
 const yrs=new Map(D.years.map(r=>[r[0],r])); const kmMax=Math.max(...D.years.map(r=>r[2]));
 $('ticks').innerHTML=[1800,1825,1850,1875,1900,1925,1950,1975,2000].map(y=>`<span style="left:${(y-Y0)/(Y1-Y0)*100}%">${y}</span>`).join('');
@@ -195,7 +197,7 @@ new ResizeObserver(resize).observe($('stage'));
 function setYear(y){
   year=Math.max(Y0,Math.min(Y1,Math.round(y)));
   const n=year*10000+1231; active=FE.filter(f=>f.s<=n&&f.e>=n);
-  openO=OF.filter(o=>year>=o.a&&year<=o.b);
+  openO=OF.filter(o=>isOpen(o,year));
   const dec=Math.floor(year/10)*10; cells=D.cells[dec]||[];
   const r=yrs.get(year);
   $('year').value=year; if(document.activeElement!==$('yearnum'))$('yearnum').value=year; $('bigyear').textContent=year;
@@ -244,7 +246,7 @@ function drawSpark(){
   if(r){sx.fillStyle=C.ink; sx.textAlign=x>w*0.8?'right':'left'; sx.textBaseline='bottom'; sx.fillText(r[2]+' km',x+(x>w*0.8?-7:7)*dpr,Math.max(Yc(r[2])+4*dpr,26*dpr))}
 }
 function rowHTML(o){ const n=at(o,year);
-  return `<button class="row${n?' new':''}${o===sel?' cur':''}" data-i="${o.i}"><b>${esc(o.name)}</b> <span class="d">${esc(o.st)}</span><br><span class="d">${n?fmt(n)+' patents in '+year+' · ':'no patents in '+year+' · '}${o.a}–${o.b} · ${fmt(o.tot)} in all</span></button>` }
+  return `<button class="row${n?' new':''}${o===sel?' cur':''}" data-i="${o.i}"><b>${esc(o.name)}</b> <span class="d">${esc(o.st)}</span><br><span class="d">${n?fmt(n)+' patents in '+year+' · ':'no patents in '+year+' · '}${spanTxt(o)} · ${fmt(o.tot)} in all</span></button>` }
 function renderList(){
   const rows=openO.slice().sort((a,b)=>at(b,year)-at(a,year)||b.tot-a.tot);
   $('list-h').textContent=`Offices in ${year}: ${rows.length}`;
@@ -260,7 +262,7 @@ function pickCell(mx,my){ if(!$('o-cells').checked) return null; const px=(mx-tx
   for(const c of cells){const dx=px-c[0],dy=py-c[1],ca=Math.cos(c[6]),sa=Math.sin(c[6]); if(Math.abs(dx*ca+dy*sa)<=c[4]&&Math.abs(-dx*sa+dy*ca)<=c[5]) return c} return null }
 function showTip(mx,my){
   const o=pickOff(mx,my); let h='';
-  if(o){ const n=at(o,year); h=`<b>${esc(o.name)}</b> <span class="d">${esc(o.st)}</span><br>${n?fmt(n)+' patents in '+year:'No patents in '+year}<br><span class="d">Issued patents ${o.a}–${o.b} · ${fmt(o.tot)} in all · ${Math.round(o.rec*100)}% with the office on record</span>` }
+  if(o){ const n=at(o,year); h=`<b>${esc(o.name)}</b> <span class="d">${esc(o.st)}</span><br>${n?fmt(n)+' patents in '+year:'No patents in '+year}<br><span class="d">${spanTxt(o)} · ${fmt(o.tot)} patents in all · ${Math.round(o.rec*100)}% with the office on record</span>` }
   else { const c=pickCell(mx,my); if(c) h=`<b>${c[3]} km</b> median to the land office<br><span class="d">${fmt(c[2])} patents in this half-degree cell, ${Math.floor(year/10)*10}s</span>` }
   if(o!==hover){hover=o;need=true}
   if(!h){tip.hidden=true;return} tip.innerHTML=h; tip.hidden=false;
