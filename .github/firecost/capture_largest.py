@@ -66,14 +66,22 @@ async def main():
         async def step(i):
             await pg.evaluate("i=>{const s=document.querySelector('#scrub');s.value=i;s.dispatchEvent(new Event('input',{bubbles:true}))}", i)
 
-        # 1. the fire growing, every reported step
-        # warm every layer once, then record
-        for i in range(n):
+        # 1. the fire growing, with the camera turning like the page's Rotate mode (3.2 degrees a second)
+        for i in range(n):  # warm every layer once
             await step(i); await settle(pg, 6000)
         await step(n - 1); await pg.wait_for_timeout(20000)
-        for i in range(n):
-            await step(i); await settle(pg, 8000); await pg.wait_for_timeout(1200)
-            await stage.screenshot(path=f'{OUT}/fire/f{i:03d}.jpg', quality=90, type='jpeg')
+        FPS, TURN = 24, 3.2
+        plan = [(i, 10 if i == 0 else 37 if i == n - 1 else 3) for i in range(n)]
+        b0 = await pg.evaluate('window.__map.getBearing()')
+        k = 0
+        for i, frames in plan:
+            await step(i); await settle(pg, 8000); await pg.wait_for_timeout(800)
+            for _ in range(frames):
+                await pg.evaluate('b => window.__map.setBearing(b)', b0 + TURN * k / FPS)
+                await settle(pg, 4000)
+                await stage.screenshot(path=f'{OUT}/fire/f{k:04d}.jpg', quality=90, type='jpeg')
+                k += 1
+        n = k
         print('fire frames', n)
 
         # 2. pull the camera back from the fire to the lower 48
@@ -115,7 +123,7 @@ async def main():
             await step(i); await pg.wait_for_timeout(500)
             await stage.screenshot(path=f'{OUT}/nat/n{j:03d}.jpg', quality=90, type='jpeg')
         print('national frames', len(idx), 'of', m)
-        meta = dict(fire=fire, circle=circle, camera=cam, fire_frames=n, zoom_frames=z, nat_frames=len(idx))
+        meta = dict(fire_mode='spin', fire=fire, circle=circle, camera=cam, fire_frames=n, zoom_frames=z, nat_frames=len(idx))
         json.dump(meta, open(f'{OUT}/meta.json', 'w'), indent=1)
         await b.close()
 
