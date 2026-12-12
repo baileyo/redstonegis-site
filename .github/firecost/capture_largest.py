@@ -1,8 +1,7 @@
 """Capture frames for the homepage Cost of Fire animation.
 
-Finds the largest 2026 fire by acres in the live fires.json, records its perimeter growing,
-then a camera pull-back from the fire to the whole country, then the national map
-(circles sized by fire acres) filling in through the season. Writes JPEG frames and meta.json.
+Finds the top 2026 fire in the live fires.json (by cost, or by acres with RANK=ac), records its perimeter growing,
+then a camera pull-back from the fire to the whole country, then the national map filling in through the season. Writes JPEG frames and meta.json.
 Usage: python capture_largest.py OUT_DIR
 """
 import asyncio, json, os, sys, urllib.request
@@ -19,11 +18,14 @@ GRAB = """(() => { let lib;
 })();"""
 
 
+RANK = os.environ.get('RANK', 'cost')
+
+
 def largest():
     req = urllib.request.Request(URL + 'fires.json', headers={'User-Agent': 'redstonegis-capture'})
     fires = json.load(urllib.request.urlopen(req, timeout=120))
     fires = [f for f in fires if f.get('po')]
-    return max(fires, key=lambda f: f['ac'])
+    return max(fires, key=lambda f: f.get(RANK) or 0)
 
 
 async def settle(pg, ms=8000):
@@ -36,7 +38,7 @@ async def settle(pg, ms=8000):
 
 async def main():
     fire = largest()
-    print('largest fire', fire['id'], fire['name'], fire['st'], fire['ac'])
+    print('top fire by', RANK, fire['id'], fire['name'], fire['st'], fire['ac'], fire.get('cost'))
     for d in ('fire', 'zoom', 'nat'):
         os.makedirs(f'{OUT}/{d}', exist_ok=True)
     async with async_playwright() as p:
@@ -95,7 +97,8 @@ async def main():
 
         # 3. the national map, circles sized by fire acres, filling in through the season
         await pg.click('#all'); await pg.wait_for_timeout(3000)
-        await pg.select_option('#sizeBy', 'ac'); await pg.wait_for_timeout(2000)
+        if RANK == 'ac':
+            await pg.select_option('#sizeBy', 'ac'); await pg.wait_for_timeout(2000)
         await pg.add_style_tag(content='#deck{visibility:visible!important}')
         circle = await pg.evaluate("""id => {
           const s = document.querySelector('.stage').getBoundingClientRect();

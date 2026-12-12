@@ -6,6 +6,10 @@ name: Capture largest-fire animation frames
 
 on:
   workflow_dispatch:
+    inputs:
+      rank:
+        description: 'Pick the fire by cost or ac'
+        default: cost
 
 jobs:
   capture:
@@ -19,7 +23,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install --quiet playwright
-      - run: python .github/firecost/capture_largest.py out 2>&1 | tee out.log
+      - env:
+          RANK: ${{ inputs.rank || 'cost' }}
+        run: python .github/firecost/capture_largest.py out 2>&1 | tee out.log
       - name: Save to the firecost-largest-frames branch
         if: always()
         run: |
