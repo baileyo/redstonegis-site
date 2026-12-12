@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -18,7 +18,7 @@
    "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
    "recipient": "Washington County Water Conservancy District or City of St. George",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; awaits the House",
+   "status": "Passed Senate 2026-12-03; on the House suspension list for the week of 2026-12-14 (no day set)",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
    "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan."
   },
@@ -37,7 +37,7 @@
    "authority": "H.R. 2317 as passed by the Senate, Titles I-VIII (not law)",
    "recipient": "Counties, cities, Tribes and buyers named in the bill",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; awaits the House",
+   "status": "Passed Senate 2026-12-03; on the House suspension list for the week of 2026-12-14 (no day set)",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
    "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan."
   },
@@ -284,7 +284,7 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Passed Senate with Rosen amendment SA 7039; returns to the House; not taken up through the House session of 2026-12-09 (Clerk's bill list for that day)",
+   "status": "Passed Senate with Rosen amendment SA 7039; returns to the House; listed for House consideration under suspension the week of 2026-12-14 (CBO list posted 2026-12-11); no vote yet",
    "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf",
    "note": "Sec. 915: four Western governors appointed by the Interior Secretary (one each on the Speaker's and Senate Majority Leader's recommendation), 16 contiguous Western states plus Alaska, report and draft legislation in 1 to 3 years, to include extending the Southern Nevada sale model. Does not rest on the strategic plan. 2026-12-09: no House floor action found; the bill status record (as of 2026-12-08) shows none since Senate passage. Outdoor Alliance (2026-12-08) says the House could vote as soon as 2026-12-09 (unconfirmed; not on the posted schedule); an opponent group says the bill is likely dead if not voted on by the week of 2026-12-14 (its view). 2026-12-10: the House met 2026-12-09 and passed two other land conveyance bills under suspension but not H.R. 2317. Rep. Amodei (Great Basin Sun, 2026-12-10) calls passage a coin flip; routes he names are a suspension vote or a ride on a larger spending package."
   },
@@ -800,6 +800,44 @@
    "status": "Passed House (Roll no. 343, H. Res. 1689 on H.R. 1520); Senate action not confirmed",
    "link": "https://www.ajc.com/news/2026/12/the-house-passes-a-short-term-government-funding-bill-to-avoid-a-looming-shutdown/",
    "note": "AP via AJC (updated 2026-12-10). Also gives full-year VA, military construction and legislative branch funding. Rep. Amodei had named a spending package as one route for H.R. 2317; no account read says the Nevada lands bill or the commission is in it (text not read). Speaker Johnson said the House may stay in session next week."
+  },
+  {
+   "id": "d-2026-12-11-hr2317-suspension",
+   "date": "2026-12-11",
+   "cat": "decision",
+   "kind": "Congress (House schedule)",
+   "title": "Senate amendment to H.R. 2317 (Nevada lands bill with the Federal Land Commission and Utah sale) listed for House consideration under suspension, week of 2026-12-14",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "2026-12-14",
+   "status": "Scheduled for the week of 2026-12-14 under suspension (two-thirds of those voting needed); no day set",
+   "link": "https://www.cbo.gov/publication/62901",
+   "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan."
+  },
+  {
+   "id": "s-2026-12-11-idaho-risch-simpson",
+   "date": "2026-12-11",
+   "cat": "position",
+   "kind": "Members of Congress",
+   "title": "Idaho's Sen. Risch and Rep. Simpson restate opposition to selling Idaho public lands; Simpson's office takes no position on the amended Nevada bill",
+   "place": "Idaho (plotted at Boise)",
+   "state": "ID",
+   "lat": 43.615,
+   "lon": -116.2023,
+   "precision": "state (plotted at the capital)",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Oppose sales of Idaho public land; no stated position on H.R. 2317 as amended",
+   "link": "https://www.spokesman.com/stories/2026/dec/11/lee-takes-another-stab-at-public-land/",
+   "note": "Moscow-Pullman Daily News via The Spokesman-Review (2026-12-11): a Simpson spokesperson says he will keep opposing sale or transfer of public lands to the highest bidder; Risch says he will fight any federal sale of Idaho public lands. Neither statement addresses the strategic plan directly."
   }
  ],
  "baseline": [
@@ -966,6 +1004,10 @@
   {
    "date": "2026-12-11",
    "what": "Original federal funding deadline; House last votes scheduled this week (House passed a further CR to 2027-03-19 on 2026-12-09; Speaker says the House may stay next week)"
+  },
+  {
+   "date": "2026-12-14",
+   "what": "Week of: Senate amendment to H.R. 2317 on the House suspension list (two-thirds needed; no day set)"
   },
   {
    "date": "2026-12-17",
