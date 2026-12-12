@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="en">
-<script defer src="/analytics/rs.js"></script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -108,9 +107,10 @@ ul { padding: 0; list-style: none; }
 .featured a:hover { color: var(--blush); }
 .featured a:focus-visible { outline-color: var(--blush); }
 .featured .wrap { padding-block: 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 40px 56px; align-items: center; }
-.featured-media { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; max-width: 560px; justify-self: center; width: 100%; }
+.featured-media { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; max-width: 640px; justify-self: center; width: 100%; }
 .featured-frame { position: relative; border: 1px solid rgba(230, 184, 175, .45); border-radius: var(--radius-lg); overflow: hidden; background: #121918; line-height: 0; }
 .featured-frame video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; }
+.featured-frame.wide video { aspect-ratio: auto; }
 .featured-toggle { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--blush); border-radius: var(--radius); background: transparent; color: var(--shell); font: 600 15px/1 var(--body); cursor: pointer; }
 .featured-toggle:hover { background: var(--oxide); }
 .featured-toggle:focus-visible { outline: 3px solid var(--blush); outline-offset: 2px; }
@@ -139,7 +139,7 @@ ul { padding: 0; list-style: none; }
 .contact-links { display: flex; flex-direction: column; gap: 8px; font-size: 22px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .contact-links a { padding-block: 6px; }
 </style>
-
+<script defer src="/analytics/rs.js"></script>
 </head>
 <body>
 <div class="topbar">
@@ -193,6 +193,36 @@ ul { padding: 0; list-style: none; }
   <section class="featured" id="featured" aria-labelledby="featured-title">
     <div class="wrap">
       <figure class="featured-media">
+        <div class="featured-frame wide">
+          <video id="featured-video" src="assets/firecost-featured.mp4" poster="assets/firecost-featured-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Animated map: the perimeter of the largest wildfire of 2026 grows day by day with its acres and cost, then the view pulls back to the whole country, where every 2026 wildfire appears as a circle sized by acres burned"></video>
+        </div>
+        <figcaption><span>The largest fire of 2026, then every fire in the country, recorded from the live map.</span><button class="featured-toggle" id="featured-toggle" type="button" aria-controls="featured-video">Pause</button></figcaption>
+      </figure>
+      <div class="featured-copy">
+        <p class="kicker">Featured project · Wildfire Cost Mapping</p>
+        <h2 id="featured-title">THE COST OF FIRE</h2>
+        <p class="lede">What it cost to fight the wildfires of 2026. Every wildfire on record this year is mapped with its cost, size and cause, and each fire's perimeter is played back day by day as it grew.</p>
+        <div class="figures">
+          <div><strong>40,000+</strong><span>2026 wildfires mapped</span></div>
+          <div><strong>9M</strong><span>acres burned</span></div>
+          <div><strong>$4.3B</strong><span>reported cost to fight them</span></div>
+        </div>
+        <ul class="method">
+          <li>Rebuilt every day from NIFC's WFIGS incident records and daily fire perimeters, so the map follows the season as it happens.</li>
+          <li>Turned each fire's dated perimeters into a time series of acres, cost to date and personnel, marking where the fire edge moved at each step.</li>
+          <li>Draped the fires over 3D terrain, land ownership, roads and rivers, with a national equal-area map of every fire by state.</li>
+        </ul>
+        <div class="actions">
+          <a class="button" href="https://redstonegis.com/FireCost/" data-rs-event="featured-firecost">Explore the live map</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Previous featured project, kept for swapping back:
+  <section class="featured" id="featured" aria-labelledby="featured-title">
+    <div class="wrap">
+      <figure class="featured-media">
         <div class="featured-frame">
           <video id="featured-video" src="assets/glo-featured.mp4" poster="assets/glo-featured-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Animated map, 1800 to 2025: the public-land states fill in by patent type as federal land passes into private ownership, with running totals of acres patented and patent records and the land laws behind each surge"></video>
         </div>
@@ -215,6 +245,7 @@ ul { padding: 0; list-style: none; }
       </div>
     </div>
   </section>
+  -->
 
   <section class="wrap expertise" id="expertise">
     <h2 class="title">EXPERTISE</h2>
@@ -241,11 +272,11 @@ ul { padding: 0; list-style: none; }
     <div class="wrap">
       <h2 class="title">SELECTED PROJECTS</h2>
       <ul class="projects">
+        <li class="linked"><a class="card-link" href="https://redstonegis.com/FireCost/" data-rs-event="project-firecost"><div class="card"><img class="thumb" src="assets/firecost-thumb.gif" alt="" width="120" height="90" loading="lazy"><div class="text"><h3>The Cost of Fire, 2026</h3><p>Research</p><span class="more">Explore the live map &rarr;</span></div></div></a></li>
         <li><div class="card"><video class="thumb" src="assets/ferris.mp4" poster="assets/ferris-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><div class="text"><h3>USFS Hazardous Fuel Treatments and 2026 Fires Investigation</h3><p>Grassroots Wildland Firefighters</p></div></div></li>
         <li><div class="card"><span class="thumb" aria-hidden="true"></span><div class="text"><h3>Dolores Conservation Recreation Area Development</h3><p>Colorado Wildlands Project</p></div></div></li>
         <li><div class="card"><span class="thumb" aria-hidden="true"></span><div class="text"><h3>Chaffee County Wildlife-Vehicle Collision Mitigation and Connectivity Planning</h3><p>Eco-Resolutions for Chaffee County, CO</p></div></div></li>
         <li><div class="card"><span class="thumb" aria-hidden="true"></span><div class="text"><h3>Roan Plateau Oil and Gas Leasing and Economic Value Analysis</h3><p>Wilderness Workshop</p></div></div></li>
-        <li><div class="card"><span class="thumb" aria-hidden="true"></span><div class="text"><h3>ArcGIS Online Administration and Data Management</h3><p>Wilderness Workshop</p></div></div></li>
         <li><div class="card"><span class="thumb" aria-hidden="true"></span><div class="text"><h3>Hunter-Fryingpan Wilderness Field Maps Cartography</h3><p>USFS, White River National Forest</p></div></div></li>
         <li><div class="card"><img class="thumb" src="assets/routt.jpg" alt="" loading="lazy"><div class="text"><h3>Prioritizing Wildlife-Transportation Mitigation in Routt County</h3><p>Eco-Resolutions for TNC Colorado</p></div></div></li>
         <li><div class="card"><video class="thumb" src="assets/patents.mp4" poster="assets/patents-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><div class="text"><h3>GLO Records Data Mining and Time Series</h3><p>Research</p></div></div></li>

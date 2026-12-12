@@ -1,0 +1,31 @@
+name: Capture largest-fire animation frames
+
+# One-off, run by hand. Records frames of the live
+# Cost of Fire page for the homepage animation and saves them to the firecost-largest-frames
+# branch. Uploads nothing to the website.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  capture:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet playwright
+      - run: python .github/firecost/capture_largest.py out 2>&1 | tee out.log
+      - name: Save to the firecost-largest-frames branch
+        if: always()
+        run: |
+          mkdir -p out && cp out.log out/ || true
+          cd out
+          git init -q -b firecost-largest-frames
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "Captured frames"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" firecost-largest-frames
