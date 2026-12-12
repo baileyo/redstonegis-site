@@ -5,6 +5,8 @@ name: Capture Cost of Fire animation frames
 # branch. Uploads nothing to the website.
 
 on:
+  push:
+    branches: [firecost-capture]
   workflow_dispatch:
     inputs:
       rank:
