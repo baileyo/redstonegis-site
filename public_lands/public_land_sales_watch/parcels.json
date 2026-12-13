@@ -505,7 +505,7 @@
    }
   },
   "p-2026-11-19-ivins": {
-   "source": "Computed: S\u00bdNE\u00bc of sec. 7, T. 42 S., R. 16 W., split from BLM's PLSS section outline (CadNSDI). Approximate; not a survey.",
+   "source": "Computed: S½NE¼ of sec. 7, T. 42 S., R. 16 W., split from BLM's PLSS section outline (CadNSDI). Approximate; not a survey.",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -535,7 +535,7 @@
    }
   },
   "p-2026-11-19-kane": {
-   "source": "Computed: SW\u00bcSE\u00bcSW\u00bc of sec. 26 and NW\u00bcNW\u00bcNW\u00bc of sec. 35, T. 40 S., R. 7 W., split from BLM's PLSS section outlines (CadNSDI). Approximate; not a survey.",
+   "source": "Computed: SW¼SE¼SW¼ of sec. 26 and NW¼NW¼NW¼ of sec. 35, T. 40 S., R. 7 W., split from BLM's PLSS section outlines (CadNSDI). Approximate; not a survey.",
    "geometry": {
     "type": "MultiPolygon",
     "coordinates": [
