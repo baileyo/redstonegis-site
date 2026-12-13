@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -818,7 +818,7 @@
    "deadline": "2026-12-14",
    "status": "Scheduled for the week of 2026-12-14 under suspension (two-thirds of those voting needed); no day set",
    "link": "https://www.cbo.gov/publication/62901",
-   "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan."
+   "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan. 2026-12-13: still no day posted (More Than Just Parks summary dated 2026-12-13; bill status record unchanged since 2026-12-09). Center for Western Priorities (2026-12-11) notes suspension allows 40 minutes of debate and no amendments."
   },
   {
    "id": "s-2026-12-11-idaho-risch-simpson",
@@ -842,10 +842,28 @@
  ],
  "baseline": [
   {
+   "date": "2026-02",
+   "place": "Alaska (Dalton corridor, Yukon River to Brooks Range)",
+   "action": "Withdrawals revoked and tentative approvals of more than 1.38 million acres to the State of Alaska; court dismissed the challenge to those acres 2026-07-24",
+   "acres": 1380000
+  },
+  {
    "date": "2026-02-23",
    "place": "Clark County, NV",
    "action": "Modified competitive sale, 22 parcels (SNPLMA)",
    "acres": 232.89
+  },
+  {
+   "date": "2026-02-23",
+   "place": "Lyon County, NV (former Anaconda copper mine, Yerington; MDM T. 13 N., R. 25 E.)",
+   "action": "Direct sale to Atlantic Richfield Co. at $0 (FLPMA 203/209; FR 2026-03464); preliminary injunction, D. Nev., July 2026",
+   "acres": 2062.42
+  },
+  {
+   "date": "2026-03",
+   "place": "Pinal County, AZ (Oak Flat, Tonto National Forest)",
+   "action": "Forest Service land exchange of more than 2,400 acres to Resolution Copper (FY2015 NDAA sec. 3003) after the 9th Circuit lifted its injunction 2026-03-13; U.S. receives about 5,400 acres",
+   "acres": 2400
   },
   {
    "date": "2026-04-13",
