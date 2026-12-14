@@ -157,6 +157,11 @@ THEMATIC = [
  ("Surname origin", "index.html", "published", "Tab on the main map"),
  ("Offshore seabed title", "offshore.html", "published", "Seabed title from 1776; inland waters awaiting review"),
  ("Parcels map", "parcels.html", "published", "46 states live; West Virginia tiles still to upload"),
+ ("Land offices", "landoffices.html", "published", "Every federal patent's district office and distance; office years from National Archives RG49 where given"),
+ ("Land quality and access", "landquality.html", "published", "Soil class (ISSR-800), slope (100 m DEM), river, railroad, canal distances (Atack); slope and water not yet on the page"),
+ ("Land price", "landprice.html", "published", "Statutory price by authority and date; railroad-grant $2.50 lands not yet marked"),
+ ("Reacquired land", "reacquired.html", "published", "Patented parcels in federal fee land today (PAD-US 4.1); ground counted once in the notes"),
+ ("Failed claims", "", "pilot", "Tract-book pilot (T7S R88W, 6th PM) waiting on FamilySearch sign-in"),
 ]
 
 for tn, tab, tun, tnote in [("Puerto Rico","PR","Municipio (founding year)","78 municipios dated by town founding; Spanish Crown grants not yet read."),
