@@ -29,7 +29,7 @@ Counting rules (same as the States tab where it has an acreage total):
 - on the map a patent's acres are shared equally among its location rows, so a tract that spans many
   cells is not counted in full in each of them.
 """
-import base64, collections, gzip, hashlib, json, os, re, struct, sys, urllib.request
+import base64, collections, gzip, hashlib, json, os, re, struct, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 SITE = 'https://redstonegis.com/GLO/'
@@ -46,8 +46,11 @@ def get(url, tries=4):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'redstonegis-acres-build'}), timeout=120) as r:
                 return r.read()
-        except Exception:
+        except Exception as e:
             if t == tries - 1: raise
+            wait = 30 * 2 ** t   # 30 s, 60 s, 120 s: give a busy server time to recover (run 49359056823 timed out retrying at once)
+            print(f'get {url}: {e}; retrying in {wait} s', file=sys.stderr, flush=True)
+            time.sleep(wait)
 
 
 QUART = ('NE', 'NW', 'SE', 'SW')
