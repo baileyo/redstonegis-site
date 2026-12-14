@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -18,7 +18,7 @@
    "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
    "recipient": "Washington County Water Conservancy District or City of St. George",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; on the House suspension list for the week of 2026-12-14 (no day set)",
+   "status": "Passed Senate 2026-12-03; on the House suspension list for Tuesday 2026-12-15 or later that week (Majority Leader's schedule; no exact day)",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
    "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan."
   },
@@ -37,7 +37,7 @@
    "authority": "H.R. 2317 as passed by the Senate, Titles I-VIII (not law)",
    "recipient": "Counties, cities, Tribes and buyers named in the bill",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; on the House suspension list for the week of 2026-12-14 (no day set)",
+   "status": "Passed Senate 2026-12-03; on the House suspension list for Tuesday 2026-12-15 or later that week (Majority Leader's schedule; no exact day)",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
    "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan."
   },
@@ -284,7 +284,7 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Passed Senate with Rosen amendment SA 7039; returns to the House; listed for House consideration under suspension the week of 2026-12-14 (CBO list posted 2026-12-11); no vote yet",
+   "status": "Passed Senate with Rosen amendment SA 7039; returns to the House; on the House suspension list for Tuesday 2026-12-15 or later that week (Majority Leader's schedule); no vote yet",
    "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf",
    "note": "Sec. 915: four Western governors appointed by the Interior Secretary (one each on the Speaker's and Senate Majority Leader's recommendation), 16 contiguous Western states plus Alaska, report and draft legislation in 1 to 3 years, to include extending the Southern Nevada sale model. Does not rest on the strategic plan. 2026-12-09: no House floor action found; the bill status record (as of 2026-12-08) shows none since Senate passage. Outdoor Alliance (2026-12-08) says the House could vote as soon as 2026-12-09 (unconfirmed; not on the posted schedule); an opponent group says the bill is likely dead if not voted on by the week of 2026-12-14 (its view). 2026-12-10: the House met 2026-12-09 and passed two other land conveyance bills under suspension but not H.R. 2317. Rep. Amodei (Great Basin Sun, 2026-12-10) calls passage a coin flip; routes he names are a suspension vote or a ride on a larger spending package."
   },
@@ -815,10 +815,10 @@
    "acres": null,
    "authority": "",
    "recipient": "",
-   "deadline": "2026-12-14",
-   "status": "Scheduled for the week of 2026-12-14 under suspension (two-thirds of those voting needed); no day set",
+   "deadline": "2026-12-15",
+   "status": "Scheduled under suspension (two-thirds of those voting needed) for Tuesday 2026-12-15 or later that week; no exact day; no vote yet",
    "link": "https://www.cbo.gov/publication/62901",
-   "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan. 2026-12-13: still no day posted (More Than Just Parks summary dated 2026-12-13; bill status record unchanged since 2026-12-09). Center for Western Priorities (2026-12-11) notes suspension allows 40 minutes of debate and no amendments."
+   "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan. 2026-12-13: still no day posted (More Than Just Parks summary dated 2026-12-13; bill status record unchanged since 2026-12-09). Center for Western Priorities (2026-12-11) notes suspension allows 40 minutes of debate and no amendments. 2026-12-14: the Majority Leader's weekly schedule (copy stored 2026-12-13 13:33 UTC) lists the Senate amendment under 'Tuesday, December 15 and balance of week' (printed as H.R. 2137, linked to the H.R. 2317 file; apparently a typo), with last votes of the week expected by 3 p.m. on a day not given. It also lists S. 3219 (Albuquerque Indian School) and the Senate amendment to H.R. 4931 (leases)."
   },
   {
    "id": "s-2026-12-11-idaho-risch-simpson",
@@ -1024,8 +1024,8 @@
    "what": "Original federal funding deadline; House last votes scheduled this week (House passed a further CR to 2027-03-19 on 2026-12-09; Speaker says the House may stay next week)"
   },
   {
-   "date": "2026-12-14",
-   "what": "Week of: Senate amendment to H.R. 2317 on the House suspension list (two-thirds needed; no day set)"
+   "date": "2026-12-15",
+   "what": "Earliest day: House suspension vote on the Senate amendment to H.R. 2317 (listed for Tuesday 2026-12-15 and the balance of the week; two-thirds needed; no exact day)"
   },
   {
    "date": "2026-12-17",
