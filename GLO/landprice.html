@@ -118,6 +118,7 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
       <label for="shade">Shade by</label>
       <select id="shade"><option value="kind">How it was paid for</option><option value="price">Price per acre of cash land</option></select>
       <label><input type="checkbox" id="o-cells" checked> Shading</label>
+      <label><input type="checkbox" id="o-rr" checked> Railroad grant limits</label>
     </div>
     <h2><span id="list-h">Acres by how they were paid for</span></h2>
     <div id="list" class="bars"></div>
@@ -125,9 +126,9 @@ button,select{cursor:pointer} button:hover{border-color:var(--muted)}
       <summary>About this map</summary>
       <p>The General Land Office records do not say what a patent cost. This map gives each federal patent the price the law set for its kind of entry in its year. Before 1820 land was sold on credit at $2.00 an acre under the Act of 1800; from 1820 it was sold for cash at a minimum of $1.25. Under the Graduation Act of 1854, land long on the market sold for $1.00 down to 12½ cents an acre; patents of 1855–1863 are given the graduated price when their township had been on sale for ten years or more. Desert land cost $1.25 an acre, placer claims $2.50, lode claims $5.00, and coal land $10 or $20.</p>
       <p>Homesteads and the other free-land acts (timber culture, enlarged, stock-raising and reclamation homesteads) cost only filing fees and are shown as taken free. Military bounty warrants and scrip paid for land without cash. Grants to states and railroads, Indian allotments, exchanges and confirmed private claims involved no purchase.</p>
-      <p>The records class ordinary cash sales, preemption, commuted homesteads and Timber and Stone sales together as cash entries; after 1863 some of these cost $2.50 an acre (railroad-grant land and timber land) rather than $1.25, so the cash totals here are minimums. Cancelled patents are not counted, nor are entries that were never patented.</p>
-      <p>Over the whole record: about 331 million acres bought for cash, roughly $405 million at the legal prices; 281 million acres taken free; 71 million acres paid with warrants or scrip.</p>
-      <p>Source: U.S. Bureau of Land Management, General Land Office Records (glorecords.blm.gov); prices from the land acts cited. Redstone GIS, 2026. CC BY 4.0.</p>
+      <p>The records class ordinary cash sales, preemption, commuted homesteads and Timber and Stone sales together as cash entries. Inside the land-grant limits of the railroads, the government kept the alternate sections and sold them at a double minimum of $2.50 an acre. The dashed outline shows those limits as the General Land Office mapped them in 1883 (reissued in 1913), traced from a scan of the map. Cash entries inside the outline are given $2.50 from 1852 east of the 95th meridian and from 1863 west of it. This is an estimate: the outline also takes in the outer "indemnity" belts, where land stayed at $1.25, and grants later forfeited. Elsewhere cash entries after 1863 are counted at $1.25 and some cost more (timber land, commuted homesteads), so those totals are minimums. Cancelled patents are not counted, nor are entries that were never patented.</p>
+      <p>Over the whole record: about 332 million acres bought for cash or on credit, roughly $520 million at the legal prices, including 85 million cash acres inside the railroad grant limits priced at $2.50; 280 million acres taken free; 71 million acres paid with warrants or scrip.</p>
+      <p>Source: U.S. Bureau of Land Management, General Land Office Records (glorecords.blm.gov); prices from the land acts cited; grant limits from the GLO "Map of the United States showing the limits within which land grants were made … to aid in the construction of railroads and wagon roads" (1913 reissue, scan from the University of Minnesota Libraries). Redstone GIS, 2026. CC BY 4.0.</p>
     </details>
   </aside>
 </main>
@@ -160,12 +161,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const mil=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?Math.round(n/1e3)+'k':String(Math.round(n));
 
-let meta, xy, D;
+let meta, xy, D, RRG=null, RRP=null;
 try{
   const [j,b,d]=await Promise.all([fetch('state_ts.json').then(r=>{if(!r.ok)throw 0;return r.json()}),
     fetch('state_ts.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>fetch('state_ts_xy.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer)),
     fetch('landprice_ts.json').then(r=>{if(!r.ok)throw 0;return r.json()})]);
   meta=j; xy=new Uint16Array(b); D=d;
+  try{ RRG=await fetch('rrgrants_ts.json').then(r=>{if(!r.ok)throw 0;return r.json()}) }catch(e){ RRG=null }
 }catch(e){ $('status').textContent='The map files did not load. Check that state_ts.json, state_ts.bin and landprice_ts.json sit beside this page.'; return; }
 $('status').hidden=true;
 const PRESENT=meta.present;
@@ -229,6 +231,11 @@ function draw(){
       ctx.beginPath(); ctx.moveTo(c[0]+(-w*ca+h*sa),c[1]+(-w*sa-h*ca)); ctx.lineTo(c[0]+(w*ca+h*sa),c[1]+(w*sa-h*ca));
       ctx.lineTo(c[0]+(w*ca-h*sa),c[1]+(w*sa+h*ca)); ctx.lineTo(c[0]+(-w*ca-h*sa),c[1]+(-w*sa+h*ca)); ctx.closePath(); ctx.fill()} }
   ctx.lineJoin='round'; ctx.lineWidth=1/k; ctx.strokeStyle=C.border; for(const f of active) ctx.stroke(path(f));
+  if(RRG&&$('o-rr').checked&&year>=1850){
+    if(!RRP){RRP=new Path2D(); for(const r of RRG.rings){RRP.moveTo(r[0],r[1]); for(let i=2;i<r.length;i+=2)RRP.lineTo(r[i],r[i+1]); RRP.closePath()}}
+    ctx.fillStyle='rgba(255,250,235,0.10)'; ctx.fill(RRP,'evenodd');
+    ctx.setLineDash([4/k,3/k]); ctx.lineWidth=1.3/k; ctx.strokeStyle='rgba(255,250,235,0.9)'; ctx.stroke(RRP); ctx.setLineDash([]);
+  }
 }
 function drawSpark(){
   const w=sp.width,h=sp.height,pad=8*dpr; if(!w) return; sx.clearRect(0,0,w,h);
@@ -262,6 +269,7 @@ function zoomAt(mx,my,f){const nk=Math.max(0.005,Math.min(3,k*f));tx=mx-(mx-tx)*
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*0.0015))},{passive:false});
 $('zin').onclick=()=>zoomAt(W/2,H/2,1.6); $('zout').onclick=()=>zoomAt(W/2,H/2,1/1.6); $('zhome').onclick=()=>fit(HOME);
 $('shade').onchange=()=>{legend();need=true}; $('o-cells').onchange=()=>{need=true};
+$('o-rr').addEventListener('change',()=>{need=true});
 
 let acc=0,last=0;
 function stop(){playing=false;$('play').textContent='▶ Play';$('play').setAttribute('aria-pressed','false')}
