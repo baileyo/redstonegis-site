@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -18,7 +18,7 @@
    "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
    "recipient": "Washington County Water Conservancy District or City of St. George",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; on the House suspension list for Tuesday 2026-12-15 or later that week (Majority Leader's schedule; no exact day)",
+   "status": "Passed Senate 2026-12-03; on the House suspension list for Tuesday 2026-12-15 and the balance of the week, but not on the Majority Leader's posted daily schedule for Tuesday itself (read 2026-12-15); no exact day, no vote yet",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
    "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan."
   },
@@ -37,7 +37,7 @@
    "authority": "H.R. 2317 as passed by the Senate, Titles I-VIII (not law)",
    "recipient": "Counties, cities, Tribes and buyers named in the bill",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; on the House suspension list for Tuesday 2026-12-15 or later that week (Majority Leader's schedule; no exact day)",
+   "status": "Passed Senate 2026-12-03; on the House suspension list for Tuesday 2026-12-15 and the balance of the week, but not on the Majority Leader's posted daily schedule for Tuesday itself (read 2026-12-15); no exact day, no vote yet",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
    "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan."
   },
@@ -284,7 +284,7 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Passed Senate with Rosen amendment SA 7039; returns to the House; on the House suspension list for Tuesday 2026-12-15 or later that week (Majority Leader's schedule); no vote yet",
+   "status": "Passed Senate with Rosen amendment SA 7039; returned to the House; on the House suspension list for Tuesday 2026-12-15 and the balance of the week, but not on the Majority Leader's posted daily schedule for Tuesday itself (read 2026-12-15); no exact day, no vote yet",
    "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf",
    "note": "Sec. 915: four Western governors appointed by the Interior Secretary (one each on the Speaker's and Senate Majority Leader's recommendation), 16 contiguous Western states plus Alaska, report and draft legislation in 1 to 3 years, to include extending the Southern Nevada sale model. Does not rest on the strategic plan. 2026-12-09: no House floor action found; the bill status record (as of 2026-12-08) shows none since Senate passage. Outdoor Alliance (2026-12-08) says the House could vote as soon as 2026-12-09 (unconfirmed; not on the posted schedule); an opponent group says the bill is likely dead if not voted on by the week of 2026-12-14 (its view). 2026-12-10: the House met 2026-12-09 and passed two other land conveyance bills under suspension but not H.R. 2317. Rep. Amodei (Great Basin Sun, 2026-12-10) calls passage a coin flip; routes he names are a suspension vote or a ride on a larger spending package."
   },
@@ -816,9 +816,9 @@
    "authority": "",
    "recipient": "",
    "deadline": "2026-12-15",
-   "status": "Scheduled under suspension (two-thirds of those voting needed) for Tuesday 2026-12-15 or later that week; no exact day; no vote yet",
-   "link": "https://www.cbo.gov/publication/62901",
-   "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan. 2026-12-13: still no day posted (More Than Just Parks summary dated 2026-12-13; bill status record unchanged since 2026-12-09). Center for Western Priorities (2026-12-11) notes suspension allows 40 minutes of debate and no amendments. 2026-12-14: the Majority Leader's weekly schedule (copy stored 2026-12-13 13:33 UTC) lists the Senate amendment under 'Tuesday, December 15 and balance of week' (printed as H.R. 2137, linked to the H.R. 2317 file; apparently a typo), with last votes of the week expected by 3 p.m. on a day not given. It also lists S. 3219 (Albuquerque Indian School) and the Senate amendment to H.R. 4931 (leases)."
+   "status": "Scheduled under suspension (two-thirds of those voting needed); on the House suspension list for Tuesday 2026-12-15 and the balance of the week, but not on the Majority Leader's posted daily schedule for Tuesday itself (read 2026-12-15); no exact day, no vote yet",
+   "link": "https://www.majorityleader.gov/schedule/weekly-schedule.htm",
+   "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan. 2026-12-13: still no day posted (More Than Just Parks summary dated 2026-12-13; bill status record unchanged since 2026-12-09). Center for Western Priorities (2026-12-11) notes suspension allows 40 minutes of debate and no amendments. 2026-12-14: the Majority Leader's weekly schedule (copy stored 2026-12-13 13:33 UTC) lists the Senate amendment under 'Tuesday, December 15 and balance of week' (printed as H.R. 2137, linked to the H.R. 2317 file; apparently a typo), with last votes of the week expected by 3 p.m. on a day not given. It also lists S. 3219 (Albuquerque Indian School) and the Senate amendment to H.R. 4931 (leases). 2026-12-15: the Majority Leader's daily schedule for Tuesday 2026-12-15 (copy stored that day, 10:34 UTC) shows one suspension bill (H. Res. 1696) and does not list H.R. 2317, which points to Wednesday or Thursday, though the schedule can change. The Clerk's list (updated 2026-12-14, 10:51 a.m.) still carries it."
   },
   {
    "id": "s-2026-12-11-idaho-risch-simpson",
@@ -838,6 +838,63 @@
    "status": "Oppose sales of Idaho public land; no stated position on H.R. 2317 as amended",
    "link": "https://www.spokesman.com/stories/2026/dec/11/lee-takes-another-stab-at-public-land/",
    "note": "Moscow-Pullman Daily News via The Spokesman-Review (2026-12-11): a Simpson spokesperson says he will keep opposing sale or transfer of public lands to the highest bidder; Risch says he will fight any federal sale of Idaho public lands. Neither statement addresses the strategic plan directly."
+  },
+  {
+   "id": "p-2026-12-09-ccwrd-nv",
+   "date": "2026-12-09",
+   "cat": "parcel",
+   "kind": "Legislated conveyance (House subcommittee hearing; bill, not enacted)",
+   "title": "H.R. 10292, Southern Nevada Wastewater Infrastructure Lands Act: about 257 acres of BLM land to the Clark County Water Reclamation District at no cost",
+   "place": "Las Vegas Valley, Clark County, NV (Flamingo Water Resource Center and Desert Breeze center)",
+   "state": "NV",
+   "lat": 36.1114,
+   "lon": -115.0323,
+   "precision": "approximate (plotted at the Flamingo Water Resource Center's reclaimed-water outfall, from a state permit fact sheet; part of the land is at Desert Breeze, and the bill gives no legal description)",
+   "acres": 257,
+   "authority": "Act of Congress, if enacted (H.R. 10292), notwithstanding FLPMA secs. 202 and 203",
+   "recipient": "Clark County Water Reclamation District",
+   "deadline": "",
+   "status": "Introduced 2026-09-03 (Rep. Titus); heard by the House Natural Resources Subcommittee on Federal Lands 2026-12-09; no vote",
+   "link": "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr10292ih.xml",
+   "note": "Conveyance within 180 days of a request by the District, without consideration; the District pays survey and administrative costs; land reverts to the United States if no longer used for public purposes. BLM map dated 2026-05-19, not seen. The land lies under existing treatment plants, per Rep. Titus. Interior filed a statement for the hearing that could not be opened. Does not cite the strategic plan. Logged 2026-12-15."
+  },
+  {
+   "id": "p-2026-12-09-pennington-sd",
+   "date": "2026-12-09",
+   "cat": "parcel",
+   "kind": "Legislated conveyance (House subcommittee hearing; bill, not enacted)",
+   "title": "H.R. 10190 / S. 5359, Pennington County Land Conveyance Act: about 9 acres of Black Hills National Forest to the county at no cost",
+   "place": "Near Hill City, Pennington County, SD",
+   "state": "SD",
+   "lat": 43.9325,
+   "lon": -103.5752,
+   "precision": "town (plotted at Hill City; the Forest Service says the land is near there, and no legal description is given)",
+   "acres": 8.97,
+   "authority": "Act of Congress, if enacted (H.R. 10190; S. 5359)",
+   "recipient": "Pennington County, South Dakota",
+   "deadline": "",
+   "status": "House bill heard by the Natural Resources Subcommittee on Federal Lands 2026-12-09; Senate companion reported 2026-11-12 (Calendar No. 711); no floor vote found",
+   "link": "https://www.govinfo.gov/bulkdata/BILLS/119/2/s/BILLS-119s5359rs.xml",
+   "note": "For a county highway maintenance facility; terms are from the Senate bill as reported: no consideration, public purposes only, reverter at the Secretary's discretion. Map dated 2026-06-22, not seen. The Forest Service told the Senate committee in September that it supports the bill. Does not cite the strategic plan. Logged 2026-12-15."
+  },
+  {
+   "id": "d-2026-12-02-crazies-suit",
+   "date": "2026-12-02",
+   "cat": "decision",
+   "kind": "Lawsuit over a land exchange (filed)",
+   "title": "Suit asks a federal court to undo the Forest Service's East Crazy Inspiration Divide land exchange in Montana",
+   "place": "Crazy Mountains and Madison Range, MT (suit filed in federal court in Butte)",
+   "state": "MT",
+   "lat": 45.833,
+   "lon": -109.955,
+   "precision": "town (plotted at Big Timber, where the news report is datelined; the exchanged lands are not mapped)",
+   "acres": null,
+   "authority": "Forest Service administrative land exchange, approved January 2025",
+   "recipient": "Private landowners, including Yellowstone Development LLC (about 420 acres)",
+   "deadline": "",
+   "status": "Filed 2026-12-02 (Cottonwood Environmental Law Center v. Jedra, 2:26-cv-00140, D. Mont.); no ruling",
+   "link": "https://www.ktvq.com/news/new-lawsuit-reignites-debate-over-public-access-in-the-crazy-mountains",
+   "note": "KTVQ/KBZK, 2026-12-14: about 3,855 federal acres traded for about 6,110 private acres. Plaintiffs say the appraisals undervalued the federal land and that access and environmental effects were not properly weighed; these are unproven allegations. Predates the strategic plan and is not a sale."
   }
  ],
  "baseline": [
@@ -1016,6 +1073,10 @@
    "what": "House passed a further continuing resolution 344-74 (to 2027-03-19) and S. 5848, BAAJA technical changes; H.R. 2317 not taken up"
   },
   {
+   "date": "2026-12-09",
+   "what": "House subcommittee hearing on two small land conveyance bills (H.R. 10292, Clark County, NV; H.R. 10190, Pennington County, SD)"
+  },
+  {
    "date": "2026-12-10",
    "what": "Planning rule: OMB information-collection comments due; Tribal session 5 p.m. MT"
   },
@@ -1025,7 +1086,7 @@
   },
   {
    "date": "2026-12-15",
-   "what": "Earliest day: House suspension vote on the Senate amendment to H.R. 2317 (listed for Tuesday 2026-12-15 and the balance of the week; two-thirds needed; no exact day)"
+   "what": "Window opens: House suspension vote on the Senate amendment to H.R. 2317 (listed for Tuesday 2026-12-15 and the balance of the week; not on Tuesday's posted daily schedule; two-thirds needed)"
   },
   {
    "date": "2026-12-17",
