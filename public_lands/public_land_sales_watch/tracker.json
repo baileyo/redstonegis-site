@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -18,9 +18,9 @@
    "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
    "recipient": "Washington County Water Conservancy District or City of St. George",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; on the House suspension list for Tuesday 2026-12-15 and the balance of the week, but not on the Majority Leader's posted daily schedule for Tuesday itself (read 2026-12-15); no exact day, no vote yet",
+   "status": "Passed Senate 2026-12-03; House text posted 2026-12-14 keeps it (the Federal Land Commission was dropped); House voice vote reported as expected Wednesday 2026-12-16, no result seen; the Senate must then pass it again",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
-   "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan."
+   "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan. 2026-12-16: the House text (secs. 901-903) keeps the sale at about 1,691.4 acres in eight parcels at fair market value, with proceeds of 5% to the State for education, 10% to the district for water conservation and the rest to a Treasury special account."
   },
   {
    "id": "p-2026-12-03-nv-hr2317",
@@ -37,9 +37,9 @@
    "authority": "H.R. 2317 as passed by the Senate, Titles I-VIII (not law)",
    "recipient": "Counties, cities, Tribes and buyers named in the bill",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; on the House suspension list for Tuesday 2026-12-15 and the balance of the week, but not on the Majority Leader's posted daily schedule for Tuesday itself (read 2026-12-15); no exact day, no vote yet",
+   "status": "Passed Senate 2026-12-03; House text posted 2026-12-14 keeps it (the Federal Land Commission was dropped); House voice vote reported as expected Wednesday 2026-12-16, no result seen; the Senate must then pass it again",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
-   "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan."
+   "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item."
   },
   {
    "id": "p-2026-12-03-lv-15",
@@ -284,7 +284,7 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Passed Senate with Rosen amendment SA 7039; returned to the House; on the House suspension list for Tuesday 2026-12-15 and the balance of the week, but not on the Majority Leader's posted daily schedule for Tuesday itself (read 2026-12-15); no exact day, no vote yet",
+   "status": "Passed Senate with Rosen amendment SA 7039; the House text posted 2026-12-14 removes the commission (sec. 915) and keeps the Utah sale; House vote expected 2026-12-16, then back to the Senate",
    "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf",
    "note": "Sec. 915: four Western governors appointed by the Interior Secretary (one each on the Speaker's and Senate Majority Leader's recommendation), 16 contiguous Western states plus Alaska, report and draft legislation in 1 to 3 years, to include extending the Southern Nevada sale model. Does not rest on the strategic plan. 2026-12-09: no House floor action found; the bill status record (as of 2026-12-08) shows none since Senate passage. Outdoor Alliance (2026-12-08) says the House could vote as soon as 2026-12-09 (unconfirmed; not on the posted schedule); an opponent group says the bill is likely dead if not voted on by the week of 2026-12-14 (its view). 2026-12-10: the House met 2026-12-09 and passed two other land conveyance bills under suspension but not H.R. 2317. Rep. Amodei (Great Basin Sun, 2026-12-10) calls passage a coin flip; routes he names are a suspension vote or a ride on a larger spending package."
   },
@@ -495,7 +495,7 @@
    "deadline": "",
    "status": "Support the bill",
    "link": "https://amodei.house.gov/in-the-news/senate-passes-northern-nevada-lands-package-unanimous-consent",
-   "note": "Neither release mentions the commission or the Utah sale."
+   "note": "Neither release mentions the commission or the Utah sale. 2026-12-16: Amodei's office says sec. 915 (the commission) was struck after negotiations; Rosen's office says it came out at House members' request and that she is working to pass the revised bill in the Senate this week."
   },
   {
    "id": "s-2026-12-02-lombardo-rsic",
@@ -815,10 +815,10 @@
    "acres": null,
    "authority": "",
    "recipient": "",
-   "deadline": "2026-12-15",
-   "status": "Scheduled under suspension (two-thirds of those voting needed); on the House suspension list for Tuesday 2026-12-15 and the balance of the week, but not on the Majority Leader's posted daily schedule for Tuesday itself (read 2026-12-15); no exact day, no vote yet",
+   "deadline": "2026-12-16",
+   "status": "Listed under suspension, now as a House amendment without the commission (Clerk's list updated 2026-12-14, 8:02 p.m.); not taken up Tuesday 2026-12-15 in the floor records read; voice vote reported as expected Wednesday 2026-12-16",
    "link": "https://www.majorityleader.gov/schedule/weekly-schedule.htm",
-   "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan. 2026-12-13: still no day posted (More Than Just Parks summary dated 2026-12-13; bill status record unchanged since 2026-12-09). Center for Western Priorities (2026-12-11) notes suspension allows 40 minutes of debate and no amendments. 2026-12-14: the Majority Leader's weekly schedule (copy stored 2026-12-13 13:33 UTC) lists the Senate amendment under 'Tuesday, December 15 and balance of week' (printed as H.R. 2137, linked to the H.R. 2317 file; apparently a typo), with last votes of the week expected by 3 p.m. on a day not given. It also lists S. 3219 (Albuquerque Indian School) and the Senate amendment to H.R. 4931 (leases). 2026-12-15: the Majority Leader's daily schedule for Tuesday 2026-12-15 (copy stored that day, 10:34 UTC) shows one suspension bill (H. Res. 1696) and does not list H.R. 2317, which points to Wednesday or Thursday, though the schedule can change. The Clerk's list (updated 2026-12-14, 10:51 a.m.) still carries it."
+   "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan. 2026-12-13: still no day posted (More Than Just Parks summary dated 2026-12-13; bill status record unchanged since 2026-12-09). Center for Western Priorities (2026-12-11) notes suspension allows 40 minutes of debate and no amendments. 2026-12-14: the Majority Leader's weekly schedule (copy stored 2026-12-13 13:33 UTC) lists the Senate amendment under 'Tuesday, December 15 and balance of week' (printed as H.R. 2137, linked to the H.R. 2317 file; apparently a typo), with last votes of the week expected by 3 p.m. on a day not given. It also lists S. 3219 (Albuquerque Indian School) and the Senate amendment to H.R. 4931 (leases). 2026-12-15: the Majority Leader's daily schedule for Tuesday 2026-12-15 (copy stored that day, 10:34 UTC) shows one suspension bill (H. Res. 1696) and does not list H.R. 2317, which points to Wednesday or Thursday, though the schedule can change. The Clerk's list (updated 2026-12-14, 10:51 a.m.) still carries it. 2026-12-16: the Republican Cloakroom page for 2026-12-15 (copy stored 23:27 UTC) lists no action on H.R. 2317."
   },
   {
    "id": "s-2026-12-11-idaho-risch-simpson",
@@ -895,6 +895,82 @@
    "status": "Filed 2026-12-02 (Cottonwood Environmental Law Center v. Jedra, 2:26-cv-00140, D. Mont.); no ruling",
    "link": "https://www.ktvq.com/news/new-lawsuit-reignites-debate-over-public-access-in-the-crazy-mountains",
    "note": "KTVQ/KBZK, 2026-12-14: about 3,855 federal acres traded for about 6,110 private acres. Plaintiffs say the appraisals undervalued the federal land and that access and environmental effects were not properly weighed; these are unproven allegations. Predates the strategic plan and is not a sale."
+  },
+  {
+   "id": "d-2026-12-14-commission-struck",
+   "date": "2026-12-14",
+   "cat": "decision",
+   "kind": "Congress (House text)",
+   "title": "House text of H.R. 2317 drops the Federal Land Commission; the 1,691-acre Utah sale and the Nevada sales and conveyances stay",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Text posted 2026-12-14; House voice vote reported as expected Wednesday 2026-12-16; no result seen",
+   "link": "https://thenevadaindependent.com/article/as-clock-ticks-on-nevada-lands-bill-congress-cuts-public-land-sales-commission",
+   "note": "The posted House amendment to the Senate amendment has no commission; its sec. 915 is now \"Maps and legal descriptions\" (docs.house.gov, updated 2026-12-14, 8:02 p.m.). The Nevada Independent says the rest matches the Senate-passed text. The Hill credits talks between Rep. Amodei's office and Rep. Huffman. Because the text changed, the Senate must pass it again before 2027-01-03; any senator can block unanimous consent. Does not rest on the strategic plan."
+  },
+  {
+   "id": "p-2026-12-14-clark-hr2317",
+   "date": "2026-12-14",
+   "cat": "parcel",
+   "kind": "Legislated conveyance (bill, not enacted; not a sale)",
+   "title": "H.R. 2317, secs. 913-914: about 151 acres in Clark County, Nevada, to the County (police and fire facilities) and the City of North Las Vegas (fire training)",
+   "place": "Clark County, NV (several tracts)",
+   "state": "NV",
+   "lat": 36.1716,
+   "lon": -115.1391,
+   "precision": "county (plotted at the county seat, Las Vegas; the tracts are described only by map name)",
+   "acres": 151.1,
+   "authority": "H.R. 2317, House amendment posted 2026-12-14, secs. 913-914 (not law)",
+   "recipient": "Clark County; City of North Las Vegas",
+   "deadline": "",
+   "status": "In the House text posted 2026-12-14; House vote expected 2026-12-16; not enacted",
+   "link": "https://docs.house.gov/billsthisweek/20261214/H2317_SUS_xml.pdf",
+   "note": "No payment; land can revert if it stops serving the public purpose. Pieces: about 12 acres (Mount Charleston Public Safety Complex), 1.5 acres (Lee Canyon Fire Station), 127.6 acres (Metro Parcels, police training) and 10 acres (North Las Vegas). The total is our sum. First itemized 2026-12-16; not a new response to the strategic plan."
+  },
+  {
+   "id": "s-2026-12-16-cortezmasto-lee",
+   "date": "2026-12-16",
+   "cat": "position",
+   "kind": "Members of Congress",
+   "title": "Sen. Cortez Masto's office welcomes the commission's removal from H.R. 2317; Sen. Lee's office says he is not upset and calls it toothless",
+   "place": "Nevada (plotted at Carson City)",
+   "state": "NV",
+   "lat": 39.1638,
+   "lon": -119.7674,
+   "precision": "state (plotted at the capital)",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Cortez Masto hopes the bill becomes law this month; no statement from Lee that he would block it was reported",
+   "link": "https://thenevadaindependent.com/article/as-clock-ticks-on-nevada-lands-bill-congress-cuts-public-land-sales-commission",
+   "note": "Spokesperson statements in the Nevada Independent. Lee's office says he wanted Western states to be able to opt into the Southern Nevada sale model and that Nevada's senators refused."
+  },
+  {
+   "id": "s-2026-12-14-hickenlooper",
+   "date": "2026-12-14",
+   "cat": "position",
+   "kind": "Member of Congress",
+   "title": "Sen. Hickenlooper co-writes an op-ed calling Interior's strategic plan a threat to public lands",
+   "place": "Colorado (plotted at Denver)",
+   "state": "CO",
+   "lat": 39.7392,
+   "lon": -104.9849,
+   "precision": "state (plotted at the capital)",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Opposed",
+   "link": "https://extracteddaily.substack.com/p/extracted-daily-news-clips-121526",
+   "note": "Boulder Daily Camera, 2026-12-14, with Chris Wood. The op-ed itself could not be opened; this rests on a news-clips digest that quotes its line about selling public lands to states and other entities."
   }
  ],
  "baseline": [
@@ -1086,7 +1162,11 @@
   },
   {
    "date": "2026-12-15",
-   "what": "Window opens: House suspension vote on the Senate amendment to H.R. 2317 (listed for Tuesday 2026-12-15 and the balance of the week; not on Tuesday's posted daily schedule; two-thirds needed)"
+   "what": "First day H.R. 2317 could come up in the House; not taken up in the floor records read. House text without the Federal Land Commission had been posted the night before"
+  },
+  {
+   "date": "2026-12-16",
+   "what": "House voice vote expected on H.R. 2317 without the Federal Land Commission (Nevada Independent; Utah sale still in). The Senate must then pass it again"
   },
   {
    "date": "2026-12-17",
@@ -1098,7 +1178,7 @@
   },
   {
    "date": "2027-01-03",
-   "what": "119th Congress ends; H.R. 2317 dies if the House has not agreed to the Senate amendment"
+   "what": "119th Congress ends; H.R. 2317 dies unless both chambers have passed the same text"
   },
   {
    "date": "2027-01-04",
