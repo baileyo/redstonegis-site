@@ -148,6 +148,8 @@ THEMATIC = [
  ("Acquisitions from other nations", "acquisitions.html", "published", "Acquisition tag on patent GeoPackages done"),
  ("Federal lands over time", "federal.html", "published", "BLM standard colours; seabed and inland-waters layer awaiting review"),
  ("Protected lands", "protected.html", "published", "GAP status, state dates and state trust land added"),
+ ("Wilderness system, act by act", "wilderness.html", "published", "160 acts and 806 areas as vector outlines (Wilderness Connect law library, PAD-US 4.1); study-area counts to 1999 only"),
+ ("Private protected lands", "private.html", "published", "Owned land and easements by holder, year and state (PAD-US 4.1; Fish and Wildlife Service tracts); GAP 4 land as an option; a fifth of the acreage undated"),
  ("Federal-to-state grants", "grants.html", "published", "Years checked"),
  ("County boundaries", "counties.html", "published", "Extended past 2000 from Census change list"),
  ("State boundaries", "states.html", "published", "Every state and territory labelled"),
