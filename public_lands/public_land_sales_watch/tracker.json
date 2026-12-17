@@ -1,13 +1,70 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
   {
+   "id": "d-2026-12-16-house-hr2317",
+   "date": "2026-12-16",
+   "cat": "decision",
+   "kind": "Congress (floor)",
+   "title": "House passes H.R. 2317 by voice vote without the Federal Land Commission; the 1,691-acre Utah sale and the Nevada sales and conveyances stay",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Passed House (House amendment to the Senate amendment); back to the Senate, which has until 2027-01-03; no Senate action seen as of 2026-12-17",
+   "link": "https://repcloakroom.house.gov/leader_daily/wednesday-december-16th-2026/",
+   "note": "The Republican Cloakroom floor page lists it as passed by voice, so there is no roll call; Center for Western Priorities also reports a voice vote. Friends of Nevada Wilderness expects a Senate vote this week (its expectation). Any senator can block unanimous consent. Does not rest on the strategic plan. https://westernpriorities.org/2026/12/house-passes-nevada-lands-bill-without-mike-lees-sell-off-commission/"
+  },
+  {
+   "id": "p-2026-12-16-abq-indian-school",
+   "date": "2026-12-16",
+   "cat": "parcel",
+   "kind": "Legislated trust transfer to Tribes (passed Congress; not a sale)",
+   "title": "S. 3219, Albuquerque Indian School Act: about 9.89 acres of federal land in Albuquerque into trust for the 19 Pueblos of New Mexico",
+   "place": "Albuquerque, Bernalillo County, NM (T. 10 N., R. 3 E., secs. 7 and 8, New Mexico Principal Meridian)",
+   "state": "NM",
+   "lat": 35.11,
+   "lon": -106.66,
+   "precision": "approximate (plotted near Menaul Blvd and 12th Street NW, the location given in press reports)",
+   "acres": 9.89,
+   "authority": "S. 3219 (awaiting signature)",
+   "recipient": "19 Pueblos of New Mexico, in trust (Interior); buildings to the Indian Pueblo Cultural Center",
+   "deadline": "",
+   "status": "Passed the House by voice vote 2026-12-16; reported as cleared by both chambers and going to the President",
+   "link": "https://www.abqjournal.com/news/bill-to-return-albuquerque-indian-school-land-to-tribal-control-clears-senate-and-house/3182534",
+   "note": "Three tracts (3.57, 5.78 and 0.54 acres) of the former Albuquerque Indian School, now held by the General Services Administration. Acreage and legal description are from the Senate committee text; the final text was not read. Land stays in federal trust. Does not rest on the strategic plan."
+  },
+  {
+   "id": "s-2026-12-12-nv-officials",
+   "date": "2026-12-12",
+   "cat": "position",
+   "kind": "Governor-elect; local officials (on H.R. 2317)",
+   "title": "Nevada Gov.-elect Ford, the Reno and Carson City mayors and a Washoe County commissioner support the Northern Nevada lands bill",
+   "place": "Nevada (plotted at Carson City)",
+   "state": "NV",
+   "lat": 39.1638,
+   "lon": -119.7674,
+   "precision": "state (plotted at the capital)",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Support the bill",
+   "link": "https://www.rosen.senate.gov/2026/12/12/nevada-governor-elect-ford-new-reno-mayor-marshall-washoe-county-commissioner-hill-carson-city-mayor-bagwell-announce-support-for-bipartisan-northern-nevada-lands-package-call-on-house-to-pas/",
+   "note": "Aaron Ford, Kate Marshall (Reno), Lori Bagwell (Carson City) and Alexis Hill (Washoe County). The release does not mention the commission or the Utah sale. Not a request to buy under the strategic plan. Logged late on 2026-12-17."
+  },
+  {
    "id": "p-2026-12-03-washco-ut",
    "date": "2026-12-03",
    "cat": "parcel",
-   "kind": "Legislated conveyance (bill passed Senate; not enacted)",
+   "kind": "Legislated conveyance (bill passed both chambers in different versions; not enacted)",
    "title": "About 1,691.4 acres in eight parcels to be sold on request to the Washington County Water Conservancy District or St. George (H.R. 2317, secs. 901-903)",
    "place": "Washington County, UT (eight parcels; no legal description in the bill)",
    "state": "UT",
@@ -18,15 +75,15 @@
    "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
    "recipient": "Washington County Water Conservancy District or City of St. George",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; House text posted 2026-12-14 keeps it (the Federal Land Commission was dropped); House voice vote reported as expected Wednesday 2026-12-16, no result seen; the Senate must then pass it again",
+   "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; no Senate action seen as of 2026-12-17; not enacted",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
-   "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan. 2026-12-16: the House text (secs. 901-903) keeps the sale at about 1,691.4 acres in eight parcels at fair market value, with proceeds of 5% to the State for education, 10% to the district for water conservation and the rest to a Treasury special account."
+   "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan. 2026-12-16: the House text (secs. 901-903) keeps the sale at about 1,691.4 acres in eight parcels at fair market value, with proceeds of 5% to the State for education, 10% to the district for water conservation and the rest to a Treasury special account. 2026-12-17: the House passed this text on 2026-12-16 with the sale still in it. Center for Western Priorities notes the text does not require water use and has no reversion clause."
   },
   {
    "id": "p-2026-12-03-nv-hr2317",
    "date": "2026-12-03",
    "cat": "parcel",
-   "kind": "Legislated sales and conveyances (bill passed Senate; not enacted)",
+   "kind": "Legislated sales and conveyances (bill passed both chambers in different versions; not enacted)",
    "title": "Northern Nevada sales, conveyances, Tribal trust land and wilderness in H.R. 2317 (Douglas, Pershing, Washoe, Elko, Lyon counties and Carson City)",
    "place": "Northern Nevada (several counties)",
    "state": "NV",
@@ -37,9 +94,9 @@
    "authority": "H.R. 2317 as passed by the Senate, Titles I-VIII (not law)",
    "recipient": "Counties, cities, Tribes and buyers named in the bill",
    "deadline": "",
-   "status": "Passed Senate 2026-12-03; House text posted 2026-12-14 keeps it (the Federal Land Commission was dropped); House voice vote reported as expected Wednesday 2026-12-16, no result seen; the Senate must then pass it again",
+   "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; no Senate action seen as of 2026-12-17; not enacted",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
-   "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item."
+   "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item. 2026-12-17: the Fallon Post (2026-12-16) gives about 12,085 acres to be sold to Fernley at appraised value, 644 acres to the City of Elko and 3,475 acres to Elko County on similar terms (press figures, not checked against the text)."
   },
   {
    "id": "p-2026-12-03-lv-15",
@@ -199,18 +256,18 @@
    "cat": "parcel",
    "kind": "Patent issued (MLRS record)",
    "title": "AZAZ106049558: 280-acre R&PP patent for a landfill expansion",
-   "place": "Arizona (T. 6 S., R. 26 E., sec. 30, Gila and Salt River Meridian)",
+   "place": "Graham County, AZ (T. 6 S., R. 26 E., sec. 30, Gila and Salt River Meridian)",
    "state": "AZ",
    "lat": 32.9,
    "lon": -109.66,
-   "precision": "approximate (computed from the township; county and recipient not confirmed)",
+   "precision": "approximate (computed from the township)",
    "acres": 280,
    "authority": "Recreation and Public Purposes Act",
-   "recipient": "Not shown in the record",
+   "recipient": "City of Safford (per the matching 2026-04-30 notice)",
    "deadline": "",
    "status": "Patent issued",
    "link": "https://nlsdbpubgis.blm.gov/arcgis/rest/services/Land_Tenure/Sales_Case_Disp/MapServer",
-   "note": "First seen in the 2026-11-18 snapshot. A pre-existing case; no stated link to the plan."
+   "note": "First seen in the 2026-11-18 snapshot. A pre-existing case; no stated link to the plan. 2026-12-17: matched to BLM's notice FR 2026-08349 (2026-04-30), which has the same section, acreage and purpose and names the City of Safford, Graham County: https://www.federalregister.gov/documents/2026/04/30/2026-08349/realty-action-recreation-and-public-purposes-act-classification-in-graham-county-az. The match is ours; the notice as read gives no AZAZ serial."
   },
   {
    "id": "p-2026-11-12-clark-10",
@@ -284,7 +341,7 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Passed Senate with Rosen amendment SA 7039; the House text posted 2026-12-14 removes the commission (sec. 915) and keeps the Utah sale; House vote expected 2026-12-16, then back to the Senate",
+   "status": "Passed Senate with Rosen amendment SA 7039; the House passed it by voice vote 2026-12-16 without the commission (sec. 915) and with the Utah sale, so it is back in the Senate",
    "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf",
    "note": "Sec. 915: four Western governors appointed by the Interior Secretary (one each on the Speaker's and Senate Majority Leader's recommendation), 16 contiguous Western states plus Alaska, report and draft legislation in 1 to 3 years, to include extending the Southern Nevada sale model. Does not rest on the strategic plan. 2026-12-09: no House floor action found; the bill status record (as of 2026-12-08) shows none since Senate passage. Outdoor Alliance (2026-12-08) says the House could vote as soon as 2026-12-09 (unconfirmed; not on the posted schedule); an opponent group says the bill is likely dead if not voted on by the week of 2026-12-14 (its view). 2026-12-10: the House met 2026-12-09 and passed two other land conveyance bills under suspension but not H.R. 2317. Rep. Amodei (Great Basin Sun, 2026-12-10) calls passage a coin flip; routes he names are a suspension vote or a ride on a larger spending package."
   },
@@ -815,8 +872,8 @@
    "acres": null,
    "authority": "",
    "recipient": "",
-   "deadline": "2026-12-16",
-   "status": "Listed under suspension, now as a House amendment without the commission (Clerk's list updated 2026-12-14, 8:02 p.m.); not taken up Tuesday 2026-12-15 in the floor records read; voice vote reported as expected Wednesday 2026-12-16",
+   "deadline": "",
+   "status": "Taken up 2026-12-16 and passed by voice vote as amended (see the 2026-12-16 entry)",
    "link": "https://www.majorityleader.gov/schedule/weekly-schedule.htm",
    "note": "CBO's list of suspension bills for the week of 2026-12-14 (posted 2026-12-11) includes the Senate amendment to H.R. 2317; More Than Just Parks also reports it on the House list for that week. A scheduled item, not a vote; the House is reported to adjourn 2026-12-17. Does not cite the strategic plan. 2026-12-13: still no day posted (More Than Just Parks summary dated 2026-12-13; bill status record unchanged since 2026-12-09). Center for Western Priorities (2026-12-11) notes suspension allows 40 minutes of debate and no amendments. 2026-12-14: the Majority Leader's weekly schedule (copy stored 2026-12-13 13:33 UTC) lists the Senate amendment under 'Tuesday, December 15 and balance of week' (printed as H.R. 2137, linked to the H.R. 2317 file; apparently a typo), with last votes of the week expected by 3 p.m. on a day not given. It also lists S. 3219 (Albuquerque Indian School) and the Senate amendment to H.R. 4931 (leases). 2026-12-15: the Majority Leader's daily schedule for Tuesday 2026-12-15 (copy stored that day, 10:34 UTC) shows one suspension bill (H. Res. 1696) and does not list H.R. 2317, which points to Wednesday or Thursday, though the schedule can change. The Clerk's list (updated 2026-12-14, 10:51 a.m.) still carries it. 2026-12-16: the Republican Cloakroom page for 2026-12-15 (copy stored 23:27 UTC) lists no action on H.R. 2317."
   },
@@ -911,7 +968,7 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Text posted 2026-12-14; House voice vote reported as expected Wednesday 2026-12-16; no result seen",
+   "status": "House passed this text by voice vote 2026-12-16; the Senate must pass it again",
    "link": "https://thenevadaindependent.com/article/as-clock-ticks-on-nevada-lands-bill-congress-cuts-public-land-sales-commission",
    "note": "The posted House amendment to the Senate amendment has no commission; its sec. 915 is now \"Maps and legal descriptions\" (docs.house.gov, updated 2026-12-14, 8:02 p.m.). The Nevada Independent says the rest matches the Senate-passed text. The Hill credits talks between Rep. Amodei's office and Rep. Huffman. Because the text changed, the Senate must pass it again before 2027-01-03; any senator can block unanimous consent. Does not rest on the strategic plan."
   },
@@ -930,7 +987,7 @@
    "authority": "H.R. 2317, House amendment posted 2026-12-14, secs. 913-914 (not law)",
    "recipient": "Clark County; City of North Las Vegas",
    "deadline": "",
-   "status": "In the House text posted 2026-12-14; House vote expected 2026-12-16; not enacted",
+   "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; no Senate action seen as of 2026-12-17; not enacted",
    "link": "https://docs.house.gov/billsthisweek/20261214/H2317_SUS_xml.pdf",
    "note": "No payment; land can revert if it stops serving the public purpose. Pieces: about 12 acres (Mount Charleston Public Safety Complex), 1.5 acres (Lee Canyon Fire Station), 127.6 acres (Metro Parcels, police training) and 10 acres (North Las Vegas). The total is our sum. First itemized 2026-12-16; not a new response to the strategic plan."
   },
@@ -975,6 +1032,12 @@
  ],
  "baseline": [
   {
+   "date": "2026-01-14",
+   "place": "Moffat County, CO",
+   "action": "Direct sale to Moffat County, Browns Park School site (FLPMA 203/209; FR 2026-00509)",
+   "acres": 2.13
+  },
+  {
    "date": "2026-02",
    "place": "Alaska (Dalton corridor, Yukon River to Brooks Range)",
    "action": "Withdrawals revoked and tentative approvals of more than 1.38 million acres to the State of Alaska; court dismissed the challenge to those acres 2026-07-24",
@@ -999,10 +1062,70 @@
    "acres": 2400
   },
   {
+   "date": "2026-03-02",
+   "place": "Clark County, NV (northwest Las Vegas)",
+   "action": "R&PP lease and later conveyance to the City of Las Vegas for a park (FR 2026-04022)",
+   "acres": 121.95
+  },
+  {
+   "date": "2026-03-11",
+   "place": "Jean, NV",
+   "action": "Direct sale to the State of Nevada of the federal reversionary interest in land already patented (FLPMA 203; FR 2026-04724)",
+   "acres": 480
+  },
+  {
+   "date": "2026-03-24",
+   "place": "Henderson, NV",
+   "action": "Direct sale to the City of Henderson for affordable housing (FLPMA 203, SNPLMA; FR 2026-05669)",
+   "acres": 18.59
+  },
+  {
+   "date": "2026-03-31",
+   "place": "La Paz County, AZ",
+   "action": "Direct sale to 174 Power Global, LLC (FLPMA 203; FR 2026-06225)",
+   "acres": 640
+  },
+  {
    "date": "2026-04-13",
    "place": "Converse County, WY",
-   "action": "Direct sale, nine parcels (FLPMA)",
-   "acres": null
+   "action": "Direct sale, nine parcels, to Kristi Bohlander (FLPMA 203; FR 2026-07117)",
+   "acres": 800
+  },
+  {
+   "date": "2026-04-16",
+   "place": "Rapides and LaSalle Parishes, LA",
+   "action": "R&PP lease and/or conveyance to the Louisiana Department of Wildlife and Fisheries (FR 2026-07397)",
+   "acres": 158.41
+  },
+  {
+   "date": "2026-04-29",
+   "place": "Sublette County, WY",
+   "action": "R&PP conveyance to the Upper Green River Cemetery District (FR 2026-08272)",
+   "acres": 34.87
+  },
+  {
+   "date": "2026-04-30",
+   "place": "Graham County, AZ",
+   "action": "R&PP conveyance to the City of Safford for a landfill (FR 2026-08349); patent recorded 2026-11-13",
+   "acres": 280
+  },
+  {
+   "date": "2026-05-01",
+   "place": "Emery County, UT",
+   "action": "Direct sale to Ferron City, Millsite Golf Course (Dingell Act, FLPMA 203; FR 2026-08548)",
+   "acres": 157.31
+  },
+  {
+   "date": "2026-06-01",
+   "place": "Cameron Parish, LA",
+   "action": "Direct sale to Cameron Land Ventures LLC, a Venture Global LNG affiliate (FR 2026-10826); patent signed 2026-10-09, $1,034,400",
+   "acres": 2.97
+  },
+  {
+   "date": "2026-07-23",
+   "place": "Socorro County, NM",
+   "action": "Plan amendment and direct sale to Socorro County, plus a 10-acre reversionary interest (FLPMA 203; FR 2026-14887)",
+   "acres": 10
   }
  ],
  "snapshots": [
@@ -1166,11 +1289,11 @@
   },
   {
    "date": "2026-12-16",
-   "what": "House voice vote expected on H.R. 2317 without the Federal Land Commission (Nevada Independent; Utah sale still in). The Senate must then pass it again"
+   "what": "House passed H.R. 2317 by voice vote without the Federal Land Commission (Utah sale still in). The Senate must pass it again"
   },
   {
    "date": "2026-12-17",
-   "what": "House reported to adjourn for the year (last likely day for H.R. 2317 before the holidays; unofficial)"
+   "what": "House reported to adjourn for the year (unofficial)"
   },
   {
    "date": "2026-12-28",
@@ -1178,7 +1301,7 @@
   },
   {
    "date": "2027-01-03",
-   "what": "119th Congress ends; H.R. 2317 dies unless both chambers have passed the same text"
+   "what": "119th Congress ends; H.R. 2317 dies unless the Senate passes the House text by then"
   },
   {
    "date": "2027-01-04",
