@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -18,7 +18,7 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Passed House (House amendment to the Senate amendment); back to the Senate, which has until 2027-01-03; no Senate action seen as of 2026-12-17",
+   "status": "Passed House (House amendment to the Senate amendment); back to the Senate, which has until 2027-01-03. 2026-12-17: stalled in the Senate after Sen. Hoeven placed a hold (KOLO, citing TRCP); no Senate passage seen as of the morning of 2026-12-18",
    "link": "https://repcloakroom.house.gov/leader_daily/wednesday-december-16th-2026/",
    "note": "The Republican Cloakroom floor page lists it as passed by voice, so there is no roll call; Center for Western Priorities also reports a voice vote. Friends of Nevada Wilderness expects a Senate vote this week (its expectation). Any senator can block unanimous consent. Does not rest on the strategic plan. https://westernpriorities.org/2026/12/house-passes-nevada-lands-bill-without-mike-lees-sell-off-commission/"
   },
@@ -75,7 +75,7 @@
    "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
    "recipient": "Washington County Water Conservancy District or City of St. George",
    "deadline": "",
-   "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; no Senate action seen as of 2026-12-17; not enacted",
+   "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; stalled in the Senate 2026-12-17 after a hold by Sen. Hoeven (reported); not enacted",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
    "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan. 2026-12-16: the House text (secs. 901-903) keeps the sale at about 1,691.4 acres in eight parcels at fair market value, with proceeds of 5% to the State for education, 10% to the district for water conservation and the rest to a Treasury special account. 2026-12-17: the House passed this text on 2026-12-16 with the sale still in it. Center for Western Priorities notes the text does not require water use and has no reversion clause."
   },
@@ -96,7 +96,7 @@
    "deadline": "",
    "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; no Senate action seen as of 2026-12-17; not enacted",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
-   "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item. 2026-12-17: the Fallon Post (2026-12-16) gives about 12,085 acres to be sold to Fernley at appraised value, 644 acres to the City of Elko and 3,475 acres to Elko County on similar terms (press figures, not checked against the text)."
+   "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item. 2026-12-17: the Fallon Post (2026-12-16) gives about 12,085 acres to be sold to Fernley at appraised value, 644 acres to the City of Elko and 3,475 acres to Elko County on similar terms (press figures, not checked against the text). 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven."
   },
   {
    "id": "p-2026-12-03-lv-15",
@@ -989,7 +989,7 @@
    "deadline": "",
    "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; no Senate action seen as of 2026-12-17; not enacted",
    "link": "https://docs.house.gov/billsthisweek/20261214/H2317_SUS_xml.pdf",
-   "note": "No payment; land can revert if it stops serving the public purpose. Pieces: about 12 acres (Mount Charleston Public Safety Complex), 1.5 acres (Lee Canyon Fire Station), 127.6 acres (Metro Parcels, police training) and 10 acres (North Las Vegas). The total is our sum. First itemized 2026-12-16; not a new response to the strategic plan."
+   "note": "No payment; land can revert if it stops serving the public purpose. Pieces: about 12 acres (Mount Charleston Public Safety Complex), 1.5 acres (Lee Canyon Fire Station), 127.6 acres (Metro Parcels, police training) and 10 acres (North Las Vegas). The total is our sum. First itemized 2026-12-16; not a new response to the strategic plan. 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven."
   },
   {
    "id": "s-2026-12-16-cortezmasto-lee",
@@ -1028,6 +1028,44 @@
    "status": "Opposed",
    "link": "https://extracteddaily.substack.com/p/extracted-daily-news-clips-121526",
    "note": "Boulder Daily Camera, 2026-12-14, with Chris Wood. The op-ed itself could not be opened; this rests on a news-clips digest that quotes its line about selling public lands to states and other entities."
+  },
+  {
+   "id": "d-2026-12-17-hoeven-hold",
+   "date": "2026-12-17",
+   "cat": "decision",
+   "kind": "Congress (Senate hold)",
+   "title": "H.R. 2317 stalls in the Senate after Sen. Hoeven places a hold, seeking to move his own bill with it",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "2027-01-03",
+   "status": "Reported hold as of 3:50 p.m. PT 2026-12-17; the Senate was expected in session 2026-12-18; bill dies if not passed by 2027-01-03",
+   "link": "https://www.kolotv.com/2026/12/17/northern-nevada-lands-bill-stalls-senate-after-hold-placed-hr-2317/",
+   "note": "KOLO (2026-12-17), citing Kris Coston of the Theodore Roosevelt Conservation Partnership: Hoeven (R-ND) wants an unheard bill of his own passed with H.R. 2317 by unanimous consent; Sen. Heinrich objects because it had no hearing; Sen. Rosen is said to be seeking a compromise. Secondhand; no statement from Hoeven or Heinrich seen and Hoeven's bill is not named. The Record-Courier (2026-12-17) also reports the bill stalled. Not tied to the strategic plan."
+  },
+  {
+   "id": "d-2026-12-16-scotus-simplot",
+   "date": "2026-12-16",
+   "cat": "decision",
+   "kind": "Court ruling (Supreme Court agrees to hear land exchange case)",
+   "title": "Supreme Court agrees to decide whether BLM could use FLPMA to trade away ceded Shoshone-Bannock land to J.R. Simplot Co.",
+   "place": "Near Pocatello, Bannock County, ID (Simplot Don Plant, next to the Fort Hall Reservation)",
+   "state": "ID",
+   "lat": 42.8713,
+   "lon": -112.4455,
+   "precision": "city (plotted at Pocatello; parcel not mapped)",
+   "acres": 719,
+   "authority": "FLPMA land exchange (BLM approval 2020); question is whether an earlier statute on ceded Tribal land limits FLPMA disposal",
+   "recipient": "J.R. Simplot Co. (about 719 federal acres for about 827 acres in return, per ICT)",
+   "deadline": "",
+   "status": "Certiorari granted 2026-12-16 (Nos. 26-96 and 26-109, consolidated); the 9th Circuit had overturned BLM's approval; argument not yet set",
+   "link": "https://www.scotusblog.com/cases/department-of-the-interior-v-shoshone-bannock-tribes-of-the-fort-hall-reservation/",
+   "note": "Grant date from a Dorsey Supreme Court update (2026-12-16); land figures from KIFI (2026-12-17) and ICT (2026-12-04). The ruling could bear on how far FLPMA disposal authority reaches on lands with older statutory limits. Predates the strategic plan; an exchange, not a sale. A provision in the Senate FY2027 defense bill (S. 4784) would ratify the swap."
   }
  ],
  "baseline": [
@@ -1292,8 +1330,16 @@
    "what": "House passed H.R. 2317 by voice vote without the Federal Land Commission (Utah sale still in). The Senate must pass it again"
   },
   {
+   "date": "2026-12-16",
+   "what": "Supreme Court granted review of the BLM-Simplot land exchange near Pocatello, ID (DOI v. Shoshone-Bannock Tribes)"
+  },
+  {
    "date": "2026-12-17",
    "what": "House reported to adjourn for the year (unofficial)"
+  },
+  {
+   "date": "2026-12-17",
+   "what": "H.R. 2317 stalled in the Senate after a reported hold by Sen. Hoeven"
   },
   {
    "date": "2026-12-28",
@@ -1301,7 +1347,7 @@
   },
   {
    "date": "2027-01-03",
-   "what": "119th Congress ends; H.R. 2317 dies unless the Senate passes the House text by then"
+   "what": "119th Congress ends; H.R. 2317 dies unless the Senate passes the House text by then (stalled 2026-12-17 by a reported hold from Sen. Hoeven)"
   },
   {
    "date": "2027-01-04",
