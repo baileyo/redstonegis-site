@@ -1,8 +1,46 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
+  {
+   "id": "d-2026-12-18-senate-hr2317-final",
+   "date": "2026-12-18",
+   "cat": "decision",
+   "kind": "Congress (floor)",
+   "title": "Senate agrees to the House text of H.R. 2317, clearing the Northern Nevada lands bill (with the 1,691-acre Utah sale, without the Federal Land Commission) for the President",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Cleared Congress 2026-12-18; awaiting the President's signature",
+   "link": "https://www.kolotv.com/2026/12/18/northern-nevada-lands-bill-heads-presidents-desk/",
+   "note": "KOLO/FOX5 (Noah Bond, 2026-12-18) and News 4/Fox 11 (2026-12-18) report final Senate approval on Friday; ByteWire (2026-12-19) says Sen. Rosen got unanimous consent with no objection (Senate record not read). None of these accounts mentions Sen. Hoeven's reported hold or the Utah sale. Rosen and Amodei call it historic and look to the President's signature. Does not rest on the strategic plan."
+  },
+  {
+   "id": "d-2026-12-18-ut-monument-rmps",
+   "date": "2026-12-21",
+   "cat": "decision",
+   "kind": "Plan scoping (not a sale)",
+   "title": "BLM opens scoping on two new resource management plans for about 2.9 million acres in Kane, Garfield and San Juan counties, Utah, replacing the Bears Ears and Grand Staircase-Escalante monument plans",
+   "place": "BLM Utah State Office, Salt Lake City (planning areas in Kane, Garfield and San Juan counties)",
+   "state": "UT",
+   "lat": 40.7663,
+   "lon": -111.9013,
+   "precision": "building (BLM Utah State Office; the planning areas cover three counties and are not mapped)",
+   "acres": 2900000,
+   "authority": "FLPMA sec. 202; Proclamations 11043 and 11044 (July 2026 monument reductions)",
+   "recipient": "",
+   "deadline": "2027-02-04",
+   "status": "Notice of intent filed 2026-12-18, publishes 2026-12-21; 45-day scoping to 2027-02-04; no public meetings planned",
+   "link": "https://www.federalregister.gov/documents/2026/12/21/2026-25922/notice-of-intent-to-prepare-resource-management-plans-in-southern-utah-and-an-associated",
+   "note": "FR 2026-25922 (91 FR 84157). San Juan and Kanab-Escalante planning areas. The notice as read does not mention land tenure, disposal or the strategic plan; lands and realty is only listed among specialties. Not a disposal; logged because RMPs are where disposal lands are identified."
+  },
   {
    "id": "d-2026-12-16-house-hr2317",
    "date": "2026-12-16",
@@ -18,7 +56,7 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Passed House (House amendment to the Senate amendment); back to the Senate, which has until 2027-01-03. 2026-12-17: stalled in the Senate after Sen. Hoeven placed a hold (KOLO, citing TRCP); no Senate passage seen as of the morning of 2026-12-18",
+   "status": "Passed House (House amendment to the Senate amendment). The Senate agreed to it 2026-12-18; bill sent to the President",
    "link": "https://repcloakroom.house.gov/leader_daily/wednesday-december-16th-2026/",
    "note": "The Republican Cloakroom floor page lists it as passed by voice, so there is no roll call; Center for Western Priorities also reports a voice vote. Friends of Nevada Wilderness expects a Senate vote this week (its expectation). Any senator can block unanimous consent. Does not rest on the strategic plan. https://westernpriorities.org/2026/12/house-passes-nevada-lands-bill-without-mike-lees-sell-off-commission/"
   },
@@ -64,7 +102,7 @@
    "id": "p-2026-12-03-washco-ut",
    "date": "2026-12-03",
    "cat": "parcel",
-   "kind": "Legislated conveyance (bill passed both chambers in different versions; not enacted)",
+   "kind": "Legislated conveyance (bill cleared Congress 2026-12-18; awaiting signature)",
    "title": "About 1,691.4 acres in eight parcels to be sold on request to the Washington County Water Conservancy District or St. George (H.R. 2317, secs. 901-903)",
    "place": "Washington County, UT (eight parcels; no legal description in the bill)",
    "state": "UT",
@@ -75,15 +113,15 @@
    "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
    "recipient": "Washington County Water Conservancy District or City of St. George",
    "deadline": "",
-   "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; stalled in the Senate 2026-12-17 after a hold by Sen. Hoeven (reported); not enacted",
+   "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); awaiting the President's signature; not enacted",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
-   "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan. 2026-12-16: the House text (secs. 901-903) keeps the sale at about 1,691.4 acres in eight parcels at fair market value, with proceeds of 5% to the State for education, 10% to the district for water conservation and the rest to a Treasury special account. 2026-12-17: the House passed this text on 2026-12-16 with the sale still in it. Center for Western Priorities notes the text does not require water use and has no reversion clause."
+   "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan. 2026-12-16: the House text (secs. 901-903) keeps the sale at about 1,691.4 acres in eight parcels at fair market value, with proceeds of 5% to the State for education, 10% to the district for water conservation and the rest to a Treasury special account. 2026-12-17: the House passed this text on 2026-12-16 with the sale still in it. Center for Western Priorities notes the text does not require water use and has no reversion clause. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. The House text the Senate accepted keeps the Utah sale; none of the 2026-12-18 reports read mentions it."
   },
   {
    "id": "p-2026-12-03-nv-hr2317",
    "date": "2026-12-03",
    "cat": "parcel",
-   "kind": "Legislated sales and conveyances (bill passed both chambers in different versions; not enacted)",
+   "kind": "Legislated sales and conveyances (bill cleared Congress 2026-12-18; awaiting signature)",
    "title": "Northern Nevada sales, conveyances, Tribal trust land and wilderness in H.R. 2317 (Douglas, Pershing, Washoe, Elko, Lyon counties and Carson City)",
    "place": "Northern Nevada (several counties)",
    "state": "NV",
@@ -94,9 +132,9 @@
    "authority": "H.R. 2317 as passed by the Senate, Titles I-VIII (not law)",
    "recipient": "Counties, cities, Tribes and buyers named in the bill",
    "deadline": "",
-   "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; no Senate action seen as of 2026-12-17; not enacted",
+   "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); awaiting the President's signature; not enacted",
    "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
-   "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item. 2026-12-17: the Fallon Post (2026-12-16) gives about 12,085 acres to be sold to Fernley at appraised value, 644 acres to the City of Elko and 3,475 acres to Elko County on similar terms (press figures, not checked against the text). 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven."
+   "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item. 2026-12-17: the Fallon Post (2026-12-16) gives about 12,085 acres to be sold to Fernley at appraised value, 644 acres to the City of Elko and 3,475 acres to Elko County on similar terms (press figures, not checked against the text). 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19."
   },
   {
    "id": "p-2026-12-03-lv-15",
@@ -341,7 +379,7 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Passed Senate with Rosen amendment SA 7039; the House passed it by voice vote 2026-12-16 without the commission (sec. 915) and with the Utah sale, so it is back in the Senate",
+   "status": "Passed Senate with Rosen amendment SA 7039; the House passed it 2026-12-16 without the commission (sec. 915) and with the Utah sale; the Senate agreed to the House text 2026-12-18, clearing it for the President",
    "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf",
    "note": "Sec. 915: four Western governors appointed by the Interior Secretary (one each on the Speaker's and Senate Majority Leader's recommendation), 16 contiguous Western states plus Alaska, report and draft legislation in 1 to 3 years, to include extending the Southern Nevada sale model. Does not rest on the strategic plan. 2026-12-09: no House floor action found; the bill status record (as of 2026-12-08) shows none since Senate passage. Outdoor Alliance (2026-12-08) says the House could vote as soon as 2026-12-09 (unconfirmed; not on the posted schedule); an opponent group says the bill is likely dead if not voted on by the week of 2026-12-14 (its view). 2026-12-10: the House met 2026-12-09 and passed two other land conveyance bills under suspension but not H.R. 2317. Rep. Amodei (Great Basin Sun, 2026-12-10) calls passage a coin flip; routes he names are a suspension vote or a ride on a larger spending package."
   },
@@ -976,7 +1014,7 @@
    "id": "p-2026-12-14-clark-hr2317",
    "date": "2026-12-14",
    "cat": "parcel",
-   "kind": "Legislated conveyance (bill, not enacted; not a sale)",
+   "kind": "Legislated conveyance (bill cleared Congress 2026-12-18, awaiting signature; not a sale)",
    "title": "H.R. 2317, secs. 913-914: about 151 acres in Clark County, Nevada, to the County (police and fire facilities) and the City of North Las Vegas (fire training)",
    "place": "Clark County, NV (several tracts)",
    "state": "NV",
@@ -987,9 +1025,9 @@
    "authority": "H.R. 2317, House amendment posted 2026-12-14, secs. 913-914 (not law)",
    "recipient": "Clark County; City of North Las Vegas",
    "deadline": "",
-   "status": "Passed the House by voice vote 2026-12-16 as amended (no Federal Land Commission); the Senate must pass the House text before 2027-01-03; no Senate action seen as of 2026-12-17; not enacted",
+   "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); awaiting the President's signature; not enacted",
    "link": "https://docs.house.gov/billsthisweek/20261214/H2317_SUS_xml.pdf",
-   "note": "No payment; land can revert if it stops serving the public purpose. Pieces: about 12 acres (Mount Charleston Public Safety Complex), 1.5 acres (Lee Canyon Fire Station), 127.6 acres (Metro Parcels, police training) and 10 acres (North Las Vegas). The total is our sum. First itemized 2026-12-16; not a new response to the strategic plan. 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven."
+   "note": "No payment; land can revert if it stops serving the public purpose. Pieces: about 12 acres (Mount Charleston Public Safety Complex), 1.5 acres (Lee Canyon Fire Station), 127.6 acres (Metro Parcels, police training) and 10 acres (North Las Vegas). The total is our sum. First itemized 2026-12-16; not a new response to the strategic plan. 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19."
   },
   {
    "id": "s-2026-12-16-cortezmasto-lee",
@@ -1043,10 +1081,10 @@
    "acres": null,
    "authority": "",
    "recipient": "",
-   "deadline": "2027-01-03",
-   "status": "Reported hold as of 3:50 p.m. PT 2026-12-17; the Senate was expected in session 2026-12-18; bill dies if not passed by 2027-01-03",
+   "deadline": "",
+   "status": "Superseded: the Senate cleared the bill 2026-12-18. How the reported hold was resolved was not reported in the accounts read",
    "link": "https://www.kolotv.com/2026/12/17/northern-nevada-lands-bill-stalls-senate-after-hold-placed-hr-2317/",
-   "note": "KOLO (2026-12-17), citing Kris Coston of the Theodore Roosevelt Conservation Partnership: Hoeven (R-ND) wants an unheard bill of his own passed with H.R. 2317 by unanimous consent; Sen. Heinrich objects because it had no hearing; Sen. Rosen is said to be seeking a compromise. Secondhand; no statement from Hoeven or Heinrich seen and Hoeven's bill is not named. The Record-Courier (2026-12-17) also reports the bill stalled. Not tied to the strategic plan."
+   "note": "KOLO (2026-12-17), citing Kris Coston of the Theodore Roosevelt Conservation Partnership: Hoeven (R-ND) wants an unheard bill of his own passed with H.R. 2317 by unanimous consent; Sen. Heinrich objects because it had no hearing; Sen. Rosen is said to be seeking a compromise. Secondhand; no statement from Hoeven or Heinrich seen and Hoeven's bill is not named. The Record-Courier (2026-12-17) also reports the bill stalled. Not tied to the strategic plan. 2026-12-18: the Senate passed the House text; none of the reports read mentions Hoeven or how the hold ended."
   },
   {
    "id": "d-2026-12-16-scotus-simplot",
@@ -1342,12 +1380,16 @@
    "what": "H.R. 2317 stalled in the Senate after a reported hold by Sen. Hoeven"
   },
   {
+   "date": "2026-12-18",
+   "what": "Senate agreed to the House text of H.R. 2317; Northern Nevada lands bill (with the Utah sale) sent to the President"
+  },
+  {
    "date": "2026-12-28",
    "what": "Comments due: 10-acre Clark County direct sale (FR 2026-23080)"
   },
   {
    "date": "2027-01-03",
-   "what": "119th Congress ends; H.R. 2317 dies unless the Senate passes the House text by then (stalled 2026-12-17 by a reported hold from Sen. Hoeven)"
+   "what": "119th Congress ends (H.R. 2317 cleared the Senate 2026-12-18 and went to the President)"
   },
   {
    "date": "2027-01-04",
@@ -1364,6 +1406,10 @@
   {
    "date": "2027-01-19",
    "what": "Comments due: 15-acre Las Vegas direct sale (FR 2026-24524)"
+  },
+  {
+   "date": "2027-02-04",
+   "what": "Scoping comments due: two southern Utah RMPs replacing the Bears Ears and Grand Staircase-Escalante plans (FR 2026-25922)"
   },
   {
    "date": "2027-02-09",
