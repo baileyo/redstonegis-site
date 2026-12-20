@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -20,7 +20,7 @@
    "deadline": "",
    "status": "Cleared Congress 2026-12-18; awaiting the President's signature",
    "link": "https://www.kolotv.com/2026/12/18/northern-nevada-lands-bill-heads-presidents-desk/",
-   "note": "KOLO/FOX5 (Noah Bond, 2026-12-18) and News 4/Fox 11 (2026-12-18) report final Senate approval on Friday; ByteWire (2026-12-19) says Sen. Rosen got unanimous consent with no objection (Senate record not read). None of these accounts mentions Sen. Hoeven's reported hold or the Utah sale. Rosen and Amodei call it historic and look to the President's signature. Does not rest on the strategic plan."
+   "note": "KOLO/FOX5 (Noah Bond, 2026-12-18) and News 4/Fox 11 (2026-12-18) report final Senate approval on Friday; ByteWire (2026-12-19) says Sen. Rosen got unanimous consent with no objection (Senate record not read). None of these accounts mentions Sen. Hoeven's reported hold or the Utah sale. Rosen and Amodei call it historic and look to the President's signature. Does not rest on the strategic plan. 2026-12-20: still no report of a signature. The govinfo bill status record (copy stored 2026-12-19 10:33 UTC) still ends at 2026-12-17 (House message received in the Senate) and the More Than Just Parks tracker (copy stored 2026-12-19) has not caught up with the 2026-12-18 Senate action, so the Senate vote rests on press reports."
   },
   {
    "id": "d-2026-12-18-ut-monument-rmps",
@@ -1104,6 +1104,63 @@
    "status": "Certiorari granted 2026-12-16 (Nos. 26-96 and 26-109, consolidated); the 9th Circuit had overturned BLM's approval; argument not yet set",
    "link": "https://www.scotusblog.com/cases/department-of-the-interior-v-shoshone-bannock-tribes-of-the-fort-hall-reservation/",
    "note": "Grant date from a Dorsey Supreme Court update (2026-12-16); land figures from KIFI (2026-12-17) and ICT (2026-12-04). The ruling could bear on how far FLPMA disposal authority reaches on lands with older statutory limits. Predates the strategic plan; an exchange, not a sale. A provision in the Senate FY2027 defense bill (S. 4784) would ratify the swap."
+  },
+  {
+   "id": "d-2026-12-16-newcastle-nebraska-rmp",
+   "date": "2026-12-16",
+   "cat": "decision",
+   "kind": "RMP records of decision (not a sale; disposal lands not stated)",
+   "title": "BLM signs records of decision for the Newcastle (northeast Wyoming) and Nebraska resource management plans",
+   "place": "Newcastle Field Office, WY (Crook, Weston and Niobrara counties) and all of Nebraska",
+   "state": "WY",
+   "lat": 43.8547,
+   "lon": -104.2049,
+   "precision": "town (plotted at Newcastle, WY; the plans cover three Wyoming counties and Nebraska statewide)",
+   "acres": null,
+   "authority": "FLPMA sec. 202 (land use planning)",
+   "recipient": "",
+   "deadline": "",
+   "status": "Signed 2026-12-16",
+   "link": "https://www.blm.gov/announcement/blm-signs-records-decision-northeast-wyoming-nebraska",
+   "note": "Covers 287,900 acres of BLM surface and 1.7 million acres of federal minerals in Wyoming and 5,100 surface acres and 208,300 mineral acres in Nebraska. The announcement says nothing about lands available for disposal, and the plan text was not read, so whether it identifies disposal lands is unknown. Does not cite the strategic plan. Logged because RMPs are where disposal lands are identified."
+  },
+  {
+   "id": "p-2026-12-15-hr4284-cemeteries",
+   "date": "2026-12-15",
+   "cat": "parcel",
+   "kind": "Legislated conveyance (bill passed Congress, awaiting signature; not a sale)",
+   "title": "Small Cemetery Conveyance Act (H.R. 4284): Forest Service could transfer cemetery parcels of up to 40 acres to states, localities, Tribes and land grant-mercedes",
+   "place": "Nationwide (Forest Service land; 129 potentially eligible cemeteries)",
+   "state": "US",
+   "lat": null,
+   "lon": null,
+   "precision": "unknown (nationwide; no parcels listed)",
+   "acres": null,
+   "authority": "H.R. 4284 (not law as of this run)",
+   "recipient": "States, local governments, federally recognized Tribes, land grant-mercedes",
+   "deadline": "",
+   "status": "Reported as passed by Congress and headed to the President (Source NM, 2026-12-15); signature not confirmed",
+   "link": "https://www.newsfromthestates.com/node/442562",
+   "note": "Logged late (found 2026-12-20). Up to 40 acres per existing cemetery; the Forest Service has identified 129 potentially eligible cemeteries nationwide (per Source NM). Bill text and votes not read. Does not rest on the strategic plan."
+  },
+  {
+   "id": "d-2026-12-02-trust-transfers-signed",
+   "date": "2026-12-02",
+   "cat": "decision",
+   "kind": "Law signed (Tribal trust and jurisdiction transfers; not a sale)",
+   "title": "President signs H.R. 2302 (Shingle Springs Band of Miwok Indians Land Transfer Act) and H.R. 2400 (Pit River Land Transfer Act), taking California land into trust, and H.R. 8454 (transfer of administrative jurisdiction over federal land in California)",
+   "place": "White House, Washington, DC",
+   "state": "DC",
+   "lat": 38.8977,
+   "lon": -77.0365,
+   "precision": "building",
+   "acres": null,
+   "authority": "Acts of Congress",
+   "recipient": "Shingle Springs Band of Miwok Indians; Pit River Tribe (in trust)",
+   "deadline": "",
+   "status": "Signed 2026-12-02",
+   "link": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed-into-law/",
+   "note": "Logged late (found 2026-12-20). Trust transfers and a jurisdiction transfer between agencies, not sales; acreage not given in the White House statement. Do not cite the strategic plan."
   }
  ],
  "baseline": [
@@ -1328,6 +1385,10 @@
    "what": "Senate Energy and Natural Resources Committee ordered H.R. 2317 reported with the commission and Utah conveyance added"
   },
   {
+   "date": "2026-12-02",
+   "what": "President signed two California Tribal trust land bills (H.R. 2302, H.R. 2400) and H.R. 8454 (logged late)"
+  },
+  {
    "date": "2026-12-03",
    "what": "BLM planning-rule public information session, 5 p.m. MT (virtual; registration required)"
   },
@@ -1364,12 +1425,20 @@
    "what": "First day H.R. 2317 could come up in the House; not taken up in the floor records read. House text without the Federal Land Commission had been posted the night before"
   },
   {
+   "date": "2026-12-15",
+   "what": "Small Cemetery Conveyance Act (H.R. 4284) reported as passed by Congress (logged late; signature not confirmed)"
+  },
+  {
    "date": "2026-12-16",
    "what": "House passed H.R. 2317 by voice vote without the Federal Land Commission (Utah sale still in). The Senate must pass it again"
   },
   {
    "date": "2026-12-16",
    "what": "Supreme Court granted review of the BLM-Simplot land exchange near Pocatello, ID (DOI v. Shoshone-Bannock Tribes)"
+  },
+  {
+   "date": "2026-12-16",
+   "what": "BLM signed records of decision for the Newcastle (WY) and Nebraska RMPs"
   },
   {
    "date": "2026-12-17",
