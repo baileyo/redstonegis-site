@@ -1,5 +1,5 @@
-// Public Lands Lease Explorer: fills the pages from data/ (built weekly on
-// Aurelius1 by mlrs_site.py from the MLRS harvest). If data/ is missing, the
+// Public Lands Lease Explorer: fills the pages from lease_data/ (built weekly on
+// Aurelius1 by mlrs_site.py from the MLRS harvest). If lease_data/ is missing, the
 // pages keep their prototype content.
 (function () {
   'use strict';
@@ -122,12 +122,12 @@
     var dl = $('dl');
     if (!st) { current = []; render(); return; }
     if (history.replaceState) history.replaceState(null, '', '#' + st);
-    dl.href = 'data/leases/' + st + '.csv'; dl.setAttribute('download', 'mlrs_leases_' + st + '.csv'); dl.removeAttribute('aria-disabled');
+    dl.href = 'lease_data/leases/' + st + '.csv'; dl.setAttribute('download', 'mlrs_leases_' + st + '.csv'); dl.removeAttribute('aria-disabled');
     set('lt-sub', 'Authorized leases in ' + st + ', largest first.');
     var go = function (rows) { current = rows; render(); };
     if (cache[st]) return go(cache[st]);
     $('lt').innerHTML = '<tr><td colspan="8" style="color:' + MUT + '">Loading ' + st + '...</td></tr>';
-    fetch('data/leases/' + st + '.json').then(function (r) { if (!r.ok) throw r; return r.json(); })
+    fetch('lease_data/leases/' + st + '.json').then(function (r) { if (!r.ok) throw r; return r.json(); })
       .then(function (rows) { cache[st] = rows; go(rows); })
       .catch(function () { current = []; $('lt').innerHTML = '<tr><td colspan="8" style="color:' + MUT + '">No lease file for ' + st + '.</td></tr>'; set('lt-more', ''); });
   }
@@ -157,7 +157,7 @@
     drawPerYear(s.per_year);
   }
 
-  fetch('data/summary.json', { cache: 'no-cache' })
+  fetch('lease_data/summary.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw r; return r.json(); })
     .then(function (s) {
       apply(s);
