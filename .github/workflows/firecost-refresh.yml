@@ -72,7 +72,7 @@ jobs:
         run: |
           SSH="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
           DEST="${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:redstonegis.com/FireCost"
-          rsync -rlz --checksum -e "$SSH" out/data/ "$DEST/data/"
+          rsync -rlz --checksum -e "$SSH" out/data/ "$DEST/fd/"
           rsync -lz --checksum -e "$SSH" out/timeline.json "$DEST/timeline.json"
           rsync -lz --checksum -e "$SSH" out/lite.json "$DEST/lite.json"
           rsync -lz --checksum -e "$SSH" out/fires.json "$DEST/fires.json"

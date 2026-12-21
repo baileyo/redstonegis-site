@@ -393,7 +393,7 @@ main{display:flex;flex-direction:column}
 (async function(){
 const $=s=>document.querySelector(s), DAY=864e5;
 /* V stamps data requests so a daily refresh is picked up; ASOF is when the fire data was last rebuilt from WFIGS */
-let V='20261211b',ASOF=Date.UTC(2026,10,3,18);
+let V='20261221a',ASOF=Date.UTC(2026,10,3,18);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const num=n=>Math.round(n).toLocaleString('en-US');
@@ -409,6 +409,8 @@ let curBB=null,fitTok=0,nhdBad=false;
 let stateSel=null,sizeBy='cost',STATES={features:[]},DMG={};
 const ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',PR:'Puerto Rico'};
 const LIVE=true;
+/* perimeter files live in fd/: the web server refuses any address with a folder named data */
+const DATA='fd/';
 let basemap=LIVE?'relief':'plain', ownOn=LIVE, tileErr=0;
 let fires=[], cache=new Map(), cur=null, step=0, playing=false, timer=null, speed=1, shown={a:0,b:0}, national=false;
 let AS={};try{const a=await (await fetch('asof.json',{cache:'no-store'})).json();if(a&&a.t>1.7e12){AS=a;ASOF=a.t;V+='-'+Math.floor(a.t/36e5)}}catch(e){}
@@ -964,8 +966,8 @@ async function load(m){
     /* no mapped perimeter: two readings, discovery and the latest report */
     const end=Math.max(m.mod||0,m.cont||0,m.disc+DAY);
     d={steps:[{t:m.disc,a:m.da||0,c:null,g:-1},{t:end,a:m.ac,c:m.cost||null,g:-1,late:1,pc:m.pc}],per:[],pt:[m.lon,m.lat],bbox:[m.lon-.09,m.lat-.065,m.lon+.09,m.lat+.065],nomap:1};
-  }else if(m.f===-1){const r=await fetch('data/'+m.id+'.json?v='+V);if(!r.ok)throw new Error('load');d=await r.json()}
-  else{if(!bundles.has(m.f)){const r=await fetch(`data/b${m.f}.json?v=${V}`);if(!r.ok)throw new Error('load');if(bundles.size>5)bundles.delete(bundles.keys().next().value);bundles.set(m.f,await r.json())}d=bundles.get(m.f)[m.id];if(!d)throw new Error('load')}
+  }else if(m.f===-1){const r=await fetch(DATA+m.id+'.json?v='+V);if(!r.ok)throw new Error('load');d=await r.json()}
+  else{if(!bundles.has(m.f)){const r=await fetch(`${DATA}b${m.f}.json?v=${V}`);if(!r.ok)throw new Error('load');if(bundles.size>5)bundles.delete(bundles.keys().next().value);bundles.set(m.f,await r.json())}d=bundles.get(m.f)[m.id];if(!d)throw new Error('load')}
   if(cache.size>40)cache.delete(cache.keys().next().value);cache.set(m.id,d);return d}
 const STATS=[{k:'Date',v:''},{k:'Fire size',v:'',ac:1},{k:'Estimated cost to date',v:'',hero:1},{k:'Cost per acre',v:''}];
 function dmgText(m){const d=DMG[m.id];return [d?d.t:'',m.fat&&!(d&&d.k)?`${m.fat} ${m.fat>1?'deaths':'death'} recorded in WFIGS.`:''].filter(Boolean).join(' ')}
