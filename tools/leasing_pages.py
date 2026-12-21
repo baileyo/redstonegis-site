@@ -69,7 +69,7 @@ TILES=[('WA',0,1,1),('ID',0,2,0),('MT',0,3,3),('ND',0,4,3),('MN',0,5,0),
 ('OR',1,1,1),('NV',1,2,2),('WY',1,3,4),('SD',1,4,1),
 ('CA',2,1,2),('UT',2,2,4),('CO',2,3,4),('NE',2,4,1),
 ('AZ',3,2,1),('NM',3,3,4),('KS',3,4,1),
-('OK',4,4,2),('TX',4,3,1),('AK',4,0,2)]
+('OK',4,4,2),('TX',4,3,1),('AK',4,0,2),('ES',2,5,1)]
 def tilemap(title,note):
     cells=''
     for st,r,c,v in TILES:
@@ -110,7 +110,7 @@ import math
 for i in range(40):
     hgt=30+int(60*abs(math.sin(i/6)))+i
     bars+=f'<rect x="{i*15}" y="{160-hgt}" width="11" height="{hgt}" fill="#E7E4DC"/>'
-STS=['AK','AZ','CA','CO','ID','KS','MT','ND','NE','NM','NV','OK','OR','SD','TX','UT','WA','WY']
+STS=['AK','AZ','CA','CO','ES','ID','MT','NM','NV','OR','UT','WY']
 opts=''.join(f'<option value="{x}">{x}</option>' for x in STS)
 ctl=f'height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid {LINE}; border-radius: 8px; background: {CARD}; font: inherit; font-size: 14px; color: {INK}'
 lab=f'display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: {MUT}'
@@ -129,6 +129,7 @@ leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 </form>
 <div style="overflow-x: auto"><table class="t" style="min-width: 980px"><thead><tr><th scope="col" style="width: 13%">Serial</th><th scope="col" style="width: 13%">LR2000 serial</th><th scope="col" style="width: 11%">County</th><th scope="col" style="width: 13%">Field office</th><th scope="col" style="width: 20%">Lessee</th><th scope="col" style="width: 8%; text-align: right">Acres</th><th scope="col" style="width: 9%">Effective</th><th scope="col" style="width: 13%">Status</th></tr></thead><tbody id="lt"><tr><td colspan="8" style="color: {MUT}">Choose a state above to load its leases.</td></tr></tbody></table></div>
 <p id="lt-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
+<p style="margin: 8px 0 0; font-size: 13px; color: {MUT}">States are BLM administrative states: NM includes Oklahoma, Kansas and Texas, and ES is Eastern States. BLM lists a lessee name on only a small share of leases in its public data.</p>
 </section>"""
 
 # ---------- Sales (proposed + EOI)

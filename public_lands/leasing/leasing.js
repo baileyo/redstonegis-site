@@ -51,7 +51,8 @@
   function drawPerYear(rows) {
     var svg = $('py');
     if (!svg || !rows || !rows.length) return;
-    rows = rows.filter(function (r) { return r.year >= 1900; }).sort(function (a, b) { return a.year - b.year; });
+    var lastYr = asOf ? Number(asOf.slice(0, 4)) : 9999;
+    rows = rows.filter(function (r) { return r.year >= 1900 && r.year <= lastYr; }).sort(function (a, b) { return a.year - b.year; });
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = 600, H = 160, y0 = rows[0].year, y1 = rows[rows.length - 1].year;
     var max = Math.max.apply(null, rows.map(function (r) { return Math.max(r.issued, r.closed); })) || 1;
@@ -74,7 +75,7 @@
     });
     var mx = svgEl('text', { x: 4, y: 12, 'font-size': 12, fill: MUT }); mx.textContent = fmt(max) + ' cases';
     svg.appendChild(mx);
-    set('py-note', 'All federal oil and gas cases by year. Hover a bar for its counts.');
+    set('py-note', 'All federal oil and gas cases by year. Closing dates are missing for most closed cases, so closures are undercounted. Hover a bar for its counts.');
     var leg = $('py-leg');
     if (leg) leg.innerHTML = '<span><span style="display:inline-block;width:12px;height:12px;background:' + RED + ';vertical-align:-2px"></span> Issued</span>' +
       '<span><span style="display:inline-block;width:12px;height:12px;background:' + BLUE + ';vertical-align:-2px"></span> Closed or expired</span>';
@@ -111,7 +112,7 @@
     rows.sort(function (a, b) { return (b.a || 0) - (a.a || 0); });
     tb.innerHTML = rows.slice(0, LIMIT).map(function (r) {
       return '<tr><th scope="row">' + esc(r.s) + '</th><td>' + esc(r.l) + '</td><td>' + esc(r.co) + '</td><td>' + esc(r.fo) +
-        '</td><td>' + esc(r.n) + '</td><td style="text-align:right">' + fmt(r.a) + '</td><td>' + esc(r.e || '') + '</td><td>' + chip(r) + '</td></tr>';
+        '</td><td>' + (r.n ? esc(r.n) : '<span style="color:' + MUT + '">Not listed</span>') + '</td><td style="text-align:right">' + fmt(r.a) + '</td><td>' + esc(r.e || '') + '</td><td>' + chip(r) + '</td></tr>';
     }).join('') || '<tr><td colspan="8" style="color:' + MUT + '">No leases match.</td></tr>';
     var acres = rows.reduce(function (t, r) { return t + (r.a || 0); }, 0);
     set('lt-more', fmt(rows.length) + ' leases, ' + fmt(Math.round(acres)) + ' acres' +
@@ -137,7 +138,7 @@
     set('k-auth', fmt(s.fluid_authorized)); set('kn-auth', 'MLRS fluid cases, ' + when);
     set('k-closed', fmt(s.fluid_closed));
     set('k-pend', fmt(s.fluid_pending));
-    set('k-mine', fmt(s.mining_active)); set('kn-mine', 'Of ' + fmt(s.mining_total) + ' on record');
+    set('k-mine', fmt(s.mining_active)); set('kn-mine', 'Of ' + fmt(s.mining_total) + ' on record' + (s.mining_as_of && s.mining_as_of !== s.as_of ? ', ' + niceDate(s.mining_as_of) : ''));
     if (s.changes) {
       set('ch-added', fmt(s.changes.added)); set('ch-closed', fmt(s.changes.closed)); set('ch-lessee', fmt(s.changes.lessee_changed));
       if (s.changes.since) set('ch-since', ' since ' + niceDate(s.changes.since));
@@ -146,6 +147,13 @@
     var b = $('banner');
     if (b) b.textContent = 'Lease figures are live from the weekly MLRS pull (as of ' + when + '). Sale and nomination pages are still a prototype: values in [brackets] are placeholders.';
     if (s.by_state) shadeMap(s.by_state);
+    var sel = $('f-state');
+    if (sel && s.by_state) {
+      Array.prototype.slice.call(sel.options, 1).forEach(function (o) { sel.removeChild(o); });
+      Object.keys(s.by_state).sort().forEach(function (st) {
+        var o = document.createElement('option'); o.value = st; o.textContent = st + ' (' + fmt(s.by_state[st].leases) + ')'; sel.appendChild(o);
+      });
+    }
     drawPerYear(s.per_year);
   }
 
