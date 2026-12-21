@@ -135,13 +135,13 @@
   function apply(s) {
     asOf = s.as_of;
     var when = niceDate(s.as_of);
-    set('k-auth', fmt(s.fluid_authorized)); set('kn-auth', 'MLRS fluid cases, ' + when);
+    set('k-auth', fmt(s.fluid_authorized)); set('kn-auth', 'From BLM MLRS, ' + when);
     set('k-closed', fmt(s.fluid_closed));
     set('k-pend', fmt(s.fluid_pending));
     set('k-mine', fmt(s.mining_active)); set('kn-mine', 'Of ' + fmt(s.mining_total) + ' on record' + (s.mining_as_of && s.mining_as_of !== s.as_of ? ', ' + niceDate(s.mining_as_of) : ''));
     if (s.changes) {
       set('ch-added', fmt(s.changes.added)); set('ch-closed', fmt(s.changes.closed)); set('ch-lessee', fmt(s.changes.lessee_changed));
-      if (s.changes.since) set('ch-since', ' since ' + niceDate(s.changes.since));
+      if (s.changes.since) set('ch-since', ' (' + niceDate(s.changes.since) + ')');
     }
     set('asof', 'Updated weekly from BLM MLRS; data as of ' + when + '.');
     var b = $('banner');
