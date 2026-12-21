@@ -1,0 +1,636 @@
+{
+ "as_of": "2026-12-20",
+ "fluid_as_of": "2026-12-20",
+ "mining_as_of": "2026-11-29",
+ "fluid_authorized": 33239,
+ "fluid_closed": 453742,
+ "fluid_pending": 1000,
+ "mining_active": 599530,
+ "mining_total": 4410842,
+ "by_state": {
+  "AK": {
+   "leases": 482,
+   "acres": 3822924.17
+  },
+  "AZ": {
+   "leases": 3,
+   "acres": 4201.07
+  },
+  "CA": {
+   "leases": 416,
+   "acres": 181511.19
+  },
+  "CO": {
+   "leases": 2967,
+   "acres": 2153113.04
+  },
+  "ES": {
+   "leases": 1603,
+   "acres": 663086.79
+  },
+  "ID": {
+   "leases": 33,
+   "acres": 102709.82
+  },
+  "MT": {
+   "leases": 3690,
+   "acres": 2043710.46
+  },
+  "NM": {
+   "leases": 9605,
+   "acres": 4874071.52
+  },
+  "NV": {
+   "leases": 926,
+   "acres": 2082321.93
+  },
+  "OR": {
+   "leases": 130,
+   "acres": 208753.81
+  },
+  "UT": {
+   "leases": 2397,
+   "acres": 2348878.58
+  },
+  "WY": {
+   "leases": 10987,
+   "acres": 6712616.84
+  }
+ },
+ "by_commodity": {
+  "Oil & Gas": 32151,
+  "Geothermal": 865,
+  "Not stated": 206,
+  "Petroleum, Tar Sands": 17
+ },
+ "expiring_12m": 239,
+ "producing": 23540,
+ "per_year": [
+  {
+   "year": 1913,
+   "issued": 0,
+   "closed": 3
+  },
+  {
+   "year": 1920,
+   "issued": 118,
+   "closed": 3
+  },
+  {
+   "year": 1921,
+   "issued": 43,
+   "closed": 27
+  },
+  {
+   "year": 1922,
+   "issued": 30,
+   "closed": 46
+  },
+  {
+   "year": 1923,
+   "issued": 21,
+   "closed": 57
+  },
+  {
+   "year": 1924,
+   "issued": 9,
+   "closed": 70
+  },
+  {
+   "year": 1925,
+   "issued": 24,
+   "closed": 86
+  },
+  {
+   "year": 1926,
+   "issued": 19,
+   "closed": 73
+  },
+  {
+   "year": 1927,
+   "issued": 12,
+   "closed": 56
+  },
+  {
+   "year": 1928,
+   "issued": 32,
+   "closed": 17
+  },
+  {
+   "year": 1929,
+   "issued": 76,
+   "closed": 25
+  },
+  {
+   "year": 1930,
+   "issued": 45,
+   "closed": 32
+  },
+  {
+   "year": 1931,
+   "issued": 29,
+   "closed": 405
+  },
+  {
+   "year": 1932,
+   "issued": 13,
+   "closed": 482
+  },
+  {
+   "year": 1933,
+   "issued": 23,
+   "closed": 41
+  },
+  {
+   "year": 1934,
+   "issued": 37,
+   "closed": 4
+  },
+  {
+   "year": 1935,
+   "issued": 34,
+   "closed": 4
+  },
+  {
+   "year": 1936,
+   "issued": 47,
+   "closed": 8
+  },
+  {
+   "year": 1937,
+   "issued": 54,
+   "closed": 5
+  },
+  {
+   "year": 1938,
+   "issued": 210,
+   "closed": 33
+  },
+  {
+   "year": 1939,
+   "issued": 233,
+   "closed": 46
+  },
+  {
+   "year": 1940,
+   "issued": 234,
+   "closed": 152
+  },
+  {
+   "year": 1941,
+   "issued": 72,
+   "closed": 46
+  },
+  {
+   "year": 1942,
+   "issued": 96,
+   "closed": 37
+  },
+  {
+   "year": 1943,
+   "issued": 87,
+   "closed": 56
+  },
+  {
+   "year": 1944,
+   "issued": 277,
+   "closed": 36
+  },
+  {
+   "year": 1945,
+   "issued": 156,
+   "closed": 26
+  },
+  {
+   "year": 1946,
+   "issued": 156,
+   "closed": 17
+  },
+  {
+   "year": 1947,
+   "issued": 353,
+   "closed": 5
+  },
+  {
+   "year": 1948,
+   "issued": 1480,
+   "closed": 33
+  },
+  {
+   "year": 1949,
+   "issued": 714,
+   "closed": 69
+  },
+  {
+   "year": 1950,
+   "issued": 898,
+   "closed": 45
+  },
+  {
+   "year": 1951,
+   "issued": 1847,
+   "closed": 75
+  },
+  {
+   "year": 1952,
+   "issued": 936,
+   "closed": 37
+  },
+  {
+   "year": 1953,
+   "issued": 775,
+   "closed": 66
+  },
+  {
+   "year": 1954,
+   "issued": 883,
+   "closed": 218
+  },
+  {
+   "year": 1955,
+   "issued": 952,
+   "closed": 218
+  },
+  {
+   "year": 1956,
+   "issued": 1180,
+   "closed": 223
+  },
+  {
+   "year": 1957,
+   "issued": 1765,
+   "closed": 701
+  },
+  {
+   "year": 1958,
+   "issued": 3223,
+   "closed": 1567
+  },
+  {
+   "year": 1959,
+   "issued": 3225,
+   "closed": 2224
+  },
+  {
+   "year": 1960,
+   "issued": 1364,
+   "closed": 1429
+  },
+  {
+   "year": 1961,
+   "issued": 2057,
+   "closed": 4413
+  },
+  {
+   "year": 1962,
+   "issued": 2085,
+   "closed": 4800
+  },
+  {
+   "year": 1963,
+   "issued": 1698,
+   "closed": 3729
+  },
+  {
+   "year": 1964,
+   "issued": 2827,
+   "closed": 3851
+  },
+  {
+   "year": 1965,
+   "issued": 2445,
+   "closed": 2353
+  },
+  {
+   "year": 1966,
+   "issued": 1978,
+   "closed": 4685
+  },
+  {
+   "year": 1967,
+   "issued": 1685,
+   "closed": 1467
+  },
+  {
+   "year": 1968,
+   "issued": 1564,
+   "closed": 2342
+  },
+  {
+   "year": 1969,
+   "issued": 2601,
+   "closed": 1399
+  },
+  {
+   "year": 1970,
+   "issued": 2955,
+   "closed": 1916
+  },
+  {
+   "year": 1971,
+   "issued": 3866,
+   "closed": 1733
+  },
+  {
+   "year": 1972,
+   "issued": 4097,
+   "closed": 1636
+  },
+  {
+   "year": 1973,
+   "issued": 8678,
+   "closed": 479
+  },
+  {
+   "year": 1974,
+   "issued": 11546,
+   "closed": 1353
+  },
+  {
+   "year": 1975,
+   "issued": 10147,
+   "closed": 592
+  },
+  {
+   "year": 1976,
+   "issued": 9604,
+   "closed": 984
+  },
+  {
+   "year": 1977,
+   "issued": 12150,
+   "closed": 795
+  },
+  {
+   "year": 1978,
+   "issued": 11698,
+   "closed": 472
+  },
+  {
+   "year": 1979,
+   "issued": 12044,
+   "closed": 930
+  },
+  {
+   "year": 1980,
+   "issued": 8749,
+   "closed": 283
+  },
+  {
+   "year": 1981,
+   "issued": 16120,
+   "closed": 412
+  },
+  {
+   "year": 1982,
+   "issued": 25177,
+   "closed": 1664
+  },
+  {
+   "year": 1983,
+   "issued": 20696,
+   "closed": 783
+  },
+  {
+   "year": 1984,
+   "issued": 11673,
+   "closed": 869
+  },
+  {
+   "year": 1985,
+   "issued": 13435,
+   "closed": 2747
+  },
+  {
+   "year": 1986,
+   "issued": 9234,
+   "closed": 1978
+  },
+  {
+   "year": 1987,
+   "issued": 8288,
+   "closed": 1047
+  },
+  {
+   "year": 1988,
+   "issued": 10469,
+   "closed": 872
+  },
+  {
+   "year": 1989,
+   "issued": 9141,
+   "closed": 1917
+  },
+  {
+   "year": 1990,
+   "issued": 7040,
+   "closed": 1238
+  },
+  {
+   "year": 1991,
+   "issued": 6518,
+   "closed": 673
+  },
+  {
+   "year": 1992,
+   "issued": 4158,
+   "closed": 1118
+  },
+  {
+   "year": 1993,
+   "issued": 4818,
+   "closed": 1730
+  },
+  {
+   "year": 1994,
+   "issued": 5191,
+   "closed": 266
+  },
+  {
+   "year": 1995,
+   "issued": 5172,
+   "closed": 87
+  },
+  {
+   "year": 1996,
+   "issued": 4216,
+   "closed": 140
+  },
+  {
+   "year": 1997,
+   "issued": 5296,
+   "closed": 56
+  },
+  {
+   "year": 1998,
+   "issued": 5403,
+   "closed": 64
+  },
+  {
+   "year": 1999,
+   "issued": 3239,
+   "closed": 45
+  },
+  {
+   "year": 2000,
+   "issued": 3491,
+   "closed": 11
+  },
+  {
+   "year": 2001,
+   "issued": 4325,
+   "closed": 3
+  },
+  {
+   "year": 2002,
+   "issued": 2883,
+   "closed": 6
+  },
+  {
+   "year": 2003,
+   "issued": 2965,
+   "closed": 9
+  },
+  {
+   "year": 2004,
+   "issued": 3399,
+   "closed": 28
+  },
+  {
+   "year": 2005,
+   "issued": 4783,
+   "closed": 6
+  },
+  {
+   "year": 2006,
+   "issued": 5013,
+   "closed": 30
+  },
+  {
+   "year": 2007,
+   "issued": 3963,
+   "closed": 51
+  },
+  {
+   "year": 2008,
+   "issued": 3856,
+   "closed": 123
+  },
+  {
+   "year": 2009,
+   "issued": 2448,
+   "closed": 293
+  },
+  {
+   "year": 2010,
+   "issued": 2564,
+   "closed": 455
+  },
+  {
+   "year": 2011,
+   "issued": 2856,
+   "closed": 182
+  },
+  {
+   "year": 2012,
+   "issued": 2468,
+   "closed": 24
+  },
+  {
+   "year": 2013,
+   "issued": 1923,
+   "closed": 17
+  },
+  {
+   "year": 2014,
+   "issued": 1508,
+   "closed": 16
+  },
+  {
+   "year": 2015,
+   "issued": 1160,
+   "closed": 200
+  },
+  {
+   "year": 2016,
+   "issued": 882,
+   "closed": 120
+  },
+  {
+   "year": 2017,
+   "issued": 1516,
+   "closed": 39
+  },
+  {
+   "year": 2018,
+   "issued": 2396,
+   "closed": 47
+  },
+  {
+   "year": 2019,
+   "issued": 2221,
+   "closed": 116
+  },
+  {
+   "year": 2020,
+   "issued": 1123,
+   "closed": 197
+  },
+  {
+   "year": 2021,
+   "issued": 859,
+   "closed": 355
+  },
+  {
+   "year": 2022,
+   "issued": 1011,
+   "closed": 718
+  },
+  {
+   "year": 2023,
+   "issued": 1387,
+   "closed": 668
+  },
+  {
+   "year": 2024,
+   "issued": 1268,
+   "closed": 730
+  },
+  {
+   "year": 2025,
+   "issued": 2114,
+   "closed": 927
+  },
+  {
+   "year": 2026,
+   "issued": 2314,
+   "closed": 476
+  },
+  {
+   "year": 2027,
+   "issued": 99,
+   "closed": 0
+  },
+  {
+   "year": 2033,
+   "issued": 1,
+   "closed": 0
+  },
+  {
+   "year": 2034,
+   "issued": 1,
+   "closed": 0
+  },
+  {
+   "year": 2040,
+   "issued": 1,
+   "closed": 0
+  }
+ ],
+ "changes": {
+  "added": 160,
+  "closed": 97,
+  "lessee_changed": 16,
+  "since": "2026-11-29"
+ }
+}

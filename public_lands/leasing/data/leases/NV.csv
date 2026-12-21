@@ -1,0 +1,927 @@
+serial,legacy_serial,state,county,field_office,commodity,lessee,acres,effective,expires,disposition,producing
+NVNV105294469,,NV,Nye County,Tonopah Field Office,Oil & Gas,,120.0,2022-09-01,2032-08-31,Authorized,false
+NVNV105294471,,NV,Nye County,Tonopah Field Office,Oil & Gas,,200.0,2022-09-01,2032-08-31,Authorized,false
+NVNV105294472,,NV,Nye County,Tonopah Field Office,Oil & Gas,,320.0,2022-09-01,2032-08-31,Authorized,false
+NVNV105304449,NVN 095171,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1801.2,2017-05-01,,Authorized,false
+NVNV105304451,NVN 095172,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1867.72,2017-05-01,,Authorized,false
+NVNV105304453,NVN 095173,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2474.9,2017-05-01,,Authorized,false
+NVNV105304454,NVN 095174,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1594.14,2017-05-01,,Authorized,false
+NVNV105304456,NVN 095175,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1400.12,2017-05-01,,Authorized,false
+NVNV105304649,NVN 094694,NV,Nye County,Bristlecone Field Office,Oil & Gas,,1037.9,2018-11-01,,Authorized,false
+NVNV105305641,NVN 095193,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1137.83,2017-05-01,,Authorized,false
+NVNV105305643,NVN 095194,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1360.0,2017-05-01,,Authorized,false
+NVNV105305644,NVN 095195,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1880.0,2017-05-01,,Authorized,false
+NVNV105305650,NVN 095196,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1434.55,2017-05-01,,Authorized,false
+NVNV105305660,NVN 095211,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2085.68,2017-05-01,,Authorized,false
+NVNV105305662,NVN 095210,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2473.35,2017-05-01,,Authorized,false
+NVNV105305917,NVN 087557,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1284.31,2010-04-01,,Authorized,false
+NVNV105305918,NVN 087558,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,2216.53,2010-04-01,,Authorized,false
+NVNV105305922,NVN 087562,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,640.28,2010-04-01,,Authorized,false
+NVNV105305923,NVN 087563,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,520.0,2010-04-01,,Authorized,false
+NVNV105305924,NVN 087564,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,560.0,2010-04-01,,Authorized,false
+NVNV105305925,NVN 087565,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,2492.72,2010-04-01,,Authorized,false
+NVNV105305926,NVN 087566,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1880.0,2010-04-01,,Authorized,false
+NVNV105305927,NVN 087567,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1280.0,2010-04-01,,Authorized,false
+NVNV105308452,NVN 096056,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2280.0,2018-03-01,,Authorized,false
+NVNV105308454,NVN 096057,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2240.0,2018-03-01,,Authorized,false
+NVNV105308460,NVN 096061,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2280.0,2018-03-01,,Authorized,false
+NVNV105308461,NVN 096062,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1280.0,2018-03-01,,Authorized,false
+NVNV105308465,NVN 096039,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2023.48,2018-03-01,,Authorized,false
+NVNV105308516,NVN 091822,NV,Pershing County,Humboldt River Field Office,Geothermal,,1366.44,2013-03-01,2099-02-28,Authorized,false
+NVNV105309517,NVN 091820,NV,Humboldt County,Humboldt River Field Office,Geothermal,,3053.42,2013-03-01,2030-11-30,Authorized,false
+NVNV105309521,NVN 091821,NV,Humboldt County,Humboldt River Field Office,Geothermal,,640.0,2013-03-01,2030-11-30,Authorized,false
+NVNV105309522,NVN 091823,NV,Churchill County,Stillwater Field Office,Geothermal,,160.0,2013-03-01,,Authorized,false
+NVNV105311221,NVN 093258,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,880.0,2015-05-01,,Authorized,false
+NVNV105311520,NVN 097058,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2254.66,2018-11-01,,Authorized,false
+NVNV105311524,NVN 097061,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1926.68,2018-11-01,,Authorized,false
+NVNV105311526,NVN 097062,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1920.0,2018-11-01,,Authorized,false
+NVNV105311528,NVN 097063,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1968.5,2018-11-01,,Authorized,false
+NVNV105311638,NVN 098474,NV,Nye County,Tonopah Field Office,Oil & Gas,,2222.26,2019-11-01,,Authorized,false
+NVNV105311645,NVN 098477,NV,Nye County,Tonopah Field Office,Oil & Gas,,1909.29,2019-11-01,,Authorized,false
+NVNV105311646,NVN 098478,NV,Nye County,Tonopah Field Office,Oil & Gas,,1907.98,2019-11-01,,Authorized,false
+NVNV105372596,NVN 092282,NV,Churchill County,Stillwater Field Office,Geothermal,,640.0,2013-10-01,2028-09-30,Authorized,false
+NVNV105373433,NVN 095976,NV,Nye County,Bristlecone Field Office,Oil & Gas,,2560.0,2018-03-01,,Authorized,false
+NVNV105374051,NVN 096028,NV,Nye County,Bristlecone Field Office,Oil & Gas,,1842.36,2018-03-01,,Authorized,false
+NVNV105374060,NVN 096047,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2517.84,2018-03-01,,Authorized,false
+NVNV105374061,NVN 096053,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1918.94,2018-03-01,,Authorized,false
+NVNV105374585,NVN 096063,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1600.0,2018-03-01,,Authorized,false
+NVNV105374586,NVN 096064,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2495.21,2018-03-01,,Authorized,false
+NVNV105374587,NVN 096065,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2560.0,2018-03-01,,Authorized,false
+NVNV105374588,NVN 096066,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2520.0,2018-03-01,,Authorized,false
+NVNV105374589,NVN 096067,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1891.82,2018-03-01,,Authorized,false
+NVNV105374590,NVN 096068,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2535.5,2018-03-01,,Authorized,false
+NVNV105374591,NVN 096069,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2560.0,2018-03-01,,Authorized,false
+NVNV105374593,NVN 096070,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2560.0,2018-03-01,,Authorized,false
+NVNV105376229,NVN 094087,NV,Washoe County,Humboldt River Field Office,Geothermal,,2681.86,2016-12-01,2031-11-30,Authorized,false
+NVNV105376231,NVN 094089,NV,Churchill County,Humboldt River Field Office,Geothermal,,640.0,2016-12-01,2031-11-30,Authorized,false
+NVNV105377093,NVN 090069,NV,Churchill County,Stillwater Field Office,Geothermal,,2639.23,2008-11-01,,Authorized,true
+NVNV105377424,NVN 094090,NV,Mineral County,Stillwater Field Office,Geothermal,,1920.0,2016-12-01,2026-11-30,Authorized,false
+NVNV105377425,NVN 094091,NV,Pershing County,Humboldt River Field Office,Geothermal,,3720.83,2016-12-01,2031-11-30,Authorized,false
+NVNV105377426,NVN 094092,NV,Mineral County,Stillwater Field Office,Geothermal,,3237.52,2016-12-01,2031-11-30,Authorized,false
+NVNV105377427,NVN 094093,NV,Churchill County,Stillwater Field Office,Geothermal,,2760.27,2016-12-01,2031-11-30,Authorized,false
+NVNV105377428,NVN 094095,NV,Esmeralda County,Tonopah Field Office,Geothermal,,4376.92,2016-12-01,2026-11-30,Authorized,false
+NVNV105377429,NVN 094096,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,2005.29,2016-12-01,2026-11-30,Authorized,false
+NVNV105377430,NVN 094097,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,2413.92,2016-12-01,2026-11-30,Authorized,false
+NVNV105377431,NVN 094098,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,764.98,2016-12-01,2031-11-30,Authorized,false
+NVNV105378400,NVN 094099,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,3400.0,2016-12-01,2026-11-30,Authorized,false
+NVNV105378401,NVN 094100,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,640.0,2016-12-01,2031-11-30,Authorized,false
+NVNV105378402,NVN 094094,NV,Churchill County,Stillwater Field Office,Geothermal,,640.0,2025-12-01,2026-11-30,Authorized,false
+NVNV105379770,NVN 092717,NV,Churchill County,Stillwater Field Office,Geothermal,,40.0,2014-12-01,2024-11-30,Authorized,false
+NVNV105381036,NVN 095160,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1378.53,2017-05-01,,Authorized,false
+NVNV105381038,NVN 095197,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2560.0,2017-05-01,,Authorized,false
+NVNV105381039,NVN 095161,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1443.39,2017-05-01,,Authorized,false
+NVNV105382809,NVN 083931,NV,Mineral County,Stillwater Field Office,Geothermal,,2123.1,2007-10-01,,Authorized,true
+NVNV105382817,NVN 083932,NV,Mineral County,Stillwater Field Office,Geothermal,,2549.4,2007-10-01,2027-09-30,Authorized,false
+NVNV105382818,NVN 083934,NV,Churchill County,Stillwater Field Office,Geothermal,,2038.32,2007-10-01,,Authorized,false
+NVNV105383060,NVN 086870,NV,Churchill County,Stillwater Field Office,Geothermal,RASER POWER SYSTEMS LLC,640.0,2009-09-01,2029-08-31,Authorized,false
+NVNV105383061,NVN 086871,NV,Humboldt County,Humboldt River Field Office,Geothermal,,3113.88,2009-09-01,2027-05-31,Authorized,false
+NVNV105383064,NVN 086874,NV,Humboldt County,Humboldt River Field Office,Geothermal,,1841.6,2009-09-01,2027-05-31,Authorized,false
+NVNV105383066,NVN 086876,NV,Pershing County,Humboldt River Field Office,Geothermal,,320.0,2009-09-01,,Authorized,false
+NVNV105383823,NVN 083937,NV,Churchill County,Stillwater Field Office,Geothermal,,1640.0,2007-10-01,,Authorized,false
+NVNV105383826,NVN 083966,NV,Lander County,Mount Lewis Field Office,Geothermal,,5120.0,2007-10-01,,Authorized,true
+NVNV105383827,NVN 083967,NV,Lander County,Mount Lewis Field Office,Geothermal,,2340.0,2007-10-01,,Authorized,true
+NVNV105383828,NVN 083968,NV,Lander County,Mount Lewis Field Office,Geothermal,,2462.64,2007-10-01,,Authorized,false
+NVNV105383831,NVN 083928,NV,Churchill County,Humboldt River Field Office,Geothermal,,657.6,2007-09-01,,Authorized,false
+NVNV105384051,NVN 086877,NV,Pershing County,Humboldt River Field Office,Geothermal,,640.0,2009-09-01,,Authorized,false
+NVNV105384052,NVN 086878,NV,Pershing County,Humboldt River Field Office,Geothermal,,160.0,2009-09-01,,Authorized,false
+NVNV105384059,NVN 086885,NV,Churchill County,Stillwater Field Office,Geothermal,,80.0,2009-09-01,,Authorized,false
+NVNV105384064,NVN 086890,NV,Pershing County,Humboldt River Field Office,Geothermal,,3840.0,2009-09-01,2032-04-30,Authorized,false
+NVNV105384066,NVN 086892,NV,Churchill County,Stillwater Field Office,Geothermal,,640.0,2009-09-01,2031-05-31,Authorized,false
+NVNV105385255,NVN 086897,NV,Churchill County,Stillwater Field Office,Geothermal,,400.0,2009-09-01,,Authorized,true
+NVNV105386608,NVN 075558,NV,Washoe County,Black Rock Field Office,Geothermal,,680.0,2002-11-01,,Authorized,false
+NVNV105389005,NVN 082638,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,6080.99,2010-05-01,,Authorized,false
+NVNV105392678,NVN 077483,NV,Pershing County,Humboldt River Field Office,Geothermal,,2520.0,2005-08-01,,Authorized,true
+NVNV105393700,NVN 088814,NV,Pershing County,Humboldt River Field Office,Geothermal,,1267.0,2009-09-01,2032-04-30,Authorized,false
+NVNV105393894,NVN 077668,NV,Humboldt County,Humboldt River Field Office,Geothermal,,3297.94,2004-08-01,,Authorized,true
+NVNV105396629,NVN 090744,NV,Churchill County,Stillwater Field Office,Geothermal,,559.51,2012-04-01,,Authorized,true
+NVNV105398445,NVN 092353,NV,Churchill County,Stillwater Field Office,Geothermal,,1600.0,2013-10-01,2028-09-30,Authorized,false
+NVNV105399390,NVN 089529,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1280.0,2011-05-01,,Authorized,false
+NVNV105400773,NVN 090572,NV,Nye County,Tonopah Field Office,Oil & Gas,,2440.0,2012-03-01,,Authorized,false
+NVNV105400774,NVN 090573,NV,Nye County,Tonopah Field Office,Oil & Gas,,2560.0,2012-03-01,,Authorized,false
+NVNV105441665,NVN 055718,NV,Washoe County,Black Rock Field Office,Geothermal,BURNING MAN PROJECT,1251.93,1992-07-01,,Authorized,false
+NVNV105473336,NVN 076298,NV,Pershing County,Humboldt River Field Office,Geothermal,,1912.02,2002-11-01,2033-12-31,Authorized,false
+NVNV105474364,NVN 076299,NV,Pershing County,Humboldt River Field Office,Geothermal,,1920.0,2002-11-01,2033-12-31,Authorized,false
+NVNV105474365,NVN 076300,NV,Pershing County,Humboldt River Field Office,Geothermal,,1280.0,2002-11-01,2033-12-31,Authorized,false
+NVNV105474366,NVN 076301,NV,Pershing County,Humboldt River Field Office,Geothermal,,2503.7,2002-11-01,2033-12-31,Authorized,false
+NVNV105474367,NVN 076286,NV,Churchill County,Humboldt River Field Office,Geothermal,,561.2,2002-11-01,,Authorized,false
+NVNV105474369,NVN 076288,NV,Churchill County,Humboldt River Field Office,Geothermal,,1920.0,2002-11-01,,Authorized,false
+NVNV105474370,NVN 076289,NV,Churchill County,Humboldt River Field Office,Geothermal,,600.0,2002-11-01,,Authorized,false
+NVNV105474684,NVN 075552,NV,Washoe County,Black Rock Field Office,Geothermal,,2560.0,2002-11-01,,Authorized,false
+NVNV105474687,NVN 075555,NV,Washoe County,Black Rock Field Office,Geothermal,,960.0,2002-11-01,,Authorized,false
+NVNV105474689,NVN 075557,NV,Washoe County,Black Rock Field Office,Geothermal,,1280.0,2002-11-01,,Authorized,false
+NVNV105475396,NVN 076290,NV,Churchill County,Humboldt River Field Office,Geothermal,,591.69,2002-11-01,,Authorized,false
+NVNV105475398,NVN 076292,NV,Churchill County,Humboldt River Field Office,Geothermal,,607.6,2002-11-01,,Authorized,false
+NVNV105475548,NVN 077271,NV,Churchill County,Stillwater Field Office,Geothermal,,2520.0,2003-12-01,,Authorized,true
+NVNV105475549,NVN 077272,NV,Churchill County,Stillwater Field Office,Geothermal,,1274.0,2003-12-01,,Authorized,true
+NVNV105476421,NVN 076302,NV,Pershing County,Humboldt River Field Office,Geothermal,,1912.0,2004-08-01,2033-12-31,Authorized,false
+NVNV105482517,NVN 097978,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1094.94,2019-09-01,,Authorized,false
+NVNV105483090,NVN 097255,NV,Nye County,Tonopah Field Office,Oil & Gas,,3824.51,2019-10-01,,Authorized,false
+NVNV105483566,NVN 097825,NV,Lander County,Mount Lewis Field Office,Oil & Gas,,2130.0,2019-09-01,,Authorized,false
+NVNV105483568,NVN 097826,NV,Lander County,Mount Lewis Field Office,Oil & Gas,,1197.46,2019-09-01,,Authorized,false
+NVNV105483574,NVN 097827,NV,Lander County,Mount Lewis Field Office,Oil & Gas,,2204.68,2019-09-01,,Authorized,false
+NVNV105483575,NVN 097828,NV,Lander County,Mount Lewis Field Office,Oil & Gas,,2282.59,2019-09-01,2029-08-31,Authorized,false
+NVNV105483576,NVN 097829,NV,Lander County,Mount Lewis Field Office,Oil & Gas,,120.0,2019-09-01,,Authorized,false
+NVNV105483577,NVN 097830,NV,Lander County,Mount Lewis Field Office,Oil & Gas,,2150.26,2019-09-01,,Authorized,false
+NVNV105483578,NVN 097831,NV,Lander County,Mount Lewis Field Office,Oil & Gas,,1868.34,2019-09-01,,Authorized,false
+NVNV105483579,NVN 097832,NV,Lander County,Mount Lewis Field Office,Oil & Gas,,1278.09,2019-09-01,,Authorized,false
+NVNV105483907,NVN 097112,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2555.72,2018-11-01,,Authorized,false
+NVNV105483911,NVN 097114,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1920.0,2018-11-01,,Authorized,false
+NVNV105483914,NVN 097115,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1920.0,2018-11-01,,Authorized,false
+NVNV105483915,NVN 097116,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2560.0,2018-11-01,,Authorized,false
+NVNV105484702,NVN 097833,NV,Lander County,Mount Lewis Field Office,Oil & Gas,,1232.29,2019-09-01,,Authorized,false
+NVNV105484728,NVN 097979,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1650.0,2019-09-01,,Authorized,false
+NVNV105484729,NVN 097980,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2255.33,2019-09-01,,Authorized,false
+NVNV105484730,NVN 097981,NV,Elko County,Tuscarora Field Office,Oil & Gas,,884.2,2019-09-01,,Authorized,false
+NVNV105485053,NVN 098461,NV,Nye County,Tonopah Field Office,Oil & Gas,,1921.04,2019-11-01,,Authorized,false
+NVNV105485169,NVN 096451,NV,Elko County,Tuscarora Field Office,Oil & Gas,,655.44,2018-05-01,,Authorized,false
+NVNV105485170,NVN 096452,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2528.84,2018-05-01,,Authorized,false
+NVNV105485171,NVN 096453,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2560.0,2018-05-01,,Authorized,false
+NVNV105485452,NVN 097615,NV,Nye County,Bristlecone Field Office,Oil & Gas,,640.0,2019-05-01,2029-04-30,Authorized,false
+NVNV105485613,NVN 096776,NV,Nye County,Tonopah Field Office,Oil & Gas,,2080.0,2018-09-01,,Authorized,false
+NVNV105485614,NVN 096777,NV,Nye County,Tonopah Field Office,Oil & Gas,,2557.0,2018-09-01,,Authorized,false
+NVNV105485616,NVN 096778,NV,Nye County,Tonopah Field Office,Oil & Gas,,2520.0,2018-09-01,,Authorized,false
+NVNV105485778,NVN 097983,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1840.0,2019-09-01,,Authorized,false
+NVNV105485780,NVN 097984,NV,Elko County,Tuscarora Field Office,Oil & Gas,,960.0,2019-09-01,,Authorized,false
+NVNV105485783,NVN 097987,NV,Elko County,Wells Field Office,Oil & Gas,,2560.0,2019-09-01,,Authorized,false
+NVNV105485784,NVN 097988,NV,Elko County,Wells Field Office,Oil & Gas,,1280.0,2019-09-01,,Authorized,false
+NVNV105485785,NVN 097989,NV,Elko County,Wells Field Office,Oil & Gas,,640.0,2019-09-01,,Authorized,false
+NVNV105485786,NVN 097990,NV,Elko County,Wells Field Office,Oil & Gas,,883.12,2019-09-01,,Authorized,false
+NVNV105485787,NVN 097991,NV,Elko County,Wells Field Office,Oil & Gas,,960.0,2019-09-01,,Authorized,false
+NVNV105485788,NVN 097992,NV,Elko County,Wells Field Office,Oil & Gas,,1922.16,2019-09-01,,Authorized,false
+NVNV105486079,NVN 095577,NV,Nye County,Bristlecone Field Office,Oil & Gas,,960.0,2018-03-01,,Authorized,false
+NVNV105486102,NVN 097052,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2208.56,2018-11-01,,Authorized,false
+NVNV105486108,NVN 097055,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2161.22,2018-11-01,,Authorized,false
+NVNV105486222,NVN 098468,NV,Nye County,Tonopah Field Office,Oil & Gas,,1930.75,2019-11-01,,Authorized,false
+NVNV105486223,NVN 098469,NV,Nye County,Tonopah Field Office,Oil & Gas,,2080.0,2019-11-01,,Authorized,false
+NVNV105486224,NVN 098470,NV,Nye County,Tonopah Field Office,Oil & Gas,,2280.0,2019-11-01,,Authorized,false
+NVNV105486226,NVN 098471,NV,Nye County,Tonopah Field Office,Oil & Gas,,1120.0,2019-11-01,,Authorized,false
+NVNV105486268,NVN 096454,NV,Elko County,Tuscarora Field Office,Oil & Gas,,640.0,2018-05-01,,Authorized,false
+NVNV105486271,NVN 096456,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1481.56,2018-05-01,,Authorized,false
+NVNV105486272,NVN 096457,NV,Elko County,Tuscarora Field Office,Oil & Gas,,880.0,2018-05-01,,Authorized,false
+NVNV105486273,NVN 096458,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1295.04,2018-05-01,,Authorized,false
+NVNV105486275,NVN 096459,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1360.0,2018-05-01,,Authorized,false
+NVNV105486655,NVN 096779,NV,Nye County,Tonopah Field Office,Oil & Gas,,2248.0,2018-09-01,,Authorized,false
+NVNV105486657,NVN 096780,NV,Nye County,Tonopah Field Office,Oil & Gas,,2560.0,2018-09-01,,Authorized,false
+NVNV105486660,NVN 096781,NV,Nye County,Tonopah Field Office,Oil & Gas,,2560.0,2018-09-01,,Authorized,false
+NVNV105486811,NVN 096799,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,950.88,2018-09-01,,Authorized,false
+NVNV105486813,NVN 096651,NV,Nye County,Tonopah Field Office,Oil & Gas,,959.1,2018-09-01,,Authorized,false
+NVNV105486931,NVN 097993,NV,Elko County,Wells Field Office,Oil & Gas,,121.16,2019-09-01,,Authorized,false
+NVNV105486932,NVN 097994,NV,Elko County,Wells Field Office,Oil & Gas,,1710.57,2019-09-01,,Authorized,false
+NVNV105486933,NVN 097995,NV,Elko County,Wells Field Office,Oil & Gas,,2517.88,2019-09-01,,Authorized,false
+NVNV105486945,NVN 097996,NV,Elko County,Tuscarora Field Office,Oil & Gas,,120.0,2019-09-01,,Authorized,false
+NVNV105492678,NVN 053372,NV,Churchill County,Stillwater Field Office,Geothermal,,160.0,1975-10-01,,Authorized,true
+NVNV105492897,NVN 000930,NV,Nye County,Tonopah Field Office,Oil & Gas,,1896.53,1967-04-01,,Authorized,true
+NVNV105493333,NVN 009647,NV,Esmeralda County,Tonopah Field Office,Geothermal,,640.0,1975-06-01,,Authorized,true
+NVNV105493935,NVN 017282,NV,Churchill County,Stillwater Field Office,Geothermal,ORMAT DIXIE VALLEY LLC,2560.0,1977-11-01,,Authorized,true
+NVNV105494339,NVN 063006,NV,Washoe County,Black Rock Field Office,Geothermal,,1920.0,1999-01-01,,Authorized,false
+NVNV105496816,NVN 050614,NV,Nye County,Bristlecone Field Office,Oil & Gas,,1040.0,1989-04-01,,Authorized,true
+NVNV105497007,NVN 059901,NV,Nye County,Stillwater Field Office,Oil & Gas,CORTEZ EXPLORATION LLC,3840.56,1995-09-01,,Authorized,true
+NVNV105497554,NVN 010922,NV,Churchill County,Humboldt River Field Office,Geothermal,,80.0,1975-10-01,,Authorized,true
+NVNV105497592,NVN 042700,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1986-04-01,,Authorized,true
+NVNV105497796,NVN 011348,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,720.0,1975-05-01,,Authorized,true
+NVNV105498046,NVN 062681,NV,Nye County,Bristlecone Field Office,Oil & Gas,FX NEVADA LLC,120.0,1998-07-01,,Authorized,true
+NVNV105500784,NVN 011737,NV,Churchill County,Stillwater Field Office,Geothermal,,1118.88,1975-10-01,,Authorized,true
+NVNV105511926,NVN 099795,NV,Nye County,Tonopah Field Office,Oil & Gas,,806.51,2020-11-01,,Authorized,false
+NVNV105514163,NVN 099695,NV,Esmeralda County,Tonopah Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,1277.2,2020-07-01,2030-06-30,Authorized,false
+NVNV105514164,NVN 099696,NV,White Pine County,Bristlecone Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,640.0,2020-07-01,2030-06-30,Authorized,false
+NVNV105515225,NVN 099697,NV,Elko County,Wells Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,640.0,2020-07-01,2030-06-30,Authorized,false
+NVNV105515226,NVN 099698,NV,Pershing County,Humboldt River Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,640.0,2020-07-01,2030-06-30,Authorized,false
+NVNV105515247,NVN 099748,NV,White Pine County,Bristlecone Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,1760.0,2020-07-01,2030-06-30,Authorized,false
+NVNV105515267,NVN 099750,NV,White Pine County,Bristlecone Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,228.48,2020-07-01,2030-06-30,Authorized,false
+NVNV105515268,NVN 099751,NV,White Pine County,Bristlecone Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,1280.0,2020-07-01,2030-06-30,Authorized,false
+NVNV105517564,NVN 100030,NV,Lyon County,Sierra Front Field Office,Geothermal,,4505.8,2020-12-01,,Authorized,false
+NVNV105517565,NVN 100031,NV,Humboldt County,Humboldt River Field Office,Geothermal,,3109.22,2020-12-01,2030-11-30,Authorized,false
+NVNV105517566,NVN 100029,NV,Washoe County,Black Rock Field Office,Geothermal,BURNING MAN PROJECT,250.45,2020-12-01,,Authorized,false
+NVNV105517567,NVN 100025,NV,Esmeralda County,Tonopah Field Office,Geothermal,,2364.35,2020-12-01,,Authorized,false
+NVNV105517568,NVN 100032,NV,Esmeralda County,Tonopah Field Office,Geothermal,IGNIS H2 ENERGY INC,2510.77,2025-04-04,2030-11-30,Authorized,false
+NVNV105517569,NVN 100026,NV,Churchill County,Stillwater Field Office,Geothermal,,2596.21,2020-12-01,,Authorized,false
+NVNV105517570,NVN 100033,NV,Churchill County,Stillwater Field Office,Geothermal,,1964.0,2020-12-01,,Authorized,false
+NVNV105517573,NVN 100024,NV,Esmeralda County,Tonopah Field Office,Geothermal,,2440.24,2020-12-01,,Authorized,false
+NVNV105517574,NVN 100023,NV,Pershing County,Humboldt River Field Office,Geothermal,,1600.0,2020-12-01,2030-11-30,Authorized,false
+NVNV105517577,NVN 100081,NV,Mineral County,Stillwater Field Office,Geothermal,,2600.0,2020-12-01,2030-11-30,Authorized,false
+NVNV105517578,NVN 100080,NV,Mineral County,Stillwater Field Office,Geothermal,IGNIS H2 ENERGY INC,523.02,2020-12-01,2030-11-30,Authorized,false
+NVNV105518695,NVN 100045,NV,Churchill County,Stillwater Field Office,Geothermal,,795.49,2020-12-01,,Authorized,false
+NVNV105518696,NVN 100027,NV,Humboldt County,Humboldt River Field Office,Geothermal,,960.0,2020-12-01,,Authorized,false
+NVNV105518697,NVN 100028,NV,Humboldt County,Humboldt River Field Office,Geothermal,,1200.0,2020-12-01,,Authorized,false
+NVNV105518698,NVN 100046,NV,Churchill County,Stillwater Field Office,Geothermal,,2539.22,2020-12-01,,Authorized,false
+NVNV105520724,NVN 099443,NV,Nye County,Tonopah Field Office,Oil & Gas,,3223.6,2020-02-01,,Authorized,false
+NVNV105520732,NVN 098883,NV,Nye County,Tonopah Field Office,Oil & Gas,,1278.47,2020-03-01,,Authorized,false
+NVNV105520734,NVN 098884,NV,Nye County,Tonopah Field Office,Oil & Gas,,1658.48,2020-03-01,,Authorized,false
+NVNV105521719,NVN 098885,NV,Nye County,Tonopah Field Office,Oil & Gas,,1000.0,2020-03-01,,Authorized,false
+NVNV105521721,NVN 098881,NV,Nye County,Tonopah Field Office,Oil & Gas,,1188.88,2020-03-01,,Authorized,false
+NVNV105522415,NVN 075228,NV,Washoe County,Black Rock Field Office,Geothermal,BURNING MAN PROJECT,1520.47,2001-11-01,,Authorized,false
+NVNV105523564,NVN 073930,NV,Churchill County,Stillwater Field Office,Geothermal,,1280.0,2006-09-01,2031-03-31,Authorized,false
+NVNV105526463,NVN 073679,NV,Churchill County,Stillwater Field Office,Geothermal,,1280.0,2006-09-01,2031-03-31,Authorized,false
+NVNV105527543,NVN 075005,NV,Lyon County,Sierra Front Field Office,Geothermal,,625.68,2006-09-01,,Authorized,false
+NVNV105529643,NVN 065558,NV,Churchill County,Humboldt River Field Office,Geothermal,BRADY POWER PARTNERS,200.0,1975-10-01,,Authorized,true
+NVNV105529646,NVN 065561,NV,Churchill County,Humboldt River Field Office,Geothermal,,360.0,1975-10-01,,Authorized,true
+NVNV105543759,NVN 074883,NV,Pershing County,Humboldt River Field Office,Geothermal,,1240.0,2002-10-01,2027-09-30,Authorized,false
+NVNV105543760,NVN 074881,NV,Pershing County,Humboldt River Field Office,Geothermal,,1280.0,2002-10-01,,Authorized,true
+NVNV105544451,NVN 078777,NV,Churchill County,Humboldt River Field Office,Geothermal,,566.4,2006-03-01,,Authorized,false
+NVNV105544732,NVN 079077,NV,Eureka County,Tuscarora Field Office,Geothermal,,1841.21,2006-09-01,2029-05-31,Authorized,false
+NVNV105545143,NVN 074196,NV,Washoe County,Black Rock Field Office,Geothermal,,640.0,2002-05-01,2023-03-31,Authorized,true
+NVNV105545465,NVN 076139,NV,Lyon County,Sierra Front Field Office,Geothermal,,150.0,2026-08-31,2026-08-31,Authorized,false
+NVNV105546788,NVN 074854,NV,Pershing County,Humboldt River Field Office,Geothermal,,651.0,2003-06-01,2033-12-31,Authorized,false
+NVNV105546840,NVN 079104,NV,Churchill County,Stillwater Field Office,Geothermal,,2480.99,2006-09-01,2031-08-31,Authorized,false
+NVNV105548032,NVN 079105,NV,Churchill County,Stillwater Field Office,Geothermal,,2356.36,2006-09-01,2031-08-31,Authorized,false
+NVNV105548033,NVN 079106,NV,Churchill County,Stillwater Field Office,Geothermal,,2588.75,2006-09-01,2031-08-31,Authorized,false
+NVNV105549344,NVN 074266,NV,Eureka County,Tuscarora Field Office,Geothermal,,640.0,2004-06-01,2029-05-31,Authorized,false
+NVNV105551785,NVN 083929,NV,Mineral County,Stillwater Field Office,Geothermal,,4836.0,2007-10-01,,Authorized,true
+NVNV105551786,NVN 083930,NV,Mineral County,Stillwater Field Office,Geothermal,,4291.68,2007-10-01,2027-09-30,Authorized,false
+NVNV105574380,NVN 007379,NV,Nye County,Tonopah Field Office,Oil & Gas,,80.0,1973-05-01,,Authorized,true
+NVNV105574756,NVN 063005,NV,Washoe County,Black Rock Field Office,Geothermal,,1278.97,1999-01-01,,Authorized,false
+NVNV105576393,NVN 060685,NV,Churchill County,Stillwater Field Office,Geothermal,,2560.0,1996-07-01,,Authorized,false
+NVNV105577078,NVN 059453,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1967-04-01,,Authorized,false
+NVNV105577267,NVN 010413,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1974-09-01,,Authorized,true
+NVNV105578068,NVN 042341,NV,Nye County,Tonopah Field Office,Oil & Gas,,2801.6,1953-11-01,,Authorized,true
+NVNV105578724,NVN 008428,NV,Esmeralda County,Tonopah Field Office,Geothermal,,624.48,1975-03-01,,Authorized,true
+NVNV105580348,NVN 006879,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1972-09-01,,Authorized,true
+NVNV105583051,NVN 010916,NV,Lander County,Mount Lewis Field Office,Geothermal,,1318.72,1975-03-01,,Authorized,true
+NVNV105583313,NVN 053716,NV,Nye County,Tonopah Field Office,Oil & Gas,,440.0,1974-06-01,,Authorized,true
+NVNV105584989,NVN 042707,NV,Washoe County,Black Rock Field Office,Geothermal,,1796.67,1986-01-01,,Authorized,true
+NVNV105585028,NVN 059454,NV,Nye County,Tonopah Field Office,Oil & Gas,,80.0,1967-06-01,,Authorized,false
+NVNV105585201,NVN 007377,NV,Nye County,Tonopah Field Office,Oil & Gas,,80.0,1973-05-01,,Authorized,true
+NVNV105585551,NVN 018996,NV,Nye County,Tonopah Field Office,Oil & Gas,,1160.0,1974-07-01,,Authorized,true
+NVNV105586726,NVN 046566,NV,Churchill County,Humboldt River Field Office,Geothermal,,120.0,1975-10-01,,Authorized,true
+NVNV105587574,NVN 052055,NV,Eureka County,Tuscarora Field Office,Oil & Gas,GRANT CANYON OIL & GAS LLC,360.0,1974-11-01,,Authorized,true
+NVNV105588029,NVN 004736,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1970-07-01,,Authorized,true
+NVNV105588285,NVN 004371,NV,Nye County,Tonopah Field Office,Oil & Gas,,80.0,1970-03-01,,Authorized,true
+NVNV105588653,NVN 001134A,NV,Nye County,Tonopah Field Office,Oil & Gas,,3258.29,1967-06-01,,Authorized,true
+NVNV105589117,NVN 060686,NV,Churchill County,Stillwater Field Office,Geothermal,,1400.0,1996-07-01,,Authorized,false
+NVNV105591687,NVN 048027,NV,Pershing County,Humboldt River Field Office,Geothermal,,480.0,1988-05-01,,Authorized,true
+NVNV105612088,NVN 013072A,NV,Churchill County,Humboldt River Field Office,Geothermal,,640.0,1976-08-01,,Authorized,true
+NVNV105612153,NVN 010918,NV,Eureka County,Tuscarora Field Office,Geothermal,,80.0,1975-03-01,,Authorized,true
+NVNV105612587,NVN 031991,NV,Esmeralda County,Tonopah Field Office,Geothermal,,480.0,1981-09-01,,Authorized,true
+NVNV105631882,NVN 005340,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1971-03-01,,Authorized,true
+NVNV105632194,NVN 063004,NV,Washoe County,Black Rock Field Office,Geothermal,,1280.0,1999-01-01,,Authorized,false
+NVNV105632320,NVN 059662,NV,Nye County,Tonopah Field Office,Oil & Gas,RESOURCE LEGACY INVSTMNT LLC,800.0,1974-06-01,,Authorized,true
+NVNV105632643,NVN 004350,NV,Nye County,Tonopah Field Office,Oil & Gas,,320.0,1970-02-01,,Authorized,true
+NVNV105633034,NVN 047646,NV,Nye County,Tonopah Field Office,Oil & Gas,,4320.0,1988-02-01,,Authorized,true
+NVNV105633129,NVN 007385,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1973-05-01,,Authorized,true
+NVNV105633876,NVN 058196,NV,Humboldt County,Humboldt River Field Office,Geothermal,,663.76,1994-04-01,,Authorized,true
+NVNV105634282,NVN 007384,NV,Nye County,Tonopah Field Office,Oil & Gas,,80.0,1973-05-01,,Authorized,true
+NVNV105634590,NVN 062739,NV,Churchill County,Humboldt River Field Office,Geothermal,BRADY POWER PARTNERS,160.0,1998-09-01,,Authorized,true
+NVNV105635289,NVN 012393,NV,Churchill County,Stillwater Field Office,Geothermal,,1371.48,1976-06-01,,Authorized,true
+NVNV105635811,NVN 029821,NV,Washoe County,Sierra Front Field Office,Geothermal,,40.0,1980-08-01,,Authorized,true
+NVNV105636255,NVN 063007,NV,Washoe County,Black Rock Field Office,Geothermal,,1920.0,1999-01-01,2028-12-31,Authorized,false
+NVNV105636645,NVN 012085,NV,Washoe County,Sierra Front Field Office,Geothermal,,502.31,1975-12-01,,Authorized,true
+NVNV105637443,NVN 045253,NV,Nye County,Tonopah Field Office,Oil & Gas,,440.0,1974-07-01,,Authorized,true
+NVNV105637843,NVN 041242,NV,Nye County,Tonopah Field Office,Oil & Gas,,400.0,1974-07-01,,Authorized,true
+NVNV105637889,NVN 0012321,NV,Nye County,Tonopah Field Office,Oil & Gas,,240.0,1953-12-01,,Authorized,true
+NVNV105639069,NVN 053371,NV,Churchill County,Stillwater Field Office,Geothermal,,560.0,1975-10-01,,Authorized,true
+NVNV105639641,NVN 047353,NV,Pershing County,Humboldt River Field Office,Geothermal,,320.0,1989-02-01,,Authorized,true
+NVNV105640476,NVN 012862,NV,Churchill County,Stillwater Field Office,Geothermal,,1617.85,1976-07-01,,Authorized,true
+NVNV105640691,NVN 004512,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1970-05-01,,Authorized,true
+NVNV105641157,NVN 004372,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1970-03-01,,Authorized,true
+NVNV105641303,NVN 012863,NV,Churchill County,Stillwater Field Office,Geothermal,,1856.17,1976-07-01,,Authorized,true
+NVNV105641345,NVN 008421,NV,Esmeralda County,Tonopah Field Office,Geothermal,,311.47,1975-03-01,,Authorized,true
+NVNV105641354,NVN 048022,NV,Churchill County,Stillwater Field Office,Geothermal,,798.94,1988-05-01,,Authorized,true
+NVNV105645643,NVN 063215,NV,Churchill County,Stillwater Field Office,Geothermal,,48.0,1997-07-07,,Authorized,true
+NVNV105669194,NVN 099703,NV,Churchill County,Stillwater Field Office,Geothermal,,2530.96,2020-07-01,2030-06-30,Authorized,false
+NVNV105669195,NVN 099704,NV,Elko County,Wells Field Office,Geothermal,,4875.4,2020-07-01,2030-06-30,Authorized,false
+NVNV105669196,NVN 099705,NV,Elko County,Wells Field Office,Geothermal,,4486.98,2020-07-01,2030-06-30,Authorized,false
+NVNV105669197,NVN 099706,NV,Elko County,Wells Field Office,Geothermal,,4796.64,2020-07-01,2030-06-30,Authorized,false
+NVNV105669198,NVN 099707,NV,Elko County,Wells Field Office,Geothermal,,4402.68,2020-07-01,2030-06-30,Authorized,false
+NVNV105669216,NVN 099835,NV,White Pine County,Bristlecone Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,337.46,2020-09-01,2030-08-31,Authorized,false
+NVNV105669217,NVN 099836,NV,White Pine County,Bristlecone Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,1919.7,2020-09-01,2030-08-31,Authorized,false
+NVNV105669218,NVN 099837,NV,White Pine County,Bristlecone Field Office,Geothermal,,2557.03,2020-09-01,2030-08-31,Authorized,false
+NVNV105669219,NVN 099838,NV,White Pine County,Bristlecone Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,1320.0,2020-09-01,2030-08-31,Authorized,false
+NVNV105669220,NVN 099839,NV,White Pine County,Bristlecone Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,1200.0,2020-09-01,2030-08-31,Authorized,false
+NVNV105670354,NVN 099708,NV,White Pine County,Bristlecone Field Office,Geothermal,,5183.12,2020-07-01,,Authorized,false
+NVNV105670355,NVN 099709,NV,White Pine County,Bristlecone Field Office,Geothermal,,4463.48,2020-07-01,,Authorized,false
+NVNV105670356,NVN 099710,NV,White Pine County,Bristlecone Field Office,Geothermal,,4918.87,2020-07-01,,Authorized,false
+NVNV105670357,NVN 099711,NV,White Pine County,Bristlecone Field Office,Geothermal,,5114.76,2020-07-01,,Authorized,false
+NVNV105671477,NVN 099712,NV,White Pine County,Bristlecone Field Office,Geothermal,,3198.12,2020-07-01,,Authorized,false
+NVNV105675976,NVN 099725,NV,Churchill County,Stillwater Field Office,Geothermal,,3200.0,2020-07-01,,Authorized,false
+NVNV105677246,NVN 096800,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,2440.0,2018-09-01,,Authorized,false
+NVNV105677247,NVN 096801,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,2480.0,2018-09-01,,Authorized,false
+NVNV105677251,NVN 096802,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,1905.57,2018-09-01,,Authorized,false
+NVNV105677253,NVN 096803,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,2240.0,2018-09-01,,Authorized,false
+NVNV105677367,NVN 097858,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1282.52,2019-09-01,,Authorized,false
+NVNV105677368,NVN 097859,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1280.0,2019-09-01,,Authorized,false
+NVNV105677845,NVN 098483,NV,Nye County,Tonopah Field Office,Oil & Gas,,1830.12,2019-12-01,,Authorized,false
+NVNV105677846,NVN 098485,NV,Nye County,Tonopah Field Office,Oil & Gas,,673.44,2019-11-01,,Authorized,false
+NVNV105677894,NVN 097071,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1920.0,2018-11-01,,Authorized,false
+NVNV105677897,NVN 097074,NV,White Pine County,Bristlecone Field Office,Oil & Gas,LIBERTY PETROLEUM CORPORATION,1640.0,2018-11-01,,Authorized,false
+NVNV105677923,NVN 096269,NV,Nye County,Tonopah Field Office,Oil & Gas,,2080.0,2018-09-01,,Authorized,false
+NVNV105678399,NVN 096782,NV,Nye County,Tonopah Field Office,Oil & Gas,,1280.0,2018-09-01,,Authorized,false
+NVNV105678400,NVN 096783,NV,Nye County,Tonopah Field Office,Oil & Gas,,1920.0,2018-09-01,,Authorized,false
+NVNV105678401,NVN 096784,NV,Nye County,Tonopah Field Office,Oil & Gas,,1153.24,2018-09-01,,Authorized,false
+NVNV105678402,NVN 096785,NV,Nye County,Tonopah Field Office,Oil & Gas,,811.08,2018-09-01,,Authorized,false
+NVNV105678410,NVN 096789,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,2390.65,2018-09-01,,Authorized,false
+NVNV105678411,NVN 096790,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,2497.62,2018-09-01,,Authorized,false
+NVNV105678988,NVN 085705,NV,Churchill County,Stillwater Field Office,Geothermal,,1896.28,2008-11-01,,Authorized,true
+NVNV105679755,NVN 051956,NV,Churchill County,Stillwater Field Office,Geothermal,,119.97,1990-03-01,,Authorized,true
+NVNV105680002,NVN 085708,NV,Churchill County,Humboldt River Field Office,Geothermal,,1916.36,2008-09-01,,Authorized,false
+NVNV105680009,NVN 085715,NV,Churchill County,Stillwater Field Office,Geothermal,ORNI 43 LLC,920.0,2008-09-01,2028-08-31,Authorized,false
+NVNV105683083,NVN 088418,NV,Pershing County,Humboldt River Field Office,Geothermal,,1282.8,2010-07-01,2033-01-31,Authorized,false
+NVNV105683094,NVN 087278,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1143.58,2010-08-01,,Authorized,false
+NVNV105684272,NVN 092478,NV,Pershing County,Humboldt River Field Office,Geothermal,,1320.0,2013-12-01,,Authorized,false
+NVNV105684273,NVN 092480,NV,Churchill County,Stillwater Field Office,Geothermal,,74.87,2013-12-01,,Authorized,true
+NVNV105684274,NVN 092479,NV,Churchill County,Stillwater Field Office,Geothermal,,387.06,2013-12-01,,Authorized,false
+NVNV105684277,NVN 088428,NV,Churchill County,Stillwater Field Office,Geothermal,,320.0,2010-06-01,,Authorized,true
+NVNV105684841,NVN 089599,NV,Lyon County,Sierra Front Field Office,Geothermal,,3200.0,2011-05-01,2031-04-30,Authorized,false
+NVNV105685092,NVN 079745,NV,Churchill County,Humboldt River Field Office,Geothermal,,640.0,2006-03-01,,Authorized,false
+NVNV105686217,NVN 090617,NV,Nye County,Tonopah Field Office,Oil & Gas,,1921.81,2012-04-01,,Authorized,false
+NVNV105686284,NVN 088467,NV,Churchill County,Humboldt River Field Office,Geothermal,,754.46,2010-06-01,,Authorized,false
+NVNV105688947,NVN 096270,NV,Nye County,Tonopah Field Office,Oil & Gas,,2360.0,2018-09-01,,Authorized,false
+NVNV105688948,NVN 096271,NV,Nye County,Tonopah Field Office,Oil & Gas,,2480.0,2018-09-01,,Authorized,false
+NVNV105688962,NVN 096434,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,1829.24,2018-05-01,,Authorized,false
+NVNV105688963,NVN 096435,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,2194.32,2018-05-01,,Authorized,true
+NVNV105689418,NVN 096791,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,2560.0,2018-09-01,,Authorized,false
+NVNV105689419,NVN 096792,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,923.29,2018-09-01,,Authorized,false
+NVNV105689422,NVN 096793,NV,Eureka County,Mount Lewis Field Office,Oil & Gas,,2560.0,2018-09-01,,Authorized,false
+NVNV105690018,NVN 096938,NV,Nye County,Bristlecone Field Office,Oil & Gas,,1280.0,2018-08-01,,Authorized,false
+NVNV105690077,NVN 096436,NV,Eureka County,Tuscarora Field Office,Oil & Gas,,2490.06,2018-05-01,,Authorized,true
+NVNV105690086,NVN 096443,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1280.8,2018-05-01,,Authorized,false
+NVNV105690088,NVN 096461,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1800.0,2018-05-01,,Authorized,false
+NVNV105690089,NVN 096462,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2080.0,2018-05-01,,Authorized,false
+NVNV105690181,NVN 097285,NV,Churchill County,Stillwater Field Office,Geothermal,,801.05,2018-11-01,,Authorized,false
+NVNV105690182,NVN 097286,NV,Lyon County,Sierra Front Field Office,Geothermal,,1520.0,2018-11-01,2028-10-31,Authorized,false
+NVNV105690252,NVN 097393,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1963.76,2019-02-01,,Authorized,false
+NVNV105690253,NVN 097394,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1968.28,2019-02-01,,Authorized,false
+NVNV105690618,NVN 096804,NV,Nye County,Tonopah Field Office,Oil & Gas,,320.0,2018-09-01,,Authorized,false
+NVNV105690619,NVN 096805,NV,Nye County,Tonopah Field Office,Oil & Gas,,320.0,2018-09-01,,Authorized,false
+NVNV105690620,NVN 096806,NV,Nye County,Tonopah Field Office,Oil & Gas,,1228.0,2018-09-01,,Authorized,false
+NVNV105690624,NVN 096807,NV,Nye County,Tonopah Field Office,Oil & Gas,,2456.5,2018-09-01,,Authorized,false
+NVNV105690730,NVN 098009,NV,Nye County,Tonopah Field Office,Oil & Gas,,640.0,2019-09-01,,Authorized,false
+NVNV105690928,NVN 095875,NV,Eureka County,Tuscarora Field Office,Geothermal,,480.0,2017-11-01,,Authorized,false
+NVNV105690929,NVN 095874,NV,Eureka County,Tuscarora Field Office,Geothermal,,640.56,2017-11-01,,Authorized,false
+NVNV105690930,NVN 095876,NV,Washoe County,Sierra Front Field Office,Geothermal,,40.0,2017-11-01,,Authorized,false
+NVNV105690931,NVN 095877,NV,Elko County,Wells Field Office,Geothermal,,1880.0,2017-11-01,,Authorized,false
+NVNV105691342,NVN 097404,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2360.0,2018-12-01,,Authorized,false
+NVNV105691629,NVN 096683,NV,Nye County,Tonopah Field Office,Oil & Gas,,960.0,2018-09-01,,Authorized,false
+NVNV105691630,NVN 096684,NV,Nye County,Tonopah Field Office,Oil & Gas,,2400.0,2018-09-01,,Authorized,false
+NVNV105691631,NVN 096685,NV,Nye County,Tonopah Field Office,Oil & Gas,,1400.0,2018-09-01,,Authorized,false
+NVNV105691632,NVN 096686,NV,Nye County,Tonopah Field Office,Oil & Gas,,1923.08,2018-09-01,,Authorized,false
+NVNV105691633,NVN 096687,NV,Nye County,Tonopah Field Office,Oil & Gas,,1920.0,2018-09-01,,Authorized,false
+NVNV105691635,NVN 096689,NV,Nye County,Tonopah Field Office,Oil & Gas,,1389.37,2018-09-01,,Authorized,false
+NVNV105691636,NVN 096690,NV,Nye County,Tonopah Field Office,Oil & Gas,,2000.0,2018-09-01,,Authorized,false
+NVNV105692003,NVN 095878,NV,Churchill County,Humboldt River Field Office,Geothermal,,2514.39,2017-11-01,,Authorized,false
+NVNV105692010,NVN 095879,NV,Churchill County,Stillwater Field Office,Geothermal,,149.53,2017-11-01,,Authorized,false
+NVNV105692410,NVN 097408,NV,Elko County,Tuscarora Field Office,Oil & Gas,,840.0,2018-12-01,,Authorized,false
+NVNV105692656,NVN 096751,NV,Nye County,Tonopah Field Office,Oil & Gas,,2560.0,2018-09-01,,Authorized,false
+NVNV105693061,NVN 095880,NV,Esmeralda County,Tonopah Field Office,Geothermal,,5078.0,2017-11-01,,Authorized,false
+NVNV105693070,NVN 095882,NV,Esmeralda County,Tonopah Field Office,Geothermal,,3738.18,2017-11-01,,Authorized,false
+NVNV105693071,NVN 095883,NV,Esmeralda County,Tonopah Field Office,Geothermal,,2140.0,2017-11-01,,Authorized,false
+NVNV105693824,NVN 096734,NV,Nye County,Tonopah Field Office,Oil & Gas,,517.92,2018-09-01,,Authorized,false
+NVNV105693825,NVN 096735,NV,Nye County,Tonopah Field Office,Oil & Gas,,2560.0,2018-09-01,,Authorized,false
+NVNV105693826,NVN 096736,NV,Nye County,Tonopah Field Office,Oil & Gas,,1920.0,2018-09-01,,Authorized,false
+NVNV105693827,NVN 096737,NV,Nye County,Tonopah Field Office,Oil & Gas,,1920.0,2018-09-01,,Authorized,false
+NVNV105693932,NVN 097941,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1361.83,2019-09-01,,Authorized,false
+NVNV105694570,NVN 097423,NV,Churchill County,Stillwater Field Office,Geothermal,,1906.56,2019-02-01,2029-01-31,Authorized,false
+NVNV105694573,NVN 097432,NV,Churchill County,Stillwater Field Office,Geothermal,,4224.02,2019-02-01,,Authorized,false
+NVNV105694574,NVN 097424,NV,Churchill County,Stillwater Field Office,Geothermal,,3896.72,2019-02-01,,Authorized,false
+NVNV105694825,NVN 096738,NV,Nye County,Tonopah Field Office,Oil & Gas,,1436.53,2018-09-01,,Authorized,false
+NVNV105694830,NVN 096739,NV,Nye County,Tonopah Field Office,Oil & Gas,,2346.5,2018-09-01,,Authorized,false
+NVNV105694832,NVN 096740,NV,Nye County,Tonopah Field Office,Oil & Gas,,2560.0,2018-09-01,,Authorized,false
+NVNV105695659,NVN 097435,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1918.87,2019-02-01,,Authorized,false
+NVNV105696014,NVN 096722,NV,Nye County,Tonopah Field Office,Oil & Gas,,1917.88,2018-09-01,,Authorized,false
+NVNV105696021,NVN 096725,NV,Nye County,Tonopah Field Office,Oil & Gas,,2043.28,2018-09-01,,Authorized,false
+NVNV105696022,NVN 096726,NV,Nye County,Tonopah Field Office,Oil & Gas,,1440.0,2018-09-01,,Authorized,false
+NVNV105696120,NVN 097955,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2226.85,2019-09-01,,Authorized,false
+NVNV105696123,NVN 097956,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1947.71,2019-09-01,,Authorized,false
+NVNV105696126,NVN 097957,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2033.81,2019-09-01,,Authorized,false
+NVNV105696128,NVN 097959,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1925.7,2019-09-01,,Authorized,false
+NVNV105696131,NVN 097961,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1952.58,2019-09-01,,Authorized,false
+NVNV105696404,NVN 099418,NV,Nye County,Bristlecone Field Office,Oil & Gas,,640.0,2020-01-01,,Authorized,false
+NVNV105697003,NVN 097643,NV,Esmeralda County,Tonopah Field Office,Geothermal,,3187.8,2019-04-01,2029-03-31,Authorized,false
+NVNV105697004,NVN 097644,NV,Esmeralda County,Tonopah Field Office,Geothermal,,4119.0,2019-04-01,2029-03-31,Authorized,false
+NVNV105698038,NVN 096614,NV,Nye County,Tonopah Field Office,Geothermal,,1160.0,2018-05-01,,Authorized,false
+NVNV105698291,NVN 097971,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2504.63,2019-09-01,,Authorized,false
+NVNV105698293,NVN 097972,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2439.62,2019-09-01,,Authorized,false
+NVNV105698300,NVN 097974,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2073.63,2019-09-01,,Authorized,false
+NVNV105698304,NVN 097977,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1602.56,2019-09-01,,Authorized,false
+NVNV105698434,NVN 098353,NV,Eureka County,Tuscarora Field Office,Oil & Gas,KIRKWOOD RESOURCES LLC,488.72,2026-08-01,2036-07-31,Authorized,false
+NVNV105698436,NVN 098354,NV,Eureka County,Tuscarora Field Office,Oil & Gas,KIRKWOOD RESOURCES LLC,1750.42,2026-08-01,2036-07-31,Authorized,false
+NVNV105709817,NVN 041245,NV,Nye County,Tonopah Field Office,Oil & Gas,,320.28,1982-01-01,,Authorized,true
+NVNV105711977,NVN 013069,NV,Churchill County,Humboldt River Field Office,Geothermal,,1280.0,1976-08-01,,Authorized,true
+NVNV105712783,NVN 055347,NV,Pershing County,Humboldt River Field Office,Geothermal,,327.1,1989-02-01,,Authorized,true
+NVNV105712844,NVN 010412,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1974-09-01,,Authorized,true
+NVNV105713079,NVN 007403,NV,Nye County,Tonopah Field Office,Oil & Gas,,200.0,1973-05-01,,Authorized,true
+NVNV105713523,NVN 050925,NV,Nye County,Tonopah Field Office,Oil & Gas,,720.0,1970-07-01,,Authorized,true
+NVNV105714698,NVN 007378,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1973-05-01,,Authorized,true
+NVNV105715478,NVN 008317,NV,Churchill County,Stillwater Field Office,Geothermal,,1120.8,1975-09-01,,Authorized,true
+NVNV105715987,NVN 006469,NV,Nye County,Tonopah Field Office,Oil & Gas,,40.0,1972-07-01,,Authorized,true
+NVNV105716502,NVN 000822,NV,Nye County,Tonopah Field Office,Oil & Gas,,120.0,1967-02-01,,Authorized,true
+NVNV105716691,NVN 031993,NV,Esmeralda County,Tonopah Field Office,Geothermal,,320.0,1981-09-01,,Authorized,true
+NVNV105716695,NVN 040353,NV,Churchill County,Humboldt River Field Office,Geothermal,,40.0,1986-04-01,,Authorized,true
+NVNV105716702,NVN 040370,NV,Nye County,Tonopah Field Office,Oil & Gas,,80.0,1984-12-01,,Authorized,true
+NVNV105717331,NVN 040355,NV,Churchill County,Humboldt River Field Office,Geothermal,,34.77,1986-07-01,,Authorized,true
+NVNV105718743,NVN 098631,NV,Churchill County,Stillwater Field Office,Geothermal,,1280.0,2019-10-01,,Authorized,false
+NVNV105718829,NVN 098634,NV,Churchill County,Stillwater Field Office,Geothermal,,900.0,2019-11-01,2029-10-31,Authorized,false
+NVNV105718838,NVN 098687,NV,White Pine County,Bristlecone Field Office,Geothermal,,2549.7,2019-11-01,,Authorized,false
+NVNV105719609,NVN 098635,NV,Esmeralda County,Tonopah Field Office,Geothermal,,640.0,2019-11-01,,Authorized,false
+NVNV105719610,NVN 098666,NV,Churchill County,Stillwater Field Office,Geothermal,WESTERN STATES ENVIRONMENT & RESOURCES,2170.72,2025-10-01,2029-10-31,Authorized,false
+NVNV105719611,NVN 098655,NV,Churchill County,Stillwater Field Office,Geothermal,Forty Mile Desert Resources LLC,4230.92,2019-11-01,2029-10-31,Authorized,false
+NVNV105719612,NVN 098664,NV,Churchill County,Humboldt River Field Office,Geothermal,,5104.03,2019-11-01,,Authorized,false
+NVNV105719624,NVN 098684,NV,Churchill County,Humboldt River Field Office,Geothermal,,3232.51,2019-11-01,,Authorized,false
+NVNV105719629,NVN 098686,NV,White Pine County,Bristlecone Field Office,Geothermal,,4788.42,2019-11-01,,Authorized,false
+NVNV105719632,NVN 098685,NV,White Pine County,Bristlecone Field Office,Geothermal,,4691.44,2019-11-01,,Authorized,false
+NVNV105719640,NVN 098683,NV,Elko County,Wells Field Office,Geothermal,,2222.34,2019-11-01,2029-10-31,Authorized,false
+NVNV105720300,NVN 098188,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1934.04,2020-01-01,,Authorized,false
+NVNV105720412,NVN 098675,NV,Churchill County,Stillwater Field Office,Geothermal,COPLAND CLEAN POWER LLC,3201.44,2025-11-01,2029-10-31,Authorized,false
+NVNV105720417,NVN 098674,NV,Pershing County,Humboldt River Field Office,Geothermal,COPLAND CLEAN POWER LLC,4724.52,2025-11-01,2029-10-31,Authorized,false
+NVNV105720424,NVN 098682,NV,Churchill County,Stillwater Field Office,Geothermal,,982.76,2019-11-01,2029-10-31,Authorized,false
+NVNV105720426,NVN 098681,NV,Pershing County,Humboldt River Field Office,Geothermal,,2462.04,2019-11-01,2029-10-31,Authorized,false
+NVNV105720687,NVN 096048,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2035.85,2018-03-01,,Authorized,false
+NVNV105720695,NVN 096050,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,720.0,2018-03-01,,Authorized,false
+NVNV105720698,NVN 096051,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2520.0,2018-03-01,,Authorized,false
+NVNV105720797,NVN 100706,NV,White Pine County,Bristlecone Field Office,Geothermal,PINON PINE HOLDING COMPANY INC,400.0,2021-11-01,2031-10-31,Authorized,false
+NVNV105720805,NVN 098703,NV,Churchill County,Stillwater Field Office,Geothermal,,5014.66,2019-12-01,,Authorized,false
+NVNV105720806,NVN 098706,NV,Churchill County,Stillwater Field Office,Geothermal,,2560.0,2019-12-01,,Authorized,false
+NVNV105720979,NVN 098198,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2040.0,2020-01-01,,Authorized,false
+NVNV105721114,NVN 098489,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1920.0,2019-10-01,,Authorized,false
+NVNV105721117,NVN 098488,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1640.0,2019-10-01,,Authorized,false
+NVNV105721123,NVN 098506,NV,Elko County,Tuscarora Field Office,Oil & Gas,,121.32,2019-10-01,,Authorized,false
+NVNV105721127,NVN 098496,NV,Elko County,Tuscarora Field Office,Oil & Gas,,2231.36,2019-10-01,,Authorized,false
+NVNV105721129,NVN 098490,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1600.0,2019-10-01,,Authorized,false
+NVNV105721178,NVN 098663,NV,Churchill County,Humboldt River Field Office,Geothermal,,3450.27,2019-11-01,,Authorized,false
+NVNV105721180,NVN 098673,NV,Pershing County,Humboldt River Field Office,Geothermal,COPLAND CLEAN POWER LLC,3768.5,2025-11-01,2029-10-31,Authorized,false
+NVNV105721181,NVN 098672,NV,Churchill County,Stillwater Field Office,Geothermal,CHINATI MINERALS LLC,4572.8,2025-11-01,2029-10-31,Authorized,false
+NVNV105721183,NVN 098680,NV,Pershing County,Humboldt River Field Office,Geothermal,Augusta Valley Resources LLC,4677.94,2019-11-01,2029-10-31,Authorized,false
+NVNV105721184,NVN 098679,NV,Pershing County,Humboldt River Field Office,Geothermal,,1914.24,2019-11-01,2029-10-31,Authorized,false
+NVNV105721188,NVN 098678,NV,Pershing County,Humboldt River Field Office,Geothermal,,5081.64,2019-11-01,2029-10-31,Authorized,false
+NVNV105721191,NVN 098677,NV,Churchill County,Stillwater Field Office,Geothermal,,5120.0,2019-11-01,2029-10-31,Authorized,false
+NVNV105721491,NVN 096967,NV,Nye County,Tonopah Field Office,Oil & Gas,,634.1,2018-09-01,,Authorized,false
+NVNV105721493,NVN 096951,NV,Nye County,Tonopah Field Office,Oil & Gas,,5560.0,2018-09-01,,Authorized,false
+NVNV105721517,NVN 097016,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1904.48,2018-11-01,,Authorized,false
+NVNV105721519,NVN 097017,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1923.58,2018-11-01,,Authorized,false
+NVNV105721520,NVN 097018,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1282.88,2018-11-01,,Authorized,false
+NVNV105721521,NVN 097019,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2560.0,2018-11-01,,Authorized,false
+NVNV105721522,NVN 097020,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2560.0,2018-11-01,,Authorized,false
+NVNV105721523,NVN 097021,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2558.0,2018-11-01,,Authorized,false
+NVNV105721524,NVN 097022,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,2560.0,2018-11-01,,Authorized,false
+NVNV105721591,NVN 098693,NV,Mineral County,Stillwater Field Office,Geothermal,,4440.0,2019-12-01,2029-11-30,Authorized,false
+NVNV105721593,NVN 098694,NV,Churchill County,Stillwater Field Office,Geothermal,,4145.6,2019-12-01,,Authorized,false
+NVNV105721599,NVN 098695,NV,Churchill County,Stillwater Field Office,Geothermal,,2104.37,2019-12-01,,Authorized,false
+NVNV105721600,NVN 098696,NV,Churchill County,Stillwater Field Office,Geothermal,,1277.6,2019-12-01,,Authorized,false
+NVNV105721601,NVN 098697,NV,Churchill County,Stillwater Field Office,Geothermal,,1280.0,2019-12-01,,Authorized,false
+NVNV105721602,NVN 098698,NV,Churchill County,Stillwater Field Office,Geothermal,,4480.0,2019-12-01,,Authorized,false
+NVNV105721603,NVN 098700,NV,Churchill County,Stillwater Field Office,Geothermal,,3840.0,2019-12-01,,Authorized,false
+NVNV105721604,NVN 098701,NV,Churchill County,Stillwater Field Office,Geothermal,,2558.72,2019-12-01,,Authorized,false
+NVNV105721605,NVN 098699,NV,Churchill County,Stillwater Field Office,Geothermal,,4667.96,2019-12-01,,Authorized,false
+NVNV105721606,NVN 098702,NV,Churchill County,Stillwater Field Office,Geothermal,,5112.72,2019-12-01,,Authorized,false
+NVNV105721919,NVN 098491,NV,Elko County,Tuscarora Field Office,Oil & Gas,,360.0,2019-10-01,,Authorized,false
+NVNV105721962,NVN 098662,NV,Churchill County,Humboldt River Field Office,Geothermal,,3222.92,2019-11-01,,Authorized,false
+NVNV105721965,NVN 098661,NV,Churchill County,Stillwater Field Office,Geothermal,WESTERN STATES ENVIRONMENT & RESOURCES,3827.04,2025-11-01,2029-10-31,Authorized,false
+NVNV105721967,NVN 098660,NV,Churchill County,Stillwater Field Office,Geothermal,,5106.62,2019-11-01,2029-10-31,Authorized,false
+NVNV105721976,NVN 098676,NV,Churchill County,Stillwater Field Office,Geothermal,,2532.14,2019-11-01,2029-10-31,Authorized,false
+NVNV105722151,NVN 100435,NV,Pershing County,Humboldt River Field Office,Geothermal,,5120.0,2021-07-01,,Authorized,false
+NVNV105722152,NVN 100436,NV,Pershing County,Humboldt River Field Office,Geothermal,,4889.2,2021-07-01,,Authorized,false
+NVNV105722277,NVN 096959,NV,Nye County,Tonopah Field Office,Oil & Gas,,2522.0,2018-09-01,,Authorized,false
+NVNV105722278,NVN 096960,NV,Nye County,Tonopah Field Office,Oil & Gas,,2560.0,2018-09-01,,Authorized,false
+NVNV105722279,NVN 096961,NV,Nye County,Tonopah Field Office,Oil & Gas,,2160.0,2018-09-01,,Authorized,false
+NVNV105722280,NVN 096962,NV,Nye County,Tonopah Field Office,Oil & Gas,,1920.0,2018-09-01,,Authorized,false
+NVNV105722281,NVN 096963,NV,Nye County,Tonopah Field Office,Oil & Gas,,3271.0,2018-09-01,,Authorized,false
+NVNV105722282,NVN 096964,NV,Nye County,Tonopah Field Office,Oil & Gas,,1280.0,2018-09-01,,Authorized,false
+NVNV105722283,NVN 096965,NV,Nye County,Tonopah Field Office,Oil & Gas,,1914.0,2018-09-01,,Authorized,false
+NVNV105722284,NVN 096966,NV,Nye County,Tonopah Field Office,Oil & Gas,MAJOR OIL INTERNATIONAL LLC,1280.0,2018-09-01,,Authorized,false
+NVNV105722286,NVN 096948,NV,Nye County,Tonopah Field Office,Oil & Gas,,1920.0,2018-09-01,,Authorized,false
+NVNV105722287,NVN 096952,NV,Nye County,Tonopah Field Office,Oil & Gas,,2560.0,2018-09-01,,Authorized,false
+NVNV105722435,NVN 101139,NV,Eureka County,Tuscarora Field Office,Geothermal,,640.0,2022-10-01,,Authorized,false
+NVNV105722758,NVN 098659,NV,Churchill County,Stillwater Field Office,Geothermal,,4799.9,2019-11-01,,Authorized,false
+NVNV105722759,NVN 098658,NV,Elko County,Wells Field Office,Geothermal,,643.38,2019-11-01,2029-10-31,Authorized,false
+NVNV105722760,NVN 098657,NV,Churchill County,Humboldt River Field Office,Geothermal,,713.09,2019-11-01,,Authorized,false
+NVNV105722762,NVN 098656,NV,Elko County,Wells Field Office,Geothermal,,3197.88,2019-11-01,2029-10-31,Authorized,false
+NVNV105722764,NVN 098650,NV,Lander County,Mount Lewis Field Office,Geothermal,,1342.42,2019-11-01,,Authorized,false
+NVNV105722767,NVN 098649,NV,Lander County,Mount Lewis Field Office,Geothermal,,668.0,2019-11-01,,Authorized,false
+NVNV105722769,NVN 098647,NV,Churchill County,Stillwater Field Office,Geothermal,,639.2,2019-11-01,2029-10-31,Authorized,false
+NVNV105722771,NVN 098648,NV,Churchill County,Stillwater Field Office,Geothermal,,4486.46,2019-11-01,2029-10-31,Authorized,false
+NVNV105722773,NVN 098636,NV,Washoe County,Black Rock Field Office,Geothermal,,1227.82,2019-11-01,,Authorized,false
+NVNV105723094,NVN 096978,NV,Nye County,Tonopah Field Office,Oil & Gas,,4680.0,2018-09-01,,Authorized,false
+NVNV105723151,NVN 100667,NV,Churchill County,Stillwater Field Office,Geothermal,,2480.0,2021-12-01,2031-11-30,Authorized,false
+NVNV105723152,NVN 100666,NV,Pershing County,Humboldt River Field Office,Geothermal,,1680.0,2021-12-01,,Authorized,false
+NVNV105723154,NVN 100676,NV,Elko County,Wells Field Office,Geothermal,,2882.16,2021-12-01,2031-11-30,Authorized,false
+NVNV105723155,NVN 100670,NV,Esmeralda County,Tonopah Field Office,Geothermal,,1920.0,2021-12-01,,Authorized,false
+NVNV105723156,NVN 100677,NV,Elko County,Wells Field Office,Geothermal,,3449.12,2021-12-01,,Authorized,false
+NVNV105723157,NVN 100659,NV,Churchill County,Stillwater Field Office,Geothermal,ORMAT NEVADA INC,667.84,2021-12-01,2031-11-30,Authorized,false
+NVNV105723158,NVN 100678,NV,White Pine County,Bristlecone Field Office,Geothermal,,640.0,2021-12-01,,Authorized,false
+NVNV105723430,NVN 098637,NV,Humboldt County,Black Rock Field Office,Geothermal,,859.08,2019-11-01,,Authorized,false
+NVNV105723435,NVN 098638,NV,Humboldt County,Black Rock Field Office,Geothermal,,4383.0,2019-11-01,,Authorized,false
+NVNV105723437,NVN 098639,NV,Humboldt County,Humboldt River Field Office,Geothermal,,4041.05,2019-11-01,,Authorized,false
+NVNV105723448,NVN 098640,NV,Washoe County,Black Rock Field Office,Geothermal,BURNING MAN PROJECT,1040.0,2019-11-01,,Authorized,false
+NVNV105723792,NVN 100487,NV,White Pine County,Bristlecone Field Office,Geothermal,,1600.09,2021-09-01,2031-08-31,Authorized,false
+NVNV105723815,NVN 100652,NV,Churchill County,Stillwater Field Office,Geothermal,,960.0,2021-12-01,,Authorized,false
+NVNV105723816,NVN 100653,NV,Churchill County,Humboldt River Field Office,Geothermal,,3841.52,2021-12-01,,Authorized,false
+NVNV105723817,NVN 100654,NV,Churchill County,Stillwater Field Office,Geothermal,,3640.0,2021-12-01,,Authorized,false
+NVNV105723818,NVN 100655,NV,Churchill County,Stillwater Field Office,Geothermal,,3815.16,2021-12-01,,Authorized,false
+NVNV105723820,NVN 100656,NV,Pershing County,Humboldt River Field Office,Geothermal,,3841.32,2021-12-01,,Authorized,false
+NVNV105723823,NVN 100657,NV,Churchill County,Stillwater Field Office,Geothermal,,1993.46,2021-12-01,,Authorized,false
+NVNV105723827,NVN 100671,NV,Lander County,Mount Lewis Field Office,Geothermal,,350.0,2021-12-01,,Authorized,false
+NVNV105723828,NVN 100669,NV,Churchill County,Stillwater Field Office,Geothermal,,2678.17,2021-12-01,,Authorized,false
+NVNV105723877,NVN 096973,NV,Nye County,Tonopah Field Office,Oil & Gas,,6360.0,2018-09-01,,Authorized,false
+NVNV105724214,NVN 098641,NV,Washoe County,Black Rock Field Office,Geothermal,BURNING MAN PROJECT,1640.0,2019-11-01,,Authorized,false
+NVNV105724215,NVN 098642,NV,Washoe County,Black Rock Field Office,Geothermal,BURNING MAN PROJECT,1284.38,2019-11-01,,Authorized,false
+NVNV105724216,NVN 098643,NV,Mineral County,Stillwater Field Office,Geothermal,,1037.62,2019-11-01,,Authorized,false
+NVNV105724217,NVN 098644,NV,Churchill County,Stillwater Field Office,Geothermal,,194.9,2019-11-01,,Authorized,false
+NVNV105724228,NVN 098665,NV,Churchill County,Stillwater Field Office,Geothermal,WESTERN STATES ENVIRONMENT & RESOURCES,2570.91,2025-11-01,2029-10-31,Authorized,false
+NVNV105724609,NVN 100651,NV,Churchill County,Humboldt River Field Office,Geothermal,,1920.0,2021-12-01,,Authorized,false
+NVNV105724610,NVN 100675,NV,Elko County,Wells Field Office,Geothermal,,1920.0,2021-12-01,,Authorized,false
+NVNV105724611,NVN 100660,NV,Churchill County,Stillwater Field Office,Geothermal,,2160.0,2021-12-01,,Authorized,false
+NVNV105724612,NVN 100664,NV,Pershing County,Humboldt River Field Office,Geothermal,Horeb LLC,3795.75,2021-12-01,2031-11-30,Authorized,false
+NVNV105724613,NVN 100665,NV,Pershing County,Humboldt River Field Office,Geothermal,Horeb LLC,4920.0,2021-12-01,2031-11-30,Authorized,false
+NVNV105724614,NVN 100658,NV,Churchill County,Stillwater Field Office,Geothermal,,1920.0,2022-01-01,2031-12-31,Authorized,false
+NVNV105724615,NVN 100663,NV,Churchill County,Stillwater Field Office,Geothermal,,628.6,2021-12-01,2031-11-30,Authorized,false
+NVNV105724911,NVN 098497,NV,Elko County,Tuscarora Field Office,Oil & Gas,,520.18,2019-10-01,,Authorized,false
+NVNV105724979,NVN 098645,NV,Esmeralda County,Tonopah Field Office,Geothermal,,2482.0,2019-11-01,2029-10-31,Authorized,false
+NVNV105724980,NVN 098646,NV,Humboldt County,Humboldt River Field Office,Geothermal,,4494.0,2019-11-01,,Authorized,false
+NVNV105724981,NVN 098651,NV,Churchill County,Humboldt River Field Office,Geothermal,,1920.0,2019-11-01,,Authorized,false
+NVNV105724984,NVN 098653,NV,Churchill County,Humboldt River Field Office,Geothermal,,1812.34,2019-11-01,,Authorized,false
+NVNV105724986,NVN 098670,NV,Humboldt County,Humboldt River Field Office,Geothermal,,1290.32,2019-11-01,,Authorized,false
+NVNV105724988,NVN 098667,NV,Pershing County,Humboldt River Field Office,Geothermal,,4640.0,2019-11-01,2029-10-31,Authorized,false
+NVNV105724990,NVN 098668,NV,Pershing County,Humboldt River Field Office,Geothermal,,2370.55,2019-11-01,2029-10-31,Authorized,false
+NVNV105724991,NVN 098669,NV,Pershing County,Humboldt River Field Office,Geothermal,,2560.0,2019-11-01,2029-10-31,Authorized,false
+NVNV105725694,NVN 098502,NV,Elko County,Tuscarora Field Office,Oil & Gas,,200.75,2019-10-01,,Authorized,false
+NVNV105725942,NVN 100255,NV,Elko County,Wells Field Office,Geothermal,,5001.89,2021-03-01,2031-02-28,Authorized,false
+NVNV105725943,NVN 100256,NV,Elko County,Wells Field Office,Geothermal,,5093.93,2021-03-01,2031-02-28,Authorized,false
+NVNV105726372,NVN 098504,NV,Elko County,Tuscarora Field Office,Oil & Gas,,1523.26,2019-10-01,,Authorized,false
+NVNV105726380,NVN 098507,NV,Elko County,Tuscarora Field Office,Oil & Gas,,636.3,2019-10-01,,Authorized,false
+NVNV105726731,NVN 100270,NV,White Pine County,Bristlecone Field Office,Geothermal,,640.0,2021-04-01,,Authorized,false
+NVNV105726735,NVN 100277,NV,White Pine County,Bristlecone Field Office,Geothermal,,368.71,2021-04-01,,Authorized,false
+NVNV105726736,NVN 100278,NV,White Pine County,Bristlecone Field Office,Geothermal,,2600.0,2021-04-01,,Authorized,false
+NVNV105726737,NVN 100279,NV,White Pine County,Bristlecone Field Office,Geothermal,,4920.0,2021-04-01,,Authorized,false
+NVNV105726738,NVN 100280,NV,White Pine County,Bristlecone Field Office,Geothermal,,3638.24,2021-04-01,,Authorized,false
+NVNV105726947,NVN 100561,NV,Nye County,Tonopah Field Office,Oil & Gas,,760.0,2021-11-01,,Authorized,false
+NVNV105726948,NVN 100562,NV,Nye County,Tonopah Field Office,Oil & Gas,,1200.0,2021-11-01,,Authorized,false
+NVNV105726949,NVN 100598,NV,White Pine County,Bristlecone Field Office,Geothermal,,4917.68,2021-11-01,,Authorized,false
+NVNV105727080,NVN 098484,NV,Nye County,Tonopah Field Office,Oil & Gas,,2560.0,2019-12-01,,Authorized,false
+NVNV105727166,NVN 098514,NV,Elko County,Wells Field Office,Oil & Gas,,640.0,2019-10-01,,Authorized,false
+NVNV105727168,NVN 098505,NV,Elko County,Tuscarora Field Office,Oil & Gas,,989.03,2019-10-01,,Authorized,false
+NVNV105727169,NVN 098487,NV,Elko County,Tuscarora Field Office,Oil & Gas,,680.0,2019-10-01,2029-09-30,Authorized,false
+NVNV105727580,NVN 100599,NV,White Pine County,Bristlecone Field Office,Geothermal,,4440.0,2021-11-01,,Authorized,false
+NVNV105727582,NVN 100600,NV,White Pine County,Bristlecone Field Office,Geothermal,,4972.99,2021-11-01,,Authorized,false
+NVNV105727583,NVN 100601,NV,White Pine County,Bristlecone Field Office,Geothermal,,640.0,2021-11-01,,Authorized,false
+NVNV105728340,NVN 100308,NV,White Pine County,Bristlecone Field Office,Geothermal,,40.0,2021-05-01,,Authorized,false
+NVNV105736948,NVN 100629,NV,Churchill County,Humboldt River Field Office,Geothermal,,1920.0,2021-11-01,,Authorized,false
+NVNV105736949,NVN 100630,NV,Churchill County,Humboldt River Field Office,Geothermal,,1980.88,2021-11-01,,Authorized,false
+NVNV105736950,NVN 100631,NV,Churchill County,Stillwater Field Office,Geothermal,,2560.0,2021-11-01,,Authorized,false
+NVNV105738370,NVN 098704,NV,Esmeralda County,Tonopah Field Office,Geothermal,,2400.0,2019-11-01,2029-10-31,Authorized,false
+NVNV105738371,NVN 098705,NV,Esmeralda County,Tonopah Field Office,Geothermal,,2543.98,2019-11-01,2029-10-31,Authorized,false
+NVNV105738405,NVN 100724,NV,Pershing County,Humboldt River Field Office,Geothermal,,346.38,2021-11-01,,Authorized,false
+NVNV105738501,NVN 096052,NV,White Pine County,Bristlecone Field Office,Oil & Gas,,1880.0,2018-03-01,,Authorized,false
+NVNV105772575,,NV,Lyon County,Sierra Front Field Office,Geothermal,,1296.66,2022-10-01,2032-09-30,Authorized,false
+NVNV105772576,,NV,Lyon County,Sierra Front Field Office,Geothermal,,654.12,2022-10-01,2032-09-30,Authorized,false
+NVNV105772577,,NV,,,Geothermal,,5083.46,2022-10-01,2032-09-30,Authorized,false
+NVNV105772578,,NV,Pershing County,Humboldt River Field Office,Geothermal,,2240.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105772579,,NV,Pershing County,Humboldt River Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,1280.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105772580,,NV,,,Geothermal,,4465.6,2022-10-01,2032-09-30,Authorized,false
+NVNV105772581,,NV,Churchill County,Humboldt River Field Office,Geothermal,,590.63,2022-10-01,2032-09-30,Authorized,false
+NVNV105772582,,NV,Humboldt County,Humboldt River Field Office,Geothermal,,3548.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105772583,,NV,,,Geothermal,,3522.8,2022-10-01,2032-09-30,Authorized,false
+NVNV105772584,,NV,,,Geothermal,,3200.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105772585,,NV,,,Geothermal,,2532.58,2022-10-01,2032-09-30,Authorized,false
+NVNV105772586,,NV,,,Geothermal,,5099.53,2022-10-01,2032-09-30,Authorized,false
+NVNV105772587,,NV,,,Geothermal,,3840.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105772588,,NV,Mineral County,Stillwater Field Office,Geothermal,,559.05,2022-10-01,2032-09-30,Authorized,false
+NVNV105772589,,NV,,,Geothermal,,2980.27,2022-10-01,,Authorized,false
+NVNV105772590,,NV,,,Geothermal,,4449.98,2022-10-01,,Authorized,false
+NVNV105772591,,NV,,,Geothermal,,4758.93,2022-10-01,,Authorized,false
+NVNV105772592,,NV,,,Geothermal,,1596.52,2022-10-01,2032-09-30,Authorized,false
+NVNV105772593,,NV,,,Geothermal,,3200.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105772594,,NV,Esmeralda County,Tonopah Field Office,Geothermal,,1270.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105772595,,NV,Churchill County,Stillwater Field Office,Geothermal,,2400.0,2022-10-01,,Authorized,false
+NVNV105772596,,NV,,,Geothermal,,3680.48,2022-10-01,,Authorized,false
+NVNV105772597,,NV,Pershing County,Humboldt River Field Office,Geothermal,,1280.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105772598,,NV,Churchill County,Stillwater Field Office,Geothermal,,783.52,2022-10-01,2032-09-30,Authorized,false
+NVNV105772599,,NV,Pershing County,Humboldt River Field Office,Geothermal,,1927.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773131,,NV,Esmeralda County,Tonopah Field Office,Geothermal,,2171.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773132,,NV,,,Geothermal,,80.0,2022-10-01,,Authorized,false
+NVNV105773133,,NV,,,Geothermal,,3219.54,2022-10-01,2032-09-30,Authorized,false
+NVNV105773134,,NV,,,Geothermal,,2890.85,2022-10-01,2032-09-30,Authorized,false
+NVNV105773135,,NV,Pershing County,Humboldt River Field Office,Geothermal,,2558.76,2022-10-01,2032-09-30,Authorized,false
+NVNV105773136,,NV,Pershing County,Humboldt River Field Office,Geothermal,,2400.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773137,,NV,Pershing County,Humboldt River Field Office,Geothermal,,2480.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773138,,NV,,,Geothermal,,3040.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773139,,NV,,,Geothermal,,2348.08,2022-10-01,2032-09-30,Authorized,false
+NVNV105773140,,NV,Pershing County,Humboldt River Field Office,Geothermal,,2240.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773141,,NV,Humboldt County,Humboldt River Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,2253.5,2022-10-01,2032-09-30,Authorized,false
+NVNV105773142,,NV,,,Geothermal,,3211.05,2022-10-01,,Authorized,false
+NVNV105773143,,NV,Pershing County,Humboldt River Field Office,Geothermal,,3200.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773144,,NV,Pershing County,Humboldt River Field Office,Geothermal,,3080.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773146,,NV,,,Geothermal,,3791.95,2022-10-01,,Authorized,false
+NVNV105773147,,NV,Nye County,Tonopah Field Office,Geothermal,,360.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773148,,NV,,,Geothermal,,2613.23,2022-10-01,2032-09-30,Authorized,false
+NVNV105773149,,NV,,,Geothermal,,4436.1,2022-10-01,2032-09-30,Authorized,false
+NVNV105773153,,NV,Lander County,Mount Lewis Field Office,Geothermal,RODATHERM ENERGY CORPORATION,3791.48,2022-11-01,2032-09-30,Authorized,false
+NVNV105773154,,NV,Lander County,Mount Lewis Field Office,Geothermal,TLS GEOTHERMICS CORP,3630.08,2022-10-01,2032-09-30,Authorized,false
+NVNV105773155,,NV,Lander County,Mount Lewis Field Office,Geothermal,TLS GEOTHERMICS CORP,1630.95,2022-10-01,2032-09-30,Authorized,false
+NVNV105773156,,NV,,,Geothermal,,4873.68,2022-10-01,,Authorized,false
+NVNV105773157,,NV,,,Geothermal,,3760.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773158,,NV,,,Geothermal,,4147.08,2022-10-01,,Authorized,false
+NVNV105773159,,NV,,,Geothermal,,4886.67,2022-10-01,,Authorized,false
+NVNV105773160,,NV,,,Geothermal,,4539.18,2022-10-01,2032-09-30,Authorized,false
+NVNV105773163,,NV,,,Geothermal,,3447.67,2022-10-01,,Authorized,false
+NVNV105773164,,NV,Lander County,Mount Lewis Field Office,Geothermal,,1280.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773165,,NV,,,Geothermal,,3717.17,2022-10-01,2032-09-30,Authorized,false
+NVNV105773170,,NV,,,Geothermal,,4567.58,2022-10-01,2032-09-30,Authorized,false
+NVNV105773171,,NV,Eureka County,Tuscarora Field Office,Geothermal,,3211.84,2022-10-01,2032-09-30,Authorized,false
+NVNV105773172,,NV,Eureka County,Tuscarora Field Office,Geothermal,,2630.48,2022-10-01,2032-09-30,Authorized,false
+NVNV105773173,,NV,,,Geothermal,,2392.44,2022-10-01,2032-09-30,Authorized,false
+NVNV105773174,,NV,Eureka County,Tuscarora Field Office,Geothermal,,1720.62,2022-10-01,2032-09-30,Authorized,false
+NVNV105773175,,NV,Eureka County,Tuscarora Field Office,Geothermal,,3120.0,2022-10-01,2032-09-30,Authorized,false
+NVNV105773176,,NV,,,Geothermal,,1276.38,2022-10-01,2032-09-30,Authorized,false
+NVNV105774126,,NV,Nye County,Tonopah Field Office,Oil & Gas,,1280.0,2022-09-01,2032-08-31,Authorized,false
+NVNV105782860,,NV,,,Geothermal,,3792.71,2022-10-01,2032-09-30,Authorized,false
+NVNV105782862,,NV,,,Geothermal,,3824.53,2022-10-01,2032-09-30,Authorized,false
+NVNV105782863,,NV,,,Geothermal,,4356.22,2022-10-01,2032-09-30,Authorized,false
+NVNV105782864,,NV,,,Geothermal,,2122.14,2022-10-01,2032-09-30,Authorized,false
+NVNV105782865,,NV,,,Geothermal,,2538.12,2022-10-01,2032-09-30,Authorized,false
+NVNV105782866,,NV,,,Geothermal,,2438.02,2022-10-01,2032-09-30,Authorized,false
+NVNV105782867,,NV,,,Geothermal,,1385.19,2022-10-01,2032-09-30,Authorized,false
+NVNV105788027,,NV,Mineral County,Stillwater Field Office,Geothermal,,4543.05,2022-12-01,,Authorized,false
+NVNV105806473,,NV,Eureka County,Tuscarora Field Office,Geothermal,,360.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320595,,NV,Lyon County,Sierra Front Field Office,Geothermal,,3993.46,2024-01-01,2033-12-31,Authorized,false
+NVNV106320598,,NV,Lyon County,Sierra Front Field Office,Geothermal,,3784.82,2024-01-01,2033-12-31,Authorized,false
+NVNV106320599,,NV,Pershing County,Humboldt River Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,1879.86,2024-01-01,2033-12-31,Authorized,false
+NVNV106320600,,NV,,,Geothermal,,0.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320601,,NV,Pershing County,Humboldt River Field Office,Geothermal,TLS GEOTHERMICS CORP,2976.2,2024-01-01,2033-12-31,Authorized,false
+NVNV106320602,,NV,Pershing County,Humboldt River Field Office,Geothermal,TLS GEOTHERMICS CORP,2240.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320603,,NV,Pershing County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320612,,NV,,,Geothermal,,0.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320613,,NV,Humboldt County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320614,,NV,Mineral County,Stillwater Field Office,,,0.0,,,Authorized,false
+NVNV106320618,,NV,Nye County,Stillwater Field Office,,,0.0,,,Authorized,false
+NVNV106320619,,NV,Pershing County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320620,,NV,,,,,0.0,,,Authorized,false
+NVNV106320621,,NV,Pershing County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320622,,NV,Pershing County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320623,,NV,Pershing County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320624,,NV,Pershing County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320625,,NV,,,Geothermal,,0.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320626,,NV,Pershing County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320627,,NV,Pershing County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320628,,NV,Esmeralda County,Tonopah Field Office,Geothermal,NORTE GEOTHERMAL LLC,2347.89,2024-01-01,2033-12-31,Authorized,false
+NVNV106320629,,NV,Pershing County,Humboldt River Field Office,Geothermal,,2960.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320630,,NV,Pershing County,Humboldt River Field Office,Geothermal,,2560.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320631,,NV,Pershing County,Humboldt River Field Office,Geothermal,,1760.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320632,,NV,Esmeralda County,Tonopah Field Office,,,0.0,,,Authorized,false
+NVNV106320633,,NV,Humboldt County,Humboldt River Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,320.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320635,,NV,Humboldt County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106320636,,NV,Humboldt County,Humboldt River Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,1080.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106320637,,NV,Humboldt County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106332607,,NV,Pershing County,Humboldt River Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,628.0,2024-01-01,2033-12-31,Authorized,false
+NVNV106332608,,NV,Humboldt County,Humboldt River Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,1788.11,2024-01-01,2033-12-31,Authorized,false
+NVNV106354768,,NV,Lander County,Mount Lewis Field Office,Geothermal,NEVADA GOLD MINES LLC,3407.34,2025-12-01,2035-11-30,Authorized,false
+NVNV106354769,,NV,Lander County,Mount Lewis Field Office,Geothermal,NEVADA GOLD MINES LLC,1538.58,2025-12-01,2035-11-30,Authorized,false
+NVNV106359136,,NV,Nye County,Stillwater Field Office,,,0.0,,,Authorized,false
+NVNV106359137,,NV,Nye County,Stillwater Field Office,,,0.0,,,Authorized,false
+NVNV106359138,,NV,Nye County,Stillwater Field Office,,,0.0,,,Authorized,false
+NVNV106385190,,NV,Lyon County,Sierra Front Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,3120.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385193,,NV,Churchill County,Humboldt River Field Office,Geothermal,CHEVRON USA INC,3788.56,2024-12-01,2034-11-30,Authorized,false
+NVNV106385194,,NV,Churchill County,Humboldt River Field Office,Geothermal,ORMAT NEVADA INC,3167.73,2024-12-01,2034-11-30,Authorized,false
+NVNV106385195,,NV,Churchill County,Humboldt River Field Office,Geothermal,CHEVRON USA INC,2546.39,2024-12-01,2034-11-30,Authorized,false
+NVNV106385196,,NV,Mineral County,Stillwater Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,4514.1,2024-12-01,2034-11-30,Authorized,false
+NVNV106385197,,NV,Mineral County,Stillwater Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,3762.64,2024-12-01,2034-11-30,Authorized,false
+NVNV106385198,,NV,Pershing County,Humboldt River Field Office,Geothermal,Lovelock Geothermal Energy LLC,3311.4,2024-12-01,2034-11-30,Authorized,false
+NVNV106385199,,NV,Pershing County,Humboldt River Field Office,Geothermal,Lovelock Geothermal Energy LLC,2738.89,2024-12-01,2034-11-30,Authorized,false
+NVNV106385200,,NV,Humboldt County,Humboldt River Field Office,Geothermal,Fairplay Mineral Company LLC,3257.83,2024-12-01,2034-11-30,Authorized,false
+NVNV106385201,,NV,Pershing County,Humboldt River Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,1557.33,2024-12-01,2034-11-30,Authorized,false
+NVNV106385202,,NV,Humboldt County,Humboldt River Field Office,Geothermal,CHEVRON USA INC,4129.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385203,,NV,Humboldt County,Humboldt River Field Office,Geothermal,CHEVRON USA INC,3153.32,2024-12-01,2034-11-30,Authorized,false
+NVNV106385204,,NV,Humboldt County,Humboldt River Field Office,Geothermal,CHEVRON USA INC,4965.34,2024-12-01,2034-11-30,Authorized,false
+NVNV106385205,,NV,Humboldt County,Humboldt River Field Office,Geothermal,Fairplay Mineral Company LLC,2560.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385206,,NV,Esmeralda County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,2809.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385207,,NV,Esmeralda County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,4345.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385208,,NV,Esmeralda County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,1280.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385209,,NV,Pershing County,Humboldt River Field Office,Geothermal,ORMAT NEVADA INC,640.7,2024-12-01,2034-11-30,Authorized,false
+NVNV106385210,,NV,Pershing County,Humboldt River Field Office,Geothermal,ORMAT NEVADA INC,2080.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385211,,NV,Esmeralda County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,5120.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385212,,NV,Esmeralda County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,1280.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385213,,NV,Esmeralda County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,1277.39,2024-12-01,2034-11-30,Authorized,false
+NVNV106385214,,NV,Lander County,Mount Lewis Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,4961.97,2024-12-01,2034-11-30,Authorized,false
+NVNV106385215,,NV,Lander County,Mount Lewis Field Office,Geothermal,Lander Geothermal Energy LLC,3742.75,2024-12-01,2034-11-30,Authorized,false
+NVNV106385216,,NV,Pershing County,Humboldt River Field Office,Geothermal,ORMAT NEVADA INC,1274.09,2024-12-01,2034-11-30,Authorized,false
+NVNV106385217,,NV,Humboldt County,Humboldt River Field Office,Geothermal,Fairplay Mineral Company LLC,2383.18,2024-12-01,2034-11-30,Authorized,false
+NVNV106385218,,NV,Humboldt County,Humboldt River Field Office,Geothermal,CHEVRON USA INC,3838.89,2024-12-01,2034-11-30,Authorized,false
+NVNV106385219,,NV,Lander County,Mount Lewis Field Office,Geothermal,Lander Geothermal Energy LLC,3408.39,2024-12-01,2034-11-30,Authorized,false
+NVNV106385220,,NV,Lander County,Mount Lewis Field Office,Geothermal,Lander Geothermal Energy LLC,3768.67,2024-12-01,2034-11-30,Authorized,false
+NVNV106385221,,NV,Nye County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,4486.12,2024-12-01,2034-11-30,Authorized,false
+NVNV106385222,,NV,Nye County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,4403.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385223,,NV,Nye County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,4620.95,2024-12-01,2034-11-30,Authorized,false
+NVNV106385224,,NV,Nye County,Tonopah Field Office,Geothermal,Nivloc Geothermal Energy LLC,5120.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385225,,NV,Nye County,Mount Lewis Field Office,Geothermal,TLS GEOTHERMICS CORP,3637.93,2024-12-01,2034-11-30,Authorized,false
+NVNV106385226,,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,2130.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385227,,NV,Lander County,Mount Lewis Field Office,Geothermal,Lander Geothermal Energy LLC,2926.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385228,,NV,Lander County,Mount Lewis Field Office,Geothermal,Lander Geothermal Energy LLC,3105.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385229,,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,1900.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385230,,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,2486.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385231,,NV,Lander County,Mount Lewis Field Office,Geothermal,CHEVRON USA INC,4959.22,2024-12-01,2034-11-30,Authorized,false
+NVNV106385232,,NV,Lander County,Mount Lewis Field Office,Geothermal,Fairplay Mineral Company LLC,3921.62,2024-12-01,2034-11-30,Authorized,false
+NVNV106385233,,NV,Lander County,Mount Lewis Field Office,Geothermal,Fairplay Mineral Company LLC,4357.2,2024-12-01,2034-11-30,Authorized,false
+NVNV106385234,,NV,Lander County,Mount Lewis Field Office,Geothermal,Fairplay Mineral Company LLC,3791.57,2024-12-01,2034-11-30,Authorized,false
+NVNV106385235,,NV,Lander County,Mount Lewis Field Office,Geothermal,Fairplay Mineral Company LLC,3829.62,2024-12-01,2034-11-30,Authorized,false
+NVNV106385236,,NV,Lander County,Mount Lewis Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,1920.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385237,,NV,Lander County,Mount Lewis Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,3840.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385238,,NV,Eureka County,Tuscarora Field Office,Geothermal,Fairplay Mineral Company LLC,4551.73,2024-12-01,2034-11-30,Authorized,false
+NVNV106385239,,NV,Eureka County,Tuscarora Field Office,Geothermal,"Power Planet, Inc.",2400.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385240,,NV,Eureka County,Tuscarora Field Office,Geothermal,CHEVRON USA INC,2572.32,2024-12-01,2034-11-30,Authorized,false
+NVNV106385241,,NV,Eureka County,Tuscarora Field Office,Geothermal,Fairplay Mineral Company LLC,3520.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385242,,NV,Eureka County,Tuscarora Field Office,Geothermal,BUFFALO RIVER MINERALS LLC,2560.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385243,,NV,Eureka County,Mount Lewis Field Office,Geothermal,BUFFALO RIVER MINERALS LLC,4672.5,2024-12-01,2034-11-30,Authorized,false
+NVNV106385244,,NV,Eureka County,Mount Lewis Field Office,Geothermal,BUFFALO RIVER MINERALS LLC,1280.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385245,,NV,Eureka County,Tuscarora Field Office,Geothermal,CHEVRON USA INC,4956.13,2024-12-01,2034-11-30,Authorized,false
+NVNV106385246,,NV,Eureka County,Tuscarora Field Office,Geothermal,BUFFALO RIVER MINERALS LLC,4486.04,2024-12-01,2034-11-30,Authorized,false
+NVNV106385247,,NV,Eureka County,Tuscarora Field Office,Geothermal,BUFFALO RIVER MINERALS LLC,5096.36,2024-12-01,2034-11-30,Authorized,false
+NVNV106385248,,NV,Eureka County,Tuscarora Field Office,Geothermal,BUFFALO RIVER MINERALS LLC,4480.0,2024-12-01,2034-11-30,Authorized,false
+NVNV106385249,,NV,Eureka County,Tuscarora Field Office,Geothermal,BUFFALO RIVER MINERALS LLC,3605.34,2024-12-01,2034-11-30,Authorized,false
+NVNV106385250,,NV,Eureka County,Tuscarora Field Office,Geothermal,FLHN 1 LLC,5012.55,2024-12-01,2034-11-30,Authorized,false
+NVNV106385251,,NV,Eureka County,Tuscarora Field Office,Geothermal,CHEVRON USA INC,3765.63,2024-12-01,2034-11-30,Authorized,false
+NVNV106385252,,NV,Eureka County,Tuscarora Field Office,Geothermal,CHEVRON USA INC,3565.35,2024-12-01,2034-11-30,Authorized,false
+NVNV106385253,,NV,Eureka County,Tuscarora Field Office,Geothermal,CHEVRON USA INC,4646.66,2024-12-01,2034-11-30,Authorized,false
+NVNV106385254,,NV,Elko County,Wells Field Office,Geothermal,NORTE GEOTHERMAL LLC,3186.64,2024-12-01,2034-11-30,Authorized,false
+NVNV106385255,,NV,Elko County,Wells Field Office,Geothermal,NORTE GEOTHERMAL LLC,3186.84,2024-12-01,2034-11-30,Authorized,false
+NVNV106391167,,NV,Churchill County,Humboldt River Field Office,,,0.0,,,Authorized,false
+NVNV106712462,,NV,Nye County,Tonopah Field Office,Oil & Gas,KIRKWOOD OIL AND GAS LLC,2433.42,2025-05-01,2035-04-30,Authorized,false
+NVNV106725179,,NV,Washoe County,Black Rock Field Office,Geothermal,USG Nevada LLC,12.47,2025-04-01,2035-03-31,Authorized,false
+NVNV106745528,,NV,Washoe County,Sierra Front Field Office,Geothermal,"HEXAGON DEVELOPMENT, LLC",3199.88,2025-12-01,2035-11-30,Authorized,false
+NVNV106745529,,NV,Washoe County,Sierra Front Field Office,Geothermal,"HEXAGON DEVELOPMENT, LLC",2880.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745530,,NV,Washoe County,Sierra Front Field Office,Geothermal,"HEXAGON DEVELOPMENT, LLC",2244.2,2025-12-01,2035-11-30,Authorized,false
+NVNV106745531,,NV,Washoe County,Sierra Front Field Office,Geothermal,LITHOS48 INC,3190.37,2025-12-01,2035-11-30,Authorized,false
+NVNV106745532,,NV,Washoe County,Sierra Front Field Office,Geothermal,"HEXAGON DEVELOPMENT, LLC",3391.23,2025-12-01,2035-11-30,Authorized,false
+NVNV106745533,,NV,Washoe County,Sierra Front Field Office,Geothermal,DURIN ENERGY LLC,790.99,2025-12-01,2035-11-30,Authorized,false
+NVNV106745534,,NV,Washoe County,Humboldt River Field Office,Geothermal,DURIN ENERGY LLC,3040.71,2025-12-01,2035-11-30,Authorized,false
+NVNV106745535,,NV,Washoe County,Humboldt River Field Office,Geothermal,POWER PLANET INC,2784.99,2025-12-01,2035-11-30,Authorized,false
+NVNV106745536,,NV,Pershing County,Humboldt River Field Office,Geothermal,PERCHERON PROFESSIONAL SERVICES LLC,3895.83,2025-12-01,2035-11-30,Authorized,false
+NVNV106745537,,NV,Pershing County,Humboldt River Field Office,Geothermal,FLHN 1 LLC,4848.28,2025-12-01,2035-11-30,Authorized,false
+NVNV106745538,,NV,Pershing County,Humboldt River Field Office,Geothermal,PERCHERON PROFESSIONAL SERVICES LLC,5117.32,2025-12-01,2035-11-30,Authorized,false
+NVNV106745539,,NV,Pershing County,Humboldt River Field Office,Geothermal,POWER PLANET INC,3199.94,2025-12-01,2035-11-30,Authorized,false
+NVNV106745540,,NV,Pershing County,Humboldt River Field Office,Geothermal,SKYLADDER CAPITAL LLC,800.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745541,,NV,Pershing County,Humboldt River Field Office,Geothermal,SKYLADDER CAPITAL LLC,2240.41,2025-12-01,2035-11-30,Authorized,false
+NVNV106745542,,NV,Pershing County,Humboldt River Field Office,Geothermal,,2600.62,2025-12-01,2035-11-30,Authorized,false
+NVNV106745543,,NV,Churchill County,Stillwater Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,1920.54,2025-12-01,2035-11-30,Authorized,false
+NVNV106745544,,NV,Pershing County,Humboldt River Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,139.16,2025-12-01,2035-11-30,Authorized,false
+NVNV106745545,,NV,Humboldt County,Humboldt River Field Office,Geothermal,,2179.13,2025-12-01,2035-11-30,Authorized,false
+NVNV106745546,,NV,Churchill County,Stillwater Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,1875.97,2025-12-01,2035-11-30,Authorized,false
+NVNV106745547,,NV,Humboldt County,Humboldt River Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,2560.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745548,,NV,Humboldt County,Humboldt River Field Office,Geothermal,ORMAT NEVADA INC,3625.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745549,,NV,Mineral County,Stillwater Field Office,Geothermal,ORMAT NEVADA INC,720.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745550,,NV,Humboldt County,Humboldt River Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,4464.22,2025-12-01,2035-11-30,Authorized,false
+NVNV106745551,,NV,Humboldt County,Humboldt River Field Office,Geothermal,ORMAT NEVADA INC,5070.17,2025-12-01,2035-11-30,Authorized,false
+NVNV106745552,,NV,Humboldt County,Humboldt River Field Office,Geothermal,ORMAT NEVADA INC,4196.04,2025-12-01,2035-11-30,Authorized,false
+NVNV106745553,,NV,Esmeralda County,Tonopah Field Office,Geothermal,TLS GEOTHERMICS CORP,4857.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745554,,NV,Esmeralda County,Tonopah Field Office,Geothermal,TLS GEOTHERMICS CORP,3210.44,2025-12-01,2035-11-30,Authorized,false
+NVNV106745555,,NV,Humboldt County,Humboldt River Field Office,Geothermal,NAVRAM RESOURCES LLC,3862.04,2025-12-01,2035-11-30,Authorized,false
+NVNV106745556,,NV,Humboldt County,Humboldt River Field Office,Geothermal,NAVRAM RESOURCES LLC,3865.94,2025-12-01,2035-11-30,Authorized,false
+NVNV106745557,,NV,Humboldt County,Humboldt River Field Office,Geothermal,CORDILLERA LLC,3832.42,2025-12-01,2035-11-30,Authorized,false
+NVNV106745558,,NV,Esmeralda County,Tonopah Field Office,Geothermal,DURIN ENERGY LLC,4487.19,2025-12-01,2035-11-30,Authorized,false
+NVNV106745559,,NV,Humboldt County,Humboldt River Field Office,Geothermal,NAVRAM RESOURCES LLC,1268.39,2025-12-01,2035-11-30,Authorized,false
+NVNV106745560,,NV,Humboldt County,Humboldt River Field Office,Geothermal,CORDILLERA LLC,4591.75,2025-12-01,2035-11-30,Authorized,false
+NVNV106745564,,NV,Pershing County,Humboldt River Field Office,Geothermal,ORMAT NEVADA INC,3784.86,2025-12-01,2035-11-30,Authorized,false
+NVNV106745565,,NV,Esmeralda County,Tonopah Field Office,Geothermal,,4307.26,2025-12-01,2035-11-30,Authorized,false
+NVNV106745566,,NV,Esmeralda County,Tonopah Field Office,Geothermal,,4364.04,2025-12-01,2035-11-30,Authorized,false
+NVNV106745567,,NV,Esmeralda County,Tonopah Field Office,Geothermal,,5116.59,2025-12-01,2035-11-30,Authorized,false
+NVNV106745576,,NV,Lander County,Mount Lewis Field Office,Geothermal,SKYLADDER CAPITAL LLC,4956.84,2025-12-01,2035-11-30,Authorized,false
+NVNV106745577,,NV,Lander County,Mount Lewis Field Office,Geothermal,SKYLADDER CAPITAL LLC,4795.76,2025-12-01,2035-11-30,Authorized,false
+NVNV106745578,,NV,Lander County,Mount Lewis Field Office,Geothermal,SKYLADDER CAPITAL LLC,4510.72,2025-12-01,2035-11-30,Authorized,false
+NVNV106745579,,NV,Lander County,Mount Lewis Field Office,Geothermal,DURIN ENERGY LLC,5035.44,2025-12-01,2035-11-30,Authorized,false
+NVNV106745582,,NV,Esmeralda County,Tonopah Field Office,Geothermal,NAVRAM RESOURCES LLC,4480.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745587,,NV,Lander County,Mount Lewis Field Office,Geothermal,NAVRAM RESOURCES LLC,5114.5,2025-12-01,2035-11-30,Authorized,false
+NVNV106745588,,NV,Lander County,Mount Lewis Field Office,Geothermal,"HEXAGON DEVELOPMENT, LLC",4823.6,2025-12-01,2035-11-30,Authorized,false
+NVNV106745589,,NV,Lander County,Mount Lewis Field Office,Geothermal,FLHN 1 LLC,3177.6,2025-12-01,2035-11-30,Authorized,false
+NVNV106745590,,NV,Lander County,Mount Lewis Field Office,Geothermal,"HEXAGON DEVELOPMENT, LLC",4821.66,2025-12-01,2035-11-30,Authorized,false
+NVNV106745591,,NV,Lander County,Mount Lewis Field Office,Geothermal,FLHN 1 LLC,4423.04,2025-12-01,2035-11-30,Authorized,false
+NVNV106745592,,NV,Lander County,Mount Lewis Field Office,Geothermal,CORDILLERA LLC,5010.63,2025-12-01,2035-11-30,Authorized,false
+NVNV106745593,,NV,Lander County,Mount Lewis Field Office,Geothermal,NORTE GEOTHERMAL LLC,4742.96,2025-12-01,2035-11-30,Authorized,false
+NVNV106745594,,NV,Lander County,Mount Lewis Field Office,Geothermal,CORDILLERA LLC,2960.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745595,,NV,Pershing County,Humboldt River Field Office,Geothermal,CORDILLERA LLC,880.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745596,,NV,Humboldt County,Humboldt River Field Office,Geothermal,LITHOS48 INC,1758.54,2025-12-01,2035-11-30,Authorized,false
+NVNV106745598,,NV,Lander County,Mount Lewis Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,4770.72,2025-12-01,2035-11-30,Authorized,false
+NVNV106745599,,NV,Nye County,Tonopah Field Office,Geothermal,,3200.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745603,,NV,Lander County,Mount Lewis Field Office,Geothermal,RASER POWER SYSTEMS LLC,3791.16,2025-12-01,2035-11-30,Authorized,false
+NVNV106745604,,NV,Lander County,Mount Lewis Field Office,Geothermal,RASER POWER SYSTEMS LLC,3676.42,2025-12-01,2035-11-30,Authorized,false
+NVNV106745605,,NV,Lander County,Mount Lewis Field Office,Geothermal,RASER POWER SYSTEMS LLC,1661.7,2025-12-01,2035-11-30,Authorized,false
+NVNV106745608,,NV,Lander County,Mount Lewis Field Office,Geothermal,RASER POWER SYSTEMS LLC,5007.84,2025-12-01,2035-11-30,Authorized,false
+NVNV106745609,,NV,Lander County,Mount Lewis Field Office,Geothermal,SKYLADDER CAPITAL LLC,1520.6,2025-12-01,2035-11-30,Authorized,false
+NVNV106745610,,NV,Elko County,Tuscarora Field Office,Geothermal,NORTE GEOTHERMAL LLC,5035.15,2025-12-01,2035-11-30,Authorized,false
+NVNV106745611,,NV,Elko County,Tuscarora Field Office,Geothermal,NORTE GEOTHERMAL LLC,2624.33,2025-12-01,2035-11-30,Authorized,false
+NVNV106745612,,NV,Elko County,Tuscarora Field Office,Geothermal,RASER POWER SYSTEMS LLC,2466.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745613,,NV,Lander County,Tuscarora Field Office,Geothermal,,4639.6,2025-12-01,2035-11-30,Authorized,false
+NVNV106745614,,NV,Lander County,Tuscarora Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,3840.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745615,,NV,Lander County,Tuscarora Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,1160.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745617,,NV,Elko County,Tuscarora Field Office,Geothermal,NORTE GEOTHERMAL LLC,2560.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745618,,NV,Elko County,Tuscarora Field Office,Geothermal,NORTE GEOTHERMAL LLC,5072.67,2025-12-01,2035-11-30,Authorized,false
+NVNV106745619,,NV,Lander County,Tuscarora Field Office,Geothermal,SKYLADDER CAPITAL LLC,638.8,2025-12-01,2035-11-30,Authorized,false
+NVNV106745620,,NV,Lander County,Tuscarora Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,641.24,2025-12-01,2035-11-30,Authorized,false
+NVNV106745621,,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,1757.44,2025-12-01,2035-11-30,Authorized,false
+NVNV106745622,,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,640.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745623,,NV,Lander County,Tuscarora Field Office,Geothermal,NORTE GEOTHERMAL LLC,3971.75,2025-12-01,2035-11-30,Authorized,false
+NVNV106745624,,NV,Eureka County,Mount Lewis Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,732.63,2025-12-01,2035-11-30,Authorized,false
+NVNV106745625,,NV,Eureka County,Tuscarora Field Office,Geothermal,ORMAT NEVADA INC,1189.01,2025-12-01,2035-11-30,Authorized,false
+NVNV106745626,,NV,Nye County,Tonopah Field Office,Geothermal,,4871.46,2025-12-01,2035-11-30,Authorized,false
+NVNV106745627,,NV,Eureka County,Mount Lewis Field Office,Geothermal,NAVRAM RESOURCES LLC,3120.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745628,,NV,Eureka County,Mount Lewis Field Office,Geothermal,NAVRAM RESOURCES LLC,2560.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745630,,NV,Eureka County,Mount Lewis Field Office,Geothermal,CORDILLERA LLC,4478.84,2025-12-01,2035-11-30,Authorized,false
+NVNV106745631,,NV,Eureka County,Mount Lewis Field Office,Geothermal,CORDILLERA LLC,1920.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745632,,NV,Elko County,Tuscarora Field Office,Geothermal,SKYLADDER CAPITAL LLC,3067.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106745633,,NV,Elko County,Tuscarora Field Office,Geothermal,NORTE GEOTHERMAL LLC,1807.98,2025-12-01,2035-11-30,Authorized,false
+NVNV106745634,,NV,Elko County,Wells Field Office,Geothermal,FLHN 1 LLC,1922.16,2025-12-01,2035-11-30,Authorized,false
+NVNV106745635,,NV,Elko County,Wells Field Office,Geothermal,CORDILLERA LLC,4053.36,2025-12-01,2035-11-30,Authorized,false
+NVNV106745639,,NV,Elko County,Wells Field Office,Geothermal,CORDILLERA LLC,3891.75,2025-12-01,2035-11-30,Authorized,false
+NVNV106745640,,NV,Elko County,Wells Field Office,Geothermal,CORDILLERA LLC,3731.03,2025-12-01,2035-11-30,Authorized,false
+NVNV106754783,,NV,Lander County,Mount Lewis Field Office,Geothermal,LITHOS48 INC,5850.0,2025-12-01,2035-11-30,Authorized,false
+NVNV106770412,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1919.24,2026-05-01,2036-04-30,Authorized,false
+NVNV106770413,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1480.89,2026-05-01,2036-04-30,Authorized,false
+NVNV106770414,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1903.08,2026-05-01,2036-04-30,Authorized,false
+NVNV106770415,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,2522.64,2026-05-01,2036-04-30,Authorized,false
+NVNV106770416,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1920.0,2026-05-01,2036-04-30,Authorized,false
+NVNV106770417,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1920.0,2026-05-01,2036-04-30,Authorized,false
+NVNV106770418,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1810.74,2026-05-01,2036-04-30,Authorized,false
+NVNV106770419,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1920.0,2026-05-01,2036-04-30,Authorized,false
+NVNV106770420,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1680.56,2026-05-01,2036-04-30,Authorized,false
+NVNV106770421,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1760.0,2026-05-01,2036-04-30,Authorized,false
+NVNV106770422,,NV,Nye County,Bristlecone Field Office,Oil & Gas,NATURAL MINERALS TRUST LLC,1120.0,2026-05-01,2036-04-30,Authorized,false
+NVNV106771559,,NV,Esmeralda County,Tonopah Field Office,Geothermal,POWER PLANET INC,5708.67,2026-02-01,2036-01-31,Authorized,false
+NVNV106771560,,NV,Esmeralda County,Tonopah Field Office,Geothermal,POWER PLANET INC,4806.17,2026-02-01,2036-01-31,Authorized,false
+NVNV106771561,,NV,Humboldt County,Humboldt River Field Office,Geothermal,POWER PLANET INC,3184.21,2026-02-01,2036-01-31,Authorized,false
+NVNV106771562,,NV,Eureka County,Mount Lewis Field Office,Geothermal,POWER PLANET INC,4799.23,2026-02-01,2036-01-31,Authorized,false
+NVNV106795977,,NV,Lincoln County,Caliente Field Office,Oil & Gas,REANCO ENTERPRISES LP,2560.0,2026-08-01,2036-07-31,Authorized,false
+NVNV106795978,,NV,Lincoln County,Caliente Field Office,Oil & Gas,REANCO ENTERPRISES LP,2560.0,2026-08-01,2036-07-31,Authorized,false
+NVNV106795979,,NV,Lincoln County,Caliente Field Office,Oil & Gas,REANCO ENTERPRISES LP,2547.0,2026-08-01,2036-07-31,Authorized,false
+NVNV106795980,,NV,Lincoln County,Caliente Field Office,Oil & Gas,REANCO ENTERPRISES LP,2544.0,2026-08-01,2036-07-31,Authorized,false
+NVNV106811989,,NV,,,Geothermal,,4888.62,2026-07-01,2036-06-30,Authorized,false
+NVNV106811990,,NV,,,Geothermal,,2572.38,2026-07-01,2036-06-30,Authorized,false
+NVNV106811991,,NV,,,Geothermal,,2967.25,2026-07-01,2036-06-30,Authorized,false
+NVNV106811992,,NV,,,Geothermal,,240.0,2026-07-01,2036-06-30,Authorized,false
+NVNV106811993,,NV,,,Geothermal,,2560.0,2026-07-01,2036-06-30,Authorized,false
+NVNV106811994,,NV,,,Geothermal,,2732.19,2026-07-01,2036-06-30,Authorized,false
+NVNV106845290,,NV,Washoe County,Black Rock Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,1261.62,2026-10-01,2036-09-30,Authorized,false
+NVNV106853930,,NV,Eureka County,Tuscarora Field Office,Oil & Gas,KIRKWOOD OIL & GAS LLC,1291.54,2026-11-01,2036-10-31,Authorized,false
+NVNV106853931,,NV,Eureka County,Tuscarora Field Office,Oil & Gas,KIRKWOOD OIL & GAS LLC,2230.84,2026-11-01,2036-10-31,Authorized,false
+NVNV106853932,,NV,Eureka County,Tuscarora Field Office,Oil & Gas,KIRKWOOD OIL & GAS LLC,1382.4,2026-11-01,2036-10-31,Authorized,false
+NVNV106853933,,NV,Eureka County,Tuscarora Field Office,Oil & Gas,KIRKWOOD OIL & GAS LLC,1033.98,2026-11-01,2036-10-31,Authorized,false
+NVNV106858010,,NV,Lyon County,Sierra Front Field Office,Geothermal,DESERT VALLEY LAND COMPANY LLC,2282.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858011,,NV,Lyon County,Sierra Front Field Office,Geothermal,DESERT VALLEY LAND COMPANY LLC,561.71,2027-01-01,2036-12-31,Authorized,false
+NVNV106858012,,NV,Lyon County,Sierra Front Field Office,Geothermal,CASTOR RENEWABLES LLC,5000.8,2027-01-01,2036-12-31,Authorized,false
+NVNV106858013,,NV,Lyon County,Sierra Front Field Office,Geothermal,NAVRAM RESOURCES LLC,3825.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858014,,NV,Lyon County,Sierra Front Field Office,Geothermal,NAVRAM RESOURCES LLC,2400.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858015,,NV,Lyon County,Sierra Front Field Office,Geothermal,DESERT VALLEY LAND COMPANY LLC,5082.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858016,,NV,Lyon County,Sierra Front Field Office,Geothermal,DESERT VALLEY LAND COMPANY LLC,800.3,2027-01-01,2036-12-31,Authorized,false
+NVNV106858017,,NV,Lyon County,Sierra Front Field Office,Geothermal,DESERT VALLEY LAND COMPANY LLC,4511.7,2027-01-01,2036-12-31,Authorized,false
+NVNV106858018,,NV,Lyon County,Sierra Front Field Office,Geothermal,DESERT VALLEY LAND COMPANY LLC,1280.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858019,,NV,Lyon County,Sierra Front Field Office,Geothermal,UNITED MINERALS AND MINING LLC,3312.2,2027-01-01,2036-12-31,Authorized,false
+NVNV106858020,,NV,Churchill County,Stillwater Field Office,Geothermal,DESERT VALLEY LAND COMPANY LLC,320.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858021,,NV,Mineral County,Stillwater Field Office,Geothermal,ZANSKAR GEOTHERMAL & MINERALS INC,1600.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858022,,NV,Humboldt County,Humboldt River Field Office,Geothermal,GLOVATE LLC,3833.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858023,,NV,Humboldt County,Humboldt River Field Office,Geothermal,GLOVATE LLC,3836.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858024,,NV,Humboldt County,Humboldt River Field Office,Geothermal,CONTRALTO ENERGY LLC,2560.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858025,,NV,Humboldt County,Humboldt River Field Office,Geothermal,GLOVATE LLC,3964.92,2027-01-01,2036-12-31,Authorized,false
+NVNV106858026,,NV,Humboldt County,Humboldt River Field Office,Geothermal,GLOVATE LLC,3996.55,2027-01-01,2036-12-31,Authorized,false
+NVNV106858027,,NV,Humboldt County,Humboldt River Field Office,Geothermal,GLOVATE LLC,4497.96,2027-01-01,2036-12-31,Authorized,false
+NVNV106858028,,NV,Humboldt County,Humboldt River Field Office,Geothermal,GLOVATE LLC,3840.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858029,,NV,Esmeralda County,Tonopah Field Office,Geothermal,MRP DEVELOPMENT LLC,3840.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858030,,NV,Esmeralda County,Tonopah Field Office,Geothermal,CHRISTOPHER L MARTIN,2560.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858031,,NV,Esmeralda County,Tonopah Field Office,Geothermal,HEXAGON DEVELOPMENT LLC,3840.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858032,,NV,Esmeralda County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,3849.82,2027-01-01,2036-12-31,Authorized,false
+NVNV106858033,,NV,Esmeralda County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,2523.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858034,,NV,Nye County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,1280.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858035,,NV,Esmeralda County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,4189.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858036,,NV,Nye County,Tonopah Field Office,Geothermal,HEXAGON DEVELOPMENT LLC,1355.7,2027-01-01,2036-12-31,Authorized,false
+NVNV106858037,,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,2090.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858038,,NV,Lander County,Mount Lewis Field Office,Geothermal,ORMAT NEVADA INC,1180.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858039,,NV,Nye County,Tonopah Field Office,Geothermal,CASTOR RENEWABLES LLC,2543.23,2027-01-01,2036-12-31,Authorized,false
+NVNV106858040,,NV,Nye County,Tonopah Field Office,Geothermal,HEXAGON DEVELOPMENT LLC,1280.26,2027-01-01,2036-12-31,Authorized,false
+NVNV106858041,,NV,Nye County,Tonopah Field Office,Geothermal,UNITED MINERALS AND MINING LLC,3815.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858042,,NV,Nye County,Tonopah Field Office,Geothermal,UNITED MINERALS AND MINING LLC,3822.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858043,,NV,Nye County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,5078.46,2027-01-01,2036-12-31,Authorized,false
+NVNV106858044,,NV,Nye County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,4780.3,2027-01-01,2036-12-31,Authorized,false
+NVNV106858045,,NV,Nye County,Tonopah Field Office,Geothermal,NAVRAM RESOURCES LLC,3947.15,2027-01-01,2036-12-31,Authorized,false
+NVNV106858046,,NV,Nye County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,2560.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858047,,NV,Nye County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,5071.82,2027-01-01,2036-12-31,Authorized,false
+NVNV106858048,,NV,Nye County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,4160.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858049,,NV,Nye County,Tonopah Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,3777.92,2027-01-01,2036-12-31,Authorized,false
+NVNV106858050,,NV,Nye County,Tonopah Field Office,Geothermal,NAVRAM RESOURCES LLC,4400.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858051,,NV,Nye County,Tonopah Field Office,Geothermal,NAVRAM RESOURCES LLC,3637.04,2027-01-01,2036-12-31,Authorized,false
+NVNV106858052,,NV,Nye County,Mount Lewis Field Office,Geothermal,SKYLADDER CAPITAL LLC,4379.26,2027-01-01,2036-12-31,Authorized,false
+NVNV106858053,,NV,Nye County,Mount Lewis Field Office,Geothermal,SKYLADDER CAPITAL LLC,4371.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858054,,NV,Nye County,Mount Lewis Field Office,Geothermal,SKYLADDER CAPITAL LLC,4787.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858055,,NV,Nye County,Tonopah Field Office,Geothermal,THOMAS E. JENNINGS,2560.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858056,,NV,Nye County,Tonopah Field Office,Geothermal,TLS GEOTHERMICS CORP,2560.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858057,,NV,Nye County,Tonopah Field Office,Geothermal,TLS GEOTHERMICS CORP,1280.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858058,,NV,Nye County,Tonopah Field Office,Geothermal,ORMAT NEVADA INC,755.52,2027-01-01,2036-12-31,Authorized,false
+NVNV106858059,,NV,Eureka County,Mount Lewis Field Office,Geothermal,THOMAS E. JENNINGS,1280.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858060,,NV,White Pine County,Bristlecone Field Office,Geothermal,ORMAT NEVADA INC,3763.4,2027-01-01,2036-12-31,Authorized,false
+NVNV106858061,,NV,White Pine County,Bristlecone Field Office,Geothermal,ORMAT NEVADA INC,3620.23,2027-01-01,2036-12-31,Authorized,false
+NVNV106858062,,NV,White Pine County,Bristlecone Field Office,Geothermal,ORMAT NEVADA INC,2692.07,2027-01-01,2036-12-31,Authorized,false
+NVNV106858063,,NV,Lincoln County,Caliente Field Office,Geothermal,T S DUDLEY LAND COMPANY INC,3840.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858064,,NV,Lincoln County,Caliente Field Office,Geothermal,T S DUDLEY LAND COMPANY INC,3837.3,2027-01-01,2036-12-31,Authorized,false
+NVNV106858065,,NV,Lincoln County,Caliente Field Office,Geothermal,T S DUDLEY LAND COMPANY INC,2561.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858066,,NV,Lincoln County,Caliente Field Office,Geothermal,T S DUDLEY LAND COMPANY INC,3827.62,2027-01-01,2036-12-31,Authorized,false
+NVNV106858067,,NV,Lincoln County,Caliente Field Office,Geothermal,T S DUDLEY LAND COMPANY INC,1280.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106858068,,NV,White Pine County,Bristlecone Field Office,Geothermal,ORMAT NEVADA INC,3841.76,2027-01-01,2036-12-31,Authorized,false
+NVNV106858069,,NV,White Pine County,Bristlecone Field Office,Geothermal,ORMAT NEVADA INC,2320.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106859702,,NV,Lyon County,Sierra Front Field Office,Geothermal,POWER PLANET INC,1278.4,2027-01-01,2036-12-31,Authorized,false
+NVNV106859707,,NV,Lincoln County,Caliente Field Office,Geothermal,DUDLEY LAND COMPANY,3788.85,2027-01-01,2036-12-31,Authorized,false
+NVNV106860751,,NV,Lincoln County,Caliente Field Office,Geothermal,MRP DEVELOPMENT LLC,3840.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106860752,,NV,Lincoln County,Caliente Field Office,Geothermal,,3840.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106860753,,NV,Lincoln County,Caliente Field Office,Geothermal,MRP DEVELOPMENT LLC,3597.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106860754,,NV,Lincoln County,Caliente Field Office,Geothermal,MRP DEVELOPMENT LLC,2458.27,2027-01-01,2036-12-01,Authorized,false
+NVNV106860755,,NV,Lincoln County,Caliente Field Office,Geothermal,MRP DEVELOPMENT LLC,3838.1,2027-01-01,2036-12-31,Authorized,false
+NVNV106860757,,NV,Lincoln County,Caliente Field Office,Geothermal,MRP DEVELOPMENT LLC,2558.44,2027-01-01,2036-12-31,Authorized,false
+NVNV106860758,,NV,Lincoln County,Caliente Field Office,Geothermal,MRP DEVELOPMENT LLC,2560.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106860759,,NV,Lincoln County,Caliente Field Office,Geothermal,MRP DEVELOPMENT LLC,3840.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106860760,,NV,Lincoln County,Caliente Field Office,Geothermal,MRP DEVELOPMENT LLC,3840.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106860761,,NV,Lincoln County,Caliente Field Office,Geothermal,MRP DEVELOPMENT LLC,2560.0,2027-01-01,2036-12-31,Authorized,false
+NVNV106863111,,NV,Esmeralda County,Tonopah Field Office,Geothermal,REDROCK HORIZONS LLC,3266.45,2027-01-01,2036-12-31,Authorized,false
+NVNV106863112,,NV,Esmeralda County,Tonopah Field Office,Geothermal,REDROCK HORIZONS LLC,4737.46,2027-01-01,2036-12-31,Authorized,false
+NVNV106863113,,NV,Esmeralda County,Tonopah Field Office,Geothermal,REDROCK HORIZONS LLC,5284.34,2027-01-01,2036-12-31,Authorized,false

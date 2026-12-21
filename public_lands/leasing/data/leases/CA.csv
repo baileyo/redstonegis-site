@@ -1,0 +1,417 @@
+serial,legacy_serial,state,county,field_office,commodity,lessee,acres,effective,expires,disposition,producing
+CACA105303550,CACA 055559,CA,Imperial County,El Centro Field Office,Geothermal,,2585.46,2014-10-01,,Authorized,false
+CACA105307144,CACA 053785,CA,Kern County,Bakersfield Field Office,Oil & Gas,,1699.72,2012-11-01,,Authorized,true
+CACA105307278,CACA 052959,CA,Monterey County,Central Coast Field Office,Oil & Gas,,120.21,2011-11-01,2036-06-30,Authorized,false
+CACA105312554,CALA 0089047,CA,San Luis Obispo County,Bakersfield Field Office,Oil & Gas,,80.0,1948-06-01,,Authorized,true
+CACA105312562,CALA 0035883,CA,Kern County,Bakersfield Field Office,Oil & Gas,,120.0,1927-05-04,,Authorized,true
+CACA105312769,CAS 0019840B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,60.0,1930-06-09,,Authorized,true
+CACA105312779,CAS 0023382A,CA,Fresno County,Central Coast Field Office,Oil & Gas,,501.17,1938-07-02,,Authorized,true
+CACA105315630,CACA 017568,CA,Imperial County,El Centro Field Office,Geothermal,,633.32,1979-07-01,,Authorized,true
+CACA105316980,CALA 0042151,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,320.0,1940-01-01,,Authorized,true
+CACA105318642,CACA 013800,CA,Lake County,Ukiah Field Office,Geothermal,,160.0,1983-06-01,,Authorized,true
+CACA105318941,CALA 0037613,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1942-06-01,,Authorized,true
+CACA105318946,CALA 0064618,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,120.0,1948-01-01,,Authorized,true
+CACA105320014,CAS 0037494,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1947-06-01,,Authorized,true
+CACA105320213,CACA 004971,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,25.13,1978-11-01,,Authorized,true
+CACA105321630,CACA 004725,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1978-05-01,,Authorized,true
+CACA105321631,CARI 0006017,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,80.0,1965-01-01,,Authorized,true
+CACA105321784,CALA 0071446,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,134.16,1934-10-17,,Authorized,true
+CACA105321836,CACA 006217,CA,Imperial County,El Centro Field Office,Geothermal,,1600.0,1979-07-01,,Authorized,true
+CACA105365152,CAS 0019492E,CA,Kings County,Bakersfield Field Office,Oil & Gas,,160.0,1929-10-10,,Authorized,true
+CACA105365158,CAS 0033802B,CA,Fresno County,Central Coast Field Office,Oil & Gas,,240.0,1940-01-01,,Authorized,true
+CACA105365817,CAS 0040666,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1946-09-01,,Authorized,true
+CACA105366836,CALA 0088009,CA,San Luis Obispo County,Bakersfield Field Office,Oil & Gas,,240.0,1948-05-01,,Authorized,true
+CACA105366846,CAS 0019275B,CA,Kings County,Bakersfield Field Office,Oil & Gas,,883.88,1933-10-01,,Authorized,false
+CACA105367208,CAS 0019299,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1932-09-06,,Authorized,true
+CACA105367222,CAS 0037706,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1936-03-10,,Authorized,true
+CACA105371055,CACA 028423,CA,Kern County,Bakersfield Field Office,Oil & Gas,,317.96,1939-11-13,,Authorized,true
+CACA105375537,CACA 053829,CA,San Benito County,Central Coast Field Office,Oil & Gas,,920.0,2019-12-01,2036-08-31,Authorized,false
+CACA105379271,CAS 0019424B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1921-12-05,,Authorized,false
+CACA105380473,CAS 0019594,CA,Kern County,Bakersfield Field Office,Oil & Gas,,320.0,1922-02-17,,Authorized,false
+CACA105382027,CACA 048012,CA,Kern County,Bakersfield Field Office,Oil & Gas,,320.0,2006-10-01,,Authorized,false
+CACA105382028,CACA 048013,CA,Kern County,Bakersfield Field Office,Oil & Gas,,642.78,2006-10-01,,Authorized,false
+CACA105382029,CACA 048014,CA,Kern County,Bakersfield Field Office,Oil & Gas,,669.62,2006-10-01,,Authorized,false
+CACA105382030,CACA 048015,CA,Kern County,Bakersfield Field Office,Oil & Gas,,420.0,2006-10-01,,Authorized,false
+CACA105382031,CACA 048016,CA,Kern County,Bakersfield Field Office,Oil & Gas,,480.0,2006-10-01,,Authorized,false
+CACA105383389,CAS 0019352B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,320.0,1920-08-02,,Authorized,true
+CACA105386268,CACA 044917,CA,Kern County,Bakersfield Field Office,Oil & Gas,,240.0,2003-02-01,,Authorized,true
+CACA105387303,CACA 047611,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,2006-08-01,,Authorized,true
+CACA105387470,CACA 044938,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,205.68,2003-02-01,,Authorized,true
+CACA105387573,CAS 0019383C,CA,Kern County,Bakersfield Field Office,Oil & Gas,,280.0,1920-08-24,,Authorized,true
+CACA105390793,CAS 0019384C,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1921-11-30,,Authorized,false
+CACA105390829,CACA 049122,CA,Sonoma County,Ukiah Field Office,Geothermal,,320.0,2007-10-01,2027-09-30,Authorized,false
+CACA105391823,CAS 0019385B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1922-02-06,,Authorized,true
+CACA105391826,CAS 0019336,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1922-01-31,,Authorized,false
+CACA105391849,CACA 049914,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1962-08-01,,Authorized,true
+CACA105392155,CAS 0019571,CA,Kern County,Bakersfield Field Office,Oil & Gas,,1040.0,1921-12-01,,Authorized,true
+CACA105392156,CAS 0019571A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1923-04-04,,Authorized,true
+CACA105396663,CACA 052593,CA,Kern County,Bakersfield Field Office,Oil & Gas,,560.0,2011-05-01,,Authorized,true
+CACA105398335,CACA 050496,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,2009-02-01,,Authorized,true
+CACA105400256,CAS 0022065B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1921-12-20,,Authorized,false
+CACA105400257,CAS 0019577,CA,Kern County,Bakersfield Field Office,Oil & Gas,,1181.38,1922-01-10,,Authorized,true
+CACA105401296,CACA 048430,CA,Kern County,Bakersfield Field Office,Oil & Gas,,30.92,1920-08-20,,Authorized,true
+CACA105415482,CALA 0033357,CA,Kern County,Bakersfield Field Office,Oil & Gas,,60.0,1940-08-18,,Authorized,true
+CACA105415500,CAS 0019389A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,30.0,1944-08-01,,Authorized,true
+CACA105418691,CAS 0019419A,CA,Kings County,Bakersfield Field Office,Oil & Gas,,640.1,1930-07-23,,Authorized,true
+CACA105419671,CAS 0036824,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1945-01-01,,Authorized,true
+CACA105419695,CALA 0123733A,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,286.36,1955-10-01,,Authorized,true
+CACA105420876,CAS 0037936,CA,Kern County,Bakersfield Field Office,Oil & Gas,,240.0,1944-01-01,,Authorized,true
+CACA105420880,CAS 0019696H,CA,Fresno County,Central Coast Field Office,Oil & Gas,,70.0,1929-12-16,,Authorized,true
+CACA105441949,CALA 0055472,CA,Kern County,Bakersfield Field Office,Oil & Gas,,640.0,1944-04-01,,Authorized,true
+CACA105441971,CACA 002602,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1975-08-01,,Authorized,true
+CACA105441973,CALA 0033358,CA,Kern County,Bakersfield Field Office,Oil & Gas,,91.73,1938-04-11,,Authorized,true
+CACA105442059,CAS 0056257,CA,San Joaquin County,Mother Lode Field Office,Oil & Gas,,101.72,1960-06-01,,Authorized,false
+CACA105442285,CAS 0021073A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1936-05-14,,Authorized,true
+CACA105442552,CALA 0087463,CA,San Luis Obispo County,Bakersfield Field Office,Oil & Gas,,40.0,1947-11-01,,Authorized,true
+CACA105442668,CACA 005635,CA,Sonoma County,Ukiah Field Office,Geothermal,,280.0,1979-01-01,,Authorized,true
+CACA105442678,CAS 0021051,CA,Fresno County,Central Coast Field Office,Oil & Gas,,95.72,1947-03-01,,Authorized,true
+CACA105442715,CAS 0019492D,CA,Kings County,Bakersfield Field Office,Oil & Gas,,933.79,1929-10-10,,Authorized,true
+CACA105442978,CALA 0076208,CA,Kern County,Bakersfield Field Office,Oil & Gas,,640.0,1949-09-01,,Authorized,true
+CACA105443254,CAS 0035693,CA,San Benito County,Central Coast Field Office,Oil & Gas,,160.0,1944-01-01,,Authorized,true
+CACA105443261,CAS 0021872,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1940-03-01,,Authorized,true
+CACA105443442,CACA 034322,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1929-05-20,,Authorized,true
+CACA105443688,CAS 0019445A,CA,Kings County,Bakersfield Field Office,Oil & Gas,,160.0,1930-09-30,,Authorized,true
+CACA105443725,CAS 0026176,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1929-04-29,,Authorized,true
+CACA105443727,CAS 0037935,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1956-03-01,,Authorized,true
+CACA105443895,CAS 0019850C,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1933-06-22,,Authorized,true
+CACA105443940,CAS 0019314A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,480.0,1921-02-03,,Authorized,true
+CACA105443943,CAS 0036490,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1945-05-01,,Authorized,true
+CACA105443980,CAS 0030614,CA,Kern County,Bakersfield Field Office,Oil & Gas,,240.0,1934-04-13,,Authorized,true
+CACA105444497,CALA 0155952B,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,564.71,1960-06-01,,Authorized,true
+CACA105444649,CAS 0019927,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1925-08-17,,Authorized,true
+CACA105444783,CALA 0087649,CA,Santa Barbara County,Bakersfield Field Office,Oil & Gas,,800.97,1949-02-01,,Authorized,true
+CACA105444788,CACA 001862,CA,Lake County,Ukiah Field Office,Geothermal,,606.48,1974-08-01,2064-08-01,Authorized,true
+CACA105444915,CACA 017346,CA,Solano County,Ukiah Field Office,Oil & Gas,,68.72,1985-06-01,,Authorized,true
+CACA105445018,CAS 0022384,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1948-01-17,,Authorized,true
+CACA105445326,CAS 0019701,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1957-11-01,,Authorized,true
+CACA105445433,CAS 0072935,CA,Contra Costa County,Central Coast Field Office,Oil & Gas,,18.06,1963-02-01,,Authorized,false
+CACA105445442,CACA 014522A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1983-12-01,,Authorized,true
+CACA105445443,CALA 0087326,CA,San Luis Obispo County,Bakersfield Field Office,Oil & Gas,,20.0,1947-05-01,,Authorized,true
+CACA105445447,CALA 0033569,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1955-11-01,,Authorized,true
+CACA105445639,CALA 0149681,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,880.17,1963-10-01,,Authorized,true
+CACA105445814,CALA 0055641,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,238.36,1944-01-01,,Authorized,true
+CACA105445851,CALA 0034535,CA,Kern County,Bakersfield Field Office,Oil & Gas,,18.93,1925-01-20,,Authorized,true
+CACA105446164,CALA 0076638,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,80.0,1947-05-01,,Authorized,true
+CACA105446370,CAS 0038316,CA,Monterey County,Central Coast Field Office,Oil & Gas,,8.95,1948-12-01,,Authorized,true
+CACA105446383,CAS 0019275D,CA,Kings County,Bakersfield Field Office,Oil & Gas,,160.0,1933-10-01,,Authorized,false
+CACA105446533,CAS 0058881,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1959-10-01,,Authorized,true
+CACA105446551,CALA 0070911,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,40.0,1949-01-01,,Authorized,true
+CACA105446889,CAS 0042335,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1949-10-01,,Authorized,true
+CACA105446890,CAS 0019372,CA,Kern County,Bakersfield Field Office,Oil & Gas,,180.0,1939-06-10,,Authorized,true
+CACA105446930,CACA 023230,CA,Kern County,Bakersfield Field Office,Oil & Gas,,200.0,1989-03-01,,Authorized,true
+CACA105447054,CAS 0019453B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1996-03-01,,Authorized,true
+CACA105447104,CAS 0023382B,CA,Fresno County,Central Coast Field Office,Oil & Gas,,1047.11,1938-07-02,,Authorized,true
+CACA105447111,CACA 011385,CA,Inyo County,Ridgecrest Field Office,Geothermal,,2430.95,1982-02-01,,Authorized,false
+CACA105447159,CAS 0019275A,CA,Kings County,Bakersfield Field Office,Oil & Gas,,391.5,1933-10-01,,Authorized,true
+CACA105447162,CAS 0019419C,CA,Kings County,Bakersfield Field Office,Oil & Gas,,952.36,1931-01-09,,Authorized,true
+CACA105447247,CAS 0019436A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1927-03-09,,Authorized,true
+CACA105447489,CALA 0087650,CA,Santa Barbara County,Bakersfield Field Office,Oil & Gas,,760.0,1949-08-01,,Authorized,true
+CACA105447581,CAS 0019438D,CA,Fresno County,Central Coast Field Office,Oil & Gas,,110.73,1929-10-04,,Authorized,true
+CACA105447584,CALA 0164691,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1960-07-01,,Authorized,true
+CACA105447666,CAS 0019840A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,200.0,1929-05-11,,Authorized,true
+CACA105447835,CAS 0019280B,CA,Kings County,Bakersfield Field Office,Oil & Gas,,156.55,1933-10-01,,Authorized,false
+CACA105447934,CAS 0019266B,CA,Fresno County,Central Coast Field Office,Oil & Gas,,360.05,1939-01-24,,Authorized,true
+CACA105447935,CAS 0034054E,CA,Kern County,Bakersfield Field Office,Oil & Gas,,62.22,1951-01-01,,Authorized,true
+CACA105447986,CALA 0084342,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,80.0,1951-02-01,,Authorized,true
+CACA105448217,CAS 0072950,CA,Contra Costa County,Central Coast Field Office,Oil & Gas,,17.1,1963-03-01,,Authorized,false
+CACA105448225,CARI 002143A,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,40.0,1944-01-01,,Authorized,false
+CACA105448628,CAS 0019387,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1939-06-02,,Authorized,true
+CACA105448699,CAS 0026674,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1930-12-15,,Authorized,true
+CACA105448783,CACA 000966,CA,Imperial County,El Centro Field Office,Geothermal,,2549.09,1974-08-01,2064-08-01,Authorized,true
+CACA105448940,CACA 001903,CA,Imperial County,El Centro Field Office,Geothermal,,2240.0,1974-09-01,2064-09-01,Authorized,false
+CACA105449083,CALA 0123752A,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,15.39,1955-10-01,,Authorized,true
+CACA105449088,CAS 0019438A,CA,Fresno County,Central Coast Field Office,Oil & Gas,,320.0,1929-10-04,,Authorized,true
+CACA105449097,CAS 0019445B,CA,Kings County,Bakersfield Field Office,Oil & Gas,,520.0,1930-09-30,,Authorized,true
+CACA105449292,CACA 014407,CA,Mono County,Bishop Field Office,Geothermal,,2561.25,1985-02-01,,Authorized,true
+CACA105449356,CALA 0034703C,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1949-09-01,,Authorized,true
+CACA105449692,CALA 0064401,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,200.0,1947-05-01,,Authorized,true
+CACA105449731,CAS 0036138,CA,Kern County,Bakersfield Field Office,Oil & Gas,,468.21,1945-01-01,,Authorized,true
+CACA105449894,CALA 0055465A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,100.0,1944-04-01,,Authorized,true
+CACA105449900,CACA 039440,CA,Kern County,Bakersfield Field Office,Oil & Gas,,956.97,1998-05-01,,Authorized,true
+CACA105449955,CAS 0019301C,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1947-09-01,,Authorized,true
+CACA105450021,CACA 000964,CA,Imperial County,El Centro Field Office,Geothermal,,1791.6,1974-09-01,2064-09-01,Authorized,true
+CACA105450023,CAS 0051211A,CA,Kern County,Bakersfield Field Office,Oil & Gas,CHEVRON USA INC,40.0,1956-01-01,,Authorized,true
+CACA105450028,CAS 0019378A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1922-10-07,,Authorized,true
+CACA105450131,CACA 011667,CA,Mono County,Bishop Field Office,Geothermal,,1590.0,1982-03-01,,Authorized,true
+CACA105450133,CALA 0032892,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1938-10-27,,Authorized,true
+CACA105450268,CALA 0087605,CA,Santa Barbara County,Bakersfield Field Office,Oil & Gas,,320.0,1949-02-01,,Authorized,true
+CACA105450649,CAS 0019696E,CA,Kings County,Bakersfield Field Office,Oil & Gas,,250.0,1929-12-16,,Authorized,true
+CACA105450784,CAS 0019438E,CA,Fresno County,Central Coast Field Office,Oil & Gas,,1030.0,1929-10-04,,Authorized,true
+CACA105450887,CAS 0019845,CA,Kern County,Bakersfield Field Office,Oil & Gas,,120.0,1929-05-20,,Authorized,true
+CACA105450896,CAS 0019225,CA,Kern County,Bakersfield Field Office,Oil & Gas,,201.4,1941-02-01,,Authorized,true
+CACA105450920,CALA 0088968,CA,San Luis Obispo County,Bakersfield Field Office,Oil & Gas,,160.0,1947-05-01,,Authorized,true
+CACA105450922,CAS 0069340,CA,Glenn County,Ukiah Field Office,Oil & Gas,,40.0,1962-03-01,,Authorized,false
+CACA105450981,CAS 0074199,CA,Kern County,Bakersfield Field Office,Oil & Gas,,120.0,1963-03-01,,Authorized,true
+CACA105451670,CAS 0019746B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,360.0,1936-05-14,,Authorized,true
+CACA105451679,CAS 0019772B,CA,Kings County,Bakersfield Field Office,Oil & Gas,,40.0,1931-05-06,,Authorized,false
+CACA105461915,CAS 0033315,CA,Kern County,Bakersfield Field Office,Oil & Gas,,280.0,1940-01-01,,Authorized,false
+CACA105462071,CALA 0055052,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,160.0,1946-04-01,,Authorized,true
+CACA105462081,CACA 000950,CA,Sonoma County,Ukiah Field Office,Geothermal,,1606.43,1974-08-01,2064-07-31,Authorized,true
+CACA105462157,CACA 000760,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,120.0,1974-01-01,,Authorized,true
+CACA105462607,CAS 0019772A,CA,Fresno County,Central Coast Field Office,Oil & Gas,,160.0,1931-05-06,,Authorized,true
+CACA105462700,CALA 0037880A,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,26.72,1934-10-17,,Authorized,true
+CACA105462886,CACA 003279,CA,Kern County,Bakersfield Field Office,Oil & Gas,,717.65,1975-12-01,,Authorized,true
+CACA105462894,CAS 004295,CA,Kern County,Bakersfield Field Office,Oil & Gas,,320.0,1971-12-01,,Authorized,true
+CACA105462923,CACA 018881,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1929-05-06,,Authorized,true
+CACA105462924,CAS 0032076,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1936-05-14,,Authorized,true
+CACA105463079,CAS 0019364A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,485.0,1929-12-14,,Authorized,true
+CACA105463085,CAS 0019329D,CA,Kern County,Bakersfield Field Office,Oil & Gas,,760.29,1928-05-02,,Authorized,true
+CACA105463092,CALA 0055490A,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,601.28,1943-07-26,,Authorized,true
+CACA105463107,CALA 0123733,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,469.71,1955-10-01,,Authorized,true
+CACA105463154,CAS 0019280A,CA,Kings County,Bakersfield Field Office,Oil & Gas,,311.7,1933-10-01,,Authorized,false
+CACA105463434,CALA 0165125,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,376.45,1965-02-01,,Authorized,true
+CACA105463437,CACA 004998,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1968-10-01,,Authorized,false
+CACA105464080,CACA 036918,CA,Fresno County,Central Coast Field Office,Oil & Gas,,400.0,1938-07-02,,Authorized,true
+CACA105464115,CAS 0066175,CA,Kings County,Bakersfield Field Office,Oil & Gas,,160.0,1961-05-01,,Authorized,true
+CACA105464336,CAS 0019381A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,280.0,1924-09-09,,Authorized,true
+CACA105464345,CAS 0073328,CA,Contra Costa County,Central Coast Field Office,Oil & Gas,,5.4,1964-04-01,,Authorized,false
+CACA105464382,CAS 0019445D,CA,Kings County,Bakersfield Field Office,Oil & Gas,,488.84,1930-09-30,,Authorized,true
+CACA105464472,CAS 0019848,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1929-05-24,,Authorized,true
+CACA105464801,CACA 002855,CA,Kern County,Bakersfield Field Office,Oil & Gas,,1560.0,1975-07-01,,Authorized,true
+CACA105465006,CAS 0034614,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1944-07-01,,Authorized,true
+CACA105465076,CALA 0138800,CA,,,Oil & Gas,,670.0,1963-11-01,,Authorized,true
+CACA105465080,CACA 006219,CA,Imperial County,El Centro Field Office,Geothermal,,1920.0,1979-07-01,,Authorized,true
+CACA105465081,CAS 0027043,CA,Kern County,Bakersfield Field Office,Oil & Gas,,260.0,1929-04-29,,Authorized,true
+CACA105465106,CALA 0033378,CA,Kern County,Bakersfield Field Office,Oil & Gas,,20.0,1920-08-23,,Authorized,true
+CACA105465151,CAS 0019327C,CA,Kings County,Bakersfield Field Office,Oil & Gas,,160.0,1929-01-07,,Authorized,true
+CACA105465338,CAS 0019413,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1927-03-30,,Authorized,true
+CACA105465339,CACA 004978,CA,Kern County,Bakersfield Field Office,Oil & Gas,,120.0,1978-11-01,,Authorized,true
+CACA105465343,CAS 0045775,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1952-06-01,,Authorized,true
+CACA105465419,CAS 0019492B,CA,Kings County,Bakersfield Field Office,Oil & Gas,,487.0,1929-10-10,,Authorized,true
+CACA105465530,CALA 0087651A,CA,Santa Barbara County,Bakersfield Field Office,Oil & Gas,,120.0,1953-04-01,,Authorized,true
+CACA105465534,CAS 0027536A,CA,Fresno County,Central Coast Field Office,Oil & Gas,,160.0,1938-09-19,,Authorized,true
+CACA105465580,CAS 0023198,CA,Kern County,Bakersfield Field Office,Oil & Gas,,400.0,1923-12-15,,Authorized,false
+CACA105465652,CAS 0051491,CA,Kern County,Bakersfield Field Office,Oil & Gas,,120.0,1957-10-01,,Authorized,true
+CACA105465798,CAS 0021579A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1929-05-06,,Authorized,true
+CACA105465808,CALA 0052994,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,160.0,1939-06-05,,Authorized,true
+CACA105465877,CAS 0019450A,CA,Fresno County,Central Coast Field Office,Oil & Gas,,160.0,1938-09-14,,Authorized,true
+CACA105466101,CALA 0071300,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,269.04,1949-03-01,,Authorized,true
+CACA105466110,CAS 0031036,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1930-10-10,,Authorized,true
+CACA105466272,CAS 0019364C,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1929-12-01,,Authorized,true
+CACA105466275,CACA 006218,CA,Imperial County,El Centro Field Office,Geothermal,,2486.04,1979-07-01,,Authorized,true
+CACA105466340,CALA 0087942,CA,San Luis Obispo County,Bakersfield Field Office,Oil & Gas,,80.0,1948-06-01,,Authorized,true
+CACA105466351,CARI 003536,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,40.0,1972-11-01,,Authorized,true
+CACA105466369,CALA 0056697,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,320.0,1945-01-01,,Authorized,true
+CACA105466551,CAS 0019696F,CA,Fresno County,Central Coast Field Office,Oil & Gas,,800.0,1929-12-16,,Authorized,true
+CACA105466637,CACA 005636,CA,Lake County,Ukiah Field Office,Geothermal,,548.91,1979-02-01,,Authorized,true
+CACA105466738,CACA 012855A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1982-09-01,,Authorized,true
+CACA105466751,CALA 0034993A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,280.0,1930-01-13,,Authorized,true
+CACA105466854,CAS 0044101,CA,Fresno County,Central Coast Field Office,Oil & Gas,,40.0,1929-12-16,,Authorized,true
+CACA105466860,CAS 0019642,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1922-11-15,,Authorized,true
+CACA105466915,CACA 000949,CA,Sonoma County,Ukiah Field Office,Geothermal,,2459.61,1974-08-01,2064-07-31,Authorized,true
+CACA105467014,CAS 0037269,CA,Kern County,Bakersfield Field Office,Oil & Gas,,560.0,1953-08-01,,Authorized,true
+CACA105467160,CAS 0019696C,CA,Fresno County,Central Coast Field Office,Oil & Gas,,280.0,1929-12-16,,Authorized,true
+CACA105467311,CAS 0048519,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1954-11-01,,Authorized,false
+CACA105467314,CAS 0044117,CA,Kern County,Bakersfield Field Office,Oil & Gas,,600.0,1952-06-01,,Authorized,false
+CACA105467318,CAS 0044167,CA,Solano County,Ukiah Field Office,Oil & Gas,,40.0,1951-06-01,,Authorized,false
+CACA105467320,CAS 0079887,CA,Fresno County,Central Coast Field Office,Oil & Gas,,80.0,1965-10-01,,Authorized,false
+CACA105467333,CACA 014522,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1983-12-01,,Authorized,true
+CACA105467548,CARI 002143,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,260.0,1944-01-01,,Authorized,false
+CACA105467703,CAS 0019327A,CA,Kings County,Bakersfield Field Office,Oil & Gas,,320.0,1929-01-07,,Authorized,true
+CACA105467799,CACA 014405,CA,Mono County,Bishop Field Office,Geothermal,,2560.0,1985-02-01,,Authorized,true
+CACA105467818,CALA 0037815A,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,50.41,1950-09-01,,Authorized,true
+CACA105467825,CAS 0021579D,CA,Kern County,Bakersfield Field Office,Oil & Gas,,120.0,1966-07-01,,Authorized,true
+CACA105468093,CAS 0079889,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1965-10-01,,Authorized,true
+CACA105468220,CAS 0034863,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1942-01-01,,Authorized,true
+CACA105468293,CALA 0048529,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1945-10-01,,Authorized,true
+CACA105468329,CAS 0041627,CA,Fresno County,Central Coast Field Office,Oil & Gas,,40.0,1950-09-01,,Authorized,true
+CACA105468487,CAS 0019492A,CA,Kings County,Bakersfield Field Office,Oil & Gas,,160.0,1929-10-10,,Authorized,true
+CACA105468563,CACA 024209,CA,,,Oil & Gas,,40.0,1989-12-01,,Authorized,true
+CACA105468859,CACA 012756,CA,Lassen County,Eagle Lake Field Office,Geothermal,,320.0,1982-08-01,,Authorized,true
+CACA105468909,CAS 0019357,CA,Kern County,Bakersfield Field Office,Oil & Gas,,346.44,1939-10-19,,Authorized,true
+CACA105469067,CACA 010813,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1982-01-01,,Authorized,true
+CACA105469111,CACA 016474,CA,San Luis Obispo County,Bakersfield Field Office,Oil & Gas,,320.0,1984-12-01,,Authorized,true
+CACA105469317,CALA 0048843,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1949-11-01,,Authorized,true
+CACA105469515,CAS 0019266A,CA,Fresno County,Central Coast Field Office,Oil & Gas,,168.72,1939-01-24,,Authorized,true
+CACA105469519,CACA 017332,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,48.44,1985-08-01,,Authorized,true
+CACA105469784,CAS 0031022A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,120.0,1939-09-01,,Authorized,true
+CACA105469927,CAS 0019453A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1925-07-07,,Authorized,true
+CACA105470504,CAS 0019438C,CA,Fresno County,Central Coast Field Office,Oil & Gas,,320.0,1929-10-04,,Authorized,true
+CACA105470525,CACA 038042,CA,Kern County,Bakersfield Field Office,Oil & Gas,,640.0,1997-06-01,,Authorized,true
+CACA105470732,CALA 0033054,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1922-06-24,,Authorized,true
+CACA105470735,CAS 0032722,CA,Kern County,Bakersfield Field Office,Oil & Gas,,600.0,1942-02-01,,Authorized,true
+CACA105471206,CALA 0034641,CA,Kern County,Bakersfield Field Office,Oil & Gas,,30.92,1922-04-20,,Authorized,true
+CACA105471273,CALA 0053735,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,160.0,1943-12-01,,Authorized,true
+CACA105471280,CAS 0019327D,CA,Kings County,Bakersfield Field Office,Oil & Gas,,160.0,1929-01-07,,Authorized,true
+CACA105471281,CAS 005250,CA,Kern County,Bakersfield Field Office,Oil & Gas,,320.0,1972-09-01,,Authorized,true
+CACA105471501,CAS 0042181C,CA,Kern County,Bakersfield Field Office,Oil & Gas,,240.0,1936-03-10,,Authorized,true
+CACA105471510,CAS 0038913,CA,Kern County,Bakersfield Field Office,Oil & Gas,,355.84,1936-09-11,,Authorized,true
+CACA105471540,CAS 0019438F,CA,Fresno County,Central Coast Field Office,Oil & Gas,,452.15,1929-10-04,,Authorized,true
+CACA105471547,CAS 0036241,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1945-01-01,,Authorized,true
+CACA105471549,CAS 0019696A,CA,Kings County,Bakersfield Field Office,Oil & Gas,,280.0,1929-12-16,,Authorized,true
+CACA105471654,CAS 0036600,CA,Kings County,Bakersfield Field Office,Oil & Gas,,600.0,1947-11-01,,Authorized,true
+CACA105471657,CAS 0065975,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1951-09-01,,Authorized,true
+CACA105474705,CACA 043993,CA,Inyo County,Ridgecrest Field Office,Geothermal,,2540.0,2023-12-01,2030-11-30,Authorized,false
+CACA105481567,CACA 044662,CA,San Benito County,Central Coast Field Office,Oil & Gas,,1530.14,2004-09-01,,Authorized,false
+CACA105481568,CACA 044663,CA,San Benito County,Central Coast Field Office,Oil & Gas,,1840.0,2004-09-01,,Authorized,false
+CACA105481569,CACA 044664,CA,San Benito County,Central Coast Field Office,Oil & Gas,,1901.0,2004-09-01,,Authorized,false
+CACA105481571,CACA 044666,CA,San Benito County,Central Coast Field Office,Oil & Gas,,728.42,2004-09-01,,Authorized,false
+CACA105481572,CACA 044667,CA,San Benito County,Central Coast Field Office,Oil & Gas,,1720.0,2004-09-01,,Authorized,false
+CACA105481573,CACA 044668,CA,San Benito County,Central Coast Field Office,Oil & Gas,,1107.94,2004-09-01,,Authorized,false
+CACA105502192,CACA 039424,CA,Kern County,Bakersfield Field Office,Oil & Gas,,924.0,1998-05-01,,Authorized,true
+CACA105502213,CAS 0019360,CA,Kern County,Bakersfield Field Office,Oil & Gas,,150.0,1940-08-18,,Authorized,true
+CACA105502275,CAS 0031042,CA,Kern County,Bakersfield Field Office,Oil & Gas,,20.0,1929-04-29,,Authorized,true
+CACA105502481,CAS 0036224,CA,Kern County,Bakersfield Field Office,Oil & Gas,,640.0,1945-01-01,,Authorized,true
+CACA105502547,CAS 0019806A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1928-10-18,,Authorized,true
+CACA105502571,CALA 0089383,CA,Santa Barbara County,Bakersfield Field Office,Oil & Gas,,30.85,1956-11-01,,Authorized,true
+CACA105502677,CAS 004741,CA,Kern County,Bakersfield Field Office,Oil & Gas,,161.33,1971-10-01,,Authorized,true
+CACA105502696,CAS 0036249C,CA,Kern County,Bakersfield Field Office,Oil & Gas,,130.0,1945-01-01,,Authorized,true
+CACA105502697,CACA 014523,CA,Kern County,Bakersfield Field Office,Oil & Gas,,150.0,1983-12-01,,Authorized,true
+CACA105503011,CAS 0019381B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,862.46,1924-09-09,,Authorized,true
+CACA105503012,CAS 0028949A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1936-03-10,,Authorized,true
+CACA105503167,CACA 004724,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1978-05-01,,Authorized,true
+CACA105503172,CACA 035883,CA,Kern County,Bakersfield Field Office,Oil & Gas,,804.08,1995-10-01,,Authorized,true
+CACA105503235,CAS 0019347,CA,Kern County,Bakersfield Field Office,Oil & Gas,,100.0,1955-07-01,,Authorized,true
+CACA105503261,CAS 0021129,CA,Kern County,Bakersfield Field Office,Oil & Gas,,154.0,1935-01-26,,Authorized,true
+CACA105503292,CAS 0041851,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1950-11-01,,Authorized,false
+CACA105503300,CAS 0041627A,CA,Fresno County,Central Coast Field Office,Oil & Gas,,40.0,1950-09-01,,Authorized,false
+CACA105503565,CAS 0021592,CA,Kern County,Bakersfield Field Office,Oil & Gas,,210.0,1954-04-01,,Authorized,true
+CACA105503657,CALA 0149292,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,279.08,1958-12-01,,Authorized,true
+CACA105503670,CAS 0019827,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1940-01-01,,Authorized,true
+CACA105503760,CARI 0002298,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,480.3,1965-06-01,,Authorized,true
+CACA105503899,CAS 0019696G,CA,,Central Coast Field Office,Oil & Gas,,40.0,1929-12-16,,Authorized,true
+CACA105504241,CAS 0028278,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1940-01-01,,Authorized,true
+CACA105504400,CACA 000958,CA,Lake County,Ukiah Field Office,Geothermal,,209.59,1974-08-01,2064-08-01,Authorized,true
+CACA105504572,CAS 0078633,CA,Glenn County,Ukiah Field Office,Oil & Gas,,0.68,1964-08-01,,Authorized,true
+CACA105504602,CALA 0052994A,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,160.0,1939-06-05,,Authorized,true
+CACA105504938,CAS 0019492C,CA,Kings County,Bakersfield Field Office,Oil & Gas,,326.61,1929-10-10,,Authorized,true
+CACA105504939,CACA 017337,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1985-08-01,,Authorized,true
+CACA105505228,CACA 005633,CA,Sonoma County,Ukiah Field Office,Geothermal,,275.61,1979-02-01,,Authorized,true
+CACA105505237,CAS 0022066,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1922-08-11,,Authorized,true
+CACA105505326,CAS 0033542,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1959-02-01,,Authorized,true
+CACA105505330,CARI 0006307,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,16.75,1965-04-01,,Authorized,true
+CACA105505346,CALA 0035748,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1926-11-09,,Authorized,true
+CACA105505567,CAS 0019847,CA,Kern County,Bakersfield Field Office,Oil & Gas,,143.19,1929-05-14,,Authorized,true
+CACA105505616,CALA 0055656,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,175.75,1944-01-01,,Authorized,true
+CACA105510069,CAS 0043236,CA,Kern County,Bakersfield Field Office,Oil & Gas,,120.0,1950-09-01,,Authorized,true
+CACA105510070,CALA 0033396B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,110.0,1940-08-01,,Authorized,true
+CACA105510077,CAS 0035506,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1944-01-01,,Authorized,true
+CACA105513039,CACA 059099,CA,Kern County,Bakersfield Field Office,Oil & Gas,,538.06,2021-02-01,,Authorized,true
+CACA105513040,CACA 059100,CA,Kern County,Bakersfield Field Office,Oil & Gas,,278.28,2021-02-01,2035-03-31,Authorized,false
+CACA105513043,CACA 059102,CA,Kern County,Bakersfield Field Office,Oil & Gas,,957.24,2021-02-01,2035-03-31,Authorized,false
+CACA105513044,CACA 059103,CA,Kern County,Bakersfield Field Office,Oil & Gas,,920.0,2021-02-01,2035-03-31,Authorized,false
+CACA105513045,CACA 059104,CA,Kern County,Bakersfield Field Office,Oil & Gas,RAM OIL COMPANY LLC,600.0,2021-02-01,2035-03-31,Authorized,false
+CACA105513046,CACA 059105,CA,Kern County,Bakersfield Field Office,Oil & Gas,,680.0,2021-02-01,2035-03-31,Authorized,false
+CACA105523259,CACA 040641,CA,Kern County,Bakersfield Field Office,Oil & Gas,,601.91,1999-07-01,,Authorized,true
+CACA105542585,CACA 044669,CA,San Benito County,Central Coast Field Office,Oil & Gas,,1736.8,2004-09-01,,Authorized,false
+CACA105542586,CACA 044670,CA,San Benito County,Central Coast Field Office,Oil & Gas,,1844.18,2004-09-01,,Authorized,false
+CACA105546957,CACA 041638,CA,Kern County,Bakersfield Field Office,Oil & Gas,,557.08,2000-06-01,,Authorized,true
+CACA105550045,CACA 050999,CA,Sonoma County,Ukiah Field Office,Geothermal,,948.93,2009-10-01,,Authorized,false
+CACA105550537,CACA 049192,CA,Kern County,Bakersfield Field Office,Oil & Gas,,400.0,2007-10-01,,Authorized,true
+CACA105552006,CAS 0019327E,CA,Kings County,Bakersfield Field Office,Oil & Gas,,160.0,1929-01-07,,Authorized,true
+CACA105552116,CAS 0019353,CA,Kern County,Bakersfield Field Office,Oil & Gas,,60.0,1941-06-01,,Authorized,true
+CACA105552324,CAS 0019314,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1941-02-01,,Authorized,true
+CACA105552325,CAS 0019850B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1961-11-01,,Authorized,true
+CACA105552347,CACA 011672,CA,Mono County,Bishop Field Office,Geothermal,,800.0,1982-01-01,,Authorized,true
+CACA105552573,CAS 0037105,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1936-03-10,,Authorized,true
+CACA105552617,CACA 022332,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,77.61,1988-11-01,,Authorized,true
+CACA105552989,CALA 0033339,CA,Kern County,Bakersfield Field Office,Oil & Gas,,20.0,1940-08-12,,Authorized,true
+CACA105553149,CAS 0075764,CA,Glenn County,Ukiah Field Office,Oil & Gas,,65.15,1963-12-01,,Authorized,true
+CACA105553152,CACA 011384,CA,Inyo County,Ridgecrest Field Office,Geothermal,,2555.0,1982-02-01,,Authorized,true
+CACA105553160,CAS 0019445C,CA,Kings County,Bakersfield Field Office,Oil & Gas,,167.48,1930-09-30,,Authorized,true
+CACA105553312,CAS 0064669,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1961-01-01,,Authorized,true
+CACA105553384,CAS 0019369,CA,Kern County,Bakersfield Field Office,Oil & Gas,,480.0,1945-08-01,,Authorized,true
+CACA105553387,CACA 011402,CA,Inyo County,Ridgecrest Field Office,Geothermal,,2554.04,1985-05-01,,Authorized,true
+CACA105553388,CAS 0019284B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,480.0,1925-05-16,,Authorized,false
+CACA105553448,CAS 0032507,CA,Fresno County,Central Coast Field Office,Oil & Gas,,80.0,1940-01-01,,Authorized,true
+CACA105553779,CAS 0019846,CA,Kern County,Bakersfield Field Office,Oil & Gas,,164.04,1929-06-11,,Authorized,true
+CACA105554187,CAS 0022385,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1944-10-01,,Authorized,true
+CACA105554346,CAS 0019349,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1940-07-29,,Authorized,true
+CACA105554720,CACA 005639,CA,Sonoma County,Ukiah Field Office,Geothermal,,1267.33,1979-02-01,,Authorized,true
+CACA105554730,CAS 0022845,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1948-01-01,,Authorized,true
+CACA105554747,CALA 0033363,CA,Kern County,Bakersfield Field Office,Oil & Gas,,20.0,1940-08-01,,Authorized,true
+CACA105554966,CAS 0019382,CA,Kern County,Bakersfield Field Office,Oil & Gas,,850.0,1940-08-24,,Authorized,true
+CACA105555042,CACA 038041,CA,Kern County,Bakersfield Field Office,Oil & Gas,,920.32,1997-06-01,,Authorized,true
+CACA105555048,CALA 0036500,CA,Kern County,Bakersfield Field Office,Oil & Gas,,100.0,1929-12-23,,Authorized,true
+CACA105555279,CACA 000956A,CA,Sonoma County,Ukiah Field Office,Geothermal,,163.09,1974-08-01,2064-08-01,Authorized,true
+CACA105555314,CARI 001956,CA,,,Oil & Gas,,70.58,1969-01-01,,Authorized,true
+CACA105555495,CAS 0039775,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1950-06-01,,Authorized,true
+CACA105555581,CAS 0019492F,CA,Kings County,Bakersfield Field Office,Oil & Gas,,480.0,1929-10-10,,Authorized,false
+CACA105555584,CACA 009062,CA,Imperial County,El Centro Field Office,Geothermal,,4.48,1981-03-01,,Authorized,true
+CACA105556038,CAS 0019392,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1940-08-25,,Authorized,true
+CACA105556252,CAS 005672,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,640.61,1940-01-01,,Authorized,true
+CACA105556258,CAS 0037934,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1938-12-31,,Authorized,true
+CACA105556264,CAS 0019288,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1938-12-31,,Authorized,true
+CACA105556304,CAS 0019284A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1925-05-16,,Authorized,false
+CACA105556308,CAS 0019376,CA,Kern County,Bakersfield Field Office,Oil & Gas,,801.85,1939-11-13,,Authorized,true
+CACA105556356,CACA 035904,CA,,,Oil & Gas,,1.4,1995-10-01,,Authorized,true
+CACA105556357,CAS 0064668,CA,Kern County,Bakersfield Field Office,Oil & Gas,,52.5,1961-01-01,,Authorized,true
+CACA105556451,CAS 0041831,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1950-12-01,,Authorized,false
+CACA105556593,CACA 018789,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1979-10-22,,Authorized,true
+CACA105556867,CAS 0021593,CA,Kern County,Bakersfield Field Office,Oil & Gas,,30.0,1944-04-01,,Authorized,true
+CACA105556924,CAS 0019384B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1950-10-01,,Authorized,true
+CACA105556973,CALA 0155952,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,39.31,1960-06-01,,Authorized,true
+CACA105557075,CALA 0032837,CA,Kern County,Bakersfield Field Office,Oil & Gas,CALECO ENERGY HOLDINGS ILP,80.0,1928-02-07,,Authorized,true
+CACA105557078,CAS 0064676,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1961-01-01,,Authorized,true
+CACA105557088,CALA 0087622,CA,Santa Barbara County,Bakersfield Field Office,Oil & Gas,,520.0,1949-02-01,,Authorized,true
+CACA105557161,CAS 0044132,CA,Kern County,Bakersfield Field Office,Oil & Gas,,200.0,1938-12-31,,Authorized,true
+CACA105557365,CAS 0020995,CA,Kern County,Bakersfield Field Office,Oil & Gas,,67.5,1965-09-01,,Authorized,true
+CACA105557375,CAS 0019348,CA,Kern County,Bakersfield Field Office,Oil & Gas,,60.0,1955-07-01,,Authorized,true
+CACA105557464,CARI 0002337,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,160.0,1963-03-01,,Authorized,true
+CACA105557471,CACA 014404,CA,Mono County,Bishop Field Office,Geothermal,,2542.91,1985-02-01,,Authorized,true
+CACA105557481,CALA 0033369,CA,Kern County,Bakersfield Field Office,Oil & Gas,,89.09,1920-08-20,,Authorized,true
+CACA105557511,CAS 0027536B,CA,Fresno County,Central Coast Field Office,Oil & Gas,,160.0,1938-09-19,,Authorized,false
+CACA105557543,CAS 0019327B,CA,Kings County,Bakersfield Field Office,Oil & Gas,,1133.38,1929-01-07,,Authorized,true
+CACA105557778,CALA 0055490,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,161.68,1943-07-26,,Authorized,true
+CACA105557943,CACA 005634,CA,Sonoma County,Ukiah Field Office,Geothermal,,353.07,1979-02-01,,Authorized,true
+CACA105558154,CAS 0071813A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1962-08-01,,Authorized,true
+CACA105558231,CAS 001445,CA,Fresno County,Central Coast Field Office,Oil & Gas,,80.0,1940-01-01,,Authorized,true
+CACA105558297,CAS 0068054B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1961-11-01,,Authorized,true
+CACA105558299,CALA 0087644,CA,Santa Barbara County,Bakersfield Field Office,Oil & Gas,,762.34,1949-06-01,,Authorized,true
+CACA105558641,CALA 0032952,CA,Kern County,Bakersfield Field Office,Oil & Gas,,161.63,1922-06-12,,Authorized,true
+CACA105558776,CAS 0019350,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1925-11-18,,Authorized,true
+CACA105558964,CACA 014408,CA,Mono County,Bishop Field Office,Geothermal,,693.6,1985-02-01,,Authorized,true
+CACA105558970,CALA 0055641A,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,238.36,1944-01-01,,Authorized,true
+CACA105559024,CALA 0054899,CA,Los Angeles County,Palm Springs/S. Coast Field Office,Oil & Gas,,39.64,1947-11-01,,Authorized,true
+CACA105559028,CAS 0019375,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1939-11-28,,Authorized,true
+CACA105559229,CACA 005764,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1979-03-01,,Authorized,true
+CACA105559276,CACA 004999,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1968-09-01,,Authorized,true
+CACA105559460,CAS 0019378B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,480.0,1923-01-29,,Authorized,true
+CACA105559466,CAS 0019275C,CA,Kings County,Bakersfield Field Office,Oil & Gas,,120.0,1933-10-01,,Authorized,false
+CACA105559570,CAS 0021030,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1925-10-31,,Authorized,true
+CACA105559650,CAS 0019636,CA,Kern County,Bakersfield Field Office,Oil & Gas,,200.0,1942-07-01,,Authorized,true
+CACA105559738,CALA 0033068,CA,Kern County,Bakersfield Field Office,Oil & Gas,HOLMES WESTERN OIL,220.0,1940-05-14,,Authorized,true
+CACA105559787,CAS 0025613,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1929-04-29,,Authorized,true
+CACA105560050,CAS 0019414A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,426.38,1940-11-16,,Authorized,true
+CACA105560108,CAS 0019450B,CA,Fresno County,Central Coast Field Office,Oil & Gas,,40.0,1938-09-14,,Authorized,true
+CACA105560157,CALA 0043561B,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,282.29,1939-04-18,,Authorized,true
+CACA105560432,CALA 0135006,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,135.84,1956-02-01,,Authorized,true
+CACA105560509,CALA 0037880B,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,340.0,1936-07-29,,Authorized,true
+CACA105560580,CAS 0019395,CA,Kern County,Bakersfield Field Office,Oil & Gas,,1160.0,1940-10-24,,Authorized,true
+CACA105560682,CAS 0019419B,CA,Kings County,Bakersfield Field Office,Oil & Gas,,952.36,1931-01-09,,Authorized,true
+CACA105560861,CALA 0043561A,CA,Ventura County,Bakersfield Field Office,Oil & Gas,,145.86,1959-04-01,,Authorized,true
+CACA105561033,CAS 0036952,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1939-09-01,,Authorized,true
+CACA105561291,CACA 014406,CA,Mono County,Bishop Field Office,Geothermal,,2680.0,1985-02-01,,Authorized,true
+CACA105561523,CAS 000560,CA,Contra Costa County,Central Coast Field Office,Oil & Gas,,42.07,1967-08-01,,Authorized,false
+CACA105561581,CAS 004927,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1972-02-01,,Authorized,true
+CACA105561646,CAS 0036146,CA,Kern County,Bakersfield Field Office,Oil & Gas,,80.0,1945-01-01,,Authorized,true
+CACA105561682,CAS 0019438B,CA,Fresno County,Central Coast Field Office,Oil & Gas,,323.61,1929-10-04,,Authorized,true
+CACA105561702,CACA 004726,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,1978-08-01,,Authorized,true
+CACA105647092,CACA 001863,CA,Sonoma County,Ukiah Field Office,Geothermal,,164.56,1974-08-01,2064-08-01,Authorized,true
+CACA105679193,CACA 047598,CA,Kern County,Bakersfield Field Office,Oil & Gas,,1288.8,2006-08-01,2021-10-28,Authorized,true
+CACA105680131,CAS 0019343,CA,Kern County,Bakersfield Field Office,Oil & Gas,,3057.27,1922-02-11,,Authorized,true
+CACA105681809,CACA 049173,CA,Kings County,Bakersfield Field Office,Oil & Gas,,280.0,1933-10-01,,Authorized,false
+CACA105681810,CACA 049174,CA,Kings County,Bakersfield Field Office,Oil & Gas,,240.0,1933-10-01,,Authorized,false
+CACA105681811,CACA 049175,CA,Kings County,Bakersfield Field Office,Oil & Gas,,800.0,1933-10-01,,Authorized,false
+CACA105682781,CACA 048007,CA,Kern County,Bakersfield Field Office,Oil & Gas,,16.58,2006-08-01,,Authorized,true
+CACA105683231,CACA 053055,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,2012-04-01,,Authorized,false
+CACA105683670,CACA 052220,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,2010-12-01,,Authorized,true
+CACA105683671,CACA 052221,CA,Kern County,Bakersfield Field Office,Oil & Gas,,120.0,2010-12-01,,Authorized,true
+CACA105684969,CACA 046601,CA,Kern County,Bakersfield Field Office,Oil & Gas,,160.0,2005-01-01,,Authorized,true
+CACA105685756,CAS 0019396B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,1040.0,1923-04-20,,Authorized,false
+CACA105687961,CAS 0019386B,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1922-02-06,,Authorized,false
+CACA105687962,CAS 0019424A,CA,Kern County,Bakersfield Field Office,Oil & Gas,,40.0,1921-12-29,,Authorized,false
+CACA106740344,,CA,Modoc County,Applegate Field Office,Geothermal,ORMAT NEVADA INC,240.0,2025-10-01,2035-09-30,Authorized,false
+CACA106740345,,CA,Imperial County,El Centro Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,2281.48,2025-10-01,2035-09-30,Authorized,false
+CACA106740346,,CA,Imperial County,El Centro Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,640.0,2025-10-01,2035-09-30,Authorized,false
+CACA106740347,,CA,Imperial County,El Centro Field Office,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,640.0,2025-10-01,2035-09-30,Authorized,false
+CACA106740348,,CA,,,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,2240.0,2025-10-01,2035-09-30,Authorized,false
+CACA106740349,,CA,Imperial County,El Centro Field Office,Geothermal,GALLATIN POWER PARTNERS LLC,916.7,2025-10-01,2035-09-30,Authorized,false
+CACA106740350,,CA,,,Geothermal,INVENERGY GEOTHERMAL DEVELOPMENT LLC,2125.25,2025-10-01,2035-09-30,Authorized,false
+CACA106740351,,CA,Imperial County,El Centro Field Office,Geothermal,XGS ENERGY INC,1289.33,2025-10-01,2035-09-30,Authorized,false
+CACA106740352,,CA,Imperial County,El Centro Field Office,Geothermal,CIP ENERGY LLC,2223.16,2025-10-01,2035-09-30,Authorized,false
+CACA106740353,,CA,Imperial County,El Centro Field Office,Geothermal,XGS ENERGY INC,1040.0,2025-10-01,2035-09-30,Authorized,false
+CACA106740354,,CA,Imperial County,El Centro Field Office,Geothermal,OSO ROJO LLC,3529.55,2025-10-01,2035-09-30,Authorized,false
+CACA106740355,,CA,Imperial County,El Centro Field Office,Geothermal,CHINATI MINERALS LLC,3000.0,2025-10-01,2035-09-30,Authorized,false
+CACA106740356,,CA,Imperial County,El Centro Field Office,Geothermal,CHINATI MINERALS LLC,2520.0,2025-10-01,2035-09-30,Authorized,false
+CACA106864230,,CA,Inyo County,Ridgecrest Field Office,Geothermal,DEEP ROSE LLC,3806.22,2026-12-01,2036-12-01,Authorized,false
