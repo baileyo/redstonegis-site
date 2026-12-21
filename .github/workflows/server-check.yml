@@ -1,0 +1,27 @@
+name: Server access rules check
+
+# Run by hand. Looks for the server rule that refuses addresses with a "data" folder.
+# "inspect" only reads; it prints the names of the rule files and the lines that mention data or deny access.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect or fix'
+        default: 'inspect'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+      - name: Run
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 \
+            "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" bash -s -- "${{ inputs.mode }}" < .github/firecost/server-check.sh
