@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -1166,7 +1166,7 @@
    "id": "p-2026-12-17-okhissa-ms",
    "date": "2026-12-17",
    "cat": "parcel",
-   "kind": "Legislated sale (bill passed Senate; House vote listed 2026-12-21)",
+   "kind": "Legislated sale (bill passed Senate; failed in the House 2026-12-21)",
    "title": "S. 2440: about 310.7 acres of National Forest System land at Okhissa Lake, Mississippi, to be sold at fair market value to the Scenic Rivers Development Alliance",
    "place": "Franklin County, MS (T. 5 N., R. 4 E., secs. 5-8, and T. 6 N., R. 4 E., sec. 31; the bill names no meridian)",
    "state": "MS",
@@ -1177,9 +1177,9 @@
    "authority": "S. 2440 as passed by the Senate (not law)",
    "recipient": "Scenic Rivers Development Alliance (an instrumentality of the State of Mississippi)",
    "deadline": "",
-   "status": "Passed the Senate with an amendment 2026-12-17; on the House suspension list for Monday 2026-12-21; not enacted",
-   "link": "https://www.govinfo.gov/bulkdata/BILLS/119/2/s/BILLS-119s2440es.xml",
-   "note": "Two tracts of about 137.7 and 173 acres (the total is our sum). Surface only; the United States keeps the minerals. The land can be retaken if it goes to a nonpublic owner or is used for anything other than public recreation and fish and wildlife habitat, and residential lots are barred. Does not cite or rest on the strategic plan."
+   "status": "Failed in the House 159-173 under suspension on 2026-12-21 (two-thirds needed); not enacted and, with the 119th Congress ending 2027-01-03, likely dead for this Congress",
+   "link": "https://rollcall.com/2026/12/21/mississippi-lands-bill-rejected-amid-united-democratic-opposition",
+   "note": "Two tracts of about 137.7 and 173 acres in the Homochitto National Forest (the total is our sum). Surface only; the land can be retaken if it goes to a nonpublic owner or is used for anything other than public recreation and habitat. Roll Call (2026-12-21) reports Democrats voted against it as a bloc, joined by nine Republicans, with about 100 members not voting; the land adjoins the Lake Okhissa Lodge, a Hyatt-brand resort due to open as early as 2027. Bill text: https://www.govinfo.gov/bulkdata/BILLS/119/2/s/BILLS-119s2440es.xml. Does not cite or rest on the strategic plan."
   },
   {
    "id": "p-2026-12-18-wabeno-wi",
@@ -1337,7 +1337,7 @@
    "id": "p-2026-12-21-quinault-wa",
    "date": "2026-12-21",
    "cat": "parcel",
-   "kind": "Legislated trust transfer to a Tribe (House vote listed; not a sale)",
+   "kind": "Legislated trust transfer to a Tribe (cleared Congress, awaiting signature; not a sale)",
    "title": "S. 1514: about 72 acres of national forest (Allotment 1157) into trust for the Quinault Indian Nation",
    "place": "Grays Harbor County, WA",
    "state": "WA",
@@ -1345,12 +1345,12 @@
    "lon": -123.6026,
    "precision": "county (plotted at the county seat, Montesano)",
    "acres": 72,
-   "authority": "S. 1514 (not law)",
+   "authority": "S. 1514 (awaiting signature)",
    "recipient": "Quinault Indian Nation, in trust",
    "deadline": "",
-   "status": "On the House suspension list for 2026-12-21; result not known at the time of this run",
-   "link": "https://repcloakroom.house.gov/leader_weekly/12218/",
-   "note": "Acreage from Interior's 2026-06-03 testimony (https://www.doi.gov/sites/default/files/documents/2026-06/20260603-6-bills-scia-mercier.pdf); the bill text was not read. Does not cite or rest on the strategic plan."
+   "status": "Passed the House by voice vote 2026-12-21, clearing Congress; sent to the President; signature not seen",
+   "link": "https://nativenewsonline.net/currents/congress-passes-10-bills-advancing-tribal-priorities-restoring-native-lands-and-improving-health-care/",
+   "note": "Acreage from Interior's 2026-06-03 testimony (https://www.doi.gov/sites/default/files/documents/2026-06/20260603-6-bills-scia-mercier.pdf) and Native News Online (2026-12-22); bill text not read. Does not cite or rest on the strategic plan."
   },
   {
    "id": "p-2026-12-21-blackriver-wi",
@@ -1367,7 +1367,7 @@
    "authority": "S. 1262 (not law)",
    "recipient": "State of Wisconsin",
    "deadline": "",
-   "status": "Passed the Senate 2026-12-11; on the House suspension list for 2026-12-21; result not known at the time of this run",
+   "status": "Passed the Senate 2026-12-11; on the House suspension list for 2026-12-21; no result found in sources read on 2026-12-22 (a bill tracker still lists it as pending in the House)",
    "link": "https://www.cbo.gov/publication/62195",
    "note": "The State already owns the land and would swap it for 37 private acres. Only the federal right to take it back is given up. Does not cite or rest on the strategic plan."
   },
@@ -1386,7 +1386,7 @@
    "authority": "S. 277 (not law)",
    "recipient": "State of Tennessee",
    "deadline": "",
-   "status": "Passed the Senate 2026-12-15; on the House suspension list for 2026-12-21; result not known at the time of this run",
+   "status": "Passed the Senate 2026-12-15; on the House suspension list for 2026-12-21; no result found in sources read on 2026-12-22 (a bill tracker still lists it as pending in the House)",
    "link": "https://www.cbo.gov/publication/62476",
    "note": "Settles a church building that extends onto the parcel; the State pays the costs. Does not cite or rest on the strategic plan."
   },
@@ -1395,7 +1395,7 @@
    "date": "2026-12-21",
    "cat": "decision",
    "kind": "Congress (House schedule)",
-   "title": "House lists four small federal land bills for a vote on Monday 2026-12-21, including a 310.7-acre national forest sale in Mississippi",
+   "title": "House takes up four small federal land bills on 2026-12-21: the 310.7-acre Mississippi national forest sale fails; the Quinault trust transfer passes",
    "place": "U.S. Capitol, Washington, DC",
    "state": "DC",
    "lat": 38.8899,
@@ -1405,9 +1405,9 @@
    "authority": "",
    "recipient": "",
    "deadline": "",
-   "status": "Scheduled; first and last votes expected at 4 p.m.; no result at the time of this run",
+   "status": "S. 2440 failed 159-173; S. 1514 passed by voice vote; results for S. 1262 and S. 277 not found",
    "link": "https://repcloakroom.house.gov/leader_weekly/12218/",
-   "note": "S. 2440 (MS sale), S. 1262 (WI) and S. 277 (TN) reversionary interests, and S. 1514 (Quinault trust land, WA). Suspension needs two-thirds. H.R. 2252, H.R. 3937 and H.R. 1829, which the Senate changed on 2026-12-18, are not on the list. Does not cite or rest on the strategic plan."
+   "note": "Suspension needs two-thirds. Sources: Roll Call (S. 2440), https://rollcall.com/2026/12/21/mississippi-lands-bill-rejected-amid-united-democratic-opposition ; Native News Online (S. 1514), https://nativenewsonline.net/currents/congress-passes-10-bills-advancing-tribal-priorities-restoring-native-lands-and-improving-health-care/ . H.R. 2252, H.R. 3937 and H.R. 1829, which the Senate changed on 2026-12-18, were not on the list. Does not cite or rest on the strategic plan."
   },
   {
    "id": "d-2026-12-18-farmbill-8303",
@@ -1446,6 +1446,82 @@
    "status": "Support BLM and Simplot in the Supreme Court case",
    "link": "https://www.deseret.com/the-west/2026/12/20/simplot-supreme-court/",
    "note": "Friend-of-the-court brief reported by the Deseret News 2026-12-20 (the brief's own date is not given): Labrador for Govs. Little, Lombardo and Cox. The Shoshone-Bannock Tribes oppose the swap. This is about FLPMA exchange authority, not the strategic plan, and is not a request to buy land."
+  },
+  {
+   "id": "d-2026-12-21-house-rejects-s2440",
+   "date": "2026-12-21",
+   "cat": "decision",
+   "kind": "Congress (floor)",
+   "title": "House rejects S. 2440, the 310.7-acre Okhissa Lake national forest sale in Mississippi, 159-173",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": 310.7,
+   "authority": "",
+   "recipient": "Scenic Rivers Development Alliance",
+   "deadline": "",
+   "status": "Failed under suspension (two-thirds needed; it did not reach a majority)",
+   "link": "https://rollcall.com/2026/12/21/mississippi-lands-bill-rejected-amid-united-democratic-opposition",
+   "note": "Rep. Guest (R-MS) argued for rural development and the reverter; Reps. Bennie Thompson (D-MS) and Salinas (D-OR) objected that members had little notice and that the dam could leave the federal government liable. Tally as reported by Roll Call (David Jordan); clerk's roll call not read. Does not cite or rest on the strategic plan."
+  },
+  {
+   "id": "p-2026-12-14-pechanga-ca",
+   "date": "2026-12-14",
+   "cat": "parcel",
+   "kind": "Legislated trust transfer to a Tribe (cleared Congress, awaiting signature; not a sale)",
+   "title": "H.R. 5682: about 860 acres of BLM land in Riverside County, California, into trust for the Pechanga Band of Indians",
+   "place": "Riverside County, CA",
+   "state": "CA",
+   "lat": 33.9533,
+   "lon": -117.3962,
+   "precision": "county (plotted at the county seat, Riverside; the land is next to a Pechanga sacred site and is not further located in sources read)",
+   "acres": 860,
+   "authority": "H.R. 5682 (awaiting signature)",
+   "recipient": "Pechanga Band of Indians, in trust",
+   "deadline": "",
+   "status": "Cleared Congress (Senate by unanimous consent on 2026-12-11 or 2026-12-14; Native News Online does not say which); sent to the President; signature not seen",
+   "link": "https://nativenewsonline.net/currents/congress-passes-10-bills-advancing-tribal-priorities-restoring-native-lands-and-improving-health-care/",
+   "note": "Land stays open space, for protection of cultural, archaeological and wildlife resources; gaming barred (CRS summary, https://www.govinfo.gov/bulkdata/BILLSUM/119/hr/BILLSUM-119hr5682.xml). Date of final passage approximate. Logged late. Does not cite or rest on the strategic plan."
+  },
+  {
+   "id": "p-2026-12-03-camas-valley-or",
+   "date": "2026-12-03",
+   "cat": "parcel",
+   "kind": "R&PP decision record (BLM website; lease or patent not stated)",
+   "title": "BLM Roseburg District signs a decision for an R&PP fire station for the Camas Valley Rural Fire District, Oregon",
+   "place": "Camas Valley, Douglas County, OR (BLM Roseburg District)",
+   "state": "OR",
+   "lat": 43.0337,
+   "lon": -123.6676,
+   "precision": "town (plotted at Camas Valley; no legal description in the announcement)",
+   "acres": null,
+   "authority": "Recreation and Public Purposes Act; EA DOI-BLM-ORWA-R050-2027-0001-EA",
+   "recipient": "Camas Valley Rural Fire District",
+   "deadline": "2027-01-02",
+   "status": "Finding of no significant impact and decision record posted 2026-12-03; 30-day appeal period to 2027-01-02",
+   "link": "https://www.blm.gov/announcement/blm-issues-decision-camas-valley-rural-fire-district-fire-station-rppa-environmental",
+   "note": "Logged late. The announcement gives no acreage, legal description or whether the land is leased or patented; the ePlanning page could not be opened. County is inferred from the community name. Does not cite the strategic plan."
+  },
+  {
+   "id": "s-2026-12-18-vasquez-letter",
+   "date": "2026-12-18",
+   "cat": "position",
+   "kind": "Members of Congress (letter)",
+   "title": "Rep. Vasquez leads 41 House members in a letter asking Secretary Burgum to drop the land-disposal and LWCF changes from Interior's strategic plan",
+   "place": "U.S. Capitol, Washington, DC",
+   "state": "DC",
+   "lat": 38.8899,
+   "lon": -77.0091,
+   "precision": "building",
+   "acres": null,
+   "authority": "",
+   "recipient": "",
+   "deadline": "",
+   "status": "Opposed",
+   "link": "https://fieldandstream.com/stories/conservation/public-lands-and-waters/congress-pushes-back-on-interior-department-plan-to-sell-public-lands",
+   "note": "Field & Stream (Travis Hall, 2026-12-18) calls the group bipartisan but names no signer besides Vasquez (D-NM); the letter itself was not read and no response deadline is reported. Cites the strategic plan directly."
   }
  ],
  "baseline": [
@@ -1742,16 +1818,24 @@
    "what": "Senate passed H.R. 2252 (ND exchange), H.R. 3937 (14-acre WI sale) and H.R. 1829 (AZ cemeteries), all amended, so the House must act again; farm bill cleared Congress"
   },
   {
+   "date": "2026-12-18",
+   "what": "41 House members, led by Rep. Vasquez, wrote to Secretary Burgum against the plan's land-disposal language"
+  },
+  {
    "date": "2026-12-19",
    "what": "Defense bill S. 4784 (with the Simplot exchange provision) failed cloture 56-42 in the Senate"
   },
   {
    "date": "2026-12-21",
-   "what": "House suspension votes listed, 4 p.m.: S. 2440 (310.7-acre MS national forest sale), S. 1262, S. 277, S. 1514"
+   "what": "House votes: S. 2440 (310.7-acre MS national forest sale) failed 159-173; S. 1514 (Quinault trust land) passed; S. 1262 and S. 277 results not found"
   },
   {
    "date": "2026-12-28",
    "what": "Comments due: 10-acre Clark County direct sale (FR 2026-23080)"
+  },
+  {
+   "date": "2027-01-02",
+   "what": "Appeal period ends: Camas Valley, OR R&PP fire station decision"
   },
   {
    "date": "2027-01-03",
