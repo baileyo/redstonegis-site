@@ -39,6 +39,8 @@
   var uniq = function (a) { return a.filter(function (v, i) { return v && a.indexOf(v) === i; }).sort(); };
   var STATE_NOTE = 'States are BLM administrative states: NM includes Oklahoma, Kansas and Texas, and ES is Eastern States.';
   var HELD = { 'Sale Held': 1, 'Sale Completed': 1 };
+  // individuals' names are withheld in the data; they are not ranked as one buyer
+  var named = function (r) { return r.lessee && r.lessee.indexOf('name withheld') === -1; };
   var asOf = null;
 
   function shade(values, unit, onClick) {
@@ -75,8 +77,10 @@
       return '<a href="' + esc(safeUrl(x.url)) + '" rel="noopener">' + esc(x.category === 'Amend Sale Notice' ? 'Amended notice' : 'Sale notice') + '</a>';
     });
     var nepa = d.filter(function (x) { return x.category === 'NEPA Link'; })[0];
-    if (nepa) out.push('<a href="' + esc(safeUrl(nepa.url)) + '" rel="noopener">Environmental review</a>');
-    if (d.length > out.length) out.push('<span style="color:' + MUT + '">' + fmt(d.length) + ' files in NFLSS</span>');
+    // a NEPA Link record holds the ePlanning address in its title
+    if (nepa) out.push('<a href="' + esc(safeUrl(/^https:\/\//.test(nepa.title || '') ? nepa.title : nepa.url)) + '" rel="noopener">Environmental review</a>');
+    var files = s.files || d.length;
+    if (files > out.length) out.push('<a href="https://nflss.blm.gov/s/sales" rel="noopener">' + fmt(files) + ' files in NFLSS</a>');
     return out.join(' · ') || '<span style="color:' + MUT + '">None yet</span>';
   }
 
@@ -193,7 +197,7 @@
     return Object.keys(map).map(function (k) {
       var g = map[k], sold = g.rows.filter(function (r) { return r.sold; });
       var buyers = {};
-      sold.forEach(function (r) { if (r.lessee) buyers[r.lessee] = (buyers[r.lessee] || 0) + (r.acres || 0); });
+      sold.forEach(function (r) { if (named(r)) buyers[r.lessee] = (buyers[r.lessee] || 0) + (r.acres || 0); });
       var top = Object.keys(buyers).sort(function (a, b) { return buyers[b] - buyers[a]; })[0];
       return {
         s: g.s, rows: g.rows, sold: sold.length, acres: sold.reduce(function (t, r) { return t + (r.acres || 0); }, 0),
@@ -225,7 +229,7 @@
       set('kn-bpa', fmt(b.length) + ' parcels with a published bid');
       var buyers = {};
       rows.forEach(function (r) {
-        if (!r.lessee) return;
+        if (!named(r)) return;
         var x = buyers[r.lessee] = buyers[r.lessee] || { n: 0, acres: 0, paid: 0, bid: 0, bidAcres: 0 };
         x.n++; x.acres += r.acres || 0; x.paid += r.total || 0;
         if (r.bid_per_acre != null) { x.bid += r.bid_per_acre * (r.acres || 0); x.bidAcres += r.acres || 0; }
