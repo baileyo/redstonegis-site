@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "tracking_started": "2026-11-17",
  "plan_date": "2026-11-10",
  "events": [
@@ -1522,6 +1522,25 @@
    "status": "Opposed",
    "link": "https://fieldandstream.com/stories/conservation/public-lands-and-waters/congress-pushes-back-on-interior-department-plan-to-sell-public-lands",
    "note": "Field & Stream (Travis Hall, 2026-12-18) calls the group bipartisan but names no signer besides Vasquez (D-NM); the letter itself was not read and no response deadline is reported. Cites the strategic plan directly."
+  },
+  {
+   "id": "s-2026-11-28-nv-tonopah-base",
+   "date": "2026-11-28",
+   "cat": "position",
+   "kind": "Governor (proposal to use federal land for a defense base; not a sale)",
+   "title": "Nevada Gov. Lombardo's office pitches up to 250,000 acres of federal land near Tonopah for the Defense Department's proposed new base",
+   "place": "Tonopah, Nye County, NV",
+   "state": "NV",
+   "lat": 38.0672,
+   "lon": -117.2301,
+   "precision": "town (plotted at Tonopah; no boundary or legal description reported)",
+   "acres": null,
+   "authority": "",
+   "recipient": "U.S. Department of Defense (proposed)",
+   "deadline": "",
+   "status": "Proposal submitted by letter 2026-11-28; no DoD decision reported",
+   "link": "https://nevadacurrent.com/2026/12/22/nevada-pitches-federal-land-near-tonopah-for-defense-departments-next-great-american-base/",
+   "note": "Nevada Current (April Corbin Girnus, 2026-12-22): the state describes the site as potentially up to 250,000 acres of federal land north of the Nevada Test Site toward Tonopah; the article does not say whether any land would leave federal ownership. Not a request to buy; does not cite the strategic plan. Acreage is the stated upper bound."
   }
  ],
  "baseline": [
