@@ -10,3 +10,6 @@ changed since the first hand upload are committed here (the Texas update of Nove
 Everything else in those folders lives only on the server and stays there.
 
 Required repo secrets: `DEPLOY_KEY` (private SSH key), `DEPLOY_HOST`, `DEPLOY_USER`.
+
+The "All maps" menu on every GLO page comes from `GLO/nav.js`. To add a page, add it to the
+`MENU` list there, and give the new page the two lines described at the top of that file.

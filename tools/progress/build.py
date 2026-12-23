@@ -93,9 +93,9 @@ HEAD = lambda title: f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf
 def NAV(cur):
     base = "" if SITE else "https://redstonegis.com/GLO/"
     pre = "../" if (SITE and cur == "state") else ""
-    return f"""<header class="top"><span class="brand">Public Domain to Private Hands</span><nav>
-<a href="{pre}{base}index.html">Main map</a><a href="{pre}{base}veterans.html">Veterans</a><a href="{pre}{base}states.html">State boundaries</a><a href="{pre}{base}territories.html">U.S. territories</a>
-<a href="{HOME if cur=='state' else '#'}" {'aria-current="page"' if cur=='home' else ''}>Progress &amp; methods</a></nav></header>"""
+    # The page list lives in GLO/nav.js, which turns the "All maps" link into the shared menu.
+    up = f'<nav><a href="{HOME}">Progress &amp; methods</a></nav>' if cur == "state" else ""
+    return f"""<header class="top"><span class="brand">Public Domain to Private Hands</span>{up}<a class="glo-menu" href="{pre}{base}index.html">All maps</a></header><script defer src="{pre}{base}nav.js"></script>"""
 
 AI_NOTE = """Much of this work was done with an AI assistant (Claude, by Anthropic) working in sessions directed by the author.
 The assistant wrote and ran the harvest, parsing, placement and build scripts; made machine readings of printed and microfilmed indexes;
