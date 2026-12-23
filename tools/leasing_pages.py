@@ -1,8 +1,8 @@
 import json, os
 R=None
 INK='#1B1E23'; MUT='#565C65'; RED='#A3242A'; GROUND='#F7F6F2'; LINE='#DEDBD3'; CARD='#FFFFFF'
-PAGES=[('Main','Home'),('Leases','Leases'),('Sales','Upcoming sales'),('Review','Sale review')]
-URL={'Main':'./','Leases':'leases.html','Sales':'sales.html','Review':'review.html'}
+PAGES=[('Main','Home'),('Leases','Leases'),('Sales','Upcoming sales'),('Noms','Nominations'),('Review','Sale review')]
+URL={'Main':'./','Leases':'leases.html','Sales':'sales.html','Noms':'nominations.html','Review':'review.html'}
 def nav(cur):
     items=''.join(
       f'<a href="{URL[f]}" style="padding: 12px 14px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: {600 if f==cur else 500}; color: {"#FFFFFF" if f==cur else INK}; background: {RED if f==cur else "transparent"}">{t}</a>'
@@ -138,15 +138,13 @@ def sel(i,label,first,extra=''):
     return f'<label style="{lab}{extra}">{label}<select id="{i}" style="{ctl}"><option value="">{first}</option></select></label>'
 fun=['Nominated','Still in review','On a sale','Sold','Not sold','Not available or withdrawn']
 funnel=''.join(f'<div style="display: flex; align-items: center; gap: 12px"><span style="width: 170px; font-size: 13px">{l}</span><div style="flex: 1; background: #F2F0EA; border-radius: 6px; height: 28px"><div class="fn-bar" data-i="{i}" style="width: 0%; height: 28px; border-radius: 6px; background: {SCALE[min(4,i+1)]}"></div></div><span class="fn-n" data-i="{i}" style="width: 120px; font-size: 13px; text-align: right; color: {MUT}">[acres]</span></div>' for i,l in enumerate(fun))
-sales=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Upcoming sales and nominations</h1>
-<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Every competitive oil, gas and geothermal lease sale BLM has scheduled, and the lands nominated for leasing by expressions of interest. <span id="s-asof"></span></p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px">
+sales=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Upcoming lease sales</h1>
+<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Every competitive oil, gas and geothermal lease sale BLM has scheduled. Lands nominated for leasing are on <a href="nominations.html">Nominations</a>. <span id="s-asof"></span></p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 640px; gap: 16px; margin-bottom: 24px">
 {kpi("Scheduled sales","[N]","Not yet held","sales")}
 {kpi("Parcels on scheduled sales","[N]","[acres] acres","parcels")}
-{kpi("Open nominations","[N]","Lands nominated and not yet sold or closed","noms")}
-{kpi("Nominated acres open","[acres]","Across all states","nacres")}
 </div>
-<section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
+<section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
 {h2("Scheduled lease sales",'From BLM&#39;s National Fluids Lease Sale System. Dates are subject to change by BLM.')}
 <form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
 {sel("s-state","State","All states")}{sel("s-type","Sale type","All types")}
@@ -154,6 +152,13 @@ sales=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; 
 <div style="overflow-x: auto"><table class="t" style="min-width: 860px"><thead><tr><th scope="col" style="width: 13%">Sale date</th><th scope="col" style="width: 8%">State</th><th scope="col" style="width: 11%">Type</th><th scope="col" style="width: 9%; text-align: right">Parcels</th><th scope="col" style="width: 11%; text-align: right">Acres</th><th scope="col" style="width: 22%">Stage</th><th scope="col" style="width: 26%">Documents</th></tr></thead><tbody id="st"><tr><th scope="row">[Sale date]</th><td>[State]</td><td>[Type]</td><td style="text-align: right">[N]</td><td style="text-align: right">[acres]</td><td>{chip("Notice posted","#DCE7F2","#1F4466")}</td><td>Sale notice</td></tr></tbody></table></div>
 <p id="st-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
 </section>
+'''
+noms=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Nominated lands</h1>
+<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Lands nominated for oil, gas and geothermal leasing by expressions of interest, and where each stands. Pick a state to map and list its open nominations. <span id="n-asof"></span></p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 640px; gap: 16px; margin-bottom: 24px">
+{kpi("Open nominations","[N]","Lands nominated and not yet sold or closed","noms")}
+{kpi("Nominated acres open","[acres]","Across all states","nacres")}
+</div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px">
 <div style="flex: 1 1 420px; min-width: 0">{card(tilemap("Open nominated acres by state","Shading illustrative in this prototype"))}</div>
 <div style="flex: 999 1 520px; min-width: 0">{card(h2("From nomination to sale",'<span id="fn-sub">Acres nominated in the last two years, by where they stand now.</span>')+f'<div style="display: flex; flex-direction: column; gap: 10px">{funnel}</div><p id="fn-note" style="margin: 14px 0 0; font-size: 13px; color: {MUT}"></p>')}</div></div>
@@ -203,7 +208,7 @@ review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public_lands','leasing')
 os.makedirs(OUT,exist_ok=True)
-FN={'Main':'index.html','Leases':'leases.html','Sales':'sales.html','Review':'review.html'}
-for n,t,b in [('Main','Home',home),('Leases','Leases',leases),('Sales','Upcoming sales',sales),('Review','Lease sale review',review)]:
+FN={'Main':'index.html','Leases':'leases.html','Sales':'sales.html','Noms':'nominations.html','Review':'review.html'}
+for n,t,b in [('Main','Home',home),('Leases','Leases',leases),('Sales','Upcoming sales',sales),('Noms','Nominations',noms),('Review','Lease sale review',review)]:
     open(f'{OUT}/{FN[n]}','w').write(page(n,t,b,0))
 print(os.listdir(OUT))
