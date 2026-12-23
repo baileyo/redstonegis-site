@@ -137,8 +137,93 @@
     $('n-state').addEventListener('change', function () { loadNoms(this.value); });
     $('n-q').addEventListener('input', drawNoms); $('n-status').addEventListener('change', drawNoms);
     $('n-dl').addEventListener('click', downloadNoms);
+    $('nt').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-land]'); if (tr) zoomTo(tr.getAttribute('data-land')); });
     var h = (location.hash || '').slice(1).toUpperCase();
     if (h && summ.open_by_state[h]) { $('n-state').value = h; loadNoms(h); }
+  }
+
+  // ---------- map of nominated lands (MapLibre, loaded only when a state is chosen)
+  var ML_VER = '4.7.1', map = null, mapReady = null, shapeCache = {}, byLand = {};
+  function loadMapLibre() {
+    if (mapReady) return mapReady;
+    mapReady = new Promise(function (ok, fail) {
+      var css = document.createElement('link'); css.rel = 'stylesheet';
+      css.href = 'https://unpkg.com/maplibre-gl@' + ML_VER + '/dist/maplibre-gl.css'; document.head.appendChild(css);
+      var js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@' + ML_VER + '/dist/maplibre-gl.js';
+      js.onload = function () {
+        map = new maplibregl.Map({
+          container: 'nmap', center: [-110, 40], zoom: 4, attributionControl: { compact: true },
+          style: { version: 8, sources: { topo: { type: 'raster', tileSize: 256, maxzoom: 16,
+            tiles: ['https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}'],
+            attribution: 'Basemap: USGS The National Map. Land shapes: BLM PLSS CadNSDI.' } },
+            layers: [{ id: 'topo', type: 'raster', source: 'topo' }] }
+        });
+        map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+        map.on('load', function () {
+          map.addSource('noms', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+          map.addSource('noms-pt', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+          var color = ['case', ['==', ['get', 'onsale'], 1], '#1F4466', ['==', ['get', 'status'], 'Pending'], RED, '#C2701A'];
+          map.addLayer({ id: 'noms-fill', type: 'fill', source: 'noms', paint: { 'fill-color': color, 'fill-opacity': ['case', ['==', ['get', 'approx'], 1], 0.2, 0.55] } });
+          // an outline keeps small lands visible when a whole state is in view
+          map.addLayer({ id: 'noms-edge', type: 'line', source: 'noms', paint: { 'line-color': color, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 10, 0.6] } });
+          map.addLayer({ id: 'noms-line', type: 'line', source: 'noms', filter: ['==', ['get', 'approx'], 1], paint: { 'line-color': INK, 'line-width': 1.2, 'line-dasharray': [2, 2] } });
+          // small lands vanish from polygon layers when a whole state is in view, so they also show as dots there
+          map.addLayer({ id: 'noms-dot', type: 'circle', source: 'noms-pt', maxzoom: 10, paint: { 'circle-color': color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2, 9, 4], 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.85, 10, 0] } });
+          map.addLayer({ id: 'noms-hi', type: 'line', source: 'noms', filter: ['==', ['get', 'land'], ''], paint: { 'line-color': '#000', 'line-width': 3 } });
+          var popup = function (e) {
+            var p = e.features[0].properties, r = byLand[p.land] || {};
+            new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(e.lngLat).setHTML(
+              '<strong>' + esc(r.lld || p.land) + '</strong><br>' + esc(r.county || '') + (r.office ? ' · ' + esc(r.office) : '') +
+              '<br>' + fmt(p.acres) + ' acres · ' + esc(p.status) + (r.reason ? ': ' + esc(r.reason) : '') +
+              (r.filed ? '<br>Filed ' + esc(niceDate(r.filed)) : '') + (r.parcel ? '<br>Parcel ' + esc(r.parcel) + (r.sale_date ? ', sale ' + esc(niceDate(r.sale_date)) : '') : '') +
+              (p.approx ? '<br><em>Approximate: whole section shown</em>' : '')).addTo(map);
+          };
+          map.on('click', 'noms-fill', popup);
+          map.on('click', 'noms-dot', popup);
+          map.on('mouseenter', 'noms-fill', function () { map.getCanvas().style.cursor = 'pointer'; });
+          map.on('mouseleave', 'noms-fill', function () { map.getCanvas().style.cursor = ''; });
+          ok();
+        });
+      };
+      js.onerror = fail; document.head.appendChild(js);
+    });
+    return mapReady;
+  }
+  function bounds(geoms) {
+    var b = [180, 90, -180, -90];
+    geoms.forEach(function (g) { g.coordinates.forEach(function (poly) { poly[0].forEach(function (c) {
+      if (c[0] < b[0]) b[0] = c[0]; if (c[1] < b[1]) b[1] = c[1]; if (c[0] > b[2]) b[2] = c[0]; if (c[1] > b[3]) b[3] = c[1];
+    }); }); });
+    return b[0] <= b[2] ? [[b[0], b[1]], [b[2], b[3]]] : null;
+  }
+  function showShapes(st) {
+    $('nmap-wrap').style.display = '';
+    var draw = function (fc) {
+      loadMapLibre().then(function () {
+        map.resize();
+        map.getSource('noms').setData(fc);
+        map.getSource('noms-pt').setData({ type: 'FeatureCollection', features: fc.features.filter(function (f) { return f.geometry.coordinates.length; }).map(function (f) {
+          var ring = f.geometry.coordinates[0][0], x = 0, y = 0;
+          ring.forEach(function (c) { x += c[0]; y += c[1]; });
+          return { type: 'Feature', properties: f.properties, geometry: { type: 'Point', coordinates: [x / ring.length, y / ring.length] } };
+        }) });
+        var bb = bounds(fc.features.map(function (f) { return f.geometry; }));
+        if (bb) map.fitBounds(bb, { padding: 30, duration: 0 });
+        var ap = fc.features.filter(function (f) { return f.properties.approx; }).length;
+        set('nmap-note', fmt(fc.features.length) + ' of ' + fmt(noms.rows.length) + ' lands drawn' + (ap ? ', ' + fmt(ap) + ' approximate' : '') + '.');
+      }).catch(function (e) { if (window.console) console.error(e); set('nmap-note', 'The map could not load.'); });
+    };
+    if (shapeCache[st]) return draw(shapeCache[st]);
+    getJSON('sale_data/nomination_shapes/' + st + '.geojson').then(function (fc) { shapeCache[st] = fc; draw(fc); })
+      .catch(function () { $('nmap-wrap').style.display = 'none'; });
+  }
+  function zoomTo(land) {
+    var fc = shapeCache[noms.st]; if (!map || !fc) return;
+    var f = fc.features.filter(function (x) { return x.properties.land === land; })[0];
+    if (!f) { set('nmap-note', 'No shape for that land: its description is not by section, quarter-quarter or lot.'); return; }
+    map.setFilter('noms-hi', ['==', ['get', 'land'], land]);
+    map.fitBounds(bounds([f.geometry]), { padding: 80, maxZoom: 13 });
+    $('nmap').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   var noms = { st: null, cols: [], rows: [], shown: [] }, nomCache = {};
@@ -156,7 +241,8 @@
       noms.st = st;
       noms.cols = j.columns;
       noms.rows = j.rows.map(function (a) { var o = {}; j.columns.forEach(function (c, i) { o[c] = a[i]; }); return o; });
-      $('n-dl').disabled = false; drawNoms();
+      byLand = {}; noms.rows.forEach(function (r) { byLand[r.land] = r; });
+      $('n-dl').disabled = false; drawNoms(); showShapes(st);
     };
     if (nomCache[st]) return go(nomCache[st]);
     $('nt').innerHTML = '<tr><td colspan="7" style="color:' + MUT + '">Loading ' + esc(st) + '...</td></tr>';
@@ -174,7 +260,7 @@
     noms.shown = rows;
     $('nt').innerHTML = rows.slice(0, NLIMIT).map(function (r) {
       var ps = r.parcel ? esc(r.parcel) + (r.sale_date ? '<br><span style="color:' + MUT + '">Sale ' + esc(niceDate(r.sale_date)) + '</span>' : '') : '<span style="color:' + MUT + '">Not parceled yet</span>';
-      return '<tr><th scope="row" style="font-weight:500">' + esc(r.lld) + '</th><td>' + esc(r.county) + '</td><td>' + esc(r.office) + '</td><td style="text-align:right">' +
+      return '<tr data-land="' + esc(r.land) + '" style="cursor:pointer" title="Show on the map"><th scope="row" style="font-weight:500">' + esc(r.lld) + '</th><td>' + esc(r.county) + '</td><td>' + esc(r.office) + '</td><td style="text-align:right">' +
         fmt(r.acres) + '</td><td>' + esc(r.filed) + '</td><td>' + nomStatus(r) + '</td><td>' + ps + '</td></tr>';
     }).join('') || (noms.st ? '<tr><td colspan="7" style="color:' + MUT + '">No nominated lands match.</td></tr>' : '<tr><td colspan="7" style="color:' + MUT + '">Choose a state above to load its nominated lands.</td></tr>');
     var acres = rows.reduce(function (t, r) { return t + (r.acres || 0); }, 0);

@@ -165,9 +165,17 @@ sales=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; 
 {sel("n-status","Status","Any status")}
 <button id="n-dl" type="button" disabled style="height: 44px; padding: 0 16px; border: none; border-radius: 8px; background: {INK}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Download CSV</button>
 </form>
+<div id="nmap-wrap" style="display: none; margin-bottom: 16px">
+<div id="nmap" style="height: 520px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of nominated lands"></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 8px; font-size: 12px; color: {MUT}">
+<span><span style="display: inline-block; width: 14px; height: 14px; background: #1F4466; opacity: .7; vertical-align: -3px"></span> On a scheduled sale</span>
+<span><span style="display: inline-block; width: 14px; height: 14px; background: {RED}; opacity: .7; vertical-align: -3px"></span> Pending</span>
+<span><span style="display: inline-block; width: 14px; height: 14px; background: #C2701A; opacity: .7; vertical-align: -3px"></span> Submitted or filed</span>
+<span><span style="display: inline-block; width: 14px; height: 14px; border: 2px dashed {INK}; box-sizing: border-box; vertical-align: -3px"></span> Approximate: whole section shown</span>
+<span id="nmap-note"></span></div></div>
 <div style="overflow-x: auto"><table class="t" style="min-width: 1000px"><thead><tr><th scope="col" style="width: 26%">Legal land description</th><th scope="col" style="width: 11%">County</th><th scope="col" style="width: 13%">Field office</th><th scope="col" style="width: 8%; text-align: right">Acres</th><th scope="col" style="width: 9%">Filed</th><th scope="col" style="width: 15%">Status</th><th scope="col" style="width: 18%">Parcel and sale</th></tr></thead><tbody id="nt"><tr><td colspan="7" style="color: {MUT}">Choose a state above to load its nominated lands.</td></tr></tbody></table></div>
 <p id="nt-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
-<p style="margin: 8px 0 0; font-size: 13px; color: {MUT}">Open means Pending, Submitted or Filed in BLM&#39;s system, or on a sale not yet held. Nominator names are left out. Source: <a href="https://nflss.blm.gov/s/applications">BLM National Fluids Lease Sale System</a>.</p>
+<p style="margin: 8px 0 0; font-size: 13px; color: {MUT}">Open means Pending, Submitted or Filed in BLM&#39;s system, or on a sale not yet held. Shapes are drawn from BLM&#39;s survey grid (PLSS CadNSDI) by section, quarter-quarter and lot; click a row to find it on the map. Nominator names are left out. Source: <a href="https://nflss.blm.gov/s/applications">BLM National Fluids Lease Sale System</a>.</p>
 </section>'''
 
 # ---------- Review. Filled by sales.js from sale_data/results.json.
