@@ -84,8 +84,8 @@
     return out.join(' · ') || '<span style="color:' + MUT + '">None yet</span>';
   }
 
-  // ---------- sales and nominations page
-  function salesPage(sales, summ) {
+  // ---------- upcoming sales page
+  function salesPage(sales) {
     var upcoming = sales.filter(function (s) { return !HELD[s.status] && (s.date || '') >= asOf; });
     var parcels = upcoming.reduce(function (t, s) { return t + (s.parcels || 0); }, 0);
     var acres = upcoming.reduce(function (t, s) { return t + (s.acres || 0); }, 0);
@@ -107,8 +107,12 @@
     };
     $('s-state').addEventListener('change', draw); $('s-type').addEventListener('change', draw);
     draw();
+  }
 
+  // ---------- nominations page
+  function nomsPage(summ) {
     if (!summ) return;
+    set('n-asof', 'Updated weekly; data as of ' + niceDate(asOf) + '.');
     set('k-noms', fmt(summ.open)); set('kn-noms', 'Of ' + fmt(summ.total) + ' nominated lands on record');
     set('k-nacres', fmt(summ.open_acres));
     var acresBy = {};
@@ -373,15 +377,18 @@
       (none.length ? ' · no parcels sold in ' + none.join(', ') : ''));
   }
 
-  var onSales = !!$('s-asof'), onReview = !!$('r-asof'), onHome = !!$('h-next');
-  if (!onSales && !onReview && !onHome) return;
+  var onSales = !!$('s-asof'), onNoms = !!$('nf'), onReview = !!$('r-asof'), onHome = !!$('h-next');
+  // links to a state's nominations used to be sales.html#WY; send them to the nominations page
+  if (onSales && /^#[A-Za-z]{2}$/.test(location.hash)) { location.replace('nominations.html' + location.hash); return; }
+  if (!onSales && !onNoms && !onReview && !onHome) return;
   getJSON('sale_data/sales.json').then(function (sj) {
     asOf = sj.as_of;
     var sales = sj.rows;
-    var tasks = [onSales ? getJSON('sale_data/nominations_summary.json').catch(function () { return null; }) : null,
+    var tasks = [onNoms ? getJSON('sale_data/nominations_summary.json').catch(function () { return null; }) : null,
       onReview || onHome ? getJSON('sale_data/results.json').catch(function () { return { rows: [] }; }) : null];
     return Promise.all(tasks).then(function (r) {
-      if (onSales) salesPage(sales, r[0]);
+      if (onSales) salesPage(sales);
+      if (onNoms) nomsPage(r[0]);
       if (onReview) reviewPage(sales, r[1]);
       if (onHome) homeCards(sales, r[1]);
     });
