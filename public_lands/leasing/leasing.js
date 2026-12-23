@@ -145,8 +145,9 @@
     }
     set('asof', 'Updated weekly from BLM MLRS; data as of ' + when + '.');
     var b = $('banner');
-    if (b) b.textContent = 'Lease figures are live from the weekly MLRS pull (as of ' + when + '). Sale and nomination pages are still a prototype: values in [brackets] are placeholders.';
-    if (s.by_state) shadeMap(s.by_state);
+    if (b) b.textContent = 'Live data, updated weekly: leases from BLM MLRS (as of ' + when + '), sales, nominations and results from BLM\'s lease sale system. This site is a preview.';
+    // the sales page shades its map by nominated acres instead (sales.js)
+    if (s.by_state && !$('s-asof')) shadeMap(s.by_state);
     var sel = $('f-state');
     if (sel && s.by_state) {
       Array.prototype.slice.call(sel.options, 1).forEach(function (o) { sel.removeChild(o); });

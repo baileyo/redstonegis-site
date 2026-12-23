@@ -54,6 +54,7 @@ a{{color:{RED}}}a:hover{{color:#7A1A1F}}
 {FOOT}
 </div>
 <script src="leasing.js" defer></script>
+<script src="sales.js" defer></script>
 </body>
 </html>
 '''
@@ -99,8 +100,8 @@ home=f'''<section style="padding: 24px 0 32px; display: flex; flex-direction: co
 <div style="display: flex; flex-wrap: wrap; gap: 24px">
 <div style="flex: 999 1 560px; min-width: 0">{card(h2("Explore the map","Toggle case types and click any shape for its full record.")+'<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px">'+chip("Oil &amp; gas","#7E171B","#FFFFFF")+chip("Solid minerals","#EFEDE6",INK)+chip("Land use","#EFEDE6",INK)+chip("Mining claims","#EFEDE6",INK)+chip("Land tenure","#EFEDE6",INK)+chip("Expressions of interest","#EFEDE6",INK)+'</div>'+tilemap("Authorized oil, gas &amp; geothermal leases by state","Shading illustrative in this prototype"))}</div>
 <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 24px">
-{card(h2("Upcoming lease sales")+f'<p style="margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: {MUT}">BLM holds oil and gas lease sales quarterly in each state office. Sale notices and nominated parcels are being added to this site.</p><a href="sales.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 8px; background: {RED}; color: #FFFFFF; text-decoration: none; font-weight: 600">See upcoming sales</a>')}
-{card(h2("Latest sale results")+f'<p style="margin: 0 0 4px; font-size: 14px; color: {MUT}">Colorado, Wyoming and Nevada, 8 to 10 Dec 2026</p><div style="font-family: \'Space Grotesk\', sans-serif; font-size: 28px; font-weight: 700">$37.9 million</div><p style="margin: 6px 0 14px; font-size: 14px; color: {MUT}">188 parcels sold · 260,803 acres · Nevada&#39;s 3 parcels drew no bids</p><a href="review.html" style="font-weight: 600">Open the sale review</a>')}
+{card(h2("Upcoming lease sales")+f'<p id="h-next" style="margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: {MUT}">BLM holds oil and gas lease sales quarterly in each state office. Sale notices and nominated parcels are being added to this site.</p><a href="sales.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 8px; background: {RED}; color: #FFFFFF; text-decoration: none; font-weight: 600">See upcoming sales</a>')}
+{card(h2("Latest sale results")+f'<p id="h-lr-when" style="margin: 0 0 4px; font-size: 14px; color: {MUT}">Colorado, Wyoming and Nevada, 8 to 10 Dec 2026</p><div id="h-lr-amt" style="font-family: \'Space Grotesk\', sans-serif; font-size: 28px; font-weight: 700">$37.9 million</div><p id="h-lr-note" style="margin: 6px 0 14px; font-size: 14px; color: {MUT}">188 parcels sold · 260,803 acres · Nevada&#39;s 3 parcels drew no bids</p><a href="review.html" style="font-weight: 600">Open the sale review</a>')}
 {card(h2("Changed since the last pull")+f'<ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.8"><li><span id="ch-added">[n]</span> new cases added</li><li><span id="ch-closed">[n]</span> fluid mineral cases closed or expired</li><li><span id="ch-lessee">[n]</span> cases with new lessees</li></ul><p style="margin: 10px 0 0; font-size: 13px; color: {MUT}">Since the last pull<span id="ch-since"></span>, from the weekly change log.</p>')}
 </div></div>'''
 
@@ -132,42 +133,65 @@ leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 <p style="margin: 8px 0 0; font-size: 13px; color: {MUT}">States are BLM administrative states: NM includes Oklahoma, Kansas and Texas, and ES is Eastern States. BLM lists a lessee name on only a small share of leases in its public data.</p>
 </section>"""
 
-# ---------- Sales (proposed + EOI)
-srows=''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td><td>{chip(e,bg,fg)}</td><td>Sale notice</td></tr>' for a,b,c,d,e,bg,fg in [
-('[Sale date]','[State]','[N]','[acres]','Notice posted','#DCE7F2','#1F4466'),
-('[Sale date]','[State]','[N]','[acres]','Protest period','#FBE7CF','#7A4410'),
-('[Sale date]','[State]','[N]','[acres]','Parcels under review','#EFEDE6',INK)])
-fun=[('Nominated (EOIs)',100),('Under review',78),('On a sale notice',55),('Offered on sale day',50),('Sold',36)]
-funnel=''.join(f'<div style="display: flex; align-items: center; gap: 12px"><span style="width: 150px; font-size: 13px">{l}</span><div style="flex: 1; background: #F2F0EA; border-radius: 6px; height: 28px"><div style="width: {w}%; height: 28px; border-radius: 6px; background: {SCALE[min(4,i+1)]}"></div></div><span style="width: 70px; font-size: 13px; text-align: right; color: {MUT}">[acres]</span></div>' for i,(l,w) in enumerate(fun))
+# ---------- Sales (proposed + EOI). Filled by sales.js from sale_data/ (mlrs_sales.py on Aurelius1).
+def sel(i,label,first,extra=''):
+    return f'<label style="{lab}{extra}">{label}<select id="{i}" style="{ctl}"><option value="">{first}</option></select></label>'
+fun=['Nominated','Still in review','On a sale','Sold','Not sold','Not available or withdrawn']
+funnel=''.join(f'<div style="display: flex; align-items: center; gap: 12px"><span style="width: 170px; font-size: 13px">{l}</span><div style="flex: 1; background: #F2F0EA; border-radius: 6px; height: 28px"><div class="fn-bar" data-i="{i}" style="width: 0%; height: 28px; border-radius: 6px; background: {SCALE[min(4,i+1)]}"></div></div><span class="fn-n" data-i="{i}" style="width: 120px; font-size: 13px; text-align: right; color: {MUT}">[acres]</span></div>' for i,l in enumerate(fun))
 sales=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Upcoming sales and nominations</h1>
-<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Lands nominated by expressions of interest, and the parcels BLM has put on sale notices.</p>
-{filt(["State","Sale date","Status","Nominated by"])}
-<div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px">
-<div style="flex: 999 1 560px; min-width: 0">{card(h2("Proposed lease sales","From BLM state sale notices, matched to MLRS pending cases.")+f'<div style="overflow-x: auto"><table class="t" style="min-width: 640px"><thead><tr><th scope="col" style="width: 18%">Sale date</th><th scope="col" style="width: 14%">State</th><th scope="col" style="width: 12%">Parcels</th><th scope="col" style="width: 14%">Acres</th><th scope="col" style="width: 24%">Stage</th><th scope="col" style="width: 18%">Source</th></tr></thead><tbody>{srows}</tbody></table></div>')}</div>
-<div style="flex: 1 1 380px; min-width: 0">{card(h2("From nomination to sale","Acres at each stage, last 12 months. Bar lengths are layout only.")+f'<div style="display: flex; flex-direction: column; gap: 10px">{funnel}</div><p style="margin: 14px 0 0; font-size: 13px; color: {MUT}">Median time from EOI to sale: [days]</p>')}</div></div>
-{card(h2("Expressions of interest map","Each nominated parcel with its status. Click one for its nomination date, acres and any deferral reason.")+f'<div style="display: flex; flex-wrap: wrap; gap: 24px"><div style="flex: 999 1 520px; min-width: 0">'+tilemap("Nominated acres by state","Shading illustrative in this prototype")+f'</div><div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong>Status key</strong><span>{chip("Under review","#EFEDE6",INK)} BLM checking land status</span><span>{chip("Deferred","#FBE7CF","#7A4410")} Held back, reason shown</span><span>{chip("On sale notice","#DCE7F2","#1F4466")} Scheduled for a sale</span><span>{chip("Leased","#DCEBDD","#1F5130")} Sold and issued</span><p style="margin: 8px 0 0; color: {MUT}; font-size: 13px">Source: BLM National Fluids Lease Sale System and state EOI lists.</p></div></div>')}'''
-
-# ---------- Review
-rr=[('8&#8211;10 Dec 2026','Wyoming','164','238,653','$36.8M'),('8&#8211;10 Dec 2026','Colorado','24','22,150','$1.09M'),('Dec 2026','Nevada','0 of 3','0','$0'),('Q2 2026 (rel. 28 Apr)','North Dakota, South Dakota','23','8,989','$44.39M'),('Q4 2025 (rel. 17 Dec)','Utah','48','68,203','$64.55M')]
-rrows=''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td style="text-align: right">{c}</td><td style="text-align: right">{d}</td><td style="text-align: right">{e}</td><td>[Top buyer]</td></tr>' for a,b,c,d,e in rr)
-mx=64.55
-rev=[('Utah, Q4 2025',64.55),('N. &amp; S. Dakota, Q2 2026',44.39),('Wyoming, Dec 2026',36.8),('Colorado, Dec 2026',1.09),('Nevada, Dec 2026',0)]
-revbars=''.join(f'<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px">{l}</span><div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; height: 22px"><div style="width: {max(0.6,v/mx*100):.1f}%; height: 22px; border-radius: 4px; background: {RED}"></div></div><span style="width: 70px; text-align: right; font-size: 13px; font-weight: 600">${v:.2f}M</span></div></div>' for l,v in rev)
-brow=''.join(f'<tr><th scope="row">{i}</th><td>[Company name]</td><td style="text-align: right">[parcels]</td><td style="text-align: right">[acres]</td><td style="text-align: right">[$ total]</td><td style="text-align: right">[$/acre]</td></tr>' for i in range(1,6))
-review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Lease sale review</h1>
-<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">How many parcels sold, for how much, and to whom, for any sale, state or year.</p>
-{filt(["State","Year","Quarter","Commodity","Buyer"])}
+<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Every competitive oil, gas and geothermal lease sale BLM has scheduled, and the lands nominated for leasing by expressions of interest. <span id="s-asof"></span></p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px">
-{kpi("Parcels sold","[N] of [N]","Sell-through [x]% of acres offered")}
-{kpi("Total receipts","[$]","High bids plus fees, selected period")}
-{kpi("Median bid per acre","[$]","Against the statutory minimum")}
-{kpi("Top 5 buyers' share","[x]%","Of acres sold")}
+{kpi("Scheduled sales","[N]","Not yet held","sales")}
+{kpi("Parcels on scheduled sales","[N]","[acres] acres","parcels")}
+{kpi("Open nominations","[N]","Lands nominated and not yet sold or closed","noms")}
+{kpi("Nominated acres open","[acres]","Across all states","nacres")}
+</div>
+<section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
+{h2("Scheduled lease sales",'From BLM&#39;s National Fluids Lease Sale System. Dates are subject to change by BLM.')}
+<form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
+{sel("s-state","State","All states")}{sel("s-type","Sale type","All types")}
+</form>
+<div style="overflow-x: auto"><table class="t" style="min-width: 860px"><thead><tr><th scope="col" style="width: 13%">Sale date</th><th scope="col" style="width: 8%">State</th><th scope="col" style="width: 11%">Type</th><th scope="col" style="width: 9%; text-align: right">Parcels</th><th scope="col" style="width: 11%; text-align: right">Acres</th><th scope="col" style="width: 22%">Stage</th><th scope="col" style="width: 26%">Documents</th></tr></thead><tbody id="st"><tr><th scope="row">[Sale date]</th><td>[State]</td><td>[Type]</td><td style="text-align: right">[N]</td><td style="text-align: right">[acres]</td><td>{chip("Notice posted","#DCE7F2","#1F4466")}</td><td>Sale notice</td></tr></tbody></table></div>
+<p id="st-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px">
+<div style="flex: 1 1 420px; min-width: 0">{card(tilemap("Open nominated acres by state","Shading illustrative in this prototype"))}</div>
+<div style="flex: 999 1 520px; min-width: 0">{card(h2("From nomination to sale",'<span id="fn-sub">Acres nominated in the last two years, by where they stand now.</span>')+f'<div style="display: flex; flex-direction: column; gap: 10px">{funnel}</div><p id="fn-note" style="margin: 14px 0 0; font-size: 13px; color: {MUT}"></p>')}</div></div>
+<section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
+{h2("Open nominations",'<span id="nt-sub">Pick a state to list its nominated lands.</span>')}
+<form id="nf" onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
+{sel("n-state","State","Choose a state")}
+<label style="{lab}; flex: 1 1 260px">Search legal description, county, field office or parcel<input id="n-q" type="search" style="{ctl}"/></label>
+{sel("n-status","Status","Any status")}
+<button id="n-dl" type="button" disabled style="height: 44px; padding: 0 16px; border: none; border-radius: 8px; background: {INK}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Download CSV</button>
+</form>
+<div style="overflow-x: auto"><table class="t" style="min-width: 1000px"><thead><tr><th scope="col" style="width: 26%">Legal land description</th><th scope="col" style="width: 11%">County</th><th scope="col" style="width: 13%">Field office</th><th scope="col" style="width: 8%; text-align: right">Acres</th><th scope="col" style="width: 9%">Filed</th><th scope="col" style="width: 15%">Status</th><th scope="col" style="width: 18%">Parcel and sale</th></tr></thead><tbody id="nt"><tr><td colspan="7" style="color: {MUT}">Choose a state above to load its nominated lands.</td></tr></tbody></table></div>
+<p id="nt-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
+<p style="margin: 8px 0 0; font-size: 13px; color: {MUT}">Open means Pending, Submitted or Filed in BLM&#39;s system, or on a sale not yet held. Nominator names are left out. Source: <a href="https://nflss.blm.gov/s/applications">BLM National Fluids Lease Sale System</a>.</p>
+</section>'''
+
+# ---------- Review. Filled by sales.js from sale_data/results.json.
+review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Lease sale review</h1>
+<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">How many parcels sold, for how much, and to whom, for every competitive sale in the last three years. <span id="r-asof"></span></p>
+<form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px">
+{sel("r-state","State","All states")}{sel("r-year","Year","All years")}{sel("r-type","Sale type","All types")}
+</form>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px">
+{kpi("Parcels sold","[N] of [N]","Sales held in the selected period","sold")}
+{kpi("Total receipts","[$]","Bonus bids, first-year rental and fees","rcpt")}
+{kpi("Median bid per acre","[$]","Parcels with a published bid","bpa")}
+{kpi("Top 5 buyers&#39; share","[x]%","Of acres sold with a buyer named","top5")}
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px">
-<div style="flex: 999 1 560px; min-width: 0">{card(h2("Recent sales","Totals from BLM press releases. Buyer names arrive with the sale results parser.")+f'<div style="overflow-x: auto"><table class="t" style="min-width: 680px"><thead><tr><th scope="col" style="width: 20%">Sale</th><th scope="col" style="width: 22%">State</th><th scope="col" style="width: 12%; text-align: right">Parcels sold</th><th scope="col" style="width: 13%; text-align: right">Acres sold</th><th scope="col" style="width: 13%; text-align: right">Receipts</th><th scope="col" style="width: 20%">Top buyer</th></tr></thead><tbody>{rrows}</tbody></table></div>')}</div>
-<div style="flex: 1 1 400px; min-width: 0">{card(h2("Receipts by sale","US dollars, millions")+f'<div style="display: flex; flex-direction: column; gap: 10px">{revbars}</div>')}</div></div>
-{card(h2("Top buyers","Ranked by acres won in the selected period. Each name opens a company page with its holdings map and purchase history.")+f'<div style="overflow-x: auto"><table class="t" style="min-width: 680px"><thead><tr><th scope="col" style="width: 6%">Rank</th><th scope="col" style="width: 34%">Buyer</th><th scope="col" style="width: 12%; text-align: right">Parcels</th><th scope="col" style="width: 14%; text-align: right">Acres</th><th scope="col" style="width: 18%; text-align: right">Total bids</th><th scope="col" style="width: 16%; text-align: right">Avg $/acre</th></tr></thead><tbody>{brow}</tbody></table></div>')}
-<p style="margin: 16px 0 0; font-size: 13px; color: {MUT}">Sources: <a href="https://www.blm.gov/press-release/blm-oil-and-gas-lease-sales-colorado-and-wyoming-generate-37-million-revenue">CO/WY/NV Dec 2026</a> · <a href="https://www.blm.gov/press-release/record-breaking-blm-oil-and-gas-lease-sale-dakotas-generates-over-443-million-revenue">Dakotas 2026</a> · <a href="https://www.blm.gov/press-release/blm-oil-and-gas-lease-sale-utah-generates-nearly-65-million-revenue">Utah Q4 2025</a></p>'''
+<div style="flex: 999 1 560px; min-width: 0">{card(h2("Sales held",'<span id="rs-sub">Newest first.</span>')+f'<div style="overflow-x: auto"><table class="t" style="min-width: 760px"><thead><tr><th scope="col" style="width: 13%">Sale date</th><th scope="col" style="width: 8%">State</th><th scope="col" style="width: 11%">Type</th><th scope="col" style="width: 12%; text-align: right">Parcels sold</th><th scope="col" style="width: 12%; text-align: right">Acres sold</th><th scope="col" style="width: 12%; text-align: right">Receipts</th><th scope="col" style="width: 32%">Top buyer</th></tr></thead><tbody id="rs"><tr><th scope="row">[Sale date]</th><td>[State]</td><td>[Type]</td><td style="text-align: right">[N]</td><td style="text-align: right">[acres]</td><td style="text-align: right">[$]</td><td>[Top buyer]</td></tr></tbody></table></div><p id="rs-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>')}</div>
+<div style="flex: 1 1 400px; min-width: 0">{card(h2("Receipts by sale",'<span id="rb-sub">The 12 largest in the selected period, US dollars.</span>')+f'<div id="rb" style="display: flex; flex-direction: column; gap: 10px"></div>')}</div></div>
+<section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
+{h2("Top buyers","Ranked by acres won in the selected period.")}
+<div style="overflow-x: auto"><table class="t" style="min-width: 680px"><thead><tr><th scope="col" style="width: 6%">Rank</th><th scope="col" style="width: 34%">Buyer</th><th scope="col" style="width: 12%; text-align: right">Parcels</th><th scope="col" style="width: 14%; text-align: right">Acres</th><th scope="col" style="width: 18%; text-align: right">Total paid</th><th scope="col" style="width: 16%; text-align: right">Avg bid $/acre</th></tr></thead><tbody id="rt"><tr><th scope="row">1</th><td>[Company name]</td><td style="text-align: right">[parcels]</td><td style="text-align: right">[acres]</td><td style="text-align: right">[$ total]</td><td style="text-align: right">[$/acre]</td></tr></tbody></table></div>
+<p id="rt-note" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
+</section>
+<p style="margin: 16px 0 0; font-size: 13px; color: {MUT}">Sources: sale results files in <a href="https://nflss.blm.gov/s/sales">BLM&#39;s National Fluids Lease Sale System</a> (per parcel, with buyer and bid). Sales with no results file there, mostly 2024 and 2025, show the leases BLM MLRS records as issued from that sale, with acres but no bids or buyers.</p>'''
+
 
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public_lands','leasing')
 os.makedirs(OUT,exist_ok=True)
