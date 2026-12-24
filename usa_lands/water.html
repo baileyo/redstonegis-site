@@ -121,7 +121,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
 <header class="gut">
   <div class="brand">
     <h1>Western water rights <em>by priority date</em></h1>
-    <span class="by">11 states · 2.6 million points of diversion · state water-right records</span>
+    <span class="by">12 states · 3.0 million points of diversion · state water-right records</span>
   </div>
   <a class="glo-menu" href="index.html">All maps</a>
 </header>
@@ -166,10 +166,10 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
     <div id="card"><span class="small">Hover over a point to see it; click to keep it here.</span></div>
 
     <h2>How to read it</h2>
-    <p class="small"><b>Decreed</b> rights were confirmed by a court or an adjudication. <b>Permits and certificates</b> were granted by a state engineer or water board. <b>Claims</b> are uses older than a state's permit system that were filed but not yet proved: Montana's Statements of Claim, Washington's claims registry, California's riparian and pre-1914 statements, Arizona's Statements of Claim and Utah's diligence claims. <b>Reserved</b> rights are tribal or federal (Montana's compacts, Nevada and Utah federal reserved rights). <b>Registrations</b> are Arizona's well registry and stockponds and California's small-use registrations.</p>
-    <p class="small"><b>In force</b> shows rights each state lists as active; <b>All on record</b> adds pending, cancelled, withdrawn and expired filings where a state publishes them. Idaho, Oregon, Washington and Colorado publish current rights only.</p>
-    <p class="small">New Mexico and Alaska publish no priority dates, and most California points have none; rights without a date appear only when the slider is at its end. Dates before 1800 (Arizona Statements of Claim back to the 1690s, Montana tribal compacts dated 1100 for time immemorial) are counted in 1800. Washington points are the centres of mapped places of use. Wyoming is not yet included.</p>
-    <p class="small">Sources: Colorado Division of Water Resources; Utah Division of Water Rights; Arizona Department of Water Resources; Alaska Department of Natural Resources; California State Water Resources Control Board (eWRIMS, last export June 2025); Idaho Department of Water Resources; Montana DNRC; Nevada Division of Water Resources; New Mexico Office of the State Engineer; Oregon Water Resources Department; Washington Department of Ecology. Basemap © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenStreetMap contributors. Built by Redstone GIS.</p>
+    <p class="small"><b>Decreed</b> rights were confirmed by a court or an adjudication. <b>Permits and certificates</b> were granted by a state engineer or water board. <b>Claims</b> are uses older than a state's permit system that were filed but not yet proved: Montana's Statements of Claim, Washington's claims registry, California's riparian and pre-1914 statements, Arizona's Statements of Claim and Utah's diligence claims. <b>Reserved</b> rights are tribal or federal (Montana's compacts, Nevada and Utah federal reserved rights). <b>Registrations</b> are Arizona's well registry and stockponds, California's small-use registrations and Wyoming's well registrations.</p>
+    <p class="small"><b>In force</b> shows rights each state lists as active; <b>All on record</b> adds pending, cancelled, withdrawn and expired filings where a state publishes them. Idaho, Oregon, Washington and Colorado publish current rights only; Wyoming also lists cancelled, abandoned and expired rights.</p>
+    <p class="small">New Mexico and Alaska publish no priority dates, and most California points have none; rights without a date appear only when the slider is at its end. Dates before 1800 (Arizona Statements of Claim back to the 1690s, Montana tribal compacts dated 1100 for time immemorial) are counted in 1800. Washington points are the centres of mapped places of use. Wyoming rights come from the State Engineer's e-Permit system; about 17,600 with no recorded location are left off.</p>
+    <p class="small">Sources: Colorado Division of Water Resources; Utah Division of Water Rights; Arizona Department of Water Resources; Alaska Department of Natural Resources; California State Water Resources Control Board (eWRIMS, last export June 2025); Idaho Department of Water Resources; Montana DNRC; Nevada Division of Water Resources; New Mexico Office of the State Engineer; Oregon Water Resources Department; Washington Department of Ecology; Wyoming State Engineer's Office (e-Permit). Basemap © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenStreetMap contributors. Built by Redstone GIS.</p>
   </aside>
 </main>
 <div class="dock gut">
@@ -184,7 +184,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
       <select id="speed"><option value="300">Slow</option><option value="140" selected>Normal</option><option value="60">Fast</option></select>
     </label>
     <label class="sm" for="repeat"><input type="checkbox" id="repeat" checked> Repeat</label>
-    <span id="gstate">All 11 states</span>
+    <span id="gstate">All 12 states</span>
   </div>
   <div class="histwrap"><canvas id="hist" aria-label="Water rights per priority year; hover for totals"></canvas><div id="htip" hidden></div></div>
   <div class="dual">
@@ -508,7 +508,7 @@ fetch('water_years.json').then(r => r.json()).then(d => {
 let ready = 0;
 function autoplay(){ if (++ready === 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) start(); }
 document.getElementById('o-state').onchange = e => {
-  gst = e.target.value; document.getElementById('gstate').textContent = gst ? NAMES[gst] : 'All 11 states'; drawHist(); legendCounts();
+  gst = e.target.value; document.getElementById('gstate').textContent = gst ? NAMES[gst] : 'All 12 states'; drawHist(); legendCounts();
   const b = bounds[e.target.value];
   if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: 20, duration: 800}); else map.flyTo({center: [-113, 42], zoom: 3.8});
 };
