@@ -31,7 +31,7 @@ PAGES = {
               "note": "Planned check: place the Enoree District plats by their own surveys and measure how far the index placement falls from them."},
 },
 "VT": {
- "lede": "Vermont was granted a town at a time, by three governments, to bodies of proprietors who then drew lots among themselves. The main map shows the charters; separate pages go one step down, to the lots.",
+ "lede": "Vermont was granted a town at a time, by three governments, to bodies of proprietors who then drew lots among themselves. The main map shows the charters; the parcels map goes one step down, to the lots.",
  "steps": [
   ("Find the series", "Charter notes in the State Papers, New Hampshire's township grants, New York patents, and the state's town lotting plans."),
   ("Tabulate", "One row per charter: date, granting authority, first-named grantee, nominal acres."),
@@ -42,7 +42,7 @@ PAGES = {
  "method": [
   ("Charters.", "Dates, acreages and the first-named grantee come from the historical notes to the charters in the State Papers of Vermont, vol. 2.[1] New Hampshire's Wentworth charters, 1749–1764, are checked against the New Hampshire State Papers,[2] and New York's overlapping patents follow Nye.[3] Each charter is one record, placed in the cell of its present-day town; towns later divided or renamed sit under the charter they came from."),
   ("New York surveys.", "Another 244 entries are New York returns of survey and certificates of location of 1764–1786 from the Land Papers calendar, many for French and Indian War officers and soldiers under the proclamation of 1763.[4] They are placed by the town (226) or county (18) the editor names, and they are counted as grants and claims even though few of these titles survived Vermont's independence."),
-  ("Lots.", "About 200 lotting plans in the state's collection were tagged by kind, and the 65 regular-grid plans were opened at full size to make a build list.[5] For each, the rows, columns and lot numbers were read and the lots laid out inside the present town outline, in most towns by dividing each block evenly.[6] Where a plan carries names, they are read once and spelled as written. Irregular plans, faint copies and plans in two sheets were added later; some are fitted only at two or four corners and marked rough. 176 towns are built, 36,604 lots: 8,743 carry a name and about 25,200 a lot number or a name. Lot numbers were read by eye from enlarged crops, after a machine reading proved less accurate."),
+  ("Lots.", "About 200 lotting plans in the state's collection were tagged by kind, and the 65 regular-grid plans were opened at full size to make a build list.[5] For each, the rows, columns and lot numbers were read and the lots laid out inside the present town outline, in most towns by dividing each block evenly.[6] Where a plan carries names, they are read once and spelled as written. Irregular plans, faint copies and plans in two sheets were added later; some are fitted only at two or four corners and marked rough. 178 towns are built, 36,981 lots: about 9,800 carry a name and about 29,980 a lot number or a name. Lot numbers were read by eye from enlarged crops, after a machine reading proved less accurate."),
  ],
  "cautions": [
   "A charter grantee was a shareholder, often a speculator who never came; the settler's title came later from the division or by deed.",
