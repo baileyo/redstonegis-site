@@ -1,7 +1,7 @@
-"""Build the web files for GLO/water.html from Combined/Western_Water_Rights.gpkg, the same way as
+"""Build the web files for usa_lands/water.html from Combined/Western_Water_Rights.gpkg, the same way as
 the parcels page (scripts/build_tiles.py, coarse_grid.py, years_json3.py in the GLO Parcels folder).
 
-  python build_web.py json            water_coarse.json + water_years.json   (-> repo GLO/)
+  python build_web.py json            water_coarse.json + water_years.json   (-> repo usa_lands/)
   python build_web.py tiles [ST ...]  water_tiles/<ST>[_n].pmtiles, layer 'rights', zoom 10-13 (-> uploaded by hand)
   python build_web.py manifest        water_tiles/manifest.json
 

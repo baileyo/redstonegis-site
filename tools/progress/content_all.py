@@ -1,5 +1,5 @@
 """Builds PAGES entries for every state. SC, VT and OH are written by hand in content.py;
-the others draw their method text from the author's own About sections on redstonegis.com/GLO
+the others draw their method text from the author's own About sections on redstonegis.com/usa_lands
 (index.html) and their sources from the page's Sources list."""
 import json, re
 from content import PAGES as HAND

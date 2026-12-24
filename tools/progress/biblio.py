@@ -1,5 +1,5 @@
 """Chicago Manual of Style (17th ed.), notes-bibliography. Bibliography entries per state.
-Drafted from the Sources list on redstonegis.com/GLO and the project's source docs.
+Drafted from the Sources list on redstonegis.com/usa_lands and the project's source docs.
 Items marked [check] need a detail confirmed against the item itself (publisher, date or URL)."""
 
 GENERAL = [

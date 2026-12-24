@@ -2,8 +2,8 @@ name: Rebuild GLO acreage files
 
 # After every deploy, rebuilds the GLO main map's acreage files from the live patent tiles
 # and uploads them straight to DreamHost (they are not kept in the repo):
-#   GLO/glo_acres.json       bar graph in acres (Patents / Acres switch)
-#   GLO/glo_acres_grid.txt   map shaded by acres
+#   usa_lands/glo_acres.json       bar graph in acres (Patents / Acres switch)
+#   usa_lands/glo_acres_grid.txt   map shaded by acres
 # Does nothing when the live files already match the live grid and tile index.
 # The page checks that glo_acres_grid.txt was built for its grid, and shades by patents if not.
 
@@ -60,6 +60,6 @@ jobs:
         if: steps.chk.outputs.upload == 'yes'
         run: |
           SSH="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
-          DEST="${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:redstonegis.com/GLO"
+          DEST="${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:redstonegis.com/usa_lands"
           rsync -lz --checksum -e "$SSH" out/glo_acres_grid.txt "$DEST/glo_acres_grid.txt"
           rsync -lz --checksum -e "$SSH" out/glo_acres.json "$DEST/glo_acres.json"
