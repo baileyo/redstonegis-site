@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c100f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Colorado River: supply and storage</title>
+<meta name="description" content="How much water the Colorado River carries, how much was promised, and what is left in Lake Powell and Lake Mead.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script defer src="/analytics/rs.js"></script>
+<style>
+/* A scrolling story: the map stays on the left and changes as each passage on the right comes into view.
+   Data in coloradoriver/data/ is written by tools/colorado-river/ (see the README there). */
+:root{
+  --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835; --border:#47554f; --accent:#e9a24a;
+  --blue:#3987e5; --orange:#d95926; --aqua:#00a888;   /* checked for colour-blind separation on this background */
+  --display:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box} [hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:18px;line-height:1.5}
+a{color:var(--accent)} b{font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px 24px;padding:9px 20px;background:var(--bg);border-bottom:1px solid var(--rule)}
+header .name{font-family:var(--display);font-size:22px;color:var(--ink);text-decoration:none;white-space:nowrap}
+header nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+header nav a{color:var(--muted);text-decoration:none;padding:6px 10px;font-size:15px;font-weight:500;white-space:nowrap}
+header nav a:hover,header nav a[aria-current=true]{color:var(--ink)}
+header nav a[aria-current=true]{box-shadow:inset 0 -2px var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(480px,44%)}
+#stage{position:sticky;top:52px;height:calc(100vh - 52px);height:calc(100svh - 52px);border-right:1px solid var(--rule)}
+#map{position:absolute;inset:0;background:#0c100f}
+#key{position:absolute;left:14px;top:14px;max-width:290px;background:rgba(20,26,25,.93);border:1px solid var(--border);border-radius:3px;padding:9px 12px;font-size:14px;line-height:1.35}
+#key b{display:block;margin-bottom:5px}
+#key .r{display:flex;align-items:center;gap:8px;margin-top:3px} #key i{flex:none;width:14px;height:14px;border-radius:2px}
+#key i.c{border-radius:50%} #key i.l{height:3px} #key .ramp{height:10px;border-radius:2px;margin:4px 0 2px}
+#key .rl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.lab{font:500 13px/1.15 var(--ui);color:var(--ink);text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000;pointer-events:none;white-space:nowrap;text-align:center}
+.lab.riv{font-style:italic;color:#a9cdf5} .lab.st{color:var(--muted)} .lab.big{font-size:19px;font-family:var(--display);font-weight:400} .lab b{font-family:var(--mono);font-size:14px;font-weight:500;display:block}
+.maplibregl-popup-content{background:var(--panel)!important;color:var(--ink);border:1px solid var(--border);border-radius:3px!important;padding:10px 12px!important;font:14px/1.4 var(--ui)}
+.maplibregl-popup-tip{display:none}
+.maplibregl-popup-close-button{color:var(--ink);font-size:18px;padding:2px 8px}
+.maplibregl-ctrl-group{background:var(--panel)!important} .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+.maplibregl-ctrl-scale{background:rgba(12,16,15,.6)!important;color:var(--muted)!important;border-color:var(--border)!important}
+.maplibregl-ctrl-attrib{background:rgba(12,16,15,.75)!important;color:var(--muted)} .maplibregl-ctrl-attrib a{color:var(--muted)}
+#story{padding:0 clamp(20px,3vw,44px) 60px}
+section{padding-top:8px}
+.step{padding:40px 0;min-height:62vh}
+.intro{min-height:calc(100svh - 52px);display:flex;flex-direction:column;justify-content:center}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(38px,4.6vw,62px);line-height:1.04;margin:0 0 18px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(29px,3vw,40px);line-height:1.12;margin:0 0 14px;text-wrap:balance}
+h3{font-size:20px;font-weight:600;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 14px;max-width:62ch} .small{font-size:15px;color:var(--muted);line-height:1.45}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0 8px;padding:0}
+.figs div{border-top:1px solid var(--border);padding-top:8px;font-size:15px;line-height:1.3;color:var(--muted)}
+.figs b{display:block;font-size:34px;line-height:1.1;color:var(--ink);font-weight:600}
+figure{margin:20px 0 8px} figcaption{margin-bottom:6px}
+figcaption .t{font-weight:600;font-size:17px;display:block;line-height:1.3} figcaption .u{font-size:14px;color:var(--muted)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:6px 0 2px} .lg span{display:flex;align-items:center;gap:6px} .lg i{width:16px;height:3px;border-radius:2px} .lg i.a{height:12px;width:12px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:3px;overflow:hidden;margin:6px 0}
+.seg button{background:var(--panel);color:var(--muted);border:0;padding:7px 12px;font:500 14px var(--ui);cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:#24302d;color:var(--ink)}
+.plot{position:relative;touch-action:pan-y} .plot svg{display:block;width:100%;height:auto;overflow:visible}
+.plot text{font:13px var(--ui);fill:var(--muted)} .plot text.ref{fill:var(--ink)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:6px 9px;font-size:14px;line-height:1.35;white-space:nowrap;z-index:2}
+.tip b{display:block} .tip span{display:flex;align-items:center;gap:6px} .tip i{width:9px;height:9px;border-radius:50%}
+.under{font-size:14px;color:var(--muted);line-height:1.45} details{font-size:15px;margin-top:4px} summary{cursor:pointer;color:var(--accent);padding:4px 0}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--rule);margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums} th,td{padding:4px 10px;text-align:right;border-bottom:1px solid var(--rule)} th:first-child,td:first-child{text-align:left} th{position:sticky;top:0;background:var(--panel);font-weight:500}
+.res{list-style:none;margin:16px 0 8px;padding:0}
+.res button{display:grid;grid-template-columns:118px minmax(0,1fr) 46px 78px;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);font:15px var(--ui);padding:7px 0;text-align:left;cursor:pointer}
+.res button:hover{background:var(--panel)} .res .bar{height:12px;background:#222c29;border-radius:0 4px 4px 0;overflow:hidden} .res .bar i{display:block;height:100%;background:var(--blue);border-radius:0 4px 4px 0}
+.res .n{font-family:var(--mono);font-size:14px;text-align:right} .res .m{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-bottom:8px} footer ul{padding-left:20px;font-size:15px;line-height:1.45}
+@media(max-width:900px){
+  body{font-size:17px}
+  html{scroll-padding-top:calc(44svh + 50px)}
+  header{padding:7px 12px;gap:6px 8px} header .name{font-size:18px} header nav a{padding:6px 5px;font-size:14px}
+  main{grid-template-columns:minmax(0,1fr)}
+  #stage{top:46px;height:44svh;z-index:10;border-right:0;border-bottom:1px solid var(--rule)}
+  #key{left:8px;top:8px;font-size:12px;padding:6px 9px;max-width:158px} #key.low{left:auto;top:auto;right:8px;bottom:34px} #key b{margin-bottom:2px}
+  .lab{font-size:11px} .lab b{font-size:12px} .lab.big{font-size:15px}
+  .intro,.step{min-height:0;padding:28px 0} .intro{display:block}
+  .maplibregl-ctrl-attrib{font-size:10px}
+  .figs{gap:12px} .figs b{font-size:26px} .figs div{font-size:14px}
+  .res button{grid-template-columns:100px minmax(0,1fr) 40px 66px;gap:8px;font-size:14px;min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <a class="name" href="#top">The Colorado River</a>
+  <nav aria-label="Sections"><a href="#river">The river</a><a href="#supply">Supply</a><a href="#storage">Storage</a></nav>
+</header>
+<main id="top">
+  <div id="stage">
+    <div id="map" role="region" aria-label="Map of the Colorado River basin; it changes with the passage being read"></div>
+    <div id="key"></div>
+  </div>
+  <div id="story">
+    <section id="river">
+      <div class="step intro" data-view="basin">
+        <h1>A river promised to more people than it can supply</h1>
+        <p>The Colorado drains about <span data-k="sqmi">250,000</span> square miles of seven states and a corner of Mexico. In the 1920s and 1940s its water was divided on paper: 16.5 million acre-feet a year. Since 2000 the river has produced about <span data-k="nat2000">12</span> above Lees Ferry, where the count is kept.</p>
+        <p>Much of the shortfall was covered by draining two reservoirs, Lake Powell and Lake Mead. Together they now hold <span data-k="bothpct">28</span>% of what they can.</p>
+        <p class="small">An acre-foot covers an acre of land one foot deep: 325,851 gallons.</p>
+      </div>
+      <div class="step" data-view="origin">
+        <h2>Most of the water starts in the high country</h2>
+        <p>Three areas supply <span data-k="top3">57</span>% of the river’s natural flow at Lees Ferry: the Colorado’s own headwaters, the Gunnison, and the White and Yampa. All three lie mostly or partly in western Colorado. Add the upper Green, which rises in Wyoming’s Wind River Range, and it is <span data-k="top4">71</span>%.</p>
+        <p>The desert half adds little. Between Lake Mead and Imperial Dam the river loses more to heat and seepage than its side streams bring in.</p>
+        <p class="small">Average natural flow gained in each area, 1991 to 2020. Natural flow is an estimate of what would run with no dams or diversions. Reclamation’s figures leave out the Gila River’s basin, shown in grey.</p>
+      </div>
+      <div class="step" data-view="divide">
+        <h2>Lees Ferry splits the river in two</h2>
+        <p>The 1922 Colorado River Compact drew a line across the river just below Lees Ferry, Arizona, one mile past the mouth of the Paria River. Everything draining to the river above it is the Upper Basin; everything below is the Lower Basin. Each was given 7.5 million acre-feet a year.</p>
+        <p>In 1944 a treaty added 1.5 million acre-feet for Mexico. That makes 16.5.</p>
+      </div>
+      <div class="step" data-view="gages">
+        <h2>The river shrinks on its way to the sea</h2>
+        <p>Over the last ten years on record, an average of <span data-k="g09380000">8.1</span> million acre-feet a year passed Lees Ferry. Below Hoover Dam it was <span data-k="g09421500">8.6</span>. By Imperial Dam, after the pumps for Los Angeles, San Diego, Phoenix and Tucson and the farm canals along the way, it was <span data-k="g09429490">5.1</span>.</p>
+        <p>The All-American Canal takes most of what is left there, for California’s Imperial Valley. About <span data-k="g09522000">1.3</span> crossed the northern border with Mexico, where Morelos Dam turns it into the canals of the Mexicali Valley. In most years the channel below runs dry before the Gulf of California.</p>
+        <p class="small">Each circle is a U.S. Geological Survey gage, sized by its average flow. Click one for its record.</p>
+      </div>
+    </section>
+    <section id="supply">
+      <div class="step" data-view="supply">
+        <h2>The promise was made in wet years</h2>
+        <p>When the Compact was signed in 1922, the river had been running high. From 1906 to 1921 its natural flow averaged <span data-k="nat0621">18.0</span> million acre-feet. It has averaged <span data-k="nat2000b">12.1</span> since 2000, and <span data-k="natlast">7.4</span> in <span data-k="natlasty">2026</span>.</p>
+        <div class="figs">
+          <div><b>16.5</b>promised each year, million acre-feet</div>
+          <div><b data-k="nat2000c">12.1</b>natural flow, average since 2000</div>
+          <div><b data-k="meas2000">8.6</b>measured at Lees Ferry, average since 2000</div>
+        </div>
+        <figure>
+          <figcaption><span class="t">Colorado River at Lees Ferry</span><span class="u">Million acre-feet per water year (October to September)</span></figcaption>
+          <div class="seg" role="group" aria-label="Show"><button id="f10" aria-pressed="true">Ten-year average</button><button id="f1" aria-pressed="false">Each year</button></div>
+          <div class="lg"><span><i style="background:var(--blue)"></i>Natural flow</span><span><i style="background:var(--aqua)"></i>Measured flow</span></div>
+          <div class="plot" id="c-flow"></div>
+          <div class="under">Measured flow is what passed the gage, after upstream use, evaporation, and water held back in or let out of reservoirs. Natural flow after <span data-k="official">2020</span> is Reclamation’s preliminary estimate. <a href="data/lees_ferry_flow.csv" download>Download the data (CSV)</a></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-flow"></div></details>
+        </figure>
+      </div>
+      <div class="step" data-view="supply">
+        <h2>Tree rings show 16.5 was never normal</h2>
+        <p>Trees grow wide rings in wet years, so old wood carries a record of the river. One reconstruction reaches back to the year 762 and averages <span data-k="treemean">14.7</span> million acre-feet a year.</p>
+        <p>Its driest 25 years, <span data-k="treelowy">1130 to 1154</span>, averaged <span data-k="treelow">12.6</span>. The years since 2000 are lower still, at <span data-k="nat2000d">12.1</span>, though the two are not measured the same way and tree rings tend to understate extremes.</p>
+        <figure>
+          <figcaption><span class="t">River flow at Lees Ferry from tree rings, 762 to 2005</span><span class="u">25-year average, million acre-feet per water year</span></figcaption>
+          <div class="plot" id="c-tree"></div>
+          <div class="under">Each point averages the 25 years ending there. Meko and others, 2007. <a href="data/lees_ferry_tree_rings.csv" download>Download the data (CSV)</a></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-tree"></div></details>
+        </figure>
+      </div>
+    </section>
+    <section id="storage">
+      <div class="step" data-view="storage">
+        <h2>Reservoirs covered the gap until they ran low</h2>
+        <p>Lake Mead began filling behind Hoover Dam in 1935, and Lake Powell behind Glen Canyon Dam in 1963. At the end of 1999 they held <span data-k="both99">46.4</span> million acre-feet between them. On <span data-k="asof">22 December 2026</span> they held <span data-k="bothnow">13.7</span>.</p>
+        <figure>
+          <figcaption><span class="t">Water stored in Lake Powell and Lake Mead</span><span class="u">Million acre-feet, end of month</span></figcaption>
+          <div class="lg"><span><i class="a" style="background:var(--orange)"></i>Lake Mead</span><span><i class="a" style="background:var(--blue)"></i>Lake Powell</span></div>
+          <div class="plot" id="c-both"></div>
+          <div class="under">Mead’s storage record starts in May 1937. Capacity is 23.3 for Powell and 26.1 for Mead, after silt.</div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-both"></div></details>
+        </figure>
+      </div>
+      <div class="step" data-view="powell">
+        <h2>Lake Powell is the Upper Basin’s bank</h2>
+        <p>The Upper Basin must not deplete the flow at Lees Ferry below 75 million acre-feet over any ten years. Powell sits just upstream, storing wet years to cover dry ones.</p>
+        <p>It stood at <b><span data-k="pnow">3,541.92</span> feet</b> on <span data-k="pdate">22 December 2026</span>. Its lowest level since it first filled in 1980 was <span data-k="plow">3,516.62</span> feet, on <span data-k="plowd">15 September 2026</span>. Operating rules for 2027 and 2028 aim to keep it above 3,510. Below 3,490 the dam can no longer make power, and water can leave only through the river outlet pipes.</p>
+        <figure>
+          <figcaption><span class="t">Lake Powell water level</span><span class="u">Feet above sea level, end of month</span></figcaption>
+          <div class="plot" id="c-powell"></div>
+          <div class="under">Dead pool is the level below which no water can pass the dam. <a href="data/lake_powell_daily.csv" download>Download daily levels and storage (CSV)</a></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-powell"></div></details>
+        </figure>
+      </div>
+      <div class="step" data-view="mead">
+        <h2>Lake Mead sets the cuts</h2>
+        <p>Under rules in force from 2007 through 2026, the Lower Basin takes less water once Mead is forecast to start the year at or below 1,075 feet. The first such shortage took effect in 2022.</p>
+        <p>Mead stood at <b><span data-k="mnow">1,042.10</span> feet</b> on <span data-k="mdate">23 December 2026</span>. Its lowest level since it filled in the 1930s was <span data-k="mlow">1,037.16</span> feet, on <span data-k="mlowd">22 October 2026</span>.</p>
+        <p>For 2027 and 2028 the federal decision sets a flat cut of 1.25 million acre-feet a year: 760,000 for Arizona, 440,000 for California and 50,000 for Nevada. Mexico’s share of the cuts is settled separately.</p>
+        <figure>
+          <figcaption><span class="t">Lake Mead water level</span><span class="u">Feet above sea level, end of month</span></figcaption>
+          <div class="plot" id="c-mead"></div>
+          <div class="under">The first months of filling, below 850 feet, are off the chart. <a href="data/lake_mead_daily.csv" download>Download daily levels and storage (CSV)</a></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-mead"></div></details>
+        </figure>
+      </div>
+      <div class="step" data-view="storage" id="all-reservoirs">
+        <h2>How full the reservoirs are</h2>
+        <p>Powell and Mead hold most of the basin’s water. The smaller reservoirs feed local farms and cities, or release water downstream to support Powell. Choose one to find it on the map.</p>
+        <ul class="res" id="res"></ul>
+        <p class="under">Percent of capacity, and thousands of acre-feet stored. Reservoirs marked * are compared with the most they have ever held, because Reclamation’s reports used here do not give a current capacity. Reservoirs on the Gila River system, such as Roosevelt and San Carlos, are not in this data. <a href="data/reservoirs_now.csv" download>Download the data (CSV)</a></p>
+      </div>
+      <footer>
+        <h3>Sources and notes</h3>
+        <ul>
+          <li>Natural flow: Bureau of Reclamation, <a href="https://www.usbr.gov/lc/region/g4000/NaturalFlow/current.html">Natural Flow and Salt Data</a>, official 1906 to <span data-k="official2">2020</span>; later years from its preliminary estimate dated <span data-k="updated">15 December 2026</span>.</li>
+          <li>Measured flow: U.S. Geological Survey <a href="https://api.waterdata.usgs.gov/">daily mean flow</a>, added up by water year. Years missing more than five days are left out. Recent readings are provisional.</li>
+          <li>Tree rings: Meko and others, 2007, <a href="https://treeflow.info/node/92">Colorado River at Lees Ferry</a>, TreeFlow.</li>
+          <li>Reservoir levels, storage and capacity: Bureau of Reclamation, <a href="https://www.usbr.gov/uc/water/hydrodata/reservoir_data/site_map.html">reservoir data</a> and <a href="https://www.usbr.gov/lc/region/g4000/hourly/levels.html">lower river levels</a>. Mead’s capacity is to the bottom of its flood-control space.</li>
+          <li>2027 and 2028 rules: Interior Department, <a href="https://www.usbr.gov/ColoradoRiverBasin/post2026/decision-doc/">operating guidelines</a>, August 2026. Powell’s dead pool: <a href="https://coloradosun.com/2023/08/04/lake-powell-colorado-river-explainer/">Colorado Sun</a>. Mead’s: <a href="https://www.nps.gov/lake/learn/nature/storage-capacity-of-lake-mead.htm">National Park Service</a>.</li>
+          <li>Basin boundary, rivers and lakes: U.S. Geological Survey. The area drawn includes the Great Divide Basin in Wyoming, which has no outlet, and leaves out streams in southern Arizona that reach the Gulf of California on their own. The delta in Mexico is outside the source and is not outlined.</li>
+          <li>Dam completion years: National Inventory of Dams.</li>
+        </ul>
+        <p class="small"><a href="/">Redstone GIS</a> · <a href="/usa_lands/water.html">Western water rights map</a></p>
+      </footer>
+    </section>
+  </div>
+</main>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
