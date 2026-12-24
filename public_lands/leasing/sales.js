@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var SCALE = ['#FBE3E0', '#F2AFA7', '#DE6E64', '#B9342F', '#7E171B'];
-  var INK = '#1B1E23', MUT = '#565C65', RED = '#A3242A';
+  var INK = '#1B1E23', MUT = '#565C65', RED = '#A3242A', LINE = '#DEDBD3';
   var $ = function (id) { return document.getElementById(id); };
   var set = function (id, text) { var el = $(id); if (el) el.textContent = text; };
   var fmt = function (n) { return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); };
@@ -153,98 +153,145 @@
     if (h && summ.open_by_state[h]) { $('n-state').value = h; loadNoms(h); }
   }
 
-  // ---------- map of nominated lands (MapLibre, loaded only when a state is chosen)
-  var ML_VER = '4.7.1', map = null, mapReady = null, shapeCache = {}, byLand = {};
-  function loadMapLibre() {
+  // ---------- map of nominated lands and sale parcels (OpenLayers, loaded only when a state is chosen).
+  // Drawn in the state's UTM zone (NAD83); USGS The National Map draws the topo or imagery basemap in that zone.
+  var OL_VER = '10.11.0', PROJ4_VER = '2.23.0', map = null, mapReady = null, shapeCache = {}, byLand = {};
+  var vsrc = null, vlayer = null, bases = {}, overlay = null, look = { hi: '', focus: null, zone: null };
+  // the zone covering most of each state (BLM administrative states); others use the zone at the middle of their lands
+  var ZONES = { AK: 5, AZ: 12, CA: 11, CO: 13, ID: 11, MT: 12, ND: 14, NE: 14, NM: 13, NV: 11, OK: 14, OR: 10, SD: 14, TX: 14, UT: 12, WA: 10, WY: 13 };
+  var TNM = 'https://basemap.nationalmap.gov/arcgis/rest/services/';
+  function loadScript(src) {
+    return new Promise(function (ok, fail) { var js = document.createElement('script'); js.src = src; js.onload = ok; js.onerror = fail; document.head.appendChild(js); });
+  }
+  function hexA(hex, a) {
+    var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function colorOf(p) { return p.c || (p.onsale ? '#1F4466' : p.status === 'Pending' ? RED : '#C2701A'); }
+  function styleFor(f, res) {
+    var p = f.getProperties(), col = colorOf(p), dim = look.focus && p.sale !== look.focus ? 0.22 : 1;
+    var sale = !!p.f, wide = res > 120;
+    var out = [new ol.style.Style({
+      fill: new ol.style.Fill({ color: hexA(p.f || col, (p.approx ? 0.2 : 0.55) * dim) }),
+      stroke: new ol.style.Stroke({ color: hexA(col, dim), width: sale ? (wide ? 1.5 : 2.5) : (wide ? 2 : 0.8) })
+    })];
+    if (p.approx) out.push(new ol.style.Style({ stroke: new ol.style.Stroke({ color: hexA(INK, dim), width: 1.2, lineDash: [4, 4] }) }));
+    if (look.hi && p.land === look.hi) out.push(new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#000', width: 3 }) }));
+    // small lands vanish when a whole state is in view, so they also show as dots there
+    if (res > 150) out.push(new ol.style.Style({
+      geometry: function (g) { g = g.getGeometry(); return g.getInteriorPoints ? g.getInteriorPoints() : g.getInteriorPoint(); },
+      image: new ol.style.Circle({ radius: res > 600 ? 2.5 : 3.5, fill: new ol.style.Fill({ color: hexA(col, 0.85 * dim) }) })
+    }));
+    return out;
+  }
+  function popupHtml(p) {
+    var r = byLand[p.land] || {};
+    if (p.parcel && byParcel[p.parcel]) {
+      var q = byParcel[p.parcel];
+      return '<strong>Parcel ' + esc(p.parcel) + '</strong><br>' + esc(q.county) + (q.office ? ' · ' + esc(q.office) : '') +
+        '<br>' + fmt(q.acres) + ' acres in ' + fmt(q.lands) + (q.lands === 1 ? ' land' : ' lands') + (q.sale_date ? ' · sale ' + esc(niceDate(q.sale_date)) : '') +
+        (p.alt ? '<br>BLM alternative: ' + esc(p.alt) : '') + '<br>' + esc(q.lld) + (q.lands > 1 ? ' and more' : '') +
+        '<br><em>Shape from BLM&#39;s sale GIS file</em>';
+    }
+    return '<strong>' + esc(r.lld || p.land) + '</strong><br>' + esc(r.county || '') + (r.office ? ' · ' + esc(r.office) : '') +
+      '<br>' + fmt(p.acres) + ' acres · ' + esc(p.status) + (r.reason ? ': ' + esc(r.reason) : '') +
+      (r.filed ? '<br>Filed ' + esc(niceDate(r.filed)) : '') + (r.parcel ? '<br>Parcel ' + esc(r.parcel) + (r.sale_date ? ', sale ' + esc(niceDate(r.sale_date)) : '') : '') +
+      (r.application ? '<br>Nomination ' + esc(r.application) : '') +
+      (p.approx ? '<br><em>Approximate: whole section shown</em>' : '');
+  }
+  function loadMap() {
     if (mapReady) return mapReady;
-    mapReady = new Promise(function (ok, fail) {
-      var css = document.createElement('link'); css.rel = 'stylesheet';
-      css.href = 'https://unpkg.com/maplibre-gl@' + ML_VER + '/dist/maplibre-gl.css'; document.head.appendChild(css);
-      var js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@' + ML_VER + '/dist/maplibre-gl.js';
-      js.onload = function () {
-        map = new maplibregl.Map({
-          container: 'nmap', center: [-110, 40], zoom: 4, attributionControl: { compact: true },
-          style: { version: 8, sources: { topo: { type: 'raster', tileSize: 256, maxzoom: 16,
-            tiles: ['https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}'],
-            attribution: 'Basemap: USGS The National Map. Land shapes: BLM lease sale GIS files and PLSS CadNSDI.' } },
-            layers: [{ id: 'topo', type: 'raster', source: 'topo' }] }
-        });
-        map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
-        map.on('load', function () {
-          map.addSource('noms', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-          map.addSource('noms-pt', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-          var color = ['case', ['has', 'c'], ['get', 'c'], ['==', ['get', 'onsale'], 1], '#1F4466', ['==', ['get', 'status'], 'Pending'], RED, '#C2701A'];
-          map.addLayer({ id: 'noms-fill', type: 'fill', source: 'noms', paint: { 'fill-color': ['case', ['has', 'f'], ['get', 'f'], color], 'fill-opacity': ['case', ['==', ['get', 'approx'], 1], 0.2, 0.55] } });
-          // an outline keeps small lands visible when a whole state is in view
-          map.addLayer({ id: 'noms-edge', type: 'line', source: 'noms', paint: { 'line-color': color, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 10, ['case', ['has', 'f'], 1.5, 0.6], 14, ['case', ['has', 'f'], 2.5, 0.6]] } });
-          map.addLayer({ id: 'noms-line', type: 'line', source: 'noms', filter: ['==', ['get', 'approx'], 1], paint: { 'line-color': INK, 'line-width': 1.2, 'line-dasharray': [2, 2] } });
-          // small lands vanish from polygon layers when a whole state is in view, so they also show as dots there
-          map.addLayer({ id: 'noms-dot', type: 'circle', source: 'noms-pt', maxzoom: 10, paint: { 'circle-color': color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2, 9, 4], 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.85, 10, 0] } });
-          map.addLayer({ id: 'noms-hi', type: 'line', source: 'noms', filter: ['==', ['get', 'land'], ''], paint: { 'line-color': '#000', 'line-width': 3 } });
-          var popup = function (e) {
-            var p = e.features[0].properties, r = byLand[p.land] || {};
-            if (p.parcel && byParcel[p.parcel]) {
-              var q = byParcel[p.parcel];
-              new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(e.lngLat).setHTML(
-                '<strong>Parcel ' + esc(p.parcel) + '</strong><br>' + esc(q.county) + (q.office ? ' · ' + esc(q.office) : '') +
-                '<br>' + fmt(q.acres) + ' acres in ' + fmt(q.lands) + (q.lands === 1 ? ' land' : ' lands') + (q.sale_date ? ' · sale ' + esc(niceDate(q.sale_date)) : '') +
-                (p.alt ? '<br>BLM alternative: ' + esc(p.alt) : '') + '<br>' + esc(q.lld) + (q.lands > 1 ? ' and more' : '') +
-                '<br><em>Shape from BLM&#39;s sale GIS file</em>').addTo(map);
-              return;
-            }
-            new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(e.lngLat).setHTML(
-              '<strong>' + esc(r.lld || p.land) + '</strong><br>' + esc(r.county || '') + (r.office ? ' · ' + esc(r.office) : '') +
-              '<br>' + fmt(p.acres) + ' acres · ' + esc(p.status) + (r.reason ? ': ' + esc(r.reason) : '') +
-              (r.filed ? '<br>Filed ' + esc(niceDate(r.filed)) : '') + (r.parcel ? '<br>Parcel ' + esc(r.parcel) + (r.sale_date ? ', sale ' + esc(niceDate(r.sale_date)) : '') : '') +
-              (r.application ? '<br>Nomination ' + esc(r.application) : '') +
-              (p.approx ? '<br><em>Approximate: whole section shown</em>' : '')).addTo(map);
-          };
-          map.on('click', 'noms-fill', popup);
-          map.on('click', 'noms-dot', popup);
-          map.on('mouseenter', 'noms-fill', function () { map.getCanvas().style.cursor = 'pointer'; });
-          map.on('mouseleave', 'noms-fill', function () { map.getCanvas().style.cursor = ''; });
-          ok();
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/ol@' + OL_VER + '/ol.css'; document.head.appendChild(css);
+    mapReady = loadScript('https://unpkg.com/proj4@' + PROJ4_VER + '/dist/proj4.js').then(function () {
+      return loadScript('https://unpkg.com/ol@' + OL_VER + '/dist/ol.js');
+    }).then(function () {
+      var base = function (svc, on) {
+        return new ol.layer.Image({ visible: on, source: new ol.source.ImageArcGISRest({ url: TNM + svc + '/MapServer', ratio: 1.2, crossOrigin: 'anonymous',
+          attributions: 'Basemap: USGS The National Map. Land shapes: BLM lease sale GIS files and PLSS CadNSDI.' }) });
+      };
+      bases = { topo: base('USGSTopo', true), imagery: base('USGSImageryOnly', false) };
+      vsrc = new ol.source.Vector();
+      vlayer = new ol.layer.Vector({ source: vsrc, style: styleFor });
+      var box = document.createElement('div');
+      box.className = 'ol-unselectable ol-control'; box.style.cssText = 'bottom:8px;left:8px;top:auto;right:auto;display:flex;align-items:center;gap:0;font:600 12px Inter,system-ui,sans-serif';
+      box.innerHTML = '<span id="nmap-zone" style="padding:0 8px;color:' + INK + ';background:rgba(255,255,255,.85);height:28px;line-height:28px;border-radius:4px 0 0 4px"></span>' +
+        '<button type="button" data-base="topo" aria-pressed="true" style="width:auto;padding:0 10px;margin:0;height:28px;border-radius:0">Topo</button>' +
+        '<button type="button" data-base="imagery" aria-pressed="false" style="width:auto;padding:0 10px;margin:0;height:28px;border-radius:0 4px 4px 0">Imagery</button>';
+      var paint = function (which) {
+        Object.keys(bases).forEach(function (k) { bases[k].setVisible(k === which); });
+        box.querySelectorAll('button').forEach(function (b) {
+          var on = b.getAttribute('data-base') === which; b.setAttribute('aria-pressed', on);
+          b.style.background = on ? RED : 'rgba(255,255,255,.9)'; b.style.color = on ? '#FFFFFF' : INK;
         });
       };
-      js.onerror = fail; document.head.appendChild(js);
+      box.addEventListener('click', function (e) { var b = e.target.closest('button[data-base]'); if (b) paint(b.getAttribute('data-base')); });
+      var pop = document.createElement('div');
+      pop.style.cssText = 'background:#FFFFFF;border:1px solid ' + LINE + ';border-radius:8px;padding:10px 28px 10px 12px;font-size:13px;line-height:1.45;max-width:300px;box-shadow:0 2px 10px rgba(0,0,0,.2);position:relative';
+      overlay = new ol.Overlay({ element: pop, positioning: 'bottom-center', offset: [0, -10], autoPan: { animation: { duration: 200 }, margin: 40 } });
+      map = new ol.Map({ target: 'nmap', layers: [bases.topo, bases.imagery, vlayer], overlays: [overlay],
+        controls: ol.control.defaults.defaults({ rotate: false, attributionOptions: { collapsible: true } }).extend([new ol.control.Control({ element: box })]) });
+      paint('topo');
+      map.on('singleclick', function (e) {
+        var f = map.forEachFeatureAtPixel(e.pixel, function (x) { return x; }, { hitTolerance: 3 });
+        if (!f) { overlay.setPosition(undefined); return; }
+        pop.innerHTML = '<button type="button" aria-label="Close" style="position:absolute;top:2px;right:4px;border:none;background:none;font-size:18px;cursor:pointer">×</button>' + popupHtml(f.getProperties());
+        pop.querySelector('button').onclick = function () { overlay.setPosition(undefined); };
+        overlay.setPosition(e.coordinate);
+      });
+      map.on('pointermove', function (e) { if (!e.dragging) map.getTargetElement().style.cursor = map.hasFeatureAtPixel(e.pixel, { hitTolerance: 3 }) ? 'pointer' : ''; });
     });
     return mapReady;
   }
+  function useZone(st, fc) {
+    var zone = ZONES[st];
+    if (!zone) {
+      var bb = bounds(fc.features.map(function (f) { return f.geometry; }));
+      zone = bb ? Math.floor(((bb[0] + bb[2]) / 2 + 180) / 6) + 1 : 13;
+    }
+    var code = 'EPSG:' + (26900 + zone);
+    if (!ol.proj.get(code)) { proj4.defs(code, '+proj=utm +zone=' + zone + ' +datum=NAD83 +units=m +no_defs'); ol.proj.proj4.register(proj4); }
+    if (look.zone !== zone) { look.zone = zone; map.setView(new ol.View({ projection: code, center: [500000, 4400000], zoom: 2, minResolution: 0.5 })); }
+    set('nmap-zone', 'UTM zone ' + zone + 'N');
+    return code;
+  }
   function bounds(geoms) {
     var b = [180, 90, -180, -90];
-    geoms.forEach(function (g) { g.coordinates.forEach(function (poly) { poly[0].forEach(function (c) {
+    geoms.forEach(function (g) { g.coordinates.forEach(function (poly) { (poly[0] || []).forEach(function (c) {
       if (c[0] < b[0]) b[0] = c[0]; if (c[1] < b[1]) b[1] = c[1]; if (c[0] > b[2]) b[2] = c[0]; if (c[1] > b[3]) b[3] = c[1];
     }); }); });
-    return b[0] <= b[2] ? [[b[0], b[1]], [b[2], b[3]]] : null;
+    return b[0] <= b[2] ? b : null;
   }
-  function drawShapes(fc, note) {
+  function fitBox(bb, pad, minRes) {
+    if (!bb) return;
+    var ext = ol.proj.transformExtent(bb, 'EPSG:4326', map.getView().getProjection());
+    map.getView().fit(ext, { padding: [pad, pad, pad, pad], minResolution: minRes || 2, duration: 0 });
+  }
+  function drawShapes(fc, note, st) {
     $('nmap-wrap').style.display = '';
-    return loadMapLibre().then(function () {
-        map.resize();
-        map.getSource('noms').setData(fc);
-        map.getSource('noms-pt').setData({ type: 'FeatureCollection', features: fc.features.filter(function (f) { return f.geometry.coordinates.length; }).map(function (f) {
-          var ring = f.geometry.coordinates[0][0], x = 0, y = 0;
-          ring.forEach(function (c) { x += c[0]; y += c[1]; });
-          return { type: 'Feature', properties: f.properties, geometry: { type: 'Point', coordinates: [x / ring.length, y / ring.length] } };
-        }) });
-        var bb = bounds(fc.features.map(function (f) { return f.geometry; }));
-        if (bb) map.fitBounds(bb, { padding: 30, duration: 0 });
-        map.setFilter('noms-hi', ['==', ['get', 'land'], '']);
-        var ap = fc.features.filter(function (f) { return f.properties.approx; }).length;
-        set('nmap-note', fmt(fc.features.length) + ' of ' + fmt(note) + ' lands drawn' + (ap ? ', ' + fmt(ap) + ' approximate' : '') + '.');
-      }).catch(function (e) { if (window.console) console.error(e); set('nmap-note', 'The map could not load.'); });
+    return loadMap().then(function () {
+      var code = useZone(st, fc);
+      map.updateSize();
+      overlay.setPosition(undefined);
+      vsrc.clear();
+      vsrc.addFeatures(new ol.format.GeoJSON().readFeatures({ type: 'FeatureCollection', features: fc.features.filter(function (f) { return f.geometry && f.geometry.coordinates.length; }) },
+        { dataProjection: 'EPSG:4326', featureProjection: code }));
+      look.hi = ''; look.focus = null; vlayer.changed();
+      fitBox(bounds(fc.features.map(function (f) { return f.geometry; })), 30, 5);
+      var ap = fc.features.filter(function (f) { return f.properties.approx; }).length;
+      set('nmap-note', fmt(fc.features.length) + ' of ' + fmt(note) + ' lands drawn' + (ap ? ', ' + fmt(ap) + ' approximate' : '') + '.');
+    }).catch(function (e) { if (window.console) console.error(e); set('nmap-note', 'The map could not load.'); });
   }
   function getShapes(st) {
     return shapeCache[st] ? Promise.resolve(shapeCache[st]) :
       getJSON('sale_data/nomination_shapes/' + st + '.geojson').then(function (fc) { shapeCache[st] = fc; return fc; });
   }
   function showShapes(st) {
-    getShapes(st).then(function (fc) { if (noms.st === st) drawShapes(fc, noms.rows.length); })
+    getShapes(st).then(function (fc) { if (noms.st === st) drawShapes(fc, noms.rows.length, st); })
       .catch(function () { $('nmap-wrap').style.display = 'none'; });
   }
   function fitTo(fs) {
-    var bb = map && fs.length && bounds(fs.map(function (f) { return f.geometry; }));
-    if (bb) { map.fitBounds(bb, { padding: 40, maxZoom: 12 }); $('nmap').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (!map || !fs.length) return;
+    fitBox(bounds(fs.map(function (f) { return f.geometry; })), 40, 8);
+    $('nmap').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   // ---------- map of the lands on a state's scheduled sales (Upcoming sales page)
@@ -321,15 +368,12 @@
   // draw the state's sale lands, then zoom to the sale picked with its Map button, or to all of them
   function showSale() {
     var id = saleMap.focus;
-    drawShapes(saleMap.fc, saleMap.total).then(function () {
+    drawShapes(saleMap.fc, saleMap.total, saleMap.st).then(function () {
       if (!map) return;
       $('nmap-note').innerHTML = saleMap.note || '';
       var fs = id ? saleMap.fc.features.filter(function (f) { return f.properties.sale === id; }) : saleMap.fc.features;
       // the sale picked stays bright; the state's other sales fade back
-      var on = function (a, b) { return id ? ['case', ['==', ['get', 'sale'], id], a, b] : a; };
-      map.setPaintProperty('noms-edge', 'line-opacity', on(1, 0.25));
-      map.setPaintProperty('noms-fill', 'fill-opacity', on(['case', ['==', ['get', 'approx'], 1], 0.2, 0.55], 0.12));
-      map.setPaintProperty('noms-dot', 'circle-opacity', ['interpolate', ['linear'], ['zoom'], 8, on(0.85, 0.2), 10, 0]);
+      look.focus = id || null; vlayer.changed();
       if (fs.length) fitTo(fs);
       else set('nmap-note', 'BLM has not listed lands with mappable descriptions for that sale yet.');
     });
@@ -338,8 +382,8 @@
     var fc = shapeCache[noms.st]; if (!map || !fc) return;
     var f = fc.features.filter(function (x) { return x.properties.land === land; })[0];
     if (!f) { set('nmap-note', 'No shape for that land: its description is not by section, quarter-quarter or lot.'); return; }
-    map.setFilter('noms-hi', ['==', ['get', 'land'], land]);
-    map.fitBounds(bounds([f.geometry]), { padding: 80, maxZoom: 13 });
+    look.hi = land; vlayer.changed();
+    fitBox(bounds([f.geometry]), 80, 4);
     $('nmap').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
