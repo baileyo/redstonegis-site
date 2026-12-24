@@ -30,8 +30,8 @@ KINDS = ['Decreed', 'Permit or certificate', 'Claim', 'Reserved (tribal or feder
 STATUS = ['Active', 'Pending', 'Inactive', 'Unknown']
 SOURCES = ['Surface', 'Groundwater', 'Spring', 'Storage', 'Other', 'Unknown']
 Y0, Y1 = 1800, 2026             # bar graph and coarse grid: earlier dates count in 1800, later ones in 2026
-STATES = ['AK', 'AZ', 'CA', 'CO', 'ID', 'MT', 'NM', 'NV', 'OR', 'UT', 'WA']
-SPLIT = {'MT': 3, 'UT': 2, 'AZ': 2, 'ID': 2, 'NM': 2}         # big states in west-to-east parts, so each fits in one call
+STATES = ['AK', 'AZ', 'CA', 'CO', 'ID', 'MT', 'NM', 'NV', 'OR', 'UT', 'WA', 'WY']
+SPLIT = {'MT': 3, 'UT': 2, 'AZ': 2, 'ID': 2, 'NM': 2, 'WY': 2}         # big states in west-to-east parts, so each fits in one call
 
 
 def case(col, values, default):

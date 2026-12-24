@@ -44,7 +44,8 @@ NAMES = [f[0] for f in FIELDS]
 BBOX = {"AK": (-180, 51, -129, 72), "AZ": (-115, 31.2, -108.9, 37.1), "CA": (-124.6, 32.4, -114, 42.1),
         "CO": (-109.2, 36.9, -101.9, 41.1), "ID": (-117.4, 41.9, -110.9, 49.1), "MT": (-116.2, 44.3, -103.9, 49.1),
         "NM": (-109.2, 31.2, -102.9, 37.1), "NV": (-120.1, 34.9, -113.9, 42.1), "OR": (-124.8, 41.9, -116.4, 46.4),
-        "UT": (-114.1, 36.9, -108.9, 42.1), "WA": (-124.9, 45.5, -116.8, 49.1)}
+        "UT": (-114.1, 36.9, -108.9, 42.1), "WA": (-124.9, 45.5, -116.8, 49.1),
+        "WY": (-111.2, 40.9, -103.9, 45.1)}
 GPM_PER_CFS = 448.831
 
 
@@ -102,9 +103,20 @@ def clean(v):
 
 
 def rows(path):
+    """CSV rows as dicts. Lines holding NUL bytes (a damaged stretch of the file) are skipped and counted."""
+    bad = [0]
+
+    def lines(f):
+        for line in f:
+            if "\x00" in line:
+                bad[0] += 1
+                continue
+            yield line
     with open(path, encoding="utf-8-sig", errors="replace", newline="") as f:
-        for r in csv.DictReader(f):
+        for r in csv.DictReader(lines(f)):
             yield r
+    if bad[0]:
+        print(f"  WARNING: {os.path.basename(path)} has a damaged stretch (NUL bytes); {bad[0]} line(s) skipped")
 
 
 def src(state_folder, *parts):
@@ -383,8 +395,69 @@ def california():
                    record_url=None, lon=num(r["LONGITUDE"]), lat=num(r["LATITUDE"]))
 
 
+# Wyoming: e-Permit search exports (Wyoming_Water_Ownership\fetch_wy_epermit.py)
+WY_COURT_PREFIX = set("DBWEMKHJLRSC")  # court-decree and compact prefixes in e-Permit's permit-number list
+
+
+def wy_status(s):
+    t = (s or "").lower()
+    if any(k in t for k in ("cancel", "abandon", "expire", "reject", "withdraw", "forfeit")):
+        return "Inactive"
+    if any(k in t for k in ("incomplete", "suspend", "pending")):
+        return "Pending"
+    if any(k in t for k in ("adjudicated", "complete", "good standing", "active")):
+        return "Active"
+    return "Unknown"
+
+
+def wy_kind(r):
+    pre, suf, st = r.get("PermitPrefix", "").strip().upper(), r.get("PermitSuffix", "").strip().upper(), (r.get("SummaryWRStatus") or "").lower()
+    if suf == "C":
+        return "Claim"
+    if suf == "G":
+        return "Registration"
+    if suf == "F":
+        return "Instream or reservation"
+    if pre in WY_COURT_PREFIX or pre == "T" or "adjudicated" in st and "unadjudicated" not in st:
+        return "Decreed"
+    return "Permit or certificate"
+
+
+def wy_source(ft):
+    t = (ft or "").lower()
+    if "ground" in t or "well" in t:
+        return "Groundwater"
+    if "spring" in t:
+        return "Spring"
+    if "reservoir" in t or "storage" in t:
+        return "Storage"
+    if "stream" in t or "diversion" in t or "ditch" in t:
+        return "Surface"
+    return "Unknown"
+
+
+def wyoming():
+    p = src("Wyoming_Water_Ownership", "data", "wy_epermit_rights.csv")
+    if not os.path.exists(p):
+        print("WY: wy_epermit_rights.csv not found; run Wyoming_Water_Ownership\\fetch_wy_epermit.bat first")
+        return
+    for r in rows(p):
+        ws = wy_source(r.get("Facility type"))
+        q = num(r.get("Total Flow(CFS)/ Appropriation(GPM)"))
+        cfs = (q / GPM_PER_CFS if ws == "Groundwater" else q) if q else None
+        vol = num(r.get("Total Capacity (AF/Yr)")) or num(r.get("Size of Reservoir(AF)")) or None
+        owner = clean(r.get("Company")) or clean(" ".join(x for x in (r.get("FirstName", ""), r.get("LastName", "")) if x.strip()))
+        yield dict(state="WY", source_dataset="wy_epermit_rights", feature_type="Point of diversion",
+                   right_id=clean(r.get("WR Number")), right_type=clean(r.get("Facility type")), right_kind=wy_kind(r),
+                   status=clean(r.get("SummaryWRStatus")), status_class=wy_status(r.get("SummaryWRStatus")),
+                   water_source_type=ws, source_name=clean(r.get("Stream Source")),
+                   priority_date=date(r.get("PriorityDate")), use=clean(r.get("Uses")), owner=owner,
+                   flow_cfs=cfs, volume_af=vol, record_url=None,
+                   lon=num(r.get("Longitude")), lat=num(r.get("Latitude")))
+
+
 READERS = [("CO", colorado), ("UT", utah), ("AZ", arizona), ("AK", alaska), ("CA", california), ("ID", idaho),
-           ("MT", montana), ("NV", nevada), ("NM", new_mexico), ("OR", oregon), ("WA", washington)]
+           ("MT", montana), ("NV", nevada), ("NM", new_mexico), ("OR", oregon), ("WA", washington), ("WY", wyoming)]
 
 
 # ---------- GeoPackage writer ----------
@@ -401,6 +474,7 @@ def init_gpkg(path):
     db.execute("PRAGMA user_version = 10300")
     db.execute("PRAGMA journal_mode = OFF")
     db.execute("PRAGMA synchronous = OFF")
+    db.execute("PRAGMA temp_store = MEMORY")  # index sorts in memory: the temp disk can be too small
     db.executescript("""
     CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT NOT NULL, srs_id INTEGER PRIMARY KEY, organization TEXT NOT NULL,
         organization_coordsys_id INTEGER NOT NULL, definition TEXT NOT NULL, description TEXT);
