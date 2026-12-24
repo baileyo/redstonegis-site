@@ -14,7 +14,7 @@ for i,name in enumerate(GS):
     m=st==i
     if not m.any(): continue
     import re as _re
-    Y0=int(_re.search(r'Y0 = (\d+)',open('/home/claude/redstonegis-site/GLO/index.html',encoding='utf-8').read()).group(1))
+    Y0=int(_re.search(r'Y0 = (\d+)',open('/home/claude/redstonegis-site/usa_lands/index.html',encoding='utf-8').read()).group(1))
     ys=rec['y'][m]+Y0; c=rec['c'][m].astype(int)
     hist={}
     for y,v in zip(ys.tolist(),c.tolist()): hist[y]=hist.get(y,0)+v
@@ -22,7 +22,7 @@ for i,name in enumerate(GS):
     det[name]={'hist':hist,'cells':[[int(ent['la'][j]),int(ent['lo'][j]),int(cs[j])] for j in idx]}
     occ[name]={(int(ent['la'][j]),int(ent['lo'][j])) for j in idx}
     grid[name]=dict(y0=int(ys.min()),y1=int(ys.max()))
-s=open('/home/claude/redstonegis-site/GLO/index.html',encoding='utf-8').read()
+s=open('/home/claude/redstonegis-site/usa_lands/index.html',encoding='utf-8').read()
 i=s.index('STATES = {')+9; topo=json.JSONDecoder().raw_decode(s[i:])[0]
 sc,tr=topo['transform']['scale'],topo['transform']['translate']; arcs=[]
 for a in topo['arcs']:

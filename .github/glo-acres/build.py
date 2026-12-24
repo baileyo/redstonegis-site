@@ -7,7 +7,7 @@
 Run by .github/workflows/glo-acres-refresh.yml after every deploy (and by hand):
   python build.py <GLO dir> <tiles dir> <out dir> [--force]
 An empty or missing GLO dir means: take index.html and its grid file from the live site.
-The tiles dir is filled from https://redstonegis.com/GLO/d/ (the repo holds only some tiles).
+The tiles dir is filled from https://redstonegis.com/usa_lands/d/ (the repo holds only some tiles).
 Exits 0 without writing anything when the live files already match the grid and the tiles (fingerprinted from
 their HTTP headers, so an edit inside a tile is noticed).
 
@@ -32,7 +32,7 @@ Counting rules (same as the States tab where it has an acreage total):
 import base64, collections, gzip, hashlib, json, os, re, struct, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-SITE = 'https://redstonegis.com/GLO/'
+SITE = 'https://redstonegis.com/usa_lands/'
 RESALE = re.compile(r'^(Holland Land Company|Phelps and Gorham|Private conveyance'
                     r'|Ohio Company of Associates, division|Ohio Company, Donation Tract lot'   # inside the 1792 U.S. patents
                     r"|(Deed|Quitclaim|Forfeiture deed) from John Cleves Symmes|Sheriff's sale of John Cleves Symmes)", re.I)   # inside the 1794 patent   # a private seller: land already out of public hands

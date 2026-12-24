@@ -15,11 +15,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The land maps live in usa_lands/ now. A branch started before the move can bring GLO/ back,
+      # and those files would never be seen, because /GLO/ forwards to /usa_lands/.
+      - name: Check that nothing is in the old GLO folder
+        run: |
+          if [ -e GLO ]; then
+            echo "::error::These files belong in usa_lands/, not GLO/: $(find GLO -type f | head -20 | tr '\n' ' ')"
+            exit 1
+          fi
+
       - name: Set up SSH key
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+
+      # The first run renames GLO to usa_lands on the server; later runs only keep the forwarding rule in place.
+      - name: Forward /GLO/ to /usa_lands/
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 \
+            "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" bash -s < .github/usa-lands/move.sh
 
       # Uploads only changed files. Never deletes anything on the server,
       # and skips the folders that are uploaded by hand (see .deployignore).
