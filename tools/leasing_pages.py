@@ -145,14 +145,14 @@ sales=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; 
 {kpi("Parcels on scheduled sales","[N]","[acres] acres","parcels")}
 </div>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
-{h2("Scheduled lease sales",'From BLM&#39;s National Fluids Lease Sale System. Dates are subject to change by BLM. Pick a state to map the lands on its sales, then click a sale to zoom to it.')}
+{h2("Scheduled lease sales",'From BLM&#39;s National Fluids Lease Sale System. Dates are subject to change by BLM. Pick a state to map the lands on its sales, or press Map on a sale to zoom to it.')}
 <form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
 {sel("s-state","State","All states")}{sel("s-type","Sale type","All types")}
 </form>
 <div id="nmap-wrap" style="display: none; margin-bottom: 16px">
 <div id="nmap" style="height: 520px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of the lands on scheduled sales"></div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 8px; font-size: 12px; color: {MUT}"><span id="nmap-legend" style="display: contents"></span><span id="nmap-note"></span></div></div>
-<div style="overflow-x: auto"><table class="t" style="min-width: 860px"><thead><tr><th scope="col" style="width: 13%">Sale date</th><th scope="col" style="width: 8%">State</th><th scope="col" style="width: 11%">Type</th><th scope="col" style="width: 9%; text-align: right">Parcels</th><th scope="col" style="width: 11%; text-align: right">Acres</th><th scope="col" style="width: 22%">Stage</th><th scope="col" style="width: 26%">Documents</th></tr></thead><tbody id="st"><tr><th scope="row">[Sale date]</th><td>[State]</td><td>[Type]</td><td style="text-align: right">[N]</td><td style="text-align: right">[acres]</td><td>{chip("Notice posted","#DCE7F2","#1F4466")}</td><td>Sale notice</td></tr></tbody></table></div>
+<div style="overflow-x: auto"><table class="t" style="min-width: 940px"><thead><tr><th scope="col" style="width: 12%">Sale date</th><th scope="col" style="width: 7%">State</th><th scope="col" style="width: 10%">Type</th><th scope="col" style="width: 8%; text-align: right">Parcels</th><th scope="col" style="width: 10%; text-align: right">Acres</th><th scope="col" style="width: 21%">Stage</th><th scope="col" style="width: 24%">Documents</th><th scope="col" style="width: 8%"><span class="sr">Map</span></th></tr></thead><tbody id="st"><tr><th scope="row">[Sale date]</th><td>[State]</td><td>[Type]</td><td style="text-align: right">[N]</td><td style="text-align: right">[acres]</td><td>{chip("Notice posted","#DCE7F2","#1F4466")}</td><td>Sale notice</td><td></td></tr></tbody></table></div>
 <p id="st-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
 </section>
 '''
