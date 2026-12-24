@@ -166,7 +166,7 @@
           container: 'nmap', center: [-110, 40], zoom: 4, attributionControl: { compact: true },
           style: { version: 8, sources: { topo: { type: 'raster', tileSize: 256, maxzoom: 16,
             tiles: ['https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}'],
-            attribution: 'Basemap: USGS The National Map. Land shapes: BLM PLSS CadNSDI.' } },
+            attribution: 'Basemap: USGS The National Map. Land shapes: BLM lease sale GIS files and PLSS CadNSDI.' } },
             layers: [{ id: 'topo', type: 'raster', source: 'topo' }] }
         });
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
@@ -183,6 +183,15 @@
           map.addLayer({ id: 'noms-hi', type: 'line', source: 'noms', filter: ['==', ['get', 'land'], ''], paint: { 'line-color': '#000', 'line-width': 3 } });
           var popup = function (e) {
             var p = e.features[0].properties, r = byLand[p.land] || {};
+            if (p.parcel && byParcel[p.parcel]) {
+              var q = byParcel[p.parcel];
+              new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(e.lngLat).setHTML(
+                '<strong>Parcel ' + esc(p.parcel) + '</strong><br>' + esc(q.county) + (q.office ? ' · ' + esc(q.office) : '') +
+                '<br>' + fmt(q.acres) + ' acres in ' + fmt(q.lands) + (q.lands === 1 ? ' land' : ' lands') + (q.sale_date ? ' · sale ' + esc(niceDate(q.sale_date)) : '') +
+                (p.alt ? '<br>BLM alternative: ' + esc(p.alt) : '') + '<br>' + esc(q.lld) + (q.lands > 1 ? ' and more' : '') +
+                '<br><em>Shape from BLM&#39;s sale GIS file</em>').addTo(map);
+              return;
+            }
             new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(e.lngLat).setHTML(
               '<strong>' + esc(r.lld || p.land) + '</strong><br>' + esc(r.county || '') + (r.office ? ' · ' + esc(r.office) : '') +
               '<br>' + fmt(p.acres) + ' acres · ' + esc(p.status) + (r.reason ? ': ' + esc(r.reason) : '') +
@@ -242,7 +251,7 @@
   // oil and gas sale lands: bright red outline, light red inside; geothermal in orange
   var SALE_STYLE = { 'Oil & Gas': ['#E3120B', '#F7A8A4'], Geothermal: ['#E07A10', '#F8CB94'] };
   var saleStyle = function (s) { return SALE_STYLE[s.type] || SALE_STYLE['Oil & Gas']; };
-  var saleMap = { st: null, fc: null, focus: null };
+  var saleMap = { st: null, fc: null, focus: null }, byParcel = {}, saleIndex = null;
   function saleShapes(st, upcoming, focus) {
     if (!st) { $('nmap-wrap').style.display = 'none'; saleMap.st = null; return; }
     saleMap.focus = focus || null;
@@ -251,35 +260,70 @@
     var mine = upcoming.filter(function (s) { return s.state === st; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     var colorOf = {}; mine.forEach(function (s) { colorOf[s.id] = saleStyle(s); });
     var lands = nomCache[st] ? Promise.resolve(nomCache[st]) : getJSON('sale_data/nominations/' + st + '.json').then(function (j) { nomCache[st] = j; return j; });
-    Promise.all([lands, getShapes(st)]).then(function (r) {
+    // BLM's own parcel shapes where its sale GIS file is posted; survey-grid shapes for the rest
+    var idx = saleIndex ? Promise.resolve(saleIndex) : getJSON('sale_data/sale_shapes/index.json').then(function (j) { saleIndex = j.sales; return saleIndex; }).catch(function () { saleIndex = {}; return saleIndex; });
+    Promise.all([lands, idx]).then(function (r) {
+      var gisSales = mine.filter(function (s) { return r[1][s.id] && r[1][s.id].file; });
+      var needGrid = gisSales.length < mine.length;
+      return Promise.all([r[0], r[1], needGrid ? getShapes(st).catch(function () { return { features: [] }; }) : { features: [] }].concat(gisSales.map(function (s) {
+        return getJSON('sale_data/sale_shapes/' + s.id + '.geojson').then(function (fc) { fc.sale = s.id; return fc; }).catch(function () { return null; });
+      })));
+    }).then(function (r) {
       if (saleMap.st !== st) return;
-      var j = r[0], fc = r[1], saleOf = {}, total = {}, drawn = {};
-      byLand = {};
+      var j = r[0], index = r[1], fc = r[2], parcelFcs = r.slice(3).filter(Boolean);
+      var hasGis = {}; parcelFcs.forEach(function (p) { hasGis[p.sale] = true; });
+      var saleOf = {}, total = {}, drawn = {};
+      byLand = {}; byParcel = {};
       j.rows.forEach(function (a) {
         var o = {}; j.columns.forEach(function (c, i) { o[c] = a[i]; });
         if (!colorOf[o.sale]) return;
-        byLand[o.land] = o; saleOf[o.land] = o.sale; total[o.sale] = (total[o.sale] || 0) + 1;
+        byLand[o.land] = o; saleOf[o.land] = o.sale;
+        if (o.parcel) {
+          var q = byParcel[o.parcel];
+          if (!q) {
+            q = byParcel[o.parcel] = { sale: o.sale, sale_date: o.sale_date, county: o.county, office: o.office, lld: o.lld, acres: 0, lands: 0 };
+            total[o.sale] = (total[o.sale] || 0) + (hasGis[o.sale] ? 1 : 0);
+          }
+          q.acres += o.acres || 0; q.lands += 1;
+        }
+        if (!hasGis[o.sale]) total[o.sale] = (total[o.sale] || 0) + 1;
       });
-      var feats = fc.features.filter(function (f) { return saleOf[f.properties.land]; }).map(function (f) {
-        var sid = saleOf[f.properties.land]; drawn[sid] = (drawn[sid] || 0) + 1;
-        var p = {}; Object.keys(f.properties).forEach(function (k) { p[k] = f.properties[k]; }); p.c = colorOf[sid][0]; p.f = colorOf[sid][1]; p.sale = sid;
-        return { type: 'Feature', properties: p, geometry: f.geometry };
+      var style = function (props, sid) {
+        var p = {}; Object.keys(props).forEach(function (k) { p[k] = props[k]; }); p.c = colorOf[sid][0]; p.f = colorOf[sid][1]; p.sale = sid; return p;
+      };
+      var feats = [], seen = {};
+      parcelFcs.forEach(function (pf) {
+        pf.features.forEach(function (f) {
+          if (!f.geometry || !f.geometry.coordinates.length) return;
+          if (!seen[f.properties.parcel]) { seen[f.properties.parcel] = 1; drawn[pf.sale] = (drawn[pf.sale] || 0) + 1; }
+          feats.push({ type: 'Feature', properties: style(f.properties, pf.sale), geometry: f.geometry });
+        });
+      });
+      fc.features.forEach(function (f) {
+        var sid = saleOf[f.properties.land]; if (!sid || hasGis[sid]) return;
+        drawn[sid] = (drawn[sid] || 0) + 1;
+        feats.push({ type: 'Feature', properties: style(f.properties, sid), geometry: f.geometry });
       });
       saleMap.fc = { type: 'FeatureCollection', features: feats };
+      var anyGrid = mine.some(function (s) { return total[s.id] && !hasGis[s.id]; });
       $('nmap-legend').innerHTML = mine.map(function (s) {
+        var unit = hasGis[s.id] ? ' parcels, BLM sale GIS' : ' lands, from survey grid';
         return '<span><span style="display:inline-block;width:14px;height:14px;box-sizing:border-box;border:2px solid ' + colorOf[s.id][0] + ';background:' + colorOf[s.id][1] + ';vertical-align:-3px"></span> ' +
-          esc(s.type + ', ' + niceDate(s.date)) + (total[s.id] ? ' (' + fmt(drawn[s.id] || 0) + ' of ' + fmt(total[s.id]) + ' lands)' : ' (no lands listed yet)') + '</span>';
-      }).join('') + '<span><span style="display:inline-block;width:14px;height:14px;border:2px dashed ' + INK + ';box-sizing:border-box;vertical-align:-3px"></span> Approximate: whole section shown</span>';
+          esc(s.type + ', ' + niceDate(s.date)) + (total[s.id] ? ' (' + fmt(drawn[s.id] || 0) + ' of ' + fmt(total[s.id]) + unit + ')' : ' (no lands listed yet)') + '</span>';
+      }).join('') + (anyGrid ? '<span><span style="display:inline-block;width:14px;height:14px;border:2px dashed ' + INK + ';box-sizing:border-box;vertical-align:-3px"></span> Approximate: whole section shown</span>' : '');
       if (!feats.length) { $('nmap-wrap').style.display = 'none'; return; }
-      saleMap.total = Object.keys(total).reduce(function (t, k) { return t + total[k]; }, 0);
+      var nd = 0, nt = 0; mine.forEach(function (s) { nd += drawn[s.id] || 0; nt += total[s.id] || 0; });
+      saleMap.total = nt;
+      saleMap.note = fmt(nd) + ' of ' + fmt(nt) + ' drawn. ' + (parcelFcs.length ? 'Parcel shapes are from BLM&#39;s own sale GIS files (ePlanning, or BLM&#39;s state GIS service)' + (anyGrid ? '; sales without one are drawn from BLM&#39;s survey grid.' : '.') : 'No BLM sale GIS file yet, so lands are drawn from BLM&#39;s survey grid.');
       showSale();
-    }).catch(function () { $('nmap-wrap').style.display = 'none'; });
+    }).catch(function (e) { if (window.console) console.error(e); $('nmap-wrap').style.display = 'none'; });
   }
   // draw the state's sale lands, then zoom to the sale picked with its Map button, or to all of them
   function showSale() {
     var id = saleMap.focus;
     drawShapes(saleMap.fc, saleMap.total).then(function () {
       if (!map) return;
+      $('nmap-note').innerHTML = saleMap.note || '';
       var fs = id ? saleMap.fc.features.filter(function (f) { return f.properties.sale === id; }) : saleMap.fc.features;
       // the sale picked stays bright; the state's other sales fade back
       var on = function (a, b) { return id ? ['case', ['==', ['get', 'sale'], id], a, b] : a; };
