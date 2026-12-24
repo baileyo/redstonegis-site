@@ -183,6 +183,56 @@
     }));
     return out;
   }
+  // ---------- parcel labels, from about 1:100,000 in. Map scale is worked out at the usual 96 dots per inch.
+  var PX = 0.0254 / 96, LABEL_SCALE = 110000, lsrc = null, llayer = null;
+  // past sales: the lease serial number. Upcoming sales: the parcel number, since BLM gives a serial only once a lease
+  // issues. Nominations: the nomination's serial number.
+  function labelOf(p) {
+    if (p.review) return p.serial || p.parcel;
+    var r = byLand[p.land] || {};
+    return p.parcel || (p.sale && r.parcel) || r.application || '';
+  }
+  // one label for each block of touching pieces, so a parcel in scattered blocks is named on every block
+  function drawLabels(feats) {
+    var groups = {}, out = [];
+    feats.forEach(function (f) {
+      var p = f.getProperties(), t = labelOf(p); if (!t) return;
+      var k = t + '|' + (p.sale || ''), g = groups[k] = groups[k] || { t: t, sale: p.sale, polys: [] };
+      f.getGeometry().getPolygons().forEach(function (poly) { g.polys.push({ g: poly, e: poly.getExtent(), up: -1 }); });
+    });
+    Object.keys(groups).forEach(function (k) {
+      var ps = groups[k].polys, near = 30, blocks = {};
+      var root = function (i) { while (ps[i].up >= 0) i = ps[i].up; return i; };
+      for (var i = 0; i < ps.length; i++) for (var j = 0; j < i; j++) {
+        var a = ps[i].e, b = ps[j].e;
+        if (a[0] - near <= b[2] && b[0] - near <= a[2] && a[1] - near <= b[3] && b[1] - near <= a[3]) {
+          var x = root(i), y = root(j); if (x !== y) ps[x].up = y;
+        }
+      }
+      ps.forEach(function (q, i) { var r = root(i); (blocks[r] = blocks[r] || []).push(q); });
+      Object.keys(blocks).forEach(function (r) {
+        var e = ol.extent.createEmpty(); blocks[r].forEach(function (q) { ol.extent.extend(e, q.e); });
+        var c = ol.extent.getCenter(e), best = null, d0 = Infinity;
+        blocks[r].forEach(function (q) {
+          var m = ol.extent.getCenter(q.e), d = Math.pow(m[0] - c[0], 2) + Math.pow(m[1] - c[1], 2);
+          if (d < d0) { d0 = d; best = q; }
+        });
+        out.push(new ol.Feature({ geometry: new ol.geom.Point(best.g.getInteriorPoint().getCoordinates().slice(0, 2)), t: groups[k].t, sale: groups[k].sale, size: ol.extent.getArea(e) }));
+      });
+    });
+    out.sort(function (a, b) { return b.get('size') - a.get('size'); }); // where labels collide, the larger block keeps its own
+    lsrc.clear(); lsrc.addFeatures(out);
+  }
+  function labelStyle(f) {
+    if (look.focus && f.get('sale') !== look.focus) return null;
+    return new ol.style.Style({ zIndex: -f.get('size'), text: new ol.style.Text({ text: f.get('t'), font: '600 12px Inter,system-ui,sans-serif', overflow: true,
+      fill: new ol.style.Fill({ color: INK }), stroke: new ol.style.Stroke({ color: '#FFFFFF', width: 3.5 }) }) });
+  }
+  function showScale() {
+    var res = map.getView().getResolution(); if (!res || !look.zone) return;
+    var n = res / PX, step = Math.pow(10, Math.floor(Math.log(n) / Math.LN10) - 1);
+    set('nmap-zone', 'UTM zone ' + look.zone + 'N · 1:' + fmt(Math.round(n / step) * step));
+  }
   function popupHtml(p) {
     if (p.review) return reviewPopup(p);
     var r = byLand[p.land] || {};
@@ -212,6 +262,8 @@
       bases = { topo: base('USGSTopo', true), imagery: base('USGSImageryOnly', false) };
       vsrc = new ol.source.Vector();
       vlayer = new ol.layer.Vector({ source: vsrc, style: styleFor });
+      lsrc = new ol.source.Vector();
+      llayer = new ol.layer.Vector({ source: lsrc, style: labelStyle, declutter: true, maxResolution: LABEL_SCALE * PX });
       var box = document.createElement('div');
       box.className = 'ol-unselectable ol-control'; box.style.cssText = 'bottom:8px;left:8px;top:auto;right:auto;display:flex;align-items:center;gap:0;font:600 12px Inter,system-ui,sans-serif';
       box.innerHTML = '<span id="nmap-zone" style="padding:0 8px;color:' + INK + ';background:rgba(255,255,255,.85);height:28px;line-height:28px;border-radius:4px 0 0 4px"></span>' +
@@ -228,17 +280,18 @@
       var pop = document.createElement('div');
       pop.style.cssText = 'background:#FFFFFF;border:1px solid ' + LINE + ';border-radius:8px;padding:10px 28px 10px 12px;font-size:13px;line-height:1.45;max-width:300px;box-shadow:0 2px 10px rgba(0,0,0,.2);position:relative';
       overlay = new ol.Overlay({ element: pop, positioning: 'bottom-center', offset: [0, -10], autoPan: { animation: { duration: 200 }, margin: 40 } });
-      map = new ol.Map({ target: 'nmap', layers: [bases.topo, bases.imagery, vlayer], overlays: [overlay],
+      map = new ol.Map({ target: 'nmap', layers: [bases.topo, bases.imagery, vlayer, llayer], overlays: [overlay],
         controls: ol.control.defaults.defaults({ rotate: false, attributionOptions: { collapsible: true } }).extend([new ol.control.Control({ element: box })]) });
       paint('topo');
+      map.on('moveend', showScale);
       map.on('singleclick', function (e) {
-        var f = map.forEachFeatureAtPixel(e.pixel, function (x) { return x; }, { hitTolerance: 3 });
+        var f = map.forEachFeatureAtPixel(e.pixel, function (x) { return x; }, { hitTolerance: 3, layerFilter: function (l) { return l === vlayer; } });
         if (!f) { overlay.setPosition(undefined); return; }
         pop.innerHTML = '<button type="button" aria-label="Close" style="position:absolute;top:2px;right:4px;border:none;background:none;font-size:18px;cursor:pointer">×</button>' + popupHtml(f.getProperties());
         pop.querySelector('button').onclick = function () { overlay.setPosition(undefined); };
         overlay.setPosition(e.coordinate);
       });
-      map.on('pointermove', function (e) { if (!e.dragging) map.getTargetElement().style.cursor = map.hasFeatureAtPixel(e.pixel, { hitTolerance: 3 }) ? 'pointer' : ''; });
+      map.on('pointermove', function (e) { if (!e.dragging) map.getTargetElement().style.cursor = map.hasFeatureAtPixel(e.pixel, { hitTolerance: 3, layerFilter: function (l) { return l === vlayer; } }) ? 'pointer' : ''; });
     });
     return mapReady;
   }
@@ -251,7 +304,6 @@
     var code = 'EPSG:' + (26900 + zone);
     if (!ol.proj.get(code)) { proj4.defs(code, '+proj=utm +zone=' + zone + ' +datum=NAD83 +units=m +no_defs'); ol.proj.proj4.register(proj4); }
     if (look.zone !== zone) { look.zone = zone; map.setView(new ol.View({ projection: code, center: [500000, 4400000], zoom: 2, minResolution: 0.5 })); }
-    set('nmap-zone', 'UTM zone ' + zone + 'N');
     return code;
   }
   function bounds(geoms) {
@@ -276,6 +328,7 @@
       vsrc.addFeatures(new ol.format.GeoJSON().readFeatures({ type: 'FeatureCollection', features: fc.features.filter(function (f) { return f.geometry && f.geometry.coordinates.length; }) },
         { dataProjection: 'EPSG:4326', featureProjection: code }));
       look.hi = ''; look.focus = null; vlayer.changed();
+      drawLabels(vsrc.getFeatures());
       fitBox(bounds(fc.features.map(function (f) { return f.geometry; })), 30, 5);
       var ap = fc.features.filter(function (f) { return f.properties.approx; }).length;
       set('nmap-note', fmt(fc.features.length) + ' of ' + fmt(note) + ' lands drawn' + (ap ? ', ' + fmt(ap) + ' approximate' : '') + '.');
@@ -374,7 +427,7 @@
       $('nmap-note').innerHTML = saleMap.note || '';
       var fs = id ? saleMap.fc.features.filter(function (f) { return f.properties.sale === id; }) : saleMap.fc.features;
       // the sale picked stays bright; the state's other sales fade back
-      look.focus = id || null; vlayer.changed();
+      look.focus = id || null; vlayer.changed(); llayer.changed();
       if (fs.length) fitTo(fs);
       else set('nmap-note', 'BLM has not listed lands with mappable descriptions for that sale yet.');
     });
