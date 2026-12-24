@@ -184,6 +184,7 @@
     return out;
   }
   function popupHtml(p) {
+    if (p.review) return reviewPopup(p);
     var r = byLand[p.land] || {};
     if (p.parcel && byParcel[p.parcel]) {
       var q = byParcel[p.parcel];
@@ -454,16 +455,78 @@
       };
     }).filter(function (g) { return g.rows.length || g.results; });
   }
+  // ---------- map of one past sale (Sale review page): sold parcels in the sale colors, unsold ones in gray
+  var UNSOLD = ['#6B6F76', '#D5D6D8'], reviewIndex = null, reviewSale = null, reviewRow = {};
+  function reviewPopup(p) {
+    var r = reviewRow[p.parcel] || reviewRow[p.serial] || {}, sold = p.sold;
+    return '<strong>Parcel ' + esc(p.parcel) + '</strong><br>' + (sold ? 'Sold' + (r.lessee ? ' to ' + esc(r.lessee) : '') : 'Offered, not sold') +
+      (r.acres ? '<br>' + fmt(r.acres) + ' acres' : '') +
+      (sold && r.bid_per_acre != null ? '<br>Bid $' + Number(r.bid_per_acre).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' per acre, ' + esc(usd(r.total)) + ' paid in all' : '') +
+      (sold && r.bid_per_acre == null ? '<br>Bid and buyer not posted by BLM' : '') +
+      (p.serial ? '<br>Lease ' + esc(p.serial) : '') +
+      '<br><em>' + (p.src === 'gis' ? 'Shape from BLM&#39;s sale GIS data' : p.approx ? 'Approximate: whole section shown' : 'Shape from BLM&#39;s survey grid') + '</em>';
+  }
+  function reviewMap(g) {
+    reviewSale = g ? g.s.id : null;
+    if (!g) { $('nmap-wrap').style.display = 'none'; return; }
+    var id = g.s.id, idx = reviewIndex ? Promise.resolve(reviewIndex) : getJSON('sale_data/review_shapes/index.json').then(function (j) { reviewIndex = j.sales; return reviewIndex; });
+    $('nmap-wrap').style.display = ''; $('nmap').style.display = 'none'; $('nmap-legend').innerHTML = ''; set('nmap-note', 'Loading the map...');
+    idx.then(function (index) {
+      var info = index[id];
+      if (!info || !info.drawn) { if (reviewSale === id) set('nmap-note', 'BLM has not posted mappable parcel locations for this sale.'); return; }
+      return getJSON('sale_data/review_shapes/' + id + '.geojson').then(function (fc) {
+        if (reviewSale !== id) return;
+        reviewRow = {};
+        g.rows.forEach(function (r) { if (r.serial) reviewRow[r.serial] = r; if (r.parcel) reviewRow[r.parcel] = r; });
+        var hue = saleStyle(g.s), n = {}, sold = {}, unsold = {}, approx = false;
+        fc.features.forEach(function (f) {
+          var p = f.properties, c = p.sold ? hue : UNSOLD;
+          p.review = 1; p.c = c[0]; p.f = c[1]; if (p.approx) approx = true;
+          (p.sold ? sold : unsold)[p.parcel] = 1;
+          var st = p.parcel.slice(0, 2); n[st] = (n[st] || 0) + 1;
+        });
+        // unsold parcels first, so sold ones sit on top where BLM's shapes overlap
+        fc.features.sort(function (a, b) { return a.properties.sold - b.properties.sold; });
+        // an office's sale can lie mostly in a neighboring state (Montana's in North Dakota): use the zone where its parcels are
+        var st = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0];
+        var key = function (c, label, dash) {
+          return '<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:14px;box-sizing:border-box;border:2px ' + (dash ? 'dashed' : 'solid') + ' ' + c[0] + ';background:' + c[1] + ';border-radius:2px"></span>' + label + '</span>';
+        };
+        $('nmap').style.display = '';
+        return drawShapes(fc, info.parcels, st).then(function () {
+          if (reviewSale !== id || !map) return;
+          var ns = Object.keys(sold).length, nu = Object.keys(unsold).length, grid = info.drawn - info.gis;
+          $('nmap-legend').innerHTML = (ns ? key(hue, fmt(ns) + ' sold') : '') + (nu ? key(UNSOLD, fmt(nu) + ' offered, not sold') : '') + (approx ? key([INK, 'transparent'], 'Approximate', true) : '');
+          $('nmap-note').innerHTML = fmt(info.drawn) + ' of ' + fmt(info.parcels) + ' parcels drawn' +
+            (info.gis ? ', ' + (grid ? fmt(info.gis) : 'all') + ' from BLM&#39;s sale GIS data' : '') + (grid ? ', ' + (info.gis ? fmt(grid) : 'all') + ' from BLM&#39;s survey grid' : '') + '. Click a parcel for its result.';
+        });
+      });
+    }).catch(function () { if (reviewSale === id) { $('nmap').style.display = 'none'; set('nmap-note', 'The map for this sale could not load.'); } });
+  }
   function reviewPage(sales, res) {
     set('r-asof', 'Updated weekly; data as of ' + niceDate(asOf) + '.');
     var groups = bySale(sales, res.rows);
     fill('r-state', uniq(groups.map(function (g) { return g.s.state; })));
     fill('r-year', uniq(groups.map(function (g) { return g.s.date.slice(0, 4); })).reverse());
     fill('r-type', uniq(groups.map(function (g) { return g.s.type; })));
-    var draw = function () {
+    // the lease sale list follows the other three filters
+    var matching = function () {
       var st = $('r-state').value, yr = $('r-year').value, ty = $('r-type').value;
-      var gs = groups.filter(function (g) { return (!st || g.s.state === st) && (!yr || g.s.date.slice(0, 4) === yr) && (!ty || g.s.type === ty); })
+      return groups.filter(function (g) { return (!st || g.s.state === st) && (!yr || g.s.date.slice(0, 4) === yr) && (!ty || g.s.type === ty); })
         .sort(function (a, b) { return a.s.date < b.s.date ? 1 : -1; });
+    };
+    var listSales = function () {
+      var el = $('r-sale'), was = el.value;
+      while (el.options.length > 1) el.remove(1);
+      matching().forEach(function (g) {
+        var o = document.createElement('option'); o.value = g.s.id;
+        o.textContent = g.s.state + ', ' + niceDate(g.s.date) + ', ' + g.s.type; el.appendChild(o);
+      });
+      el.value = was; if (el.selectedIndex < 0) el.value = '';
+    };
+    var draw = function () {
+      var one = $('r-sale').value, gs = matching().filter(function (g) { return !one || g.s.id === one; });
+      if ((one || null) !== reviewSale) reviewMap(one ? gs[0] : null);
       var offered = gs.reduce(function (t, g) { return t + (g.s.parcels || 0); }, 0);
       var sold = gs.reduce(function (t, g) { return t + g.sold; }, 0);
       var rows = [].concat.apply([], gs.map(function (g) { return g.rows; })).filter(function (r) { return r.sold; });
@@ -482,9 +545,9 @@
         if (r.bid_per_acre != null) { x.bid += r.bid_per_acre * (r.acres || 0); x.bidAcres += r.acres || 0; }
       });
       var names = Object.keys(buyers).sort(function (x, y) { return buyers[y].acres - buyers[x].acres; });
-      var named = names.reduce(function (t, n) { return t + buyers[n].acres; }, 0);
+      var namedAcres = names.reduce(function (t, n) { return t + buyers[n].acres; }, 0);
       var top5 = names.slice(0, 5).reduce(function (t, n) { return t + buyers[n].acres; }, 0);
-      set('k-top5', named ? Math.round(top5 / named * 100) + '%' : 'n/a'); set('kn-top5', 'Of ' + fmt(named) + ' acres sold with a buyer named');
+      set('k-top5', namedAcres ? Math.round(top5 / namedAcres * 100) + '%' : 'n/a'); set('kn-top5', 'Of ' + fmt(namedAcres) + ' acres sold with a buyer named');
 
       $('rs').innerHTML = gs.map(function (g) {
         var link = g.results ? ' <a href="' + esc(safeUrl(g.results.url)) + '" rel="noopener" title="BLM sale results">results</a>' : '';
@@ -509,8 +572,9 @@
       }).join('') || '<tr><td colspan="6" style="color:' + MUT + '">No buyers named in the selected period.</td></tr>';
       set('rt-note', names.length ? 'Showing ' + Math.min(15, names.length) + ' of ' + fmt(names.length) + ' buyers, as BLM lists them on its sale results.' : '');
     };
-    ['r-state', 'r-year', 'r-type'].forEach(function (id) { $(id).addEventListener('change', draw); });
-    draw();
+    ['r-state', 'r-year', 'r-type'].forEach(function (id) { $(id).addEventListener('change', function () { listSales(); draw(); }); });
+    $('r-sale').addEventListener('change', draw);
+    listSales(); draw();
   }
 
   // ---------- home page cards
