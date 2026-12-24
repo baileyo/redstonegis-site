@@ -99,16 +99,19 @@
       var rows = upcoming.filter(function (s) { return (!st || s.state === st) && (!ty || s.type === ty); })
         .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
       $('st').innerHTML = rows.map(function (s) {
-        return '<tr data-sale="' + esc(s.id) + '"' + (st ? ' style="cursor:pointer"' : '') + '><th scope="row">' + esc(niceDate(s.date)) + '</th><td>' + esc(s.state) + '</td><td>' + esc(s.type) + '</td><td style="text-align:right">' +
+        return '<tr><th scope="row">' + esc(niceDate(s.date)) + '</th><td>' + esc(s.state) + '</td><td>' + esc(s.type) + '</td><td style="text-align:right">' +
           (s.parcels ? fmt(s.parcels) : '<span style="color:' + MUT + '">Not set</span>') + '</td><td style="text-align:right">' + (s.acres ? fmt(s.acres) : '') +
-          '</td><td>' + stage(s) + '</td><td>' + docLinks(s) + '</td></tr>';
-      }).join('') || '<tr><td colspan="7" style="color:' + MUT + '">No scheduled sales match.</td></tr>';
+          '</td><td>' + stage(s) + '</td><td>' + docLinks(s) + '</td><td>' +
+          (s.parcels ? '<button type="button" class="mapbtn" data-sale="' + esc(s.id) + '" data-st="' + esc(s.state) + '" aria-label="Map the ' + esc(s.state + ' ' + niceDate(s.date)) + ' sale" style="height:32px;padding:0 12px;border:1px solid ' + RED + ';border-radius:6px;background:#FFFFFF;color:' + RED + ';font:inherit;font-size:13px;font-weight:600;cursor:pointer">Map</button>' : '') +
+          '</td></tr>';
+      }).join('') || '<tr><td colspan="8" style="color:' + MUT + '">No scheduled sales match.</td></tr>';
       set('st-more', fmt(rows.length) + ' scheduled sales. ' + STATE_NOTE);
     };
     $('s-state').addEventListener('change', function () { draw(); saleShapes(this.value, upcoming); });
     $('s-type').addEventListener('change', draw);
     $('st').addEventListener('click', function (e) {
-      var tr = e.target.closest('tr[data-sale]'); if (tr && !e.target.closest('a') && saleMap.st) zoomToSale(tr.getAttribute('data-sale'));
+      var b = e.target.closest('button.mapbtn'); if (!b) return;
+      saleShapes(b.getAttribute('data-st'), upcoming, b.getAttribute('data-sale'));
     });
     draw();
   }
@@ -171,9 +174,9 @@
           map.addSource('noms', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
           map.addSource('noms-pt', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
           var color = ['case', ['has', 'c'], ['get', 'c'], ['==', ['get', 'onsale'], 1], '#1F4466', ['==', ['get', 'status'], 'Pending'], RED, '#C2701A'];
-          map.addLayer({ id: 'noms-fill', type: 'fill', source: 'noms', paint: { 'fill-color': color, 'fill-opacity': ['case', ['==', ['get', 'approx'], 1], 0.2, 0.55] } });
+          map.addLayer({ id: 'noms-fill', type: 'fill', source: 'noms', paint: { 'fill-color': ['case', ['has', 'f'], ['get', 'f'], color], 'fill-opacity': ['case', ['==', ['get', 'approx'], 1], 0.2, 0.55] } });
           // an outline keeps small lands visible when a whole state is in view
-          map.addLayer({ id: 'noms-edge', type: 'line', source: 'noms', paint: { 'line-color': color, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 10, 0.6] } });
+          map.addLayer({ id: 'noms-edge', type: 'line', source: 'noms', paint: { 'line-color': color, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 10, ['case', ['has', 'f'], 1.5, 0.6], 14, ['case', ['has', 'f'], 2.5, 0.6]] } });
           map.addLayer({ id: 'noms-line', type: 'line', source: 'noms', filter: ['==', ['get', 'approx'], 1], paint: { 'line-color': INK, 'line-width': 1.2, 'line-dasharray': [2, 2] } });
           // small lands vanish from polygon layers when a whole state is in view, so they also show as dots there
           map.addLayer({ id: 'noms-dot', type: 'circle', source: 'noms-pt', maxzoom: 10, paint: { 'circle-color': color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2, 9, 4], 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.85, 10, 0] } });
@@ -236,13 +239,17 @@
   }
 
   // ---------- map of the lands on a state's scheduled sales (Upcoming sales page)
-  var SALE_COLORS = ['#1F4466', '#A3242A', '#C2701A', '#3F7D4E', '#6B4C9A', '#8A6D1F', '#2C8C99', '#B0487A'];
-  var saleMap = { st: null, fc: null };
-  function saleShapes(st, upcoming) {
+  // oil and gas sale lands: bright red outline, light red inside; geothermal in orange
+  var SALE_STYLE = { 'Oil & Gas': ['#E3120B', '#F7A8A4'], Geothermal: ['#E07A10', '#F8CB94'] };
+  var saleStyle = function (s) { return SALE_STYLE[s.type] || SALE_STYLE['Oil & Gas']; };
+  var saleMap = { st: null, fc: null, focus: null };
+  function saleShapes(st, upcoming, focus) {
     if (!st) { $('nmap-wrap').style.display = 'none'; saleMap.st = null; return; }
-    saleMap.st = st;
+    saleMap.focus = focus || null;
+    if (saleMap.st === st && saleMap.fc) return showSale();
+    saleMap.st = st; saleMap.fc = null;
     var mine = upcoming.filter(function (s) { return s.state === st; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-    var colorOf = {}; mine.forEach(function (s, i) { colorOf[s.id] = SALE_COLORS[i % SALE_COLORS.length]; });
+    var colorOf = {}; mine.forEach(function (s) { colorOf[s.id] = saleStyle(s); });
     var lands = nomCache[st] ? Promise.resolve(nomCache[st]) : getJSON('sale_data/nominations/' + st + '.json').then(function (j) { nomCache[st] = j; return j; });
     Promise.all([lands, getShapes(st)]).then(function (r) {
       if (saleMap.st !== st) return;
@@ -255,21 +262,33 @@
       });
       var feats = fc.features.filter(function (f) { return saleOf[f.properties.land]; }).map(function (f) {
         var sid = saleOf[f.properties.land]; drawn[sid] = (drawn[sid] || 0) + 1;
-        var p = {}; Object.keys(f.properties).forEach(function (k) { p[k] = f.properties[k]; }); p.c = colorOf[sid]; p.sale = sid;
+        var p = {}; Object.keys(f.properties).forEach(function (k) { p[k] = f.properties[k]; }); p.c = colorOf[sid][0]; p.f = colorOf[sid][1]; p.sale = sid;
         return { type: 'Feature', properties: p, geometry: f.geometry };
       });
       saleMap.fc = { type: 'FeatureCollection', features: feats };
       $('nmap-legend').innerHTML = mine.map(function (s) {
-        return '<span><span style="display:inline-block;width:14px;height:14px;background:' + colorOf[s.id] + ';opacity:.7;vertical-align:-3px"></span> ' +
-          esc(niceDate(s.date)) + (total[s.id] ? ' (' + fmt(drawn[s.id] || 0) + ' of ' + fmt(total[s.id]) + ' lands)' : ' (no lands listed yet)') + '</span>';
+        return '<span><span style="display:inline-block;width:14px;height:14px;box-sizing:border-box;border:2px solid ' + colorOf[s.id][0] + ';background:' + colorOf[s.id][1] + ';vertical-align:-3px"></span> ' +
+          esc(s.type + ', ' + niceDate(s.date)) + (total[s.id] ? ' (' + fmt(drawn[s.id] || 0) + ' of ' + fmt(total[s.id]) + ' lands)' : ' (no lands listed yet)') + '</span>';
       }).join('') + '<span><span style="display:inline-block;width:14px;height:14px;border:2px dashed ' + INK + ';box-sizing:border-box;vertical-align:-3px"></span> Approximate: whole section shown</span>';
       if (!feats.length) { $('nmap-wrap').style.display = 'none'; return; }
-      drawShapes(saleMap.fc, Object.keys(total).reduce(function (t, k) { return t + total[k]; }, 0));
+      saleMap.total = Object.keys(total).reduce(function (t, k) { return t + total[k]; }, 0);
+      showSale();
     }).catch(function () { $('nmap-wrap').style.display = 'none'; });
   }
-  function zoomToSale(id) {
-    if (!saleMap.fc) return;
-    fitTo(saleMap.fc.features.filter(function (f) { return f.properties.sale === id; }));
+  // draw the state's sale lands, then zoom to the sale picked with its Map button, or to all of them
+  function showSale() {
+    var id = saleMap.focus;
+    drawShapes(saleMap.fc, saleMap.total).then(function () {
+      if (!map) return;
+      var fs = id ? saleMap.fc.features.filter(function (f) { return f.properties.sale === id; }) : saleMap.fc.features;
+      // the sale picked stays bright; the state's other sales fade back
+      var on = function (a, b) { return id ? ['case', ['==', ['get', 'sale'], id], a, b] : a; };
+      map.setPaintProperty('noms-edge', 'line-opacity', on(1, 0.25));
+      map.setPaintProperty('noms-fill', 'fill-opacity', on(['case', ['==', ['get', 'approx'], 1], 0.2, 0.55], 0.12));
+      map.setPaintProperty('noms-dot', 'circle-opacity', ['interpolate', ['linear'], ['zoom'], 8, on(0.85, 0.2), 10, 0]);
+      if (fs.length) fitTo(fs);
+      else set('nmap-note', 'BLM has not listed lands with mappable descriptions for that sale yet.');
+    });
   }
   function zoomTo(land) {
     var fc = shapeCache[noms.st]; if (!map || !fc) return;
