@@ -37,12 +37,12 @@ PAGES = {
   ("Tabulate", "One row per charter: date, granting authority, first-named grantee, nominal acres."),
   ("Place", "Each charter on its present town; 244 New York surveys on the town or county the calendar names."),
   ("Draw lots", "Regular-grid plans read for rows, columns and numbering, and laid out inside the present town line."),
-  ("Check & publish", "Glover names matched to the 1783 charter; lot pages for 76 towns; all 176 built towns on the parcels map."),
+  ("Check & publish", "Glover names matched to the 1783 charter; lot pages for 76 towns; all 187 built towns on the parcels map."),
  ],
  "method": [
   ("Charters.", "Dates, acreages and the first-named grantee come from the historical notes to the charters in the State Papers of Vermont, vol. 2.[1] New Hampshire's Wentworth charters, 1749–1764, are checked against the New Hampshire State Papers,[2] and New York's overlapping patents follow Nye.[3] Each charter is one record, placed in the cell of its present-day town; towns later divided or renamed sit under the charter they came from."),
   ("New York surveys.", "Another 244 entries are New York returns of survey and certificates of location of 1764–1786 from the Land Papers calendar, many for French and Indian War officers and soldiers under the proclamation of 1763.[4] They are placed by the town (226) or county (18) the editor names, and they are counted as grants and claims even though few of these titles survived Vermont's independence."),
-  ("Lots.", "About 200 lotting plans in the state's collection were tagged by kind, and the 65 regular-grid plans were opened at full size to make a build list.[5] For each, the rows, columns and lot numbers were read and the lots laid out inside the present town outline, in most towns by dividing each block evenly.[6] Where a plan carries names, they are read once and spelled as written. Irregular plans, faint copies and plans in two sheets were added later; some are fitted only at two or four corners and marked rough. 178 towns are built, 36,981 lots: about 9,800 carry a name and about 29,980 a lot number or a name. Lot numbers were read by eye from enlarged crops, after a machine reading proved less accurate."),
+  ("Lots.", "About 200 lotting plans in the state's collection were tagged by kind, and the 65 regular-grid plans were opened at full size to make a build list.[5] For each, the rows, columns and lot numbers were read and the lots laid out inside the present town outline, in most towns by dividing each block evenly.[6] Where a plan carries names, they are read once and spelled as written. Irregular plans, faint copies and plans in two sheets were added later; some are fitted only at two or four corners and marked rough. Nine plans added on 24 December 2026, most of them of towns since divided or redrawn, were fitted by the town corners, streams and ponds they show. 187 towns are built, 38,454 lots: about 10,400 carry a name and about 31,280 a lot number or a name. Lot numbers were read by eye from enlarged crops, after a machine reading proved less accurate."),
  ],
  "cautions": [
   "A charter grantee was a shareholder, often a speculator who never came; the settler's title came later from the division or by deed.",
@@ -50,10 +50,10 @@ PAGES = {
   "Lot lines are fitted, not surveyed: a line can be tens of metres off, more where the town boundary has moved.",
   "Many names on the plans are later owners, such as the 1955 owners at Sharon or the timber companies at Averill, not the proprietors who drew the lots.",
  ],
- "next": "The 24 towns not yet built, and lot numbers or names for the 28 built towns that still have neither, most of them with handwritten or faint numbers.",
+ "next": "The towns whose plans are missing or cannot be used, and lot numbers or names for the 28 built towns that still have neither, most of them with handwritten or faint numbers.",
  "schematic": {"kind": "grid", "caption": "Redrawn diagram, not a scan. A plan's rows, columns and numbering are read, then the same grid is laid out inside today's town line."},
  "accuracy": {"title": "How much of each lotted town the plan covers", "hist": "vt",
-              "note": "Share of the present town outline covered by the lots as laid out, for the 76 towns. Towns under 90% are where a plan covers only part of the town or the boundary has moved."},
+              "note": "Share of the present town outline covered by the lots as laid out, for the 187 towns. Towns under 90% are where a plan covers only part of the town or the boundary has moved."},
 },
 "OH": {
  "lede": "Ohio is where the federal survey was worked out, and much of it was laid off before the standard grid existed. Those older surveys, the Virginia Military District and the private purchases needed their own placement.",
