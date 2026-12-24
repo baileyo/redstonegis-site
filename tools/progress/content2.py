@@ -1,5 +1,5 @@
 """Hand-written method text and Chicago bibliographies for the state-land states (beyond SC, VT, OH).
-Condensed from the author's About sections on redstonegis.com/GLO and the project's method notes.
+Condensed from the author's About sections on redstonegis.com/usa_lands and the project's method notes.
 [n] marks a note keyed to that state's bib list (1-based). [check] = detail to confirm against the item."""
 
 AHCB = "Long, John H., ed. <i>Atlas of Historical County Boundaries</i>. Chicago: The Newberry Library, 2010–2011. https://publications.newberry.org/ahcb/."

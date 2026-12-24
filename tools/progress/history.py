@@ -1,6 +1,6 @@
 """Progress over time for the progress pages.
 
-python tools/progress/history.py REPO      rebuild history.json from the git history of GLO/index.html
+python tools/progress/history.py REPO      rebuild history.json from the git history of usa_lands/index.html
                                            (needs the full history: git fetch --unshallow)
 refresh.py calls add_point() each night, which appends today's figures only when they changed.
 
@@ -107,7 +107,7 @@ def notes():
 
 def rebuild(repo):
     git = lambda *a: subprocess.run(["git", "-C", repo, *a], capture_output=True, check=True).stdout
-    log = git("log", "--format=%H %cI", "origin/main", "--", "GLO/index.html").decode().split("\n")
+    log = git("log", "--format=%H %cI", "origin/main", "--", "usa_lands/index.html", "GLO/index.html").decode().split("\n")
     last = {}
     for l in log:
         if not l: continue
@@ -117,7 +117,9 @@ def rebuild(repo):
     pts = []
     for day in sorted(last):
         h = last[day]
-        rf = lambda f, h=h: git("show", f"{h}:GLO/{f}").decode()
+        # The pages were in GLO/ until 24 Dec 2026, so older commits have them there.
+        folder = "usa_lands" if git("ls-tree", "--name-only", h, "usa_lands/index.html").strip() else "GLO"
+        rf = lambda f, h=h, folder=folder: git("show", f"{h}:{folder}/{f}").decode()
         pages = [(rf("index.html"), rf)]
         try: pages.append((rf("territories.html"), rf))
         except subprocess.CalledProcessError: pass

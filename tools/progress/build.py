@@ -91,9 +91,9 @@ HEAD = lambda title: f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>{CSS}</style><script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script></head><body>"""
 def NAV(cur):
-    base = "" if SITE else "https://redstonegis.com/GLO/"
+    base = "" if SITE else "https://redstonegis.com/usa_lands/"
     pre = "../" if (SITE and cur == "state") else ""
-    # The page list lives in GLO/nav.js, which turns the "All maps" link into the shared menu.
+    # The page list lives in usa_lands/nav.js, which turns the "All maps" link into the shared menu.
     up = f'<nav><a href="{HOME}">Progress &amp; methods</a></nav>' if cur == "state" else ""
     return f"""<header class="top"><span class="brand">Public Domain to Private Hands</span>{up}<a class="glo-menu" href="{pre}{base}index.html">All maps</a></header><script defer src="{pre}{base}nav.js"></script>"""
 
@@ -198,7 +198,7 @@ Doing the same work by hand, abstracting each record and placing it on a dated c
 </div></section>
 
 <section class="band"><h2>Territories</h2>
-<p class="small">The five territories that never became states have their own map page, <a href="{"territories.html" if SITE else "https://redstonegis.com/GLO/territories.html"}">U.S. territories</a>, as a first pass: one entry per present-day municipio, estate, village or county, dated by founding or the start of sales. They are not counted in the totals above.</p>
+<p class="small">The five territories that never became states have their own map page, <a href="{"territories.html" if SITE else "https://redstonegis.com/usa_lands/territories.html"}">U.S. territories</a>, as a first pass: one entry per present-day municipio, estate, village or county, dated by founding or the start of sales. They are not counted in the totals above.</p>
 <div class="tiles" style="grid-template-columns:repeat(12,minmax(0,1fr))">{"".join(f'<a class="tile st" href="{page_href(r["ab"])}" aria-label="{esc(r["name"])}: unit-level first pass" title="{esc(r["name"])}"><span class="f" style="height:{r["area"]:.0f}%"></span><b>{r["ab"]}</b></a>' for r in TERR)}</div>
 <div class="scroll"><table class="stack"><thead><tr><th>Territory</th><th>Kind</th><th>Status</th><th class="n">Area</th><th class="n">Records</th><th>Acreage</th><th>Stages</th><th class="n">Parcel</th><th class="n">Hours spent</th><th class="n">Left, coarse</th><th class="n">Left, parcel</th><th>Notes</th></tr></thead><tbody>{''.join(trows)}</tbody></table></div></section>
 
@@ -228,7 +228,7 @@ Doing the same work by hand, abstracting each record and placing it on a dated c
 <section class="band"><div class="two">
 <div><h2>Use of AI in this project</h2><p class="small">{AI_NOTE}</p></div>
 <div><h2>Licence and citation</h2><p class="small">{LICENSE}</p>
-<p class="cite" id="cite">Bailey, Connor. “Public Domain to Private Hands: Project Progress and Methods.” Redstone GIS, {DATE}. https://redstonegis.com/GLO/progress.html.</p>
+<p class="cite" id="cite">Bailey, Connor. “Public Domain to Private Hands: Project Progress and Methods.” Redstone GIS, {DATE}. https://redstonegis.com/usa_lands/progress.html.</p>
 <button class="copy" data-c="cite">Copy citation</button></div></div></section>
 </main><footer>Redstone GIS · DOI GLO + States Patent Mapping Project · {"Built" if SITE else "Preview build"} {DATE}. Figures are read from the published map data and the project's working notes.</footer>
 <script>{{
@@ -332,7 +332,7 @@ def state_page(ab):
     dec = {}
     for y, v in det["hist"].items(): dec[int(y)//10*10] = dec.get(int(y)//10*10, 0) + v
     data = json.dumps({"cells": det["cells"], "outline": outl, "dec": sorted(dec.items())})
-    url = f"https://redstonegis.com/GLO/states/{ab.lower()}.html"
+    url = f"https://redstonegis.com/usa_lands/states/{ab.lower()}.html"
     sp = h["you"][1] + h["ai"][1]
     return HEAD(f"{r['name']}: methods and sources") + NAV("state") + f"""
 <main>

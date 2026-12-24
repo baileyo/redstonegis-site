@@ -1,4 +1,4 @@
-"""Rebuild GLO/progress.html and GLO/states/*.html from the site's current map files.
+"""Rebuild usa_lands/progress.html and usa_lands/states/*.html from the site's current map files.
 
 Usage (from the repo root):  python tools/progress/refresh.py .
 Needs numpy and shapely. Writes its working files to /home/claude/work (the other scripts read them there).
@@ -15,7 +15,7 @@ from shapely import contains_xy
 from shapely.ops import unary_union
 
 REPO = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
-GLO = os.path.join(REPO, "GLO")
+GLO = os.path.join(REPO, "usa_lands")
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = "/home/claude/work"
 os.makedirs(WORK, exist_ok=True)
