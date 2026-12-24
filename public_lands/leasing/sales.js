@@ -530,7 +530,7 @@
       var offered = gs.reduce(function (t, g) { return t + (g.s.parcels || 0); }, 0);
       var sold = gs.reduce(function (t, g) { return t + g.sold; }, 0);
       var rows = [].concat.apply([], gs.map(function (g) { return g.rows; })).filter(function (r) { return r.sold; });
-      set('k-sold', fmt(sold) + ' of ' + fmt(offered)); set('kn-sold', fmt(gs.length) + ' sales, ' + fmt(rows.reduce(function (t, r) { return t + (r.acres || 0); }, 0)) + ' acres sold');
+      set('k-sold', fmt(sold) + ' of ' + fmt(offered)); set('kn-sold', fmt(gs.length) + (gs.length === 1 ? ' sale, ' : ' sales, ') + fmt(rows.reduce(function (t, r) { return t + (r.acres || 0); }, 0)) + ' acres sold');
       var rc = rows.reduce(function (t, r) { return t + (r.total || 0); }, 0);
       var withBid = rows.filter(function (r) { return r.bid_per_acre != null; });
       set('k-rcpt', usd(rc)); set('kn-rcpt', withBid.length < rows.length ? 'From the ' + fmt(withBid.length) + ' parcels with published bids' : 'Bonus bids, first-year rental and fees');
