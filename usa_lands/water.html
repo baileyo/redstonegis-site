@@ -121,7 +121,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
 <header class="gut">
   <div class="brand">
     <h1>Western water rights <em>by priority date</em></h1>
-    <span class="by">11 states · 2.6 million points of diversion · state water-right records</span>
+    <span class="by">12 states · 3.0 million points of diversion · state water-right records</span>
   </div>
   <a class="glo-menu" href="index.html">All maps</a>
 </header>
@@ -161,6 +161,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
     <div id="leg-src" class="legend" hidden></div>
     <p class="small" style="margin:12px 0 4px">Kinds of right (click to show or hide):</p>
     <div id="leg-kind" class="legend"></div>
+    <div class="legend"><label class="row" id="und-row"><input type="checkbox" id="o-und" checked><i style="background:#6b736f"></i><span>No priority date published (all of New Mexico and Alaska, part of other states)</span><span class="n" id="und-n"></span></label></div>
 
     <h2>Selected right</h2>
     <div id="card"><span class="small">Hover over a point to see it; click to keep it here.</span></div>
@@ -168,8 +169,8 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
     <h2>How to read it</h2>
     <p class="small"><b>Decreed</b> rights were confirmed by a court or an adjudication. <b>Permits and certificates</b> were granted by a state engineer or water board. <b>Claims</b> are uses older than a state's permit system that were filed but not yet proved: Montana's Statements of Claim, Washington's claims registry, California's riparian and pre-1914 statements, Arizona's Statements of Claim and Utah's diligence claims. <b>Reserved</b> rights are tribal or federal (Montana's compacts, Nevada and Utah federal reserved rights). <b>Registrations</b> are Arizona's well registry and stockponds and California's small-use registrations.</p>
     <p class="small"><b>In force</b> shows rights each state lists as active; <b>All on record</b> adds pending, cancelled, withdrawn and expired filings where a state publishes them. Idaho, Oregon, Washington and Colorado publish current rights only.</p>
-    <p class="small">New Mexico and Alaska publish no priority dates, and most California points have none; rights without a date appear only when the slider is at its end. Dates before 1800 (Arizona Statements of Claim back to the 1690s, Montana tribal compacts dated 1100 for time immemorial) are counted in 1800. Washington points are the centres of mapped places of use. Wyoming is not yet included.</p>
-    <p class="small">Sources: Colorado Division of Water Resources; Utah Division of Water Rights; Arizona Department of Water Resources; Alaska Department of Natural Resources; California State Water Resources Control Board (eWRIMS, last export June 2025); Idaho Department of Water Resources; Montana DNRC; Nevada Division of Water Resources; New Mexico Office of the State Engineer; Oregon Water Resources Department; Washington Department of Ecology. Basemap © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenStreetMap contributors. Built by Redstone GIS.</p>
+    <p class="small">New Mexico and Alaska publish no priority dates, and most California points have none; rights without a date are drawn in grey in every year of the cumulative view, and are left out of the decade and custom periods and of the bar graph. Dates before 1800 (Arizona Statements of Claim back to the 1690s, Montana tribal compacts dated 1100 for time immemorial) are counted in 1800. Washington points are the centres of mapped places of use. Wyoming rights without a priority date, or without a location, are not included.</p>
+    <p class="small">Sources: Colorado Division of Water Resources; Utah Division of Water Rights; Arizona Department of Water Resources; Alaska Department of Natural Resources; California State Water Resources Control Board (eWRIMS, last export June 2025); Idaho Department of Water Resources; Montana DNRC; Nevada Division of Water Resources; New Mexico Office of the State Engineer; Oregon Water Resources Department; Washington Department of Ecology; Wyoming State Engineer’s Office (e-Permit, December 2026). Basemap © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenStreetMap contributors. Built by Redstone GIS.</p>
   </aside>
 </main>
 <div class="dock gut">
@@ -184,7 +185,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
       <select id="speed"><option value="300">Slow</option><option value="140" selected>Normal</option><option value="60">Fast</option></select>
     </label>
     <label class="sm" for="repeat"><input type="checkbox" id="repeat" checked> Repeat</label>
-    <span id="gstate">All 11 states</span>
+    <span id="gstate">All 12 states</span>
   </div>
   <div class="histwrap"><canvas id="hist" aria-label="Water rights per priority year; hover for totals"></canvas><div id="htip" hidden></div></div>
   <div class="dual">
@@ -215,9 +216,11 @@ const SOURCES = [
   {t:'Storage (reservoir, pond)', c:'#7a6fe0'}, {t:'Other', c:'#8a8f8c'}, {t:'Not given', c:'#59605c'}];
 const kindOn = KINDS.map(() => true);
 let activeOnly = true;
+let undOn = true;                 // rights with no published priority date: grey in every year of the cumulative view
+const UNDC = '#6b736f';
 
 const RAMP = [[1850,[95,127,232]],[1890,[79,196,181]],[1930,[233,194,74]],[1970,[212,87,74]],[2010,[232,127,176]]];
-const YRCOL = ['case', ['<=', ['get','y'], 0], '#6b736f',
+const YRCOL = ['case', ['<=', ['get','y'], 0], UNDC,
   ['interpolate', ['linear'], ['get','y'], ...RAMP.flatMap(([y, c]) => [y, `rgb(${c})`])]];
 const KCOL = ['match', ['get','k'], ...KINDS.flatMap((g, i) => [i, g.c]), '#8a8f8c'];
 const WCOL = ['match', ['get','w'], ...SOURCES.flatMap((g, i) => [i, g.c]), '#59605c'];
@@ -243,14 +246,17 @@ let Y0 = 1800, Y1 = 2026, tmode = 'cum', yFrom = 1800, yTo = 2026, YD = null, gs
 const PLAY0 = 1850;               // play from 1850; earlier years hold only a few hundred claims
 const pts = [];
 const bounds = {};
-function colorExpr(){ return mode === 'year' ? YRCOL : mode === 'kind' ? KCOL : WCOL; }
+const atEnd = () => tmode === 'cum' && yTo >= Y1;     // whole record on the map
+function colorExpr(){
+  if (mode === 'year') return YRCOL;
+  const col = mode === 'kind' ? KCOL : WCOL;
+  return atEnd() ? col : ['case', ['<=', ['get','y'], 0], UNDC, col];
+}
 function range(){ return tmode === 'cum' ? [Y0, yTo] : tmode === 'win' ? [yTo - 9, yTo] : [Math.min(yFrom, yTo), yTo]; }
 function filterExpr(){
   const [a, b] = range(), f = ['all'];
-  if (!(tmode === 'cum' && b >= Y1)) {             // whole record: undated rights included
-    f.push(a <= Y0 ? ['>', ['get','y'], 0] : ['>=', ['get','y'], a]);
-    f.push(['<=', ['get','y'], b]);
-  }
+  if (tmode !== 'cum' || !undOn) f.push(a <= Y0 ? ['>', ['get','y'], 0] : ['>=', ['get','y'], a]);   // undated rights have y = 0
+  if (!atEnd()) f.push(['<=', ['get','y'], b]);
   if (activeOnly) f.push(['==', ['get','s'], 0]);
   if (kindOn.some(v => !v)) f.push(['in', ['get','k'], ['literal', kindOn.flatMap((v, i) => v ? [i] : [])]]);
   return f.length > 1 ? f : null;
@@ -349,31 +355,31 @@ function rgbYear(y){
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const DENS = [[18, 59, 58], [31, 111, 99], [79, 163, 124], [166, 201, 106], [244, 227, 138]];
 function rgbDens(t){ const f = Math.max(0, Math.min(1, t)) * (DENS.length - 1), i = Math.min(DENS.length - 2, Math.floor(f)), u = f - i; return DENS[i].map((v, k) => Math.round(v + (DENS[i + 1][k] - v) * u)); }
-// rights in cell c within the shown period and kinds: count, mean year, and the most common kind
+// rights in cell c within the shown period and kinds: count, mean year, the most common kind, and undated rights not in the count
 function cellAt(c, a, b, all){
-  let n = 0, sy = 0, dated = 0; const byK = new Float64Array(KINDS.length);
+  let n = 0, sy = 0, dated = 0, und = 0; const byK = new Float64Array(KINDS.length);
   for (let r = CD.start[c]; r < CD.start[c + 1]; r++) {
     const k = CD.rk[r]; if (!kindOn[k] || (activeOnly && !CD.ra[r])) continue;
     const ya = CD.yrs[r], ca = CD.cnt[r]; let m = 0;
     for (let j = 0; j < ya.length; j++) { const yy = ya[j]; if (yy < a) continue; if (yy > b) break; m += ca[j]; sy += yy * ca[j]; }
     dated += m;
-    if (all) m += CD.und[r];
+    if (all) m += CD.und[r]; else und += CD.und[r];
     n += m; byK[k] += m;
   }
   let top = 0; for (let k = 1; k < byK.length; k++) if (byK[k] > byK[top]) top = k;
-  return [n, dated ? sy / dated : 0, top];
+  return [n, dated ? sy / dated : 0, top, undOn && tmode === 'cum' ? und : 0];
 }
 function drawCoarse(){
   if (!CD) return;
-  const [a, b] = range(), all = tmode === 'cum' && b >= Y1, lmax = Math.log(1 + CD.max);
+  const [a, b] = range(), all = undOn && atEnd(), lmax = Math.log(1 + CD.max);
   for (const g of Object.values(CG)) g.ctx.clearRect(0, 0, g.cv.width, g.cv.height);
   for (let c = 0; c < CD.cells; c++) {
     const lon = CD.cx[c] / 10, lat = CD.cy[c] / 10;
     const g = lat >= CG.AK.lat0 ? CG.AK : CG.L48;
     if (lon < g.lon0 || lon >= g.lon1 || lat < g.lat0 || lat >= g.lat1) continue;
-    const [n, mean, top] = cellAt(c, a, b, all); if (!n) continue;
-    const t = Math.log(1 + n) / lmax;
-    const rgb = mode === 'year' ? (mean ? rgbYear(mean) : [107, 115, 111]) : mode === 'kind' ? hex(KINDS[top].c) : rgbDens(t);
+    const [n, mean, top, und] = cellAt(c, a, b, all); if (!n && !und) continue;
+    const t = Math.log(1 + (n || und)) / lmax;       // a square with only undated rights so far is grey
+    const rgb = !n ? hex(UNDC) : mode === 'year' ? (mean ? rgbYear(mean) : hex(UNDC)) : mode === 'kind' ? hex(KINDS[top].c) : rgbDens(t);
     const al = mode === 'src' ? 0.95 : 0.25 + 0.75 * Math.min(1, t);
     const px = (CD.cx[c] - g.lon0 * 10) * CPX, y0 = Math.round((mercY(g.lat1) - mercY((CD.cy[c] + 1) / 10)) * g.ky), y1 = Math.round((mercY(g.lat1) - mercY(CD.cy[c] / 10)) * g.ky);
     g.ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${al.toFixed(3)})`;
@@ -407,7 +413,7 @@ document.getElementById('leg-src').innerHTML = SOURCES.map(g => `<div class="row
 // counts per kind for the shown state(s), period and status, dated rights plus (at the end) undated ones
 function legendCounts(){
   if (!YD) return;
-  const [a, b] = range(), all = tmode === 'cum' && b >= Y1;
+  const [a, b] = range(), all = undOn && atEnd();
   const sts = gst ? [gst] : Object.keys(YD.states);
   KINDS.forEach((_, k) => {
     let n = 0;
@@ -418,7 +424,12 @@ function legendCounts(){
     }
     document.getElementById('kn' + k).textContent = n ? fmt(n) : '–';
   });
+  let u = 0;
+  for (const st of sts) { const S = YD.states[st]; if (S) KINDS.forEach((_, k) => { if (kindOn[k]) u += S.ua[k] + (activeOnly ? 0 : S.uo[k]); }); }
+  document.getElementById('und-n').textContent = u ? fmt(u) : '–';
 }
+
+document.getElementById('o-und').onchange = e => { undOn = e.target.checked; document.getElementById('und-row').classList.toggle('off', !undOn); restyle(); };
 
 // ---- time dock
 const elFrom = document.getElementById('yFrom'), elTo = document.getElementById('yTo'), fillEl = document.getElementById('fill');
@@ -507,8 +518,13 @@ fetch('water_years.json').then(r => r.json()).then(d => {
 }).catch(() => {});
 let ready = 0;
 function autoplay(){ if (++ready === 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) start(); }
+function stateLabel(){
+  if (!gst) return 'All ' + (YD ? Object.keys(YD.states).length : 12) + ' states';
+  const S = YD && YD.states[gst];
+  return NAMES[gst] + (S && ![...S.a, ...S.o].some(v => v.some(n => n)) ? ' · no priority dates published' : '');
+}
 document.getElementById('o-state').onchange = e => {
-  gst = e.target.value; document.getElementById('gstate').textContent = gst ? NAMES[gst] : 'All 11 states'; drawHist(); legendCounts();
+  gst = e.target.value; document.getElementById('gstate').textContent = stateLabel(); drawHist(); legendCounts();
   const b = bounds[e.target.value];
   if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: 20, duration: 800}); else map.flyTo({center: [-113, 42], zoom: 3.8});
 };
@@ -537,8 +553,9 @@ function coarseTip(e, popup){
   if (!CD) return;
   const c = cellIndex.get(Math.floor(e.lngLat.lng * 10) + ',' + Math.floor(e.lngLat.lat * 10));
   if (c === undefined) { popup.remove(); return; }
-  const [a, b] = range(), all = tmode === 'cum' && b >= Y1, [n, mean, top] = cellAt(c, a, b, all);
-  if (!n) { popup.remove(); return; }
+  const [a, b] = range(), all = undOn && atEnd(), [n, mean, top, und] = cellAt(c, a, b, all);
+  if (!n && !und) { popup.remove(); return; }
+  if (!n) { popup.setLngLat(e.lngLat).setHTML(`<b>${fmt(und)}</b> water right${und > 1 ? 's' : ''} in this 0.1° square<br><span class="small">no priority dates published</span>`).addTo(map); return; }
   popup.setLngLat(e.lngLat).setHTML(`<b>${fmt(n)}</b> water right${n > 1 ? 's' : ''} in this 0.1° square`
     + `<br><span class="small">${mean ? `average priority ${Math.round(mean)}` : 'no priority dates'}${all ? '' : `, ${a <= Y0 ? '≤' + Y0 : a}–${b}`} · most ${KINDS[top].t.toLowerCase()}</span>`).addTo(map);
 }
