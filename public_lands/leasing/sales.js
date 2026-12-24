@@ -99,13 +99,17 @@
       var rows = upcoming.filter(function (s) { return (!st || s.state === st) && (!ty || s.type === ty); })
         .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
       $('st').innerHTML = rows.map(function (s) {
-        return '<tr><th scope="row">' + esc(niceDate(s.date)) + '</th><td>' + esc(s.state) + '</td><td>' + esc(s.type) + '</td><td style="text-align:right">' +
+        return '<tr data-sale="' + esc(s.id) + '"' + (st ? ' style="cursor:pointer"' : '') + '><th scope="row">' + esc(niceDate(s.date)) + '</th><td>' + esc(s.state) + '</td><td>' + esc(s.type) + '</td><td style="text-align:right">' +
           (s.parcels ? fmt(s.parcels) : '<span style="color:' + MUT + '">Not set</span>') + '</td><td style="text-align:right">' + (s.acres ? fmt(s.acres) : '') +
           '</td><td>' + stage(s) + '</td><td>' + docLinks(s) + '</td></tr>';
       }).join('') || '<tr><td colspan="7" style="color:' + MUT + '">No scheduled sales match.</td></tr>';
       set('st-more', fmt(rows.length) + ' scheduled sales. ' + STATE_NOTE);
     };
-    $('s-state').addEventListener('change', draw); $('s-type').addEventListener('change', draw);
+    $('s-state').addEventListener('change', function () { draw(); saleShapes(this.value, upcoming); });
+    $('s-type').addEventListener('change', draw);
+    $('st').addEventListener('click', function (e) {
+      var tr = e.target.closest('tr[data-sale]'); if (tr && !e.target.closest('a') && saleMap.st) zoomToSale(tr.getAttribute('data-sale'));
+    });
     draw();
   }
 
@@ -166,7 +170,7 @@
         map.on('load', function () {
           map.addSource('noms', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
           map.addSource('noms-pt', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-          var color = ['case', ['==', ['get', 'onsale'], 1], '#1F4466', ['==', ['get', 'status'], 'Pending'], RED, '#C2701A'];
+          var color = ['case', ['has', 'c'], ['get', 'c'], ['==', ['get', 'onsale'], 1], '#1F4466', ['==', ['get', 'status'], 'Pending'], RED, '#C2701A'];
           map.addLayer({ id: 'noms-fill', type: 'fill', source: 'noms', paint: { 'fill-color': color, 'fill-opacity': ['case', ['==', ['get', 'approx'], 1], 0.2, 0.55] } });
           // an outline keeps small lands visible when a whole state is in view
           map.addLayer({ id: 'noms-edge', type: 'line', source: 'noms', paint: { 'line-color': color, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 10, 0.6] } });
@@ -180,6 +184,7 @@
               '<strong>' + esc(r.lld || p.land) + '</strong><br>' + esc(r.county || '') + (r.office ? ' · ' + esc(r.office) : '') +
               '<br>' + fmt(p.acres) + ' acres · ' + esc(p.status) + (r.reason ? ': ' + esc(r.reason) : '') +
               (r.filed ? '<br>Filed ' + esc(niceDate(r.filed)) : '') + (r.parcel ? '<br>Parcel ' + esc(r.parcel) + (r.sale_date ? ', sale ' + esc(niceDate(r.sale_date)) : '') : '') +
+              (r.application ? '<br>Nomination ' + esc(r.application) : '') +
               (p.approx ? '<br><em>Approximate: whole section shown</em>' : '')).addTo(map);
           };
           map.on('click', 'noms-fill', popup);
@@ -200,10 +205,9 @@
     }); }); });
     return b[0] <= b[2] ? [[b[0], b[1]], [b[2], b[3]]] : null;
   }
-  function showShapes(st) {
+  function drawShapes(fc, note) {
     $('nmap-wrap').style.display = '';
-    var draw = function (fc) {
-      loadMapLibre().then(function () {
+    return loadMapLibre().then(function () {
         map.resize();
         map.getSource('noms').setData(fc);
         map.getSource('noms-pt').setData({ type: 'FeatureCollection', features: fc.features.filter(function (f) { return f.geometry.coordinates.length; }).map(function (f) {
@@ -213,13 +217,59 @@
         }) });
         var bb = bounds(fc.features.map(function (f) { return f.geometry; }));
         if (bb) map.fitBounds(bb, { padding: 30, duration: 0 });
+        map.setFilter('noms-hi', ['==', ['get', 'land'], '']);
         var ap = fc.features.filter(function (f) { return f.properties.approx; }).length;
-        set('nmap-note', fmt(fc.features.length) + ' of ' + fmt(noms.rows.length) + ' lands drawn' + (ap ? ', ' + fmt(ap) + ' approximate' : '') + '.');
+        set('nmap-note', fmt(fc.features.length) + ' of ' + fmt(note) + ' lands drawn' + (ap ? ', ' + fmt(ap) + ' approximate' : '') + '.');
       }).catch(function (e) { if (window.console) console.error(e); set('nmap-note', 'The map could not load.'); });
-    };
-    if (shapeCache[st]) return draw(shapeCache[st]);
-    getJSON('sale_data/nomination_shapes/' + st + '.geojson').then(function (fc) { shapeCache[st] = fc; draw(fc); })
+  }
+  function getShapes(st) {
+    return shapeCache[st] ? Promise.resolve(shapeCache[st]) :
+      getJSON('sale_data/nomination_shapes/' + st + '.geojson').then(function (fc) { shapeCache[st] = fc; return fc; });
+  }
+  function showShapes(st) {
+    getShapes(st).then(function (fc) { if (noms.st === st) drawShapes(fc, noms.rows.length); })
       .catch(function () { $('nmap-wrap').style.display = 'none'; });
+  }
+  function fitTo(fs) {
+    var bb = map && fs.length && bounds(fs.map(function (f) { return f.geometry; }));
+    if (bb) { map.fitBounds(bb, { padding: 40, maxZoom: 12 }); $('nmap').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
+
+  // ---------- map of the lands on a state's scheduled sales (Upcoming sales page)
+  var SALE_COLORS = ['#1F4466', '#A3242A', '#C2701A', '#3F7D4E', '#6B4C9A', '#8A6D1F', '#2C8C99', '#B0487A'];
+  var saleMap = { st: null, fc: null };
+  function saleShapes(st, upcoming) {
+    if (!st) { $('nmap-wrap').style.display = 'none'; saleMap.st = null; return; }
+    saleMap.st = st;
+    var mine = upcoming.filter(function (s) { return s.state === st; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var colorOf = {}; mine.forEach(function (s, i) { colorOf[s.id] = SALE_COLORS[i % SALE_COLORS.length]; });
+    var lands = nomCache[st] ? Promise.resolve(nomCache[st]) : getJSON('sale_data/nominations/' + st + '.json').then(function (j) { nomCache[st] = j; return j; });
+    Promise.all([lands, getShapes(st)]).then(function (r) {
+      if (saleMap.st !== st) return;
+      var j = r[0], fc = r[1], saleOf = {}, total = {}, drawn = {};
+      byLand = {};
+      j.rows.forEach(function (a) {
+        var o = {}; j.columns.forEach(function (c, i) { o[c] = a[i]; });
+        if (!colorOf[o.sale]) return;
+        byLand[o.land] = o; saleOf[o.land] = o.sale; total[o.sale] = (total[o.sale] || 0) + 1;
+      });
+      var feats = fc.features.filter(function (f) { return saleOf[f.properties.land]; }).map(function (f) {
+        var sid = saleOf[f.properties.land]; drawn[sid] = (drawn[sid] || 0) + 1;
+        var p = {}; Object.keys(f.properties).forEach(function (k) { p[k] = f.properties[k]; }); p.c = colorOf[sid]; p.sale = sid;
+        return { type: 'Feature', properties: p, geometry: f.geometry };
+      });
+      saleMap.fc = { type: 'FeatureCollection', features: feats };
+      $('nmap-legend').innerHTML = mine.map(function (s) {
+        return '<span><span style="display:inline-block;width:14px;height:14px;background:' + colorOf[s.id] + ';opacity:.7;vertical-align:-3px"></span> ' +
+          esc(niceDate(s.date)) + (total[s.id] ? ' (' + fmt(drawn[s.id] || 0) + ' of ' + fmt(total[s.id]) + ' lands)' : ' (no lands listed yet)') + '</span>';
+      }).join('') + '<span><span style="display:inline-block;width:14px;height:14px;border:2px dashed ' + INK + ';box-sizing:border-box;vertical-align:-3px"></span> Approximate: whole section shown</span>';
+      if (!feats.length) { $('nmap-wrap').style.display = 'none'; return; }
+      drawShapes(saleMap.fc, Object.keys(total).reduce(function (t, k) { return t + total[k]; }, 0));
+    }).catch(function () { $('nmap-wrap').style.display = 'none'; });
+  }
+  function zoomToSale(id) {
+    if (!saleMap.fc) return;
+    fitTo(saleMap.fc.features.filter(function (f) { return f.properties.sale === id; }));
   }
   function zoomTo(land) {
     var fc = shapeCache[noms.st]; if (!map || !fc) return;
