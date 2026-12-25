@@ -193,6 +193,9 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
 <script>
 {
 const TILES = new URL('tiles/', location.href).href;
+// small parcel files kept with the site itself, added to those the manifest lists
+const SITE_FILES = [{st: 'VT', file: 'parcels_vt_added.pmtiles', minzoom: 10, site: true}];   // nine Vermont towns drawn 24 Dec 2026
+const tileUrl = e => e.site ? new URL(e.file, location.href).href : TILES + e.file;
 const NAMES = {GA:'Georgia',VT:'Vermont',PA:'Pennsylvania',TN:'Tennessee',KY:'Kentucky',NJ:'New Jersey',WV:'West Virginia',DC:'District of Columbia',TX:'Texas',NH:'New Hampshire',MA:'Massachusetts',ME:'Maine',CT:'Connecticut',RI:'Rhode Island',NY:'New York',MD:'Maryland',DE:'Delaware',VA:'Virginia',NC:'North Carolina',SC:'South Carolina',AK:'Alaska',AL:'Alabama',AR:'Arkansas',AZ:'Arizona',CA:'California',CO:'Colorado',FL:'Florida',IA:'Iowa',ID:'Idaho',IL:'Illinois',IN:'Indiana',KS:'Kansas',LA:'Louisiana',MI:'Michigan',MN:'Minnesota',MO:'Missouri',MS:'Mississippi',MT:'Montana',ND:'North Dakota',NE:'Nebraska',NM:'New Mexico',NV:'Nevada',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',SD:'South Dakota',UT:'Utah',WA:'Washington',WI:'Wisconsin',WY:'Wyoming'};
 // placement level -> group shown in the legend
 const GROUPS = [
@@ -247,18 +250,19 @@ map.on('load', async () => {
   catch(e){ hint.textContent = 'The parcel files could not be loaded.'; return; }
   const entries = [];
   for (const [st, files] of Object.entries(man.states)) for (const f of files) entries.push({st, ...f});
+  entries.push(...SITE_FILES);
   // large grants first so ordinary parcels draw on top
   entries.sort((a, b) => (b.file.includes('_large') ? 1 : 0) - (a.file.includes('_large') ? 1 : 0));
   // read every file's header at once (not one after another), each with a time limit,
   // so one slow or missing file can't hold the whole map on 'Loading…'
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej('timeout'), ms))]);
   const heads = await Promise.all(entries.map(e => {
-    const pm = new pmtiles.PMTiles(TILES + e.file); protocol.add(pm);
+    const pm = new pmtiles.PMTiles(tileUrl(e)); protocol.add(pm);
     return withTimeout(pm.getHeader(), 20000).catch(() => null);
   }));
   for (const [i, e] of entries.entries()) {
     const id = e.file.replace('.pmtiles', ''), large = e.file.includes('_large');
-    const url = TILES + e.file;
+    const url = tileUrl(e);
     const h = heads[i];
     if (!h) { console.warn('skipped', e.file); continue; }   // a file not yet on the server, or too slow, is skipped
     if (!large) {

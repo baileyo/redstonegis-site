@@ -1,8 +1,8 @@
 import json, os
 R=None
 INK='#1B1E23'; MUT='#565C65'; RED='#A3242A'; GROUND='#F7F6F2'; LINE='#DEDBD3'; CARD='#FFFFFF'
-PAGES=[('Main','Home'),('Leases','Leases'),('Sales','Upcoming sales'),('Noms','Nominations'),('Review','Sale review')]
-URL={'Main':'./','Leases':'leases.html','Sales':'sales.html','Noms':'nominations.html','Review':'review.html'}
+PAGES=[('Main','Home'),('Leases','Leases'),('History','Historical Leases'),('Sales','Upcoming sales'),('Noms','Nominations'),('Review','Sale review')]
+URL={'Main':'./','Leases':'leases.html','History':'history.html','Sales':'sales.html','Noms':'nominations.html','Review':'review.html'}
 def nav(cur):
     items=''.join(
       f'<a href="{URL[f]}" style="padding: 12px 14px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: {600 if f==cur else 500}; color: {"#FFFFFF" if f==cur else INK}; background: {RED if f==cur else "transparent"}">{t}</a>'
@@ -21,6 +21,7 @@ def nav(cur):
 FOOT=f'''<footer style="border-top: 1px solid {LINE}; margin-top: 48px"><div style="max-width: 1280px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; font-size: 13px; color: {MUT}">
 <span>Data: BLM Mineral &amp; Land Records System (MLRS), harvested weekly. Sale results: BLM sale notices and results. Built by Redstone GIS.</span>
 <span><a href="https://www.blm.gov/services/land-records/mlrs">About MLRS</a> · Downloads · API · About the data</span></div></footer>'''
+EXTRA={'Leases':'\n<script src="leasemap.js" defer></script>','History':'\n<script src="history.js" defer></script>'}
 def page(name,title,body,h):
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -54,7 +55,7 @@ a{{color:{RED}}}a:hover{{color:#7A1A1F}}
 {FOOT}
 </div>
 <script src="leasing.js" defer></script>
-<script src="sales.js" defer></script>
+<script src="sales.js" defer></script>{EXTRA.get(name, "")}
 </body>
 </html>
 '''
@@ -116,10 +117,27 @@ opts=''.join(f'<option value="{x}">{x}</option>' for x in STS)
 ctl=f'height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid {LINE}; border-radius: 8px; background: {CARD}; font: inherit; font-size: 14px; color: {INK}'
 lab=f'display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: {MUT}'
 leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Leases</h1>
-<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Existing federal oil and gas leases today, and every lease issued and closed since the LR2000 era. <span id="asof"></span></p>
-<div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px">
-<div style="flex: 1 1 420px; min-width: 0">{card(tilemap("Existing leases by state","Shading illustrative in this prototype"))}</div>
-<div style="flex: 999 1 560px; min-width: 0">{card(h2("Leases issued and closed per year",'<span id="py-note">Bars show layout only, not data.</span>')+f'<svg id="py" viewBox="0 0 600 180" style="width: 100%; height: auto" role="img" aria-label="Chart of leases issued and closed per year">{bars}<line x1="0" y1="160" x2="600" y2="160" stroke="{MUT}"/></svg><div id="py-leg" style="display: flex; gap: 16px; font-size: 12px; color: {MUT}; margin-top: 8px"></div>')}</div></div>
+<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Federal leases and other BLM land and mineral cases, mapped by type. Leases by year are on <a href="history.html">Historical Leases</a>. <span id="asof"></span></p>
+<style>
+#lm-types button{{display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid {LINE}; border-radius: 8px; background: {CARD}; color: {INK}; font: inherit; font-size: 14px; text-align: left; cursor: pointer}}
+#lm-types button[aria-pressed="true"]{{background: {INK}; border-color: {INK}; color: #FFFFFF; font-weight: 600}}
+#lm-types button span+span{{font-size: 12px; font-weight: 400; white-space: nowrap; opacity: .8}}
+.maplibregl-popup-content{{font: 13px/1.45 Inter, system-ui, sans-serif; max-height: 280px; overflow-y: auto; padding: 14px 16px}}
+</style>
+<section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
+{h2("Map by type",'<span id="lm-sub">Pick a type. Zoom in and click a shape to see every case on that ground.</span>')}
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 270px; display: flex; flex-direction: column; gap: 14px">
+<div id="lm-types" role="group" aria-label="Type of case" style="display: flex; flex-direction: column; gap: 6px"></div>
+<div role="group" aria-label="Status" style="display: flex; flex-direction: column; font-size: 14px">
+<label style="display: flex; align-items: center; gap: 8px; min-height: 36px"><input type="checkbox" id="lm-open" checked/><span style="width: 14px; height: 14px; background: {RED}; opacity: .75"></span>Existing or pending <span id="lm-n-open" style="color: {MUT}; font-size: 12px"></span></label>
+<label style="display: flex; align-items: center; gap: 8px; min-height: 36px"><input type="checkbox" id="lm-closed"/><span style="width: 14px; height: 14px; background: #2E5E80; opacity: .75"></span>Closed <span id="lm-n-closed" style="color: {MUT}; font-size: 12px"></span></label></div>
+<label style="{lab}">Zoom to<select id="lm-state" style="{ctl}"><option value="">Lower 48</option></select></label>
+</div>
+<div style="flex: 999 1 560px; min-width: 0"><div id="lm" style="height: 620px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of cases of the chosen type"></div>
+<p id="lm-note" style="margin: 8px 0 0; font-size: 12px; color: {MUT}">Loading the map.</p></div></div>
+</section>
+<div style="margin-bottom: 24px">{card(tilemap("Existing oil, gas and geothermal leases by state","Shading illustrative in this prototype"))}</div>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
 {h2("Existing leases",'<span id="lt-sub">Pick a state to list its authorized leases.</span>')}
 <form id="lf" onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
@@ -131,6 +149,23 @@ leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 <div style="overflow-x: auto"><table class="t" style="min-width: 980px"><thead><tr><th scope="col" style="width: 13%">Serial</th><th scope="col" style="width: 13%">LR2000 serial</th><th scope="col" style="width: 11%">County</th><th scope="col" style="width: 13%">Field office</th><th scope="col" style="width: 20%">Lessee</th><th scope="col" style="width: 8%; text-align: right">Acres</th><th scope="col" style="width: 9%">Effective</th><th scope="col" style="width: 13%">Status</th></tr></thead><tbody id="lt"><tr><td colspan="8" style="color: {MUT}">Choose a state above to load its leases.</td></tr></tbody></table></div>
 <p id="lt-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
 <p style="margin: 8px 0 0; font-size: 13px; color: {MUT}">States are BLM administrative states: NM includes Oklahoma, Kansas and Texas, and ES is Eastern States. BLM lists a lessee name on only a small share of leases in its public data.</p>
+</section>"""
+
+# ---------- Historical leases. The first chart is filled by leasing.js (summary.json), the charts by type by history.js (history.json).
+history=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Historical Leases</h1>
+<p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Federal mineral leases issued and closed each year since 1920. <span id="asof"></span></p>
+<div style="margin-bottom: 24px">{card(h2("Leases issued and closed per year",'<span id="py-note">Bars show layout only, not data.</span>')+f'<svg id="py" viewBox="0 0 600 180" style="width: 100%; height: auto" role="img" aria-label="Chart of leases issued and closed per year">{bars}<line x1="0" y1="160" x2="600" y2="160" stroke="{MUT}"/></svg><div id="py-leg" style="display: flex; gap: 16px; font-size: 12px; color: {MUT}; margin-top: 8px"></div>')}</div>
+<section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
+{h2("Leases by type",'<span id="hs-sub">Each chart has its own scale. Hover a year to compare types.</span>')}
+<form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px">
+<label style="{lab}">Show<select id="hs-what" style="{ctl}"><option value="issued">Leases issued</option><option value="closed">Leases closed</option></select></label>
+<label style="{lab}">State<select id="hs-state" style="{ctl}"><option value="">All states</option></select></label>
+<label style="{lab}">From<select id="hs-from" style="{ctl}"><option value="1920">1920</option><option value="1950">1950</option><option value="1980">1980</option><option value="2000">2000</option></select></label>
+<button id="hs-dl" type="button" disabled style="height: 44px; padding: 0 16px; border: none; border-radius: 8px; background: {INK}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Download CSV</button>
+</form>
+<div id="hs" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px 32px"></div>
+<p id="hs-note" style="margin: 20px 0 0; font-size: 13px; line-height: 1.5; color: {MUT}"></p>
+<details style="margin-top: 16px"><summary style="cursor: pointer; font-size: 14px; font-weight: 600">Show as a table</summary><div style="overflow: auto; max-height: 480px; margin-top: 12px"><table class="t" style="min-width: 860px"><thead id="hs-th"></thead><tbody id="hs-tb"></tbody></table></div></details>
 </section>"""
 
 # ---------- Sales (proposed + EOI). Filled by sales.js from sale_data/ (mlrs_sales.py on Aurelius1).
@@ -214,7 +249,7 @@ review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public_lands','leasing')
 os.makedirs(OUT,exist_ok=True)
-FN={'Main':'index.html','Leases':'leases.html','Sales':'sales.html','Noms':'nominations.html','Review':'review.html'}
-for n,t,b in [('Main','Home',home),('Leases','Leases',leases),('Sales','Upcoming sales',sales),('Noms','Nominations',noms),('Review','Lease sale review',review)]:
+FN={'Main':'index.html','Leases':'leases.html','History':'history.html','Sales':'sales.html','Noms':'nominations.html','Review':'review.html'}
+for n,t,b in [('Main','Home',home),('Leases','Leases',leases),('History','Historical Leases',history),('Sales','Upcoming sales',sales),('Noms','Nominations',noms),('Review','Lease sale review',review)]:
     open(f'{OUT}/{FN[n]}','w').write(page(n,t,b,0))
 print(os.listdir(OUT))
