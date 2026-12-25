@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "tracking_started": "2026-11-17",
   "plan_date": "2026-11-10",
   "events": [
@@ -37,9 +37,9 @@
       "authority": "",
       "recipient": "",
       "deadline": "",
-      "status": "Cleared Congress 2026-12-18; awaiting the President's signature",
+      "status": "Cleared Congress 2026-12-18; presented to the President 2026-12-22; awaiting signature",
       "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-dailydigest.pdf",
-      "note": "KOLO/FOX5 (Noah Bond, 2026-12-18) and News 4/Fox 11 (2026-12-18) report final Senate approval on Friday; ByteWire (2026-12-19) says Sen. Rosen got unanimous consent with no objection (Senate record not read). None of these accounts mentions Sen. Hoeven's reported hold or the Utah sale. Rosen and Amodei call it historic and look to the President's signature. Does not rest on the strategic plan. 2026-12-20: still no report of a signature. The govinfo bill status record (copy stored 2026-12-19 10:33 UTC) still ends at 2026-12-17 (House message received in the Senate) and the More Than Just Parks tracker (copy stored 2026-12-19) has not caught up with the 2026-12-18 Senate action, so the Senate vote rests on press reports. 2026-12-21: now confirmed by the official record. The govinfo bill status and the Daily Digest of 2026-12-18 show the Senate agreeing to the House amendment by unanimous consent. No signature seen; More Than Just Parks (as of 2026-12-20) says no signing day is set. Hoeven's own bill (H.R. 2252) passed the Senate the same day."
+      "note": "KOLO/FOX5 (Noah Bond, 2026-12-18) and News 4/Fox 11 (2026-12-18) report final Senate approval on Friday; ByteWire (2026-12-19) says Sen. Rosen got unanimous consent with no objection (Senate record not read). None of these accounts mentions Sen. Hoeven's reported hold or the Utah sale. Rosen and Amodei call it historic and look to the President's signature. Does not rest on the strategic plan. 2026-12-20: still no report of a signature. The govinfo bill status record (copy stored 2026-12-19 10:33 UTC) still ends at 2026-12-17 (House message received in the Senate) and the More Than Just Parks tracker (copy stored 2026-12-19) has not caught up with the 2026-12-18 Senate action, so the Senate vote rests on press reports. 2026-12-21: now confirmed by the official record. The govinfo bill status and the Daily Digest of 2026-12-18 show the Senate agreeing to the House amendment by unanimous consent. No signature seen; More Than Just Parks (as of 2026-12-20) says no signing day is set. Hoeven's own bill (H.R. 2252) passed the Senate the same day. 2026-12-25: BillTrack50 lists \"Presented to President\" on 2026-12-22 (enrolled text dated 2026-12-24 there), and KOLO (Noah Bond, 2026-12-23, https://www.kolotv.com/2026/12/23/groups-react-northern-nevada-lands-bill-awaits-presidents-signature/) reports the same presentment date and no signing date set; congress.gov not read. No signature found as of the morning of 2026-12-25."
     },
     {
       "id": "d-2026-12-18-ut-monument-rmps",
@@ -132,7 +132,7 @@
       "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
       "recipient": "Washington County Water Conservancy District or City of St. George",
       "deadline": "",
-      "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); awaiting the President's signature; not enacted",
+      "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); presented to the President 2026-12-22 (BillTrack50; KOLO); awaiting signature; not enacted",
       "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
       "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan. 2026-12-16: the House text (secs. 901-903) keeps the sale at about 1,691.4 acres in eight parcels at fair market value, with proceeds of 5% to the State for education, 10% to the district for water conservation and the rest to a Treasury special account. 2026-12-17: the House passed this text on 2026-12-16 with the sale still in it. Center for Western Priorities notes the text does not require water use and has no reversion clause. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. The House text the Senate accepted keeps the Utah sale; none of the 2026-12-18 reports read mentions it. 2026-12-21: not signed in anything read. The Salt Lake Tribune (2026-12-20) reports the water district may use the land for a well in Diamond Valley, a pump station in Hurricane and reservoirs; Rep. Maloy defends the sale as narrow; Southern Utah Wilderness Alliance says the parcels include desert tortoise habitat, mountain bike trails and cultural resources and that there was no public process."
     },
@@ -151,7 +151,7 @@
       "authority": "H.R. 2317 as passed by the Senate, Titles I-VIII (not law)",
       "recipient": "Counties, cities, Tribes and buyers named in the bill",
       "deadline": "",
-      "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); awaiting the President's signature; not enacted",
+      "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); presented to the President 2026-12-22 (BillTrack50; KOLO); awaiting signature; not enacted",
       "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
       "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item. 2026-12-17: the Fallon Post (2026-12-16) gives about 12,085 acres to be sold to Fernley at appraised value, 644 acres to the City of Elko and 3,475 acres to Elko County on similar terms (press figures, not checked against the text). 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. 2026-12-21: Rep. Amodei's release (2026-12-18) lists over 15,200 acres in Washoe County made eligible for sale, over 12,000 acres to Fernley, over 600 acres to the City of Elko, 3,500 acres to Elko County, 7,777 acres to Douglas County, nearly 1,300 acres to Carson City, over 3,700 acres to Washoe-area local governments and about 480 acres (Jean Prison site) to the State. Not signed in anything read."
     },
@@ -1044,7 +1044,7 @@
       "authority": "H.R. 2317, House amendment posted 2026-12-14, secs. 913-914 (not law)",
       "recipient": "Clark County; City of North Las Vegas",
       "deadline": "",
-      "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); awaiting the President's signature; not enacted",
+      "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); presented to the President 2026-12-22 (BillTrack50; KOLO); awaiting signature; not enacted",
       "link": "https://docs.house.gov/billsthisweek/20261214/H2317_SUS_xml.pdf",
       "note": "No payment; land can revert if it stops serving the public purpose. Pieces: about 12 acres (Mount Charleston Public Safety Complex), 1.5 acres (Lee Canyon Fire Station), 127.6 acres (Metro Parcels, police training) and 10 acres (North Las Vegas). The total is our sum. First itemized 2026-12-16; not a new response to the strategic plan. 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. 2026-12-21: not signed in anything read."
     },
@@ -1866,6 +1866,10 @@
     {
       "date": "2026-12-21",
       "what": "House votes: S. 2440 (310.7-acre MS national forest sale) failed 159-173; S. 1514 (Quinault trust land) and S. 1262 (Black River State Forest reversionary interest) passed; S. 277 result not found"
+    },
+    {
+      "date": "2026-12-22",
+      "what": "H.R. 2317 presented to the President (BillTrack50; KOLO 2026-12-23); no signing date set"
     },
     {
       "date": "2026-12-23",
