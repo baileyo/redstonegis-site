@@ -1,0 +1,77 @@
+name: Lease map tiles
+
+# Builds the map tiles for public_lands/leasing/leases.html and uploads them straight to DreamHost.
+# The shapes come from the lease-map-source branch, which Aurelius1 replaces after each weekly MLRS pull (publish_map.bat),
+# just before it pushes the lease data to main. That push starts this workflow. The tiles are not kept in the repo.
+
+on:
+  push:
+    branches: [main]
+    paths: ['public_lands/leasing/lease_data/**']
+  workflow_dispatch:
+
+concurrency:
+  group: lease-map
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+
+      - name: Get the shapes
+        id: source
+        run: |
+          if [ -z "$(git ls-remote --heads origin lease-map-source)" ]; then
+            echo "::notice::There is no lease-map-source branch yet, so there is nothing to build."
+            exit 0
+          fi
+          git fetch --quiet --depth 1 origin lease-map-source
+          mkdir -p "$RUNNER_TEMP/src"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/src"
+          du -sh "$RUNNER_TEMP/src"
+          echo "ready=1" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        if: steps.source.outputs.ready
+        with:
+          python-version: '3.12'
+
+      - name: Build tiles
+        if: steps.source.outputs.ready
+        run: |
+          pip install --quiet tippecanoe==2.72.0
+          python .github/lease-map/build.py "$RUNNER_TEMP/src" "$RUNNER_TEMP/tiles"
+
+      # Tiles first, then a check that the server hands out parts of a file (the map needs that), then index.json,
+      # so the page never points at tiles that are missing or unreadable. The previous set stays for people with the page open.
+      - name: Upload to DreamHost
+        if: steps.source.outputs.ready
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          SSH="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
+          HOST="${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}"
+          DIR=redstonegis.com/public_lands/leasing/lease_tiles
+          cd "$RUNNER_TEMP/tiles"
+          $SSH "$HOST" "mkdir -p $DIR"
+          rsync -lt --chmod=F644 -e "$SSH" ./*.pmtiles "$HOST:$DIR/"
+          for f in *.pmtiles; do
+            code=$(curl -s -o part.bin -w '%{http_code}' -H 'Range: bytes=0-126' "https://redstonegis.com/public_lands/leasing/lease_tiles/$f")
+            if [ "$code" != 206 ] || ! cmp -s part.bin <(head -c 127 "$f"); then
+              echo "::error::The server did not return part of $f (HTTP $code). index.json was not updated."
+              exit 1
+            fi
+          done
+          $SSH "$HOST" "cd $DIR && if [ -f index.json ]; then cp index.json index.prev.json; fi"
+          rsync -l --chmod=F644 -e "$SSH" index.json "$HOST:$DIR/index.json"
+          # remove tiles, in this folder only, that neither the new nor the previous index.json names
+          $SSH "$HOST" "cd $DIR && for f in *.pmtiles; do cat index.json index.prev.json 2>/dev/null | grep -qF \"\$f\" || rm -f -- \"\$f\"; done"

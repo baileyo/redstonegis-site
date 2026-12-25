@@ -54,7 +54,9 @@
     var lastYr = asOf ? Number(asOf.slice(0, 4)) : 9999;
     rows = rows.filter(function (r) { return r.year >= 1900 && r.year <= lastYr; }).sort(function (a, b) { return a.year - b.year; });
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    var W = 600, H = 160, y0 = rows[0].year, y1 = rows[rows.length - 1].year;
+    // drawn at the width it is shown, so the labels keep their size
+    var W = Math.max(280, svg.clientWidth || 600), H = 200, y0 = rows[0].year, y1 = rows[rows.length - 1].year;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (H + 20));
     var max = Math.max.apply(null, rows.map(function (r) { return Math.max(r.issued, r.closed); })) || 1;
     var step = W / (y1 - y0 + 1), bw = Math.max(1, step / 2 - 0.5);
     rows.forEach(function (r) {
