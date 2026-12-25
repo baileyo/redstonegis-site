@@ -183,7 +183,58 @@
     }));
     return out;
   }
+  // ---------- parcel labels, from about 1:100,000 in. Map scale is worked out at the usual 96 dots per inch.
+  var PX = 0.0254 / 96, LABEL_SCALE = 110000, lsrc = null, llayer = null;
+  // past sales: the lease serial number. Upcoming sales: the parcel number, since BLM gives a serial only once a lease
+  // issues. Nominations: the nomination's serial number.
+  function labelOf(p) {
+    if (p.review) return p.serial || p.parcel;
+    var r = byLand[p.land] || {};
+    return p.parcel || (p.sale && r.parcel) || r.application || '';
+  }
+  // one label for each block of touching pieces, so a parcel in scattered blocks is named on every block
+  function drawLabels(feats) {
+    var groups = {}, out = [];
+    feats.forEach(function (f) {
+      var p = f.getProperties(), t = labelOf(p); if (!t) return;
+      var k = t + '|' + (p.sale || ''), g = groups[k] = groups[k] || { t: t, sale: p.sale, polys: [] };
+      f.getGeometry().getPolygons().forEach(function (poly) { g.polys.push({ g: poly, e: poly.getExtent(), up: -1 }); });
+    });
+    Object.keys(groups).forEach(function (k) {
+      var ps = groups[k].polys, near = 30, blocks = {};
+      var root = function (i) { while (ps[i].up >= 0) i = ps[i].up; return i; };
+      for (var i = 0; i < ps.length; i++) for (var j = 0; j < i; j++) {
+        var a = ps[i].e, b = ps[j].e;
+        if (a[0] - near <= b[2] && b[0] - near <= a[2] && a[1] - near <= b[3] && b[1] - near <= a[3]) {
+          var x = root(i), y = root(j); if (x !== y) ps[x].up = y;
+        }
+      }
+      ps.forEach(function (q, i) { var r = root(i); (blocks[r] = blocks[r] || []).push(q); });
+      Object.keys(blocks).forEach(function (r) {
+        var e = ol.extent.createEmpty(); blocks[r].forEach(function (q) { ol.extent.extend(e, q.e); });
+        var c = ol.extent.getCenter(e), best = null, d0 = Infinity;
+        blocks[r].forEach(function (q) {
+          var m = ol.extent.getCenter(q.e), d = Math.pow(m[0] - c[0], 2) + Math.pow(m[1] - c[1], 2);
+          if (d < d0) { d0 = d; best = q; }
+        });
+        out.push(new ol.Feature({ geometry: new ol.geom.Point(best.g.getInteriorPoint().getCoordinates().slice(0, 2)), t: groups[k].t, sale: groups[k].sale, size: ol.extent.getArea(e) }));
+      });
+    });
+    out.sort(function (a, b) { return b.get('size') - a.get('size'); }); // where labels collide, the larger block keeps its own
+    lsrc.clear(); lsrc.addFeatures(out);
+  }
+  function labelStyle(f) {
+    if (look.focus && f.get('sale') !== look.focus) return null;
+    return new ol.style.Style({ zIndex: -f.get('size'), text: new ol.style.Text({ text: f.get('t'), font: '600 12px Inter,system-ui,sans-serif', overflow: true,
+      fill: new ol.style.Fill({ color: INK }), stroke: new ol.style.Stroke({ color: '#FFFFFF', width: 3.5 }) }) });
+  }
+  function showScale() {
+    var res = map.getView().getResolution(); if (!res || !look.zone) return;
+    var n = res / PX, step = Math.pow(10, Math.floor(Math.log(n) / Math.LN10) - 1);
+    set('nmap-zone', 'UTM zone ' + look.zone + 'N · 1:' + fmt(Math.round(n / step) * step));
+  }
   function popupHtml(p) {
+    if (p.review) return reviewPopup(p);
     var r = byLand[p.land] || {};
     if (p.parcel && byParcel[p.parcel]) {
       var q = byParcel[p.parcel];
@@ -211,6 +262,8 @@
       bases = { topo: base('USGSTopo', true), imagery: base('USGSImageryOnly', false) };
       vsrc = new ol.source.Vector();
       vlayer = new ol.layer.Vector({ source: vsrc, style: styleFor });
+      lsrc = new ol.source.Vector();
+      llayer = new ol.layer.Vector({ source: lsrc, style: labelStyle, declutter: true, maxResolution: LABEL_SCALE * PX });
       var box = document.createElement('div');
       box.className = 'ol-unselectable ol-control'; box.style.cssText = 'bottom:8px;left:8px;top:auto;right:auto;display:flex;align-items:center;gap:0;font:600 12px Inter,system-ui,sans-serif';
       box.innerHTML = '<span id="nmap-zone" style="padding:0 8px;color:' + INK + ';background:rgba(255,255,255,.85);height:28px;line-height:28px;border-radius:4px 0 0 4px"></span>' +
@@ -227,17 +280,18 @@
       var pop = document.createElement('div');
       pop.style.cssText = 'background:#FFFFFF;border:1px solid ' + LINE + ';border-radius:8px;padding:10px 28px 10px 12px;font-size:13px;line-height:1.45;max-width:300px;box-shadow:0 2px 10px rgba(0,0,0,.2);position:relative';
       overlay = new ol.Overlay({ element: pop, positioning: 'bottom-center', offset: [0, -10], autoPan: { animation: { duration: 200 }, margin: 40 } });
-      map = new ol.Map({ target: 'nmap', layers: [bases.topo, bases.imagery, vlayer], overlays: [overlay],
+      map = new ol.Map({ target: 'nmap', layers: [bases.topo, bases.imagery, vlayer, llayer], overlays: [overlay],
         controls: ol.control.defaults.defaults({ rotate: false, attributionOptions: { collapsible: true } }).extend([new ol.control.Control({ element: box })]) });
       paint('topo');
+      map.on('moveend', showScale);
       map.on('singleclick', function (e) {
-        var f = map.forEachFeatureAtPixel(e.pixel, function (x) { return x; }, { hitTolerance: 3 });
+        var f = map.forEachFeatureAtPixel(e.pixel, function (x) { return x; }, { hitTolerance: 3, layerFilter: function (l) { return l === vlayer; } });
         if (!f) { overlay.setPosition(undefined); return; }
         pop.innerHTML = '<button type="button" aria-label="Close" style="position:absolute;top:2px;right:4px;border:none;background:none;font-size:18px;cursor:pointer">×</button>' + popupHtml(f.getProperties());
         pop.querySelector('button').onclick = function () { overlay.setPosition(undefined); };
         overlay.setPosition(e.coordinate);
       });
-      map.on('pointermove', function (e) { if (!e.dragging) map.getTargetElement().style.cursor = map.hasFeatureAtPixel(e.pixel, { hitTolerance: 3 }) ? 'pointer' : ''; });
+      map.on('pointermove', function (e) { if (!e.dragging) map.getTargetElement().style.cursor = map.hasFeatureAtPixel(e.pixel, { hitTolerance: 3, layerFilter: function (l) { return l === vlayer; } }) ? 'pointer' : ''; });
     });
     return mapReady;
   }
@@ -250,7 +304,6 @@
     var code = 'EPSG:' + (26900 + zone);
     if (!ol.proj.get(code)) { proj4.defs(code, '+proj=utm +zone=' + zone + ' +datum=NAD83 +units=m +no_defs'); ol.proj.proj4.register(proj4); }
     if (look.zone !== zone) { look.zone = zone; map.setView(new ol.View({ projection: code, center: [500000, 4400000], zoom: 2, minResolution: 0.5 })); }
-    set('nmap-zone', 'UTM zone ' + zone + 'N');
     return code;
   }
   function bounds(geoms) {
@@ -275,6 +328,7 @@
       vsrc.addFeatures(new ol.format.GeoJSON().readFeatures({ type: 'FeatureCollection', features: fc.features.filter(function (f) { return f.geometry && f.geometry.coordinates.length; }) },
         { dataProjection: 'EPSG:4326', featureProjection: code }));
       look.hi = ''; look.focus = null; vlayer.changed();
+      drawLabels(vsrc.getFeatures());
       fitBox(bounds(fc.features.map(function (f) { return f.geometry; })), 30, 5);
       var ap = fc.features.filter(function (f) { return f.properties.approx; }).length;
       set('nmap-note', fmt(fc.features.length) + ' of ' + fmt(note) + ' lands drawn' + (ap ? ', ' + fmt(ap) + ' approximate' : '') + '.');
@@ -373,7 +427,7 @@
       $('nmap-note').innerHTML = saleMap.note || '';
       var fs = id ? saleMap.fc.features.filter(function (f) { return f.properties.sale === id; }) : saleMap.fc.features;
       // the sale picked stays bright; the state's other sales fade back
-      look.focus = id || null; vlayer.changed();
+      look.focus = id || null; vlayer.changed(); llayer.changed();
       if (fs.length) fitTo(fs);
       else set('nmap-note', 'BLM has not listed lands with mappable descriptions for that sale yet.');
     });
@@ -454,20 +508,82 @@
       };
     }).filter(function (g) { return g.rows.length || g.results; });
   }
+  // ---------- map of one past sale (Sale review page): sold parcels in the sale colors, unsold ones in gray
+  var UNSOLD = ['#6B6F76', '#D5D6D8'], reviewIndex = null, reviewSale = null, reviewRow = {};
+  function reviewPopup(p) {
+    var r = reviewRow[p.parcel] || reviewRow[p.serial] || {}, sold = p.sold;
+    return '<strong>Parcel ' + esc(p.parcel) + '</strong><br>' + (sold ? 'Sold' + (r.lessee ? ' to ' + esc(r.lessee) : '') : 'Offered, not sold') +
+      (r.acres ? '<br>' + fmt(r.acres) + ' acres' : '') +
+      (sold && r.bid_per_acre != null ? '<br>Bid $' + Number(r.bid_per_acre).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' per acre, ' + esc(usd(r.total)) + ' paid in all' : '') +
+      (sold && r.bid_per_acre == null ? '<br>Bid and buyer not posted by BLM' : '') +
+      (p.serial ? '<br>Lease ' + esc(p.serial) : '') +
+      '<br><em>' + (p.src === 'gis' ? 'Shape from BLM&#39;s sale GIS data' : p.approx ? 'Approximate: whole section shown' : 'Shape from BLM&#39;s survey grid') + '</em>';
+  }
+  function reviewMap(g) {
+    reviewSale = g ? g.s.id : null;
+    if (!g) { $('nmap-wrap').style.display = 'none'; return; }
+    var id = g.s.id, idx = reviewIndex ? Promise.resolve(reviewIndex) : getJSON('sale_data/review_shapes/index.json').then(function (j) { reviewIndex = j.sales; return reviewIndex; });
+    $('nmap-wrap').style.display = ''; $('nmap').style.display = 'none'; $('nmap-legend').innerHTML = ''; set('nmap-note', 'Loading the map...');
+    idx.then(function (index) {
+      var info = index[id];
+      if (!info || !info.drawn) { if (reviewSale === id) set('nmap-note', 'BLM has not posted mappable parcel locations for this sale.'); return; }
+      return getJSON('sale_data/review_shapes/' + id + '.geojson').then(function (fc) {
+        if (reviewSale !== id) return;
+        reviewRow = {};
+        g.rows.forEach(function (r) { if (r.serial) reviewRow[r.serial] = r; if (r.parcel) reviewRow[r.parcel] = r; });
+        var hue = saleStyle(g.s), n = {}, sold = {}, unsold = {}, approx = false;
+        fc.features.forEach(function (f) {
+          var p = f.properties, c = p.sold ? hue : UNSOLD;
+          p.review = 1; p.c = c[0]; p.f = c[1]; if (p.approx) approx = true;
+          (p.sold ? sold : unsold)[p.parcel] = 1;
+          var st = p.parcel.slice(0, 2); n[st] = (n[st] || 0) + 1;
+        });
+        // unsold parcels first, so sold ones sit on top where BLM's shapes overlap
+        fc.features.sort(function (a, b) { return a.properties.sold - b.properties.sold; });
+        // an office's sale can lie mostly in a neighboring state (Montana's in North Dakota): use the zone where its parcels are
+        var st = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0];
+        var key = function (c, label, dash) {
+          return '<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:14px;box-sizing:border-box;border:2px ' + (dash ? 'dashed' : 'solid') + ' ' + c[0] + ';background:' + c[1] + ';border-radius:2px"></span>' + label + '</span>';
+        };
+        $('nmap').style.display = '';
+        return drawShapes(fc, info.parcels, st).then(function () {
+          if (reviewSale !== id || !map) return;
+          var ns = Object.keys(sold).length, nu = Object.keys(unsold).length, grid = info.drawn - info.gis;
+          $('nmap-legend').innerHTML = (ns ? key(hue, fmt(ns) + ' sold') : '') + (nu ? key(UNSOLD, fmt(nu) + ' offered, not sold') : '') + (approx ? key([INK, 'transparent'], 'Approximate', true) : '');
+          $('nmap-note').innerHTML = fmt(info.drawn) + ' of ' + fmt(info.parcels) + ' parcels drawn' +
+            (info.gis ? ', ' + (grid ? fmt(info.gis) : 'all') + ' from BLM&#39;s sale GIS data' : '') + (grid ? ', ' + (info.gis ? fmt(grid) : 'all') + ' from BLM&#39;s survey grid' : '') + '. Click a parcel for its result.';
+        });
+      });
+    }).catch(function () { if (reviewSale === id) { $('nmap').style.display = 'none'; set('nmap-note', 'The map for this sale could not load.'); } });
+  }
   function reviewPage(sales, res) {
     set('r-asof', 'Updated weekly; data as of ' + niceDate(asOf) + '.');
     var groups = bySale(sales, res.rows);
     fill('r-state', uniq(groups.map(function (g) { return g.s.state; })));
     fill('r-year', uniq(groups.map(function (g) { return g.s.date.slice(0, 4); })).reverse());
     fill('r-type', uniq(groups.map(function (g) { return g.s.type; })));
-    var draw = function () {
+    // the lease sale list follows the other three filters
+    var matching = function () {
       var st = $('r-state').value, yr = $('r-year').value, ty = $('r-type').value;
-      var gs = groups.filter(function (g) { return (!st || g.s.state === st) && (!yr || g.s.date.slice(0, 4) === yr) && (!ty || g.s.type === ty); })
+      return groups.filter(function (g) { return (!st || g.s.state === st) && (!yr || g.s.date.slice(0, 4) === yr) && (!ty || g.s.type === ty); })
         .sort(function (a, b) { return a.s.date < b.s.date ? 1 : -1; });
+    };
+    var listSales = function () {
+      var el = $('r-sale'), was = el.value;
+      while (el.options.length > 1) el.remove(1);
+      matching().forEach(function (g) {
+        var o = document.createElement('option'); o.value = g.s.id;
+        o.textContent = g.s.state + ', ' + niceDate(g.s.date) + ', ' + g.s.type; el.appendChild(o);
+      });
+      el.value = was; if (el.selectedIndex < 0) el.value = '';
+    };
+    var draw = function () {
+      var one = $('r-sale').value, gs = matching().filter(function (g) { return !one || g.s.id === one; });
+      if ((one || null) !== reviewSale) reviewMap(one ? gs[0] : null);
       var offered = gs.reduce(function (t, g) { return t + (g.s.parcels || 0); }, 0);
       var sold = gs.reduce(function (t, g) { return t + g.sold; }, 0);
       var rows = [].concat.apply([], gs.map(function (g) { return g.rows; })).filter(function (r) { return r.sold; });
-      set('k-sold', fmt(sold) + ' of ' + fmt(offered)); set('kn-sold', fmt(gs.length) + ' sales, ' + fmt(rows.reduce(function (t, r) { return t + (r.acres || 0); }, 0)) + ' acres sold');
+      set('k-sold', fmt(sold) + ' of ' + fmt(offered)); set('kn-sold', fmt(gs.length) + (gs.length === 1 ? ' sale, ' : ' sales, ') + fmt(rows.reduce(function (t, r) { return t + (r.acres || 0); }, 0)) + ' acres sold');
       var rc = rows.reduce(function (t, r) { return t + (r.total || 0); }, 0);
       var withBid = rows.filter(function (r) { return r.bid_per_acre != null; });
       set('k-rcpt', usd(rc)); set('kn-rcpt', withBid.length < rows.length ? 'From the ' + fmt(withBid.length) + ' parcels with published bids' : 'Bonus bids, first-year rental and fees');
@@ -482,9 +598,9 @@
         if (r.bid_per_acre != null) { x.bid += r.bid_per_acre * (r.acres || 0); x.bidAcres += r.acres || 0; }
       });
       var names = Object.keys(buyers).sort(function (x, y) { return buyers[y].acres - buyers[x].acres; });
-      var named = names.reduce(function (t, n) { return t + buyers[n].acres; }, 0);
+      var namedAcres = names.reduce(function (t, n) { return t + buyers[n].acres; }, 0);
       var top5 = names.slice(0, 5).reduce(function (t, n) { return t + buyers[n].acres; }, 0);
-      set('k-top5', named ? Math.round(top5 / named * 100) + '%' : 'n/a'); set('kn-top5', 'Of ' + fmt(named) + ' acres sold with a buyer named');
+      set('k-top5', namedAcres ? Math.round(top5 / namedAcres * 100) + '%' : 'n/a'); set('kn-top5', 'Of ' + fmt(namedAcres) + ' acres sold with a buyer named');
 
       $('rs').innerHTML = gs.map(function (g) {
         var link = g.results ? ' <a href="' + esc(safeUrl(g.results.url)) + '" rel="noopener" title="BLM sale results">results</a>' : '';
@@ -509,8 +625,9 @@
       }).join('') || '<tr><td colspan="6" style="color:' + MUT + '">No buyers named in the selected period.</td></tr>';
       set('rt-note', names.length ? 'Showing ' + Math.min(15, names.length) + ' of ' + fmt(names.length) + ' buyers, as BLM lists them on its sale results.' : '');
     };
-    ['r-state', 'r-year', 'r-type'].forEach(function (id) { $(id).addEventListener('change', draw); });
-    draw();
+    ['r-state', 'r-year', 'r-type'].forEach(function (id) { $(id).addEventListener('change', function () { listSales(); draw(); }); });
+    $('r-sale').addEventListener('change', draw);
+    listSales(); draw();
   }
 
   // ---------- home page cards

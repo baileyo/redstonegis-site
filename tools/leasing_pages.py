@@ -225,8 +225,11 @@ noms=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; f
 review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Lease sale review</h1>
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">How many parcels sold, for how much, and to whom, for every competitive sale in the last three years. <span id="r-asof"></span></p>
 <form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px">
-{sel("r-state","State","All states")}{sel("r-year","Year","All years")}{sel("r-type","Sale type","All types")}
+{sel("r-state","State","All states")}{sel("r-year","Year","All years")}{sel("r-type","Sale type","All types")}{sel("r-sale","Lease sale","All lease sales")}
 </form>
+<div id="nmap-wrap" style="display: none; margin-bottom: 24px">
+<div id="nmap" style="height: 520px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of the parcels in the chosen lease sale"></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 8px; font-size: 12px; color: {MUT}"><span id="nmap-legend" style="display: contents"></span><span id="nmap-note"></span></div></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px">
 {kpi("Parcels sold","[N] of [N]","Sales held in the selected period","sold")}
 {kpi("Total receipts","[$]","Bonus bids, first-year rental and fees","rcpt")}
