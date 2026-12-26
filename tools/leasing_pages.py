@@ -21,8 +21,8 @@ def nav(cur):
 FOOT=f'''<footer style="border-top: 1px solid {LINE}; margin-top: 48px"><div style="max-width: 1280px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; font-size: 13px; color: {MUT}">
 <span>Data: BLM Mineral &amp; Land Records System (MLRS), harvested weekly. Sale results: BLM sale notices and results. Built by Redstone GIS.</span>
 <span><a href="https://www.blm.gov/services/land-records/mlrs">About MLRS</a> · Downloads · API · About the data</span></div></footer>'''
-MAPS=('Leases','Sales','Noms','Review')  # pages with a zoomable map, which get the full screen button
-EXTRA={'Leases':'\n<script src="leasemap.js" defer></script>','History':'\n<script src="history.js" defer></script>'}
+MAPS=('Leases','History','Sales','Noms','Review')  # pages with a zoomable map, which get the full screen button
+EXTRA={'Leases':'\n<script src="casemap.js" defer></script>\n<script src="leasemap.js" defer></script>','History':'\n<script src="history.js" defer></script>\n<script src="casemap.js" defer></script>\n<script src="leasetime.js" defer></script>'}
 FULL='\n<script src="mapfull.js" defer></script>'
 def page(name,title,body,h):
     return f'''<!DOCTYPE html>
@@ -119,13 +119,14 @@ STS=['AK','AZ','CA','CO','ES','ID','MT','NM','NV','OR','UT','WY']
 opts=''.join(f'<option value="{x}">{x}</option>' for x in STS)
 ctl=f'height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid {LINE}; border-radius: 8px; background: {CARD}; font: inherit; font-size: 14px; color: {INK}'
 lab=f'display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: {MUT}'
+POPUP=".maplibregl-popup-content{font: 13px/1.45 Inter, system-ui, sans-serif; max-height: 280px; overflow-y: auto; padding: 14px 16px}"
 leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Leases</h1>
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Federal leases and other BLM land and mineral cases, mapped by type. Leases by year are on <a href="history.html">Historical Leases</a>. <span id="asof"></span></p>
 <style>
 #lm-types button{{display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid {LINE}; border-radius: 8px; background: {CARD}; color: {INK}; font: inherit; font-size: 14px; text-align: left; cursor: pointer}}
 #lm-types button[aria-pressed="true"]{{background: {INK}; border-color: {INK}; color: #FFFFFF; font-weight: 600}}
 #lm-types button span+span{{font-size: 12px; font-weight: 400; white-space: nowrap; opacity: .8}}
-.maplibregl-popup-content{{font: 13px/1.45 Inter, system-ui, sans-serif; max-height: 280px; overflow-y: auto; padding: 14px 16px}}
+{POPUP}
 </style>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
 {h2("Map by type",'<span id="lm-sub">Pick a type. Zoom in and click a shape to see every case on that ground.</span>')}
@@ -157,6 +158,28 @@ leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 # ---------- Historical leases. The first chart is filled by leasing.js (summary.json), the charts by type by history.js (history.json).
 history=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Historical Leases</h1>
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Federal mineral leases issued and closed each year since 1920. <span id="asof"></span></p>
+<style>{POPUP}</style>
+<section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
+{h2("Leasing Through Time",'Press Play or drag the slider to see where leases were issued each year. Zoom in and click a lease for its record.')}
+<form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
+<label style="{lab}">Type<select id="ht-type" disabled style="{ctl}; max-width: 100%"></select></label>
+<label style="{lab}">Highlight<select id="ht-span" disabled style="{ctl}"><option value="1">1 year</option><option value="5">5 years</option><option value="10">10 years</option></select></label>
+<label style="{lab}">Zoom to<select id="ht-state" style="{ctl}"><option value="">Lower 48</option></select></label>
+<label style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px"><input type="checkbox" id="ht-open" disabled/>Only leases that still exist today</label>
+</form>
+<div id="ht-wrap">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px">
+<button id="ht-play" type="button" disabled style="height: 44px; width: 84px; border: none; border-radius: 8px; background: {RED}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Play</button>
+<output id="ht-now" for="ht-year" style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; min-width: 76px"></output>
+<span style="flex: 1 1 260px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: {MUT}"><span id="ht-first"></span><input id="ht-year" type="range" step="1" disabled aria-label="Year" style="flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: {RED}"/><span id="ht-last"></span></span>
+</div>
+<div id="ht" style="height: 600px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of leases by year of issue"></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums">
+<span><span style="display: inline-block; width: 14px; height: 14px; background: {RED}; opacity: .8; vertical-align: -2px"></span> <span id="ht-n-now">Issued in the year shown</span></span>
+<span><span style="display: inline-block; width: 14px; height: 14px; background: {MUT}; opacity: .4; vertical-align: -2px"></span> <span id="ht-n-past">Issued earlier</span></span></div>
+</div>
+<p id="ht-note" style="margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: {MUT}">Loading the map.</p>
+</section>
 <div style="margin-bottom: 24px">{card(h2("Leases issued and closed per year",'<span id="py-note">Bars show layout only, not data.</span>')+f'<svg id="py" viewBox="0 0 600 180" style="width: 100%; height: auto" role="img" aria-label="Chart of leases issued and closed per year">{bars}<line x1="0" y1="160" x2="600" y2="160" stroke="{MUT}"/></svg><div id="py-leg" style="display: flex; gap: 16px; font-size: 12px; color: {MUT}; margin-top: 8px"></div>')}</div>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
 {h2("Leases by type",'<span id="hs-sub">Each chart has its own scale. Hover a year to compare types.</span>')}
