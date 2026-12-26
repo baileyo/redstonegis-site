@@ -13,5 +13,8 @@ Phase 1 covers the river, how much water there is, and storage.
 The map is drawn with OpenLayers and proj4 in Albers Equal Area Conic (parallels 29.5 and 45.5, meridian -111, NAD83).
 `map.json` is in those metres and carries the definition in `crs`; gages and reservoirs stay in longitude and latitude.
 
+The server tells browsers to keep `.js` files for 30 days, so change `v` in `story.js?v=` in `index.html` whenever `story.js`
+changes. The data files are checked for changes on every visit.
+
 Update by hand when Reclamation publishes new ones: reservoir capacities (`RES`), the official natural flow workbook
 (`NF_OFFICIAL`), and the operating rules quoted in the page text and on the charts.
