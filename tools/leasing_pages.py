@@ -1,7 +1,7 @@
 import json, os
 R=None
 INK='#1B1E23'; MUT='#565C65'; RED='#A3242A'; GROUND='#F7F6F2'; LINE='#DEDBD3'; CARD='#FFFFFF'
-PAGES=[('Main','Home'),('Leases','Leases'),('History','Historical Leases'),('Sales','Upcoming sales'),('Noms','Nominations'),('Review','Sale review')]
+PAGES=[('Main','Home'),('Leases','Leases'),('History','Historical Leases'),('Sales','Upcoming Sales'),('Noms','Nominations'),('Review','Sale Review')]
 URL={'Main':'./','Leases':'leases.html','History':'history.html','Sales':'sales.html','Noms':'nominations.html','Review':'review.html'}
 def nav(cur):
     items=''.join(
@@ -102,11 +102,11 @@ home=f'''<section style="padding: 24px 0 32px; display: flex; flex-direction: co
 {kpi("Active mining claims","596,178","Of 4.4 million on record","mine")}
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px">
-<div style="flex: 999 1 560px; min-width: 0">{card(h2("Explore the map","Toggle case types and click any shape for its full record.")+'<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px">'+chip("Oil &amp; gas","#7E171B","#FFFFFF")+chip("Solid minerals","#EFEDE6",INK)+chip("Land use","#EFEDE6",INK)+chip("Mining claims","#EFEDE6",INK)+chip("Land tenure","#EFEDE6",INK)+chip("Expressions of interest","#EFEDE6",INK)+'</div>'+tilemap("Authorized oil, gas &amp; geothermal leases by state","Shading illustrative in this prototype"))}</div>
+<div style="flex: 999 1 560px; min-width: 0">{card(h2("Explore the Map","Toggle case types and click any shape for its full record.")+'<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px">'+chip("Oil &amp; gas","#7E171B","#FFFFFF")+chip("Solid minerals","#EFEDE6",INK)+chip("Land use","#EFEDE6",INK)+chip("Mining claims","#EFEDE6",INK)+chip("Land tenure","#EFEDE6",INK)+chip("Expressions of interest","#EFEDE6",INK)+'</div>'+tilemap("Authorized Oil, Gas &amp; Geothermal Leases by State","Shading illustrative in this prototype"))}</div>
 <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 24px">
-{card(h2("Upcoming lease sales")+f'<p id="h-next" style="margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: {MUT}">BLM holds oil and gas lease sales quarterly in each state office. Sale notices and nominated parcels are being added to this site.</p><a href="sales.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 8px; background: {RED}; color: #FFFFFF; text-decoration: none; font-weight: 600">See upcoming sales</a>')}
-{card(h2("Latest sale results")+f'<p id="h-lr-when" style="margin: 0 0 4px; font-size: 14px; color: {MUT}">Colorado, Wyoming and Nevada, 8 to 10 Dec 2026</p><div id="h-lr-amt" style="font-family: \'Space Grotesk\', sans-serif; font-size: 28px; font-weight: 700">$37.9 million</div><p id="h-lr-note" style="margin: 6px 0 14px; font-size: 14px; color: {MUT}">188 parcels sold · 260,803 acres · Nevada&#39;s 3 parcels drew no bids</p><a href="review.html" style="font-weight: 600">Open the sale review</a>')}
-{card(h2("Changed since the last pull")+f'<ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.8"><li><span id="ch-added">[n]</span> new cases added</li><li><span id="ch-closed">[n]</span> fluid mineral cases closed or expired</li><li><span id="ch-lessee">[n]</span> cases with new lessees</li></ul><p style="margin: 10px 0 0; font-size: 13px; color: {MUT}">Since the last pull<span id="ch-since"></span>, from the weekly change log.</p>')}
+{card(h2("Upcoming Lease Sales")+f'<p id="h-next" style="margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: {MUT}">BLM holds oil and gas lease sales quarterly in each state office. Sale notices and nominated parcels are being added to this site.</p><a href="sales.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 8px; background: {RED}; color: #FFFFFF; text-decoration: none; font-weight: 600">See Upcoming Sales</a>')}
+{card(h2("Latest Sale Results")+f'<p id="h-lr-when" style="margin: 0 0 4px; font-size: 14px; color: {MUT}">Colorado, Wyoming and Nevada, 8 to 10 Dec 2026</p><div id="h-lr-amt" style="font-family: \'Space Grotesk\', sans-serif; font-size: 28px; font-weight: 700">$37.9 million</div><p id="h-lr-note" style="margin: 6px 0 14px; font-size: 14px; color: {MUT}">188 parcels sold · 260,803 acres · Nevada&#39;s 3 parcels drew no bids</p><a href="review.html" style="font-weight: 600">Open the Sale Review</a>')}
+{card(h2("Changed Since the Last Pull")+f'<ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.8"><li><span id="ch-added">[n]</span> new cases added</li><li><span id="ch-closed">[n]</span> fluid mineral cases closed or expired</li><li><span id="ch-lessee">[n]</span> cases with new lessees</li></ul><p style="margin: 10px 0 0; font-size: 13px; color: {MUT}">Since the last pull<span id="ch-since"></span>, from the weekly change log.</p>')}
 </div></div>'''
 
 # ---------- Leases
@@ -128,7 +128,7 @@ leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 .maplibregl-popup-content{{font: 13px/1.45 Inter, system-ui, sans-serif; max-height: 280px; overflow-y: auto; padding: 14px 16px}}
 </style>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
-{h2("Map by type",'<span id="lm-sub">Pick a type. Zoom in and click a shape to see every case on that ground.</span>')}
+{h2("Map by Type",'<span id="lm-sub">Pick a type. Zoom in and click a shape to see every case on that ground.</span>')}
 <div id="lm-wrap" class="mapfull-side" style="display: flex; flex-wrap: wrap; gap: 16px">
 <div class="mapfull-panel" style="flex: 1 1 270px; display: flex; flex-direction: column; gap: 14px">
 <div id="lm-types" role="group" aria-label="Type of case" style="display: flex; flex-direction: column; gap: 6px"></div>
@@ -140,9 +140,9 @@ leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 <div style="flex: 999 1 560px; min-width: 0"><div id="lm" style="height: 620px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of cases of the chosen type"></div>
 <p id="lm-note" style="margin: 8px 0 0; font-size: 12px; color: {MUT}">Loading the map.</p></div></div>
 </section>
-<div style="margin-bottom: 24px">{card(tilemap("Existing oil, gas and geothermal leases by state","Shading illustrative in this prototype"))}</div>
+<div style="margin-bottom: 24px">{card(tilemap("Existing Oil, Gas and Geothermal Leases by State","Shading illustrative in this prototype"))}</div>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
-{h2("Existing leases",'<span id="lt-sub">Pick a state to list its authorized leases.</span>')}
+{h2("Existing Leases",'<span id="lt-sub">Pick a state to list its authorized leases.</span>')}
 <form id="lf" onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
 <label style="{lab}">State<select id="f-state" style="{ctl}"><option value="">Choose a state</option>{opts}</select></label>
 <label style="{lab}; flex: 1 1 260px">Search serial, lessee, county or field office<input id="f-q" type="search" style="{ctl}"/></label>
@@ -157,9 +157,9 @@ leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 # ---------- Historical leases. The first chart is filled by leasing.js (summary.json), the charts by type by history.js (history.json).
 history=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Historical Leases</h1>
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Federal mineral leases issued and closed each year since 1920. <span id="asof"></span></p>
-<div style="margin-bottom: 24px">{card(h2("Leases issued and closed per year",'<span id="py-note">Bars show layout only, not data.</span>')+f'<svg id="py" viewBox="0 0 600 180" style="width: 100%; height: auto" role="img" aria-label="Chart of leases issued and closed per year">{bars}<line x1="0" y1="160" x2="600" y2="160" stroke="{MUT}"/></svg><div id="py-leg" style="display: flex; gap: 16px; font-size: 12px; color: {MUT}; margin-top: 8px"></div>')}</div>
+<div style="margin-bottom: 24px">{card(h2("Leases Issued and Closed per Year",'<span id="py-note">Bars show layout only, not data.</span>')+f'<svg id="py" viewBox="0 0 600 180" style="width: 100%; height: auto" role="img" aria-label="Chart of leases issued and closed per year">{bars}<line x1="0" y1="160" x2="600" y2="160" stroke="{MUT}"/></svg><div id="py-leg" style="display: flex; gap: 16px; font-size: 12px; color: {MUT}; margin-top: 8px"></div>')}</div>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
-{h2("Leases by type",'<span id="hs-sub">Each chart has its own scale. Hover a year to compare types.</span>')}
+{h2("Leases by Type",'<span id="hs-sub">Each chart has its own scale. Hover a year to compare types.</span>')}
 <form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px">
 <label style="{lab}">Show<select id="hs-what" style="{ctl}"><option value="issued">Leases issued</option><option value="closed">Leases closed</option></select></label>
 <label style="{lab}">State<select id="hs-state" style="{ctl}"><option value="">All states</option></select></label>
@@ -176,14 +176,14 @@ def sel(i,label,first,extra=''):
     return f'<label style="{lab}{extra}">{label}<select id="{i}" style="{ctl}"><option value="">{first}</option></select></label>'
 fun=['Nominated','Still in review','On a sale','Sold','Not sold','Not available or withdrawn']
 funnel=''.join(f'<div style="display: flex; align-items: center; gap: 12px"><span style="width: 170px; font-size: 13px">{l}</span><div style="flex: 1; background: #F2F0EA; border-radius: 6px; height: 28px"><div class="fn-bar" data-i="{i}" style="width: 0%; height: 28px; border-radius: 6px; background: {SCALE[min(4,i+1)]}"></div></div><span class="fn-n" data-i="{i}" style="width: 120px; font-size: 13px; text-align: right; color: {MUT}">[acres]</span></div>' for i,l in enumerate(fun))
-sales=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Upcoming lease sales</h1>
+sales=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Upcoming Lease Sales</h1>
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Every competitive oil, gas and geothermal lease sale BLM has scheduled. Lands nominated for leasing are on <a href="nominations.html">Nominations</a>. <span id="s-asof"></span></p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 640px; gap: 16px; margin-bottom: 24px">
 {kpi("Scheduled sales","[N]","Not yet held","sales")}
 {kpi("Parcels on scheduled sales","[N]","[acres] acres","parcels")}
 </div>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
-{h2("Scheduled lease sales",'From BLM&#39;s National Fluids Lease Sale System. Dates are subject to change by BLM. Pick a state to map the lands on its sales, or press Map on a sale to zoom to it.')}
+{h2("Scheduled Lease Sales",'From BLM&#39;s National Fluids Lease Sale System. Dates are subject to change by BLM. Pick a state to map the lands on its sales, or press Map on a sale to zoom to it.')}
 <form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
 {sel("s-state","State","All states")}{sel("s-type","Sale type","All types")}
 </form>
@@ -194,17 +194,17 @@ sales=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; 
 <p id="st-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
 </section>
 '''
-noms=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Nominated lands</h1>
+noms=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Nominated Lands</h1>
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Lands nominated for oil, gas and geothermal leasing by expressions of interest, and where each stands. Pick a state to map and list its open nominations. <span id="n-asof"></span></p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 640px; gap: 16px; margin-bottom: 24px">
 {kpi("Open nominations","[N]","Lands nominated and not yet sold or closed","noms")}
 {kpi("Nominated acres open","[acres]","Across all states","nacres")}
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px">
-<div style="flex: 1 1 420px; min-width: 0">{card(tilemap("Open nominated acres by state","Shading illustrative in this prototype"))}</div>
-<div style="flex: 999 1 520px; min-width: 0">{card(h2("From nomination to sale",'<span id="fn-sub">Acres nominated in the last two years, by where they stand now.</span>')+f'<div style="display: flex; flex-direction: column; gap: 10px">{funnel}</div><p id="fn-note" style="margin: 14px 0 0; font-size: 13px; color: {MUT}"></p>')}</div></div>
+<div style="flex: 1 1 420px; min-width: 0">{card(tilemap("Open Nominated Acres by State","Shading illustrative in this prototype"))}</div>
+<div style="flex: 999 1 520px; min-width: 0">{card(h2("From Nomination to Sale",'<span id="fn-sub">Acres nominated in the last two years, by where they stand now.</span>')+f'<div style="display: flex; flex-direction: column; gap: 10px">{funnel}</div><p id="fn-note" style="margin: 14px 0 0; font-size: 13px; color: {MUT}"></p>')}</div></div>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
-{h2("Open nominations",'<span id="nt-sub">Pick a state to list its nominated lands.</span>')}
+{h2("Open Nominations",'<span id="nt-sub">Pick a state to list its nominated lands.</span>')}
 <form id="nf" onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
 {sel("n-state","State","Choose a state")}
 <label style="{lab}; flex: 1 1 260px">Search legal description, county, field office or parcel<input id="n-q" type="search" style="{ctl}"/></label>
@@ -225,7 +225,7 @@ noms=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; f
 </section>'''
 
 # ---------- Review. Filled by sales.js from sale_data/results.json.
-review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Lease sale review</h1>
+review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Lease Sale Review</h1>
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">How many parcels sold, for how much, and to whom, for every competitive sale in the last three years. <span id="r-asof"></span></p>
 <form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px">
 {sel("r-state","State","All states")}{sel("r-year","Year","All years")}{sel("r-type","Sale type","All types")}{sel("r-sale","Lease sale","All lease sales")}
@@ -240,10 +240,10 @@ review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 {kpi("Top 5 buyers&#39; share","[x]%","Of acres sold with a buyer named","top5")}
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px">
-<div style="flex: 999 1 560px; min-width: 0">{card(h2("Sales held",'<span id="rs-sub">Newest first.</span>')+f'<div style="overflow-x: auto"><table class="t" style="min-width: 760px"><thead><tr><th scope="col" style="width: 13%">Sale date</th><th scope="col" style="width: 8%">State</th><th scope="col" style="width: 11%">Type</th><th scope="col" style="width: 12%; text-align: right">Parcels sold</th><th scope="col" style="width: 12%; text-align: right">Acres sold</th><th scope="col" style="width: 12%; text-align: right">Receipts</th><th scope="col" style="width: 32%">Top buyer</th></tr></thead><tbody id="rs"><tr><th scope="row">[Sale date]</th><td>[State]</td><td>[Type]</td><td style="text-align: right">[N]</td><td style="text-align: right">[acres]</td><td style="text-align: right">[$]</td><td>[Top buyer]</td></tr></tbody></table></div><p id="rs-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>')}</div>
-<div style="flex: 1 1 400px; min-width: 0">{card(h2("Receipts by sale",'<span id="rb-sub">The 12 largest in the selected period, US dollars.</span>')+f'<div id="rb" style="display: flex; flex-direction: column; gap: 10px"></div>')}</div></div>
+<div style="flex: 999 1 560px; min-width: 0">{card(h2("Sales Held",'<span id="rs-sub">Newest first.</span>')+f'<div style="overflow-x: auto"><table class="t" style="min-width: 760px"><thead><tr><th scope="col" style="width: 13%">Sale date</th><th scope="col" style="width: 8%">State</th><th scope="col" style="width: 11%">Type</th><th scope="col" style="width: 12%; text-align: right">Parcels sold</th><th scope="col" style="width: 12%; text-align: right">Acres sold</th><th scope="col" style="width: 12%; text-align: right">Receipts</th><th scope="col" style="width: 32%">Top buyer</th></tr></thead><tbody id="rs"><tr><th scope="row">[Sale date]</th><td>[State]</td><td>[Type]</td><td style="text-align: right">[N]</td><td style="text-align: right">[acres]</td><td style="text-align: right">[$]</td><td>[Top buyer]</td></tr></tbody></table></div><p id="rs-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>')}</div>
+<div style="flex: 1 1 400px; min-width: 0">{card(h2("Receipts by Sale",'<span id="rb-sub">The 12 largest in the selected period, US dollars.</span>')+f'<div id="rb" style="display: flex; flex-direction: column; gap: 10px"></div>')}</div></div>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
-{h2("Top buyers","Ranked by acres won in the selected period.")}
+{h2("Top Buyers","Ranked by acres won in the selected period.")}
 <div style="overflow-x: auto"><table class="t" style="min-width: 680px"><thead><tr><th scope="col" style="width: 6%">Rank</th><th scope="col" style="width: 34%">Buyer</th><th scope="col" style="width: 12%; text-align: right">Parcels</th><th scope="col" style="width: 14%; text-align: right">Acres</th><th scope="col" style="width: 18%; text-align: right">Total paid</th><th scope="col" style="width: 16%; text-align: right">Avg bid $/acre</th></tr></thead><tbody id="rt"><tr><th scope="row">1</th><td>[Company name]</td><td style="text-align: right">[parcels]</td><td style="text-align: right">[acres]</td><td style="text-align: right">[$ total]</td><td style="text-align: right">[$/acre]</td></tr></tbody></table></div>
 <p id="rt-note" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
 </section>
@@ -253,6 +253,6 @@ review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public_lands','leasing')
 os.makedirs(OUT,exist_ok=True)
 FN={'Main':'index.html','Leases':'leases.html','History':'history.html','Sales':'sales.html','Noms':'nominations.html','Review':'review.html'}
-for n,t,b in [('Main','Home',home),('Leases','Leases',leases),('History','Historical Leases',history),('Sales','Upcoming sales',sales),('Noms','Nominations',noms),('Review','Lease sale review',review)]:
+for n,t,b in [('Main','Home',home),('Leases','Leases',leases),('History','Historical Leases',history),('Sales','Upcoming Sales',sales),('Noms','Nominations',noms),('Review','Lease Sale Review',review)]:
     open(f'{OUT}/{FN[n]}','w').write(page(n,t,b,0))
 print(os.listdir(OUT))
