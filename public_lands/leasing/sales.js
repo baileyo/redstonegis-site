@@ -283,6 +283,12 @@
       map = new ol.Map({ target: 'nmap', layers: [bases.topo, bases.imagery, vlayer, llayer], overlays: [overlay],
         controls: ol.control.defaults.defaults({ rotate: false, attributionOptions: { collapsible: true } }).extend([new ol.control.Control({ element: box })]) });
       paint('topo');
+      var full = document.createElement('div'); full.className = 'ol-unselectable ol-control'; full.style.cssText = 'top:8px;right:8px';
+      full.appendChild(mapFull($('nmap-wrap'), $('nmap'), function (k) {
+        map.updateSize();
+        var v = map.getView(); if (v.getResolution()) v.setResolution(v.getResolution() / k);
+      }));
+      map.addControl(new ol.control.Control({ element: full }));
       map.on('moveend', showScale);
       map.on('singleclick', function (e) {
         var f = map.forEachFeatureAtPixel(e.pixel, function (x) { return x; }, { hitTolerance: 3, layerFilter: function (l) { return l === vlayer; } });

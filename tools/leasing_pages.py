@@ -21,7 +21,9 @@ def nav(cur):
 FOOT=f'''<footer style="border-top: 1px solid {LINE}; margin-top: 48px"><div style="max-width: 1280px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; font-size: 13px; color: {MUT}">
 <span>Data: BLM Mineral &amp; Land Records System (MLRS), harvested weekly. Sale results: BLM sale notices and results. Built by Redstone GIS.</span>
 <span><a href="https://www.blm.gov/services/land-records/mlrs">About MLRS</a> · Downloads · API · About the data</span></div></footer>'''
+MAPS=('Leases','Sales','Noms','Review')  # pages with a zoomable map, which get the full screen button
 EXTRA={'Leases':'\n<script src="leasemap.js" defer></script>','History':'\n<script src="history.js" defer></script>'}
+FULL='\n<script src="mapfull.js" defer></script>'
 def page(name,title,body,h):
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -39,6 +41,7 @@ body{{margin:0}}
 a{{color:{RED}}}a:hover{{color:#7A1A1F}}
 .sr{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 .t{{border-collapse: separate; border-spacing: 0; overflow: clip; width: 100%; font-size: 14px}}
+.t th{{position: relative}}
 .t th, .t td{{border-bottom: 1px solid {LINE}; padding: 11px 12px; text-align: left; vertical-align: top}}
 .t thead th{{background: #EFEDE6; font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: {MUT}}}
 .t tbody tr:last-child td, .t tbody tr:last-child th{{border-bottom: none}}
@@ -54,7 +57,7 @@ a{{color:{RED}}}a:hover{{color:#7A1A1F}}
 </main>
 {FOOT}
 </div>
-<script src="leasing.js" defer></script>
+<script src="leasing.js" defer></script>{FULL if name in MAPS else ""}
 <script src="sales.js" defer></script>{EXTRA.get(name, "")}
 </body>
 </html>
@@ -126,8 +129,8 @@ leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 </style>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
 {h2("Map by type",'<span id="lm-sub">Pick a type. Zoom in and click a shape to see every case on that ground.</span>')}
-<div style="display: flex; flex-wrap: wrap; gap: 16px">
-<div style="flex: 1 1 270px; display: flex; flex-direction: column; gap: 14px">
+<div id="lm-wrap" class="mapfull-side" style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="mapfull-panel" style="flex: 1 1 270px; display: flex; flex-direction: column; gap: 14px">
 <div id="lm-types" role="group" aria-label="Type of case" style="display: flex; flex-direction: column; gap: 6px"></div>
 <div role="group" aria-label="Status" style="display: flex; flex-direction: column; font-size: 14px">
 <label style="display: flex; align-items: center; gap: 8px; min-height: 36px"><input type="checkbox" id="lm-open" checked/><span style="width: 14px; height: 14px; background: {RED}; opacity: .75"></span>Existing or pending <span id="lm-n-open" style="color: {MUT}; font-size: 12px"></span></label>
