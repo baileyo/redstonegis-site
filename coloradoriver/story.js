@@ -2,7 +2,7 @@
 (async () => {
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const BLUE = '#3987e5', ORANGE = '#d95926', AQUA = '#00a888';
-const get = n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
+const get = n => fetch(`data/${n}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 let geo, flow, gages, store;
 try { [geo, flow, gages, store] = await Promise.all(['map', 'flow', 'gages', 'storage'].map(get)); }
 catch (e) { $('#key').innerHTML = '<b>The data could not be loaded</b>Reload the page to try again.'; return; }
