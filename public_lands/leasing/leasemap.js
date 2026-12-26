@@ -102,6 +102,18 @@
   };
   Toggle.prototype.onRemove = function () { this.el.remove(); };
 
+  function Full() {}
+  Full.prototype.onAdd = function (m) {
+    var el = document.createElement('div'); el.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+    el.appendChild(mapFull($('lm-wrap'), $('lm'), function (k, on) {
+      m.resize(); m.jumpTo({ zoom: m.getZoom() + Math.log(k) / Math.LN2 });
+      // the page can't scroll in full screen, so the wheel and one finger move the map without Ctrl
+      m.cooperativeGestures[on ? 'disable' : 'enable']();
+    }));
+    return (this.el = el);
+  };
+  Full.prototype.onRemove = function () { this.el.remove(); };
+
   function start() {
     var protocol = new pmtiles.Protocol();
     maplibregl.addProtocol('pmtiles', protocol.tile);
@@ -113,6 +125,7 @@
         { id: 'topo', type: 'raster', source: 'topo' }, { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: 'none' } }] } });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+    map.addControl(new Full(), 'top-right');
     map.addControl(new Toggle(), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-left');
     map.on('styleimagemissing', function (e) { drawLabel(e.id); });
