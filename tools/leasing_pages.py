@@ -158,7 +158,6 @@ leases=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 # ---------- Historical leases. The first chart is filled by leasing.js (summary.json), the charts by type by history.js (history.json).
 history=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Historical Leases</h1>
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Federal mineral leases issued and closed each year since 1920. <span id="asof"></span></p>
-<<<<<<< HEAD
 <style>{POPUP}</style>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
 {h2("Leasing Through Time",'Press Play or drag the slider to see where leases were issued each year. Zoom in and click a lease for its record.')}
@@ -181,10 +180,7 @@ history=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif
 </div>
 <p id="ht-note" style="margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: {MUT}">Loading the map.</p>
 </section>
-<div style="margin-bottom: 24px">{card(h2("Leases issued and closed per year",'<span id="py-note">Bars show layout only, not data.</span>')+f'<svg id="py" viewBox="0 0 600 180" style="width: 100%; height: auto" role="img" aria-label="Chart of leases issued and closed per year">{bars}<line x1="0" y1="160" x2="600" y2="160" stroke="{MUT}"/></svg><div id="py-leg" style="display: flex; gap: 16px; font-size: 12px; color: {MUT}; margin-top: 8px"></div>')}</div>
-=======
 <div style="margin-bottom: 24px">{card(h2("Leases Issued and Closed per Year",'<span id="py-note">Bars show layout only, not data.</span>')+f'<svg id="py" viewBox="0 0 600 180" style="width: 100%; height: auto" role="img" aria-label="Chart of leases issued and closed per year">{bars}<line x1="0" y1="160" x2="600" y2="160" stroke="{MUT}"/></svg><div id="py-leg" style="display: flex; gap: 16px; font-size: 12px; color: {MUT}; margin-top: 8px"></div>')}</div>
->>>>>>> origin/p587
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
 {h2("Leases by Type",'<span id="hs-sub">Each chart has its own scale. Hover a year to compare types.</span>')}
 <form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px">
