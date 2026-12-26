@@ -162,7 +162,9 @@ const line = (color, width, more) => new Style({stroke: new Stroke({color, width
 // t runs from 0 with the whole basin in view to 1 with a single reservoir in view
 const near = r => Math.max(0, Math.min(1, Math.log2(2400 / r) / 4)), mix = (a, b, r) => a + (b - a) * near(r);
 
-const relief = new ol.layer.Tile({className: 'relief', source: new ol.source.XYZ({url: 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSShadedReliefOnly/MapServer/tile/{z}/{y}/{x}', maxZoom: 13, crossOrigin: 'anonymous',
+const WEB = 20037508.342789244, RZ = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13];   // USGS serves no level 9 relief tiles
+const relief = new ol.layer.Tile({className: 'relief', source: new ol.source.XYZ({tileGrid: new ol.tilegrid.TileGrid({origin: [-WEB, WEB], resolutions: RZ.map(z => WEB / 128 / 2 ** z)}),
+  tileUrlFunction: ([i, x, y]) => `https://basemap.nationalmap.gov/arcgis/rest/services/USGSShadedReliefOnly/MapServer/tile/${RZ[i]}/${y}/${x}`, crossOrigin: 'anonymous',
   attributions: 'Rivers and lakes: USGS National Hydrography Dataset. Basins: USGS Watershed Boundary Dataset. Relief: USGS The National Map. States: Census Bureau, Natural Earth'})});
 const ctx = Object.fromEntries(feats('context').map(f => [f.get('kind'), f]));
 add('sea', [ctx.sea], fill('#101c26'));
