@@ -48,8 +48,9 @@ jobs:
         if: steps.source.outputs.ready
         run: |
           pip install --quiet tippecanoe==2.72.0 numpy
-          python .github/lease-map/build.py "$RUNNER_TEMP/src" "$RUNNER_TEMP/tiles"
-          python .github/lease-map/timeline.py "$RUNNER_TEMP/src" "$RUNNER_TEMP/tiles"
+          python .github/lease-map/albers.py "$RUNNER_TEMP/src" "$RUNNER_TEMP/albers"
+          python .github/lease-map/build.py "$RUNNER_TEMP/albers" "$RUNNER_TEMP/tiles"
+          python .github/lease-map/timeline.py "$RUNNER_TEMP/albers" "$RUNNER_TEMP/tiles"
 
       # Tiles first, then a check that the server hands out parts of a file (the map needs that), then index.json,
       # so the page never points at tiles that are missing or unreadable. The previous set stays for people with the page open.
@@ -61,12 +62,12 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           SSH="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
           HOST="${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}"
-          DIR=redstonegis.com/public_lands/leasing/lease_tiles
+          DIR=redstonegis.com/public_lands/leasing/lease_tiles_albers
           cd "$RUNNER_TEMP/tiles"
           $SSH "$HOST" "mkdir -p $DIR"
           rsync -lt --chmod=F644 -e "$SSH" ./*.pmtiles ./*.bin "$HOST:$DIR/"
           for f in *.pmtiles; do
-            code=$(curl -s -o part.bin -w '%{http_code}' -H 'Range: bytes=0-126' "https://redstonegis.com/public_lands/leasing/lease_tiles/$f")
+            code=$(curl -s -o part.bin -w '%{http_code}' -H 'Range: bytes=0-126' "https://redstonegis.com/public_lands/leasing/lease_tiles_albers/$f")
             if [ "$code" != 206 ] || ! cmp -s part.bin <(head -c 127 "$f"); then
               echo "::error::The server did not return part of $f (HTTP $code). index.json was not updated."
               exit 1

@@ -1,4 +1,4 @@
-// Leases page: every MLRS case of one type on a map. The shapes are map tiles in lease_tiles/, one PMTiles file per type
+// Leases page: every MLRS case of one type on a map. The shapes are map tiles in lease_tiles_albers/, one PMTiles file per type
 // and status, built by the "Lease map tiles" workflow from mlrs_map.py on Aurelius1. The browser reads only the pieces it needs.
 (function () {
   'use strict';
@@ -26,7 +26,7 @@
       if (map.getSource(st)) map.removeSource(st);
       if (!$('lm-' + st).checked || !layer(st).tiles) return;
       var color = st === 'open' ? RED : BLUE;
-      map.addSource(st, { type: 'vector', url: 'pmtiles://' + new URL('lease_tiles/' + layer(st).tiles, location.href).href });
+      map.addSource(st, { type: 'vector', url: 'pmtiles://' + new URL('lease_tiles_albers/' + layer(st).tiles, location.href).href });
       var base = { source: st, 'source-layer': 'cases' };
       map.addLayer(Object.assign({ id: st + '-fill', type: 'fill', paint: { 'fill-color': color,
         'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, st === 'open' ? 0.75 : 0.45, 10, st === 'open' ? 0.35 : 0.15] } }, base));
@@ -55,7 +55,7 @@
     caseMap.zoomTo(map, $('lm-state'));
   }
 
-  fetch('lease_tiles/index.json', { cache: 'no-cache' })
+  fetch('lease_tiles_albers/index.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw r; return r.json(); })
     .then(function (ix) {
       index = ix; type = ix.groups[0].id;
