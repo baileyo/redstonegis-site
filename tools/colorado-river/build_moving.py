@@ -1,4 +1,4 @@
-"""Canals, aqueducts and tunnels for the "moving water" section of redstonegis.com/coloradoriver (moving.json and three CSVs).
+"""Canals, aqueducts and tunnels for the "moving water" section of redstonegis.com/coloradoriver (moving.json and four CSVs).
 
     python build_moving.py <repo>/coloradoriver/data <folder for the raw downloads>
 
@@ -147,22 +147,32 @@ assert abs(sum(exp.values()) - row(end)).max() < 1, 'states should add up'
 E = pd.DataFrame({k: exp[n] for k, n in (('CO', 'Colorado'), ('NM', 'New Mexico'), ('UT', 'Utah'), ('WY', 'Wyoming'))}); E['all'] = row(end)
 
 # ---------- the tunnels' volumes ----------
-# id, name, ends at, built, miles, thousand acre-feet a year (None: not in the sources used), years covered, owner. In the order shown. Volumes from
-# the state's gage record as collected by the Open Water Foundation (adams, moffat, roberts, hoosier, grand: last ten years of each), Reclamation's
-# Fryingpan-Arkansas operating plan (boustead: 2,836,781 acre-feet over 54 years; homestake: one year), Reclamation's Azotea Tunnel record (sjc) and
-# Utah State University's fact sheet on Utah's exports (strawberry: Central Utah Project 45,000 and Strawberry Valley Project 61,500; duchesne).
-T_ = [('adams', 'Adams Tunnel', 'Fort Collins, Loveland, Greeley and Boulder', 1947, 13.1, 241.2, '2004–2013', 'Colorado-Big Thompson Project (Reclamation and Northern Water)'),
-      ('strawberry', 'Syar Tunnel, from Strawberry Reservoir', 'Utah Valley and Salt Lake City', 1996, None, 106.5, 'long-run average', 'Central Utah and Strawberry Valley projects'),
-      ('sjc', 'San Juan-Chama tunnels', 'Albuquerque, Santa Fe and the middle Rio Grande', 1971, 26.5, 87.8, '2016–2025', 'Reclamation'),
-      ('roberts', 'Roberts Tunnel, from Dillon Reservoir', 'Denver', 1962, 23.3, 64.3, '2006–2015', 'Denver Water'),
-      ('boustead', 'Boustead Tunnel', 'Pueblo and Arkansas Valley farms', 1972, None, 52.5, '1972–2025', 'Fryingpan-Arkansas Project (Reclamation)'),
-      ('moffat', 'Moffat Tunnel', 'Denver', 1936, None, 47.1, '2006–2015', 'Denver Water'),
-      ('twin', 'Twin Lakes Tunnel', 'Colorado Springs, Pueblo and Arkansas Valley farms', 1936, 4, 40, 'long-run average', 'Twin Lakes Reservoir and Canal Company'),
-      ('duchesne', 'Duchesne Tunnel', 'Provo and Salt Lake City', 1954, None, 28.2, 'long-run average', 'Provo River Project (Reclamation)'),
-      ('homestake', 'Homestake Tunnel', 'Colorado Springs and Aurora', None, 5, 23, '2025 only', 'Colorado Springs and Aurora'),
-      ('grand', 'Grand River Ditch (an open ditch, not on the map)', 'Farms near Fort Collins', '1890–1936', None, 16.8, '2006–2015', 'Water Supply and Storage Company'),
-      ('hoosier', 'Hoosier Pass Tunnel', 'Colorado Springs', 1951, 1.5, 8.2, '2006–2015', 'Colorado Springs')]
-TUNNELS = [dict(zip(('id', 'name', 'to', 'built', 'miles', 'kaf', 'years', 'owner'), t)) for t in T_]
+# Colorado's tunnels: the state's diversion records by structure, averaged over ten water years. "Total" is the state's yearly sum; for Boustead the
+# gage's own record is used, because some years of the sum are incomplete.
+TEN = range(2016, 2026)
+DWR = {'adams': ('5104634', 'Total (Diversion)'), 'roberts': ('8000653', 'Total (Diversion)'), 'moffat': ('5104655', 'Total (Diversion)'), 'homestake': ('3704614', 'Total (Diversion)'),
+       'boustead': ('1104615', ' S:X '), 'twin': ('3804617', 'Total (Diversion)'), 'hoosier': ('2304612', 'Total (Diversion)'), 'grand': ('0304601', 'Total (Diversion)')}
+def state(k):
+    i, kind = DWR[k]; q = f'https://dwr.state.co.us/Rest/GET/api/v2/structures/divrec/divrecyear/?format=json&pageSize=5000&wdid={i}'
+    v = {int(r['dataMeasDate'][:4]): r['dataValue'] for r in json.loads(get(q, f'dwr_{i}.json'))['ResultList'] if kind in r['wcIdentifier']}
+    return pd.Series([v[y] for y in TEN], index=list(TEN))                    # a missing year stops the script
+S = pd.DataFrame({k: state(k) for k in DWR}); kaf = (S.mean() / 1000).round(1)
+# id, name, ends at, built, miles, owner, and for tunnels outside the state's records the volume in thousand acre-feet a year and what it averages:
+# Reclamation's Azotea Tunnel record (sjc) and Utah State University's fact sheet on Utah's exports (strawberry: Central Utah Project 45,000 and
+# Strawberry Valley Project 61,500; duchesne)
+T_ = [('adams', 'Adams Tunnel', 'Fort Collins, Loveland, Greeley and Boulder', 1947, 13.1, 'Colorado-Big Thompson Project (Reclamation and Northern Water)'),
+      ('strawberry', 'Syar Tunnel, from Strawberry Reservoir', 'Utah Valley and Salt Lake City', 1996, None, 'Central Utah and Strawberry Valley projects', 106.5, 'long-run average'),
+      ('sjc', 'San Juan-Chama tunnels', 'Albuquerque, Santa Fe and the middle Rio Grande', 1971, 26.5, 'Reclamation', 87.8, '2016–2025'),
+      ('roberts', 'Roberts Tunnel, from Dillon Reservoir', 'Denver', 1962, 23.3, 'Denver Water'),
+      ('boustead', 'Boustead Tunnel', 'Pueblo and Arkansas Valley farms', 1972, None, 'Fryingpan-Arkansas Project (Reclamation)'),
+      ('moffat', 'Moffat Tunnel', 'Denver', 1936, None, 'Denver Water'),
+      ('twin', 'Twin Lakes Tunnel', 'Colorado Springs, Pueblo and Arkansas Valley farms', 1936, 4, 'Twin Lakes Reservoir and Canal Company'),
+      ('duchesne', 'Duchesne Tunnel', 'Provo and Salt Lake City', 1954, None, 'Provo River Project (Reclamation)', 28.2, 'long-run average'),
+      ('homestake', 'Homestake Tunnel', 'Colorado Springs and Aurora', None, 5, 'Colorado Springs and Aurora'),
+      ('grand', 'Grand River Ditch (an open ditch, not on the map)', 'Farms near Fort Collins', '1890–1936', None, 'Water Supply and Storage Company'),
+      ('hoosier', 'Hoosier Pass Tunnel', 'Colorado Springs', 1951, 1.5, 'Colorado Springs')]
+TUNNELS = [dict(zip(('id', 'name', 'to', 'built', 'miles', 'owner', 'kaf', 'years'), t if len(t) > 6 else (*t, float(kaf[t[0]]), f'{TEN[0]}–{TEN[-1]}'))) for t in T_]
+TUNNELS.sort(key=lambda t: -t['kaf']); print(kaf.to_dict(), 'together', round(kaf.sum(), 1), 'against', round(E.CO.loc[2016:2025].mean() / 1000, 1), 'exported by Colorado')
 assert {t['id'] for t in TUNNELS} - {'grand'} == set(TUN)
 
 def rnd(o): return round(o / 10) * 10 if isinstance(o, float) else [rnd(x) for x in o] if isinstance(o, (list, tuple)) else o
@@ -178,6 +188,7 @@ d = dict(years=[YEARS[0], YEARS[-1]], canals=fc([ft({'id': k}, lines[k]) for k i
 json.dump(d, open(f'{out}/moving.json', 'w'), separators=(',', ':'), allow_nan=False)
 E.round().astype(int).rename(columns=dict(CO='colorado_af', NM='new_mexico_af', UT='utah_af', WY='wyoming_af', all='all_af')).rename_axis('year').to_csv(f'{out}/upper_basin_exports.csv')
 pd.DataFrame(TUNNELS).assign(af=lambda t: (t.pop('kaf') * 1000).astype(int)).rename(columns=dict(name='tunnel', to='goes_to', af='acre_feet_a_year')).drop(columns='id').to_csv(f'{out}/tunnels.csv', index=False)
+S.round().astype(int).add_suffix('_af').rename_axis('water_year').to_csv(f'{out}/colorado_tunnels_by_year.csv')
 C = pd.DataFrame(flow).sort_index().round().astype('Int64').rename_axis('year'); C.columns = [{'aac': 'all_american_canal_below_pilot_knob', 'cap': 'central_arizona_project', 'cra': 'colorado_river_aqueduct', 'pvid': 'palo_verde_canal', 'gila': 'gila_gravity_main_canal', 'crit': 'colorado_river_indian_reservation_canal', 'snwa': 'southern_nevada_lake_mead_intake', 'mex': 'delivered_to_mexico'}[c] + '_af' for c in C]
 C.to_csv(f'{out}/lower_canals.csv')
 print({k: round(v) for k, v in away.items()}, 'all', round(sum(away.values()))); print(d['recent'], os.path.getsize(f'{out}/moving.json'))

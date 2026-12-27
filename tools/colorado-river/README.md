@@ -11,10 +11,10 @@ Phase 3 adds the canals, aqueducts and tunnels that move the water, and what the
 - `build_law.py <repo>/coloradoriver/data [raw folder]` makes `law.json`, `use_by_state.csv` and `lee_ferry_ten_year.csv` from
   Reclamation's consumptive use workbooks. Run it after `build_data.py`, whose `flow.json` it reads. The workbook addresses carry a
   version number, so change them when Reclamation posts a new one. `events.json`, the timeline, is written by hand.
-- `build_moving.py <repo>/coloradoriver/data <raw folder>` makes `moving.json`, `lower_canals.csv`, `upper_basin_exports.csv` and
-  `tunnels.csv`. Run it after `build_map.py` and `build_law.py`. It follows the stream at each tunnel's intake down to the river and
-  stops if any canal or tunnel is left loose. Reclamation's lower river accounts (`MWD`, `CAP`, `IID`, `CVWD`, `SNWA`) and the tunnel
-  volumes (`T_`) are typed in by hand: add a year to each, and move `YEARS`, when new reports come out.
+- `build_moving.py <repo>/coloradoriver/data <raw folder>` makes `moving.json`, `lower_canals.csv`, `upper_basin_exports.csv`,
+  `tunnels.csv` and `colorado_tunnels_by_year.csv`. Run it after `build_map.py` and `build_law.py`. It follows the stream at each tunnel's intake down to the river and
+  stops if any canal or tunnel is left loose. Reclamation's lower river accounts (`MWD`, `CAP`, `IID`, `CVWD`, `SNWA`) and the Utah
+  and New Mexico tunnel volumes (`T_`) are typed in by hand: add a year to each, and move `YEARS` and `TEN`, when new reports come out.
 - `build_map.py <inputs> <repo>/coloradoriver/data` makes `map.json`. Rivers and lakes are fetched from the USGS National
   Hydrography Dataset map service (hydro.nationalmap.gov); basins, state lines and sea come from the files listed at the
   top of the script. Only needed if the map itself changes.
