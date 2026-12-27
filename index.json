@@ -1,0 +1,206 @@
+{
+ "as_of": "2026-12-20",
+ "groups": [
+  {
+   "id": "oil_gas",
+   "name": "Oil and gas leases"
+  },
+  {
+   "id": "geothermal",
+   "name": "Geothermal leases"
+  },
+  {
+   "id": "coal",
+   "name": "Coal leases and licenses"
+  },
+  {
+   "id": "nonenergy",
+   "name": "Other solid mineral leases and permits"
+  },
+  {
+   "id": "agreements",
+   "name": "Oil, gas and geothermal agreements, units and exploration"
+  },
+  {
+   "id": "rights_of_way",
+   "name": "Rights-of-way"
+  },
+  {
+   "id": "land_use",
+   "name": "Land use leases, permits and easements"
+  },
+  {
+   "id": "materials",
+   "name": "Mineral materials (sand, gravel, stone)"
+  },
+  {
+   "id": "mining_law",
+   "name": "Mining notices, plans and patent applications"
+  }
+ ],
+ "layers": {
+  "agreements-closed": {
+   "cases": 14350,
+   "mapped": 14040,
+   "acres": 49697866,
+   "files": [
+    "agreements-closed.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "agreements-open": {
+   "cases": 22475,
+   "mapped": 22041,
+   "acres": 45732296,
+   "files": [
+    "agreements-open.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "geothermal-closed": {
+   "cases": 6591,
+   "mapped": 6474,
+   "acres": 13451649,
+   "files": [
+    "geothermal-closed.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "geothermal-open": {
+   "cases": 902,
+   "mapped": 843,
+   "acres": 2213409,
+   "files": [
+    "geothermal-open.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "oil_gas-closed": {
+   "cases": 433622,
+   "mapped": 425402,
+   "acres": 613813356,
+   "files": [
+    "oil_gas-closed.geojsonl.gz",
+    "oil_gas-closed.2.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "oil_gas-open": {
+   "cases": 33352,
+   "mapped": 32649,
+   "acres": 24336814,
+   "files": [
+    "oil_gas-open.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "coal-closed": {
+   "cases": 3440,
+   "mapped": 2478,
+   "acres": 4759921,
+   "files": [
+    "coal-closed.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "coal-open": {
+   "cases": 419,
+   "mapped": 408,
+   "acres": 940272,
+   "files": [
+    "coal-open.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "materials-closed": {
+   "cases": 31313,
+   "mapped": 30195,
+   "acres": 11544351,
+   "files": [
+    "materials-closed.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "materials-open": {
+   "cases": 4440,
+   "mapped": 4144,
+   "acres": 465301,
+   "files": [
+    "materials-open.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "mining_law-closed": {
+   "cases": 41011,
+   "mapped": 39901,
+   "acres": 6511911,
+   "files": [
+    "mining_law-closed.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "mining_law-open": {
+   "cases": 4441,
+   "mapped": 4167,
+   "acres": 2681605,
+   "files": [
+    "mining_law-open.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "nonenergy-closed": {
+   "cases": 6248,
+   "mapped": 6092,
+   "acres": 7144511,
+   "files": [
+    "nonenergy-closed.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "nonenergy-open": {
+   "cases": 1013,
+   "mapped": 963,
+   "acres": 1920707,
+   "files": [
+    "nonenergy-open.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "land_use-closed": {
+   "cases": 36212,
+   "mapped": 34323,
+   "acres": 54544233,
+   "files": [
+    "land_use-closed.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "land_use-open": {
+   "cases": 2779,
+   "mapped": 2611,
+   "acres": 9834588,
+   "files": [
+    "land_use-open.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "rights_of_way-closed": {
+   "cases": 66572,
+   "mapped": 63742,
+   "acres": 30570102,
+   "files": [
+    "rights_of_way-closed.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  },
+  "rights_of_way-open": {
+   "cases": 132029,
+   "mapped": 129760,
+   "acres": 31750574,
+   "files": [
+    "rights_of_way-open.geojsonl.gz"
+   ],
+   "as_of": "2026-12-20"
+  }
+ }
+}
