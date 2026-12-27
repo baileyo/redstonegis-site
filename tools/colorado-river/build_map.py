@@ -16,7 +16,8 @@ Needs: pip install geopandas pyogrio
 map.json holds metres in the page's own projection, CRS below, not longitude and latitude. story.js has the same definition.
 """
 import hashlib, json, os, sys, time, urllib.parse, urllib.request, warnings
-import geopandas as gpd, pandas as pd, shapely
+from concurrent.futures import ThreadPoolExecutor
+import geopandas as gpd, numpy as np, pandas as pd, shapely
 from shapely.geometry import box, mapping, shape
 from shapely.ops import linemerge, unary_union
 warnings.filterwarnings('ignore')
@@ -28,7 +29,7 @@ CRS = '+proj=aea +lat_0=23 +lon_0=-111 +lat_1=29.5 +lat_2=45.5 +x_0=0 +y_0=0 +da
 
 def nhd(layer, where, fields, **extra):
     """Every feature of an NHD layer that matches, in CRS."""
-    rows, page = [], 1000
+    rows, page = [], 2000
     keep = f'{src}/nhd/{layer}-{hashlib.md5(repr((where, fields, extra)).encode()).hexdigest()[:10]}.json'
     if os.path.exists(keep): rows = json.load(open(keep))
     while not os.path.exists(keep):
@@ -45,7 +46,8 @@ def nhd(layer, where, fields, **extra):
         rows += got
         if len(got) < page:
             os.makedirs(f'{src}/nhd', exist_ok=True); json.dump(rows, open(keep, 'w'))
-    print(f'NHD layer {layer}: {len(rows)} features')
+    if len(rows) > 200: print(f'NHD layer {layer}: {len(rows)} features')
+    if not rows: return gpd.GeoDataFrame(columns=fields.split(',') + ['geometry'], geometry='geometry', crs=CRS)
     return gpd.GeoDataFrame.from_features(rows, crs=4326).to_crs(CRS)
 
 # ---------- basins ----------
@@ -75,22 +77,12 @@ RIVERS = {  # name: line class (3 main stem, 2 large tributary, 1 other)
 ONE_REGION = {'White River': '14', 'Muddy River': '15'}   # another river of the same name runs in the other region
 MIN_CFS = 100   # other streams are drawn where their mean flow (QE_MA, cubic feet per second) is at least this
 names = ','.join(f"'{n}'" for n in RIVERS)
+FIELDS = 'GNIS_NAME,FTYPE,VPUID,QE_MA,Divergence,LevelPathI,Hydroseq,DnHydroseq,TotDASqKM'
 fl = pd.concat([nhd(4, f"VPUID='{r}' AND (GNIS_NAME IN ({names}) OR (QE_MA>={MIN_CFS} AND FTYPE<>'CanalDitch' AND FTYPE<>'Pipeline'))",
-                    'GNIS_NAME,FTYPE,VPUID,QE_MA,Divergence,LevelPathI') for r in ('14', '15')])
+                    FIELDS) for r in ('14', '15')])
 fl = fl[fl.intersects(basin.buffer(2000))]
-fl['name'] = [n if n in RIVERS and ONE_REGION.get(n, v) == v else '' for n, v in zip(fl.GNIS_NAME, fl.VPUID)]
-# reaches without a name, such as the old lakebed at the head of Lake Powell, take the name of the river they carry on
-paths = fl[(fl.name != '') & (fl.Divergence != 2)].groupby('LevelPathI').name.agg(lambda n: n.value_counts().index[0])
-blank = (fl.name == '') & (fl.GNIS_NAME.fillna('').str.strip() == '') & (fl.Divergence != 2)
-fl.loc[blank, 'name'] = fl.loc[blank, 'LevelPathI'].map(paths).fillna('')
-fl = fl[(fl.name != '') | ((fl.QE_MA >= MIN_CFS) & (fl.Divergence != 2))]
-rivers = []
-for name, g in fl.groupby('name'):
-    line = unary_union(shapely.force_2d(g.geometry.values))
-    line = linemerge(line) if line.geom_type != 'LineString' else line
-    rivers.append(dict(name=name, cls=RIVERS.get(name, .5), geometry=shapely.simplify(line, 40 if RIVERS.get(name, 0) > 1 else 80)))
-    print(f'  {name or "(other streams)":24s} {line.length/1609.344:7.0f} mi in {len(getattr(line, "geoms", [line]))} parts')
-rivers = gpd.GeoDataFrame(rivers, crs=CRS)
+river = lambda d: [n if n in RIVERS and ONE_REGION.get(n, v) == v else '' for n, v in zip(d.GNIS_NAME, d.VPUID)]
+wanted = fl[((np.array(river(fl)) != '') | (fl.QE_MA >= MIN_CFS)) & (fl.Divergence != 2)]
 
 # ---------- lakes ----------
 MIN_LAKE = 2   # square kilometres
@@ -102,10 +94,107 @@ wb = wb[wb.representative_point().within(basin.buffer(2000))]
 wb = wb[~wb.FCODE.isin([39001, 39005, 39006, 43604, 43605, 43606, 43607, 43608, 43609, 43618, 43619, 43623, 43624, 43625, 43626])]
 wb['geometry'] = shapely.make_valid(shapely.force_2d(wb.geometry.values))
 wb['name'] = wb.GNIS_NAME.fillna('').str.strip()
+wb = wb.reset_index(drop=True)
+def through(i):   # the flowline that leaves a lake: of those that touch it, the one draining the most land
+    g = gpd.GeoSeries([wb.geometry[i]], crs=CRS); x0, y0, x1, y1 = g.to_crs(4326).total_bounds
+    f = nhd(4, "Divergence<>2 AND FTYPE<>'Pipeline'", FIELDS, geometry=f'{x0:.5f},{y0:.5f},{x1:.5f},{y1:.5f}', geometryType='esriGeometryEnvelope',
+            inSR=4326, spatialRel='esriSpatialRelIntersects')
+    if len(f): f = f[f.intersects(g[0])]
+    return f.sort_values(['TotDASqKM', 'Hydroseq'], ascending=[False, True]).head(1) if len(f) else None
+with ThreadPoolExecutor(4) as pool: out_of = list(pool.map(through, wb.index))
+
+# ---------- the network ----------
+# Everything drawn must join the Colorado. NHDPlus gives each flowline the one it runs into (DnHydroseq), so follow those
+# down from every river and lake wanted, and draw the whole way. What never reaches the Colorado is left out.
+net = pd.concat([fl, *[f for f in out_of if f is not None]]).drop_duplicates('Hydroseq').set_index('Hydroseq', drop=False)
+# NHDPlus ends the Santa Cruz River in the desert near Eloy. The high resolution lines (layer 6) show where it goes on:
+# Greene Canal carries it to Greene Wash, which reaches the Gila.
+canal = nhd(6, "gnis_name='Greene Canal'", 'gnis_name', geometry='-111.7,32.5,-111.4,32.7', geometryType='esriGeometryEnvelope', inSR=4326)
+wash = nhd(4, "GNIS_NAME='Greene Wash' AND VPUID='15'", FIELDS).sort_values('Hydroseq').tail(1)
+river_end = net.index[(net.GNIS_NAME == 'Santa Cruz River') & (net.DnHydroseq == 0)][0]
+net.loc[river_end, 'DnHydroseq'] = -1
+link = gpd.GeoDataFrame([dict(GNIS_NAME='Greene Canal', VPUID='15', Divergence=0, LevelPathI=-1, Hydroseq=-1, DnHydroseq=wash.Hydroseq.iloc[0],
+                              geometry=unary_union(canal.geometry.values))], crs=CRS)
+net = pd.concat([net, link, wash]).drop_duplicates('Hydroseq').set_index('Hydroseq', drop=False)
+def fetch(paths):   # whole streams at a time, by their NHDPlus level path
+    paths = sorted(int(p) for p in paths)
+    return [nhd(4, f"LevelPathI IN ({','.join(map(str, paths[i:i + 60]))})", FIELDS) for i in range(0, len(paths), 60)]
+def ends_at():
+    """For each flowline, None if it reaches the Colorado, or the Hydroseq where the trail stops."""
+    down, end = dict(zip(net.Hydroseq, net.DnHydroseq)), {h: None for h in net.Hydroseq[net.GNIS_NAME == 'Colorado River']}
+    for h in net.Hydroseq:
+        way = []
+        while h in down and h not in end: way.append(h); end[h] = h; h = down[h]
+        for w in way: end[w] = end[h] if h in end else h
+    return end, down
+starts = [*wanted.Hydroseq, *[f.Hydroseq.iloc[0] for f in out_of if f is not None]]
+seen = set()
+for step in range(12):
+    end, down = ends_at()
+    stops = {end[h] for h in starts} - {None}
+    open_ = {down[h]: v for h, v in zip(net.Hydroseq, net.LevelPathI) if down[h] in stops}
+    more = set(open_.values()) - seen
+    new = fetch(more) if more else []
+    seen |= more
+    left = [int(h) for h in open_ if h not in net.index and not any((n.Hydroseq == h).any() for n in new if len(n))]
+    new += [nhd(4, f"Hydroseq IN ({','.join(map(str, left[i:i + 60]))})", FIELDS) for i in range(0, len(left), 60)]
+    grown = pd.concat([net, *new]).drop_duplicates('Hydroseq').set_index('Hydroseq', drop=False)
+    print(f'tracing downstream, step {step + 1}: {len(open_)} open ends, {len(grown) - len(net)} flowlines added')
+    if len(grown) == len(net): break
+    net = grown
+end, down = ends_at()
+draw = set()
+for h in starts:
+    while h in down and end[h] is None and h not in draw: draw.add(h); h = down[h]
+ok = [f is not None and end[f.Hydroseq.iloc[0]] is None for f in out_of]
+print('lakes left out, not on a stream that reaches the Colorado:', sorted((round(a, 1), n) for a, n, k in zip(wb.AREASQKM, wb.name, ok) if not k)[::-1])
+main = net[(net.GNIS_NAME == 'Colorado River') & (net.Divergence != 2)]
+net = net[net.index.isin(draw | set(main.index))].copy()
+net['name'] = river(net)
+# reaches without a name, such as the old lakebed at the head of Lake Powell, take the name of the river they carry on
+paths = net[net.name != ''].groupby('LevelPathI').name.agg(lambda n: n.value_counts().index[0])
+blank = (net.name == '') & (net.GNIS_NAME.fillna('').str.strip() == '')
+net.loc[blank, 'name'] = net.loc[blank, 'LevelPathI'].map(paths).fillna('')
+rivers = []
+for name, g in net.groupby('name'):
+    line = unary_union(shapely.force_2d(g.geometry.values))
+    line = linemerge(line) if line.geom_type != 'LineString' else line
+    rivers.append(dict(name=name, cls=RIVERS.get(name, .5), geometry=line))
+    print(f'  {name or "(other streams)":24s} {line.length/1609.344:7.0f} mi in {len(getattr(line, "geoms", [line]))} parts')
+rivers = gpd.GeoDataFrame(rivers, crs=CRS)
+# simplify between junctions only, so that streams still meet where they met
+ends = shapely.STRtree(shapely.points(np.concatenate([shapely.get_coordinates(q)[[0, -1]] for g in rivers.geometry for q in getattr(g, 'geoms', [g])])))
+def thin(g, tol):
+    parts = []
+    for q in getattr(g, 'geoms', [g]):
+        xy = shapely.get_coordinates(q); hit = np.unique(ends.query(shapely.points(xy), predicate='dwithin', distance=.5)[0])
+        cut = sorted({0, len(xy) - 1, *hit.tolist()})
+        parts += [shapely.simplify(shapely.LineString(xy[i:j + 1]), tol) for i, j in zip(cut, cut[1:])]
+    return linemerge(parts) if len(parts) > 1 else parts[0]
+rivers['geometry'] = [thin(g, 40 if c > 1 else 80) for g, c in zip(rivers.geometry, rivers.cls)]
+
+wb = wb[ok]
 wb['key'] = [n or f'-{i}' for i, n in enumerate(wb.name)]
-wb = wb.dissolve('key', aggfunc={'name': 'first', 'AREASQKM': 'sum', 'FCODE': 'first', 'FDATE': 'max'}).sort_values('AREASQKM', ascending=False)
-print(wb.head(40).drop(columns='geometry').to_string())
+wb = wb.dissolve('key', aggfunc={'name': 'first', 'AREASQKM': 'sum'}).sort_values('AREASQKM', ascending=False)
 wb['geometry'] = shapely.simplify(wb.geometry.values, 40)
+# a lake may be several shapes, such as the arms of Lake Powell: keep those that touch the drawn water
+lines_ = unary_union(rivers.geometry.values).buffer(60)
+def joined(g):
+    left, have = list(getattr(g, 'geoms', [g])), lines_
+    left = [q for q in left if q.geom_type == 'Polygon']; keep = []
+    while True:
+        now = [q for q in left if q.intersects(have)]
+        if not now: return shapely.MultiPolygon(keep)
+        keep += now; left = [q for q in left if not any(q is k for k in now)]; have = unary_union([q.buffer(60) for q in now])
+wb['geometry'] = [joined(g) for g in wb.geometry]
+wb = wb[~wb.geometry.is_empty]
+
+# the check: all the water drawn is one connected piece
+one_piece = unary_union([*rivers.geometry.buffer(40), *wb.geometry.buffer(40)])
+loose = sorted(getattr(one_piece, 'geoms', [one_piece]), key=lambda q: -q.area)[1:]
+print(f'{len(wb)} lakes; pieces of water not joined to the Colorado: {len(loose)}')
+for q in loose: print('  loose at', gpd.GeoSeries([q.representative_point()], crs=CRS).to_crs(4326)[0].wkt, round(q.area / 80 / 1609, 1), 'mi')
+assert not loose
 
 # ---------- states, border and sea ----------
 frame = box(*basin.bounds).buffer(1_500_000, join_style='mitre')

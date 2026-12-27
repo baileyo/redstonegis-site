@@ -175,7 +175,7 @@ const ramp = v => { let i = 1; while (i < 3 && v > RAMP[i][0]) i++; const a = RA
 add('fill-origin', feats('subbasins'), f => { const v = flow.origin[f.get('huc4')]; return fill(v == null ? 'rgba(59,68,65,.88)' : v < 0 ? 'rgba(90,53,36,.92)' : ramp(v), new Stroke({color: BG, width: 2})); });
 add('context', [ctx.state, ctx.nation], f => line(f.get('kind') === 'nation' ? '#a3afa9' : '#6d7b75', f.get('kind') === 'nation' ? 1.4 : 1, {lineDash: f.get('kind') === 'nation' ? [9, 3, 2, 3] : [4, 3], lineCap: 'butt'}));
 add('line-basin', feats('basins'), f => line(tint[f.get('basin')][1], 1.5));
-add('rivers', feats('rivers').sort((a, b) => a.get('cls') - b.get('cls')), (f, r) => line(f.get('cls') < 1 ? 'rgba(143,193,247,.6)' : WATER, f.get('cls') * mix(.75, 1.7, r) + (f.get('cls') < 1 ? .3 : .15)));
+add('rivers', feats('rivers').sort((a, b) => a.get('cls') - b.get('cls')), (f, r) => f.get('cls') < 1 ? line('#7aa9dc', mix(.75, 1.3, r)) : line(WATER, f.get('cls') * mix(.75, 1.7, r) + .15));
 add('lakes', feats('lakes'), (f, r) => fill(WATER, r > 900 ? new Stroke({color: WATER, width: .5}) : null));
 add('divide', feats('divide'), line('#e9a24a', 3, {lineDash: [8, 6], lineCap: 'butt'}));
 const dot = (rad, c, stroke, w) => new Style({image: new Circle({radius: rad, fill: new Fill({color: c}), stroke: new Stroke({color: stroke, width: w})})});
