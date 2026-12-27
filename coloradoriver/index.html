@@ -5,8 +5,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0c100f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Colorado River: supply and storage</title>
-<meta name="description" content="How much water the Colorado River carries, how much was promised, and what is left in Lake Powell and Lake Mead.">
+<title>The Colorado River: law, supply and storage</title>
+<meta name="description" content="How much water the Colorado River carries, who it was promised to, who uses it, and what is left in Lake Powell and Lake Mead.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/ol@10.11.0/ol.css">
@@ -76,6 +76,14 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 .res button{display:grid;grid-template-columns:118px minmax(0,1fr) 46px 78px;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);font:15px var(--ui);padding:7px 0;text-align:left;cursor:pointer}
 .res button:hover{background:var(--panel)} .res .bar{height:12px;background:#222c29;border-radius:0 4px 4px 0;overflow:hidden} .res .bar i{display:block;height:100%;background:var(--blue);border-radius:0 4px 4px 0}
 .res .n{font-family:var(--mono);font-size:14px;text-align:right} .res .m{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+.seg.wrap{display:flex;flex-wrap:wrap}
+.tl svg{display:block;width:100%;touch-action:manipulation} .tl text{font:13px var(--ui);fill:var(--muted)} .tl .ev{cursor:pointer} .tl .ev:focus{outline:none} .tl .ev:focus-visible circle.hit{stroke:var(--accent);stroke-width:2}
+.card{border:1px solid var(--border);border-radius:3px;background:var(--panel);padding:14px 16px 12px;margin-top:10px;min-height:290px;display:flex;flex-direction:column}
+.card .yr{font-family:var(--mono);font-size:15px;color:var(--accent)} .card h3{margin:2px 0 8px} .card p{margin:0 0 10px;font-size:16.5px} .card .foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:auto;font-size:14px}
+.card .nav{margin-left:auto;display:flex;gap:6px} .card .nav button{background:none;border:1px solid var(--border);border-radius:3px;color:var(--ink);font:15px var(--ui);padding:6px 12px;cursor:pointer} .card .nav button:hover:enabled{background:#24302d} .card .nav button:disabled{opacity:.4;cursor:default}
+.evl{margin:6px 0 0;padding:0;list-style:none} .evl li{border-bottom:1px solid var(--rule)} .evl button{display:grid;grid-template-columns:46px 1fr;width:100%;background:none;border:0;color:var(--ink);font:15px/1.35 var(--ui);text-align:left;padding:7px 0;cursor:pointer} .evl button:hover{background:var(--panel)} .evl b{font-family:var(--mono);font-weight:400;color:var(--muted)}
+.alloc{margin:16px 0 6px;font-size:15px} .alloc th{position:static;background:none;color:var(--muted);vertical-align:bottom} .alloc td{font-family:var(--mono);font-size:14px;padding:6px 8px} .alloc th{padding:4px 8px} .alloc td:first-child{font-family:var(--ui);font-size:15px;padding-left:0} .alloc th:first-child{padding-left:0} .alloc tr.g td{color:var(--muted);font-family:var(--ui);font-size:14px;padding-top:12px} .alloc tr.s td{font-weight:600;border-bottom-color:var(--border)}
+.alloc .bar{position:relative;display:block;width:100%;min-width:90px;height:12px;background:none} .alloc .bar i{position:absolute;left:0;top:0;height:12px;border-radius:0 3px 3px 0} .alloc .bar i.p{border:1.5px solid var(--ink);background:none} .alloc .bar i.u{background:var(--aqua);height:12px} .alloc td.b{width:34%}
 footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-bottom:8px} footer ul{padding-left:20px;font-size:15px;line-height:1.45}
 @media(max-width:900px){
   body{font-size:17px}
@@ -86,6 +94,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
   #key{left:8px;top:8px;font-size:12px;padding:6px 9px;max-width:158px} #key.low{left:auto;top:auto;right:8px;bottom:34px} #key b{margin-bottom:2px}
   .intro,.step{min-height:0;padding:28px 0} .intro{display:block}
   .figs{gap:12px} .figs b{font-size:26px} .figs div{font-size:14px}
+  .card{min-height:0} .alloc td.b,.alloc th.b{display:none}
   .res button{grid-template-columns:100px minmax(0,1fr) 40px 66px;gap:8px;font-size:14px;min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -94,7 +103,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <body>
 <header>
   <a class="name" href="#top">The Colorado River</a>
-  <nav aria-label="Sections"><a href="#river">The river</a><a href="#supply">Supply</a><a href="#storage">Storage</a></nav>
+  <nav aria-label="Sections"><a href="#river">The river</a><a href="#law">The law</a><a href="#supply">Supply</a><a href="#storage">Storage</a></nav>
 </header>
 <main id="top">
   <div id="stage">
@@ -125,6 +134,61 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
         <p>Over the last ten years on record, an average of <span data-k="g09380000">8.1</span> million acre-feet a year passed Lees Ferry. Below Hoover Dam it was <span data-k="g09421500">8.6</span>. By Imperial Dam, after the pumps for Los Angeles, San Diego, Phoenix and Tucson and the farm canals along the way, it was <span data-k="g09429490">5.1</span>.</p>
         <p>The All-American Canal takes most of what is left there, for California’s Imperial Valley. About <span data-k="g09522000">1.3</span> crossed the northern border with Mexico, where Morelos Dam turns it into the canals of the Mexicali Valley. In most years the channel below runs dry before the Gulf of California.</p>
         <p class="small">Each circle is a U.S. Geological Survey gage, sized by its average flow. Click one for its record.</p>
+      </div>
+    </section>
+    <section id="law">
+      <div class="step" data-view="shares" id="shares">
+        <h2>Who was promised what</h2>
+        <p>There is no single law of the Colorado. A stack of compacts, acts of Congress, court rulings and a treaty divides it, and people who work with it call the whole pile the Law of the River.</p>
+        <p>On paper it adds up to 16.5 million acre-feet a year. Since 2021 the shares it covers have used about <span data-k="useall">11.6</span>. The lower states and Mexico use most of theirs. The upper states use about <span data-k="useuppct">53</span>% of theirs.</p>
+        <table class="alloc" id="alloc"></table>
+        <p class="under">Million acre-feet a year. Use is the yearly average of 2021 to 2025. Mexico’s is the water delivered to it under the treaty.</p>
+        <p class="under">Not counted against anyone’s share: about <span data-k="evapl">0.8</span> million acre-feet a year that evaporates from Lake Mead and the lower river, <span data-k="evapu">0.3</span> from Lake Powell and other big upper reservoirs, and <span data-k="tribl">2.8</span> used from the Lower Basin’s own rivers and wells, mostly in Arizona. The Compact also lets the Lower Basin add 1 million acre-feet. <a href="data/use_by_state.csv" download>Download the data (CSV)</a></p>
+      </div>
+      <div class="step" data-view="event" id="timeline">
+        <h2>How the law piled up</h2>
+        <p>Each new deal was laid on top of the older ones, and most of those still stand. Choose a point to read what it did and see where.</p>
+        <div class="tl" id="tl"></div>
+        <div class="card" id="card" aria-live="polite"></div>
+        <details><summary>Show as a list</summary><ol class="evl" id="evl"></ol></details>
+      </div>
+      <div class="step" data-view="shares" id="use">
+        <h2>Paper water and real water</h2>
+        <p>California ran over its 4.4 million acre-feet for decades, on water Arizona and Nevada were not yet using. It has stayed within it, or close, since 2003. Arizona reached its full share around 2000 and has been cut back since the first shortage in 2022.</p>
+        <p>The upper states have never come near their paper share. The most they have used in a year is <span data-k="upmax">4.4</span> million acre-feet of 7.5, in <span data-k="upmaxy">2020</span>. Their use has grown slowly since the 1970s, and in a dry year there is often no more water to take.</p>
+        <figure>
+          <figcaption><span class="t" id="use-t">Use against share</span><span class="u">Million acre-feet per calendar year</span></figcaption>
+          <div class="seg wrap" role="group" aria-label="Choose a state or Mexico" id="use-seg"></div>
+          <div class="plot" id="c-use"></div>
+          <div class="under" id="use-n"></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-use"></div></details>
+        </figure>
+      </div>
+      <div class="step" data-view="ferry" id="lee-ferry">
+        <h2>The upper states’ promise is now in doubt</h2>
+        <p>The Compact says the upper states will not cause the flow at Lee Ferry to fall below 75 million acre-feet over any ten years. The lower states say half of Mexico’s water is owed there too, which makes it about 82.5 million. The upper states dispute that.</p>
+        <p>In the ten years to September <span data-k="teny">2026</span>, <span data-k="ten">81.4</span> million passed. It is the first time the total has been under 82.5 since 1972, when Lake Powell was still filling. Whether that breaks the Compact has never been decided. Only the U.S. Supreme Court could settle it between the states.</p>
+        <figure>
+          <figcaption><span class="t">Flow at Lee Ferry, ten-year total</span><span class="u">Million acre-feet, ten water years ending in the year shown</span></figcaption>
+          <div class="plot" id="c-ten"></div>
+          <div class="under">Lee Ferry, the Compact’s point, is a mile below the mouth of the Paria River. The figures add the gage on the Colorado at Lees Ferry and the one on the Paria. <a href="data/lee_ferry_ten_year.csv" download>Download the data (CSV)</a></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-ten"></div></details>
+        </figure>
+      </div>
+      <div class="step" data-view="tribes" id="tribes">
+        <h2>The tribes were left out of the count</h2>
+        <p>The Compact gives Indian tribes one sentence and no water. Yet under the Winters ruling of 1908 their rights date from when each reservation was set aside, which makes them older than most others on the river.</p>
+        <p>The Supreme Court’s decree of 1964, with later additions, gave five reservations along the lower river the right to divert up to <span data-k="five">951,000</span> acre-feet a year between them. It comes out of the shares of the states they are in.</p>
+        <table class="alloc" id="t-tribes"></table>
+        <p>Across the basin, tribes hold recognized rights to about 3.2 million acre-feet a year, by a 2021 count: 22 to 26% of the river’s average flow. Many cannot use all of it for want of pipes and canals, and about a dozen still had claims waiting to be settled.</p>
+      </div>
+      <div class="step" data-view="rules" id="rules">
+        <h2>The rules for 2027 and 2028</h2>
+        <p>The shortage rules of 2007 and 2019 run out at the end of 2026, and the seven states have not agreed on what comes next. In August 2026 the Interior Department set rules for two years within a framework that lasts to 2036.</p>
+        <table class="alloc" id="t-rules"></table>
+        <p class="under">Million acre-feet a year. The split among the three states depends on an agreement between them. Arizona’s legislature had still to approve it in late December 2026. Without it, the 1.25 million cut stands and the Interior Secretary divides it.</p>
+        <p>Lake Powell may send down as little as 6 million acre-feet a year, to keep the lake above 3,510 feet. Between 2015 and 2025 it sent 7 to 9 million. The upper states face no required cut.</p>
+        <p>Nevada, Arizona and the Central Arizona Project are challenging the federal plan in court in Nevada. In December 2026 the government asked the judge to dismiss some of the claims, saying that only the Supreme Court can hear them.</p>
       </div>
     </section>
     <section id="supply">
@@ -184,7 +248,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
         <h2>Lake Mead sets the cuts</h2>
         <p>Under rules in force from 2007 through 2026, the Lower Basin takes less water once Mead is forecast to start the year at or below 1,075 feet. The first such shortage took effect in 2022.</p>
         <p>Mead stood at <b><span data-k="mnow">1,042.10</span> feet</b> on <span data-k="mdate">23 December 2026</span>. Its lowest level since it filled in the 1930s was <span data-k="mlow">1,037.16</span> feet, on <span data-k="mlowd">22 October 2026</span>.</p>
-        <p>For 2027 and 2028 the federal decision sets a flat cut of 1.25 million acre-feet a year: 760,000 for Arizona, 440,000 for California and 50,000 for Nevada. Mexico’s share of the cuts is settled separately.</p>
+        <p>For 2027 and 2028 the federal decision sets a flat cut of 1.25 million acre-feet a year: 760,000 for Arizona, 440,000 for California and 50,000 for Nevada. Mexico agreed in September 2026 to take 250,000 less in each of those years.</p>
         <figure>
           <figcaption><span class="t">Lake Mead water level</span><span class="u">Feet above sea level, end of month</span></figcaption>
           <div class="plot" id="c-mead"></div>
@@ -205,6 +269,11 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
           <li>Measured flow: U.S. Geological Survey <a href="https://api.waterdata.usgs.gov/">daily mean flow</a>, added up by water year. Years missing more than five days are left out. Recent readings are provisional.</li>
           <li>Tree rings: Meko and others, 2007, <a href="https://treeflow.info/node/92">Colorado River at Lees Ferry</a>, TreeFlow.</li>
           <li>Reservoir levels, storage and capacity: Bureau of Reclamation, <a href="https://www.usbr.gov/uc/water/hydrodata/reservoir_data/site_map.html">reservoir data</a> and <a href="https://www.usbr.gov/lc/region/g4000/hourly/levels.html">lower river levels</a>. Mead’s capacity is to the bottom of its flood-control space.</li>
+          <li>The law: each entry on the timeline links to its text or an official account. Reclamation keeps <a href="https://www.usbr.gov/lc/region/pao/lawofrvr.html">copies of the main documents</a>. Upper Basin shares are the 1948 percentages applied to 7.45 million acre-feet, which is 7.5 less Arizona’s 50,000.</li>
+          <li>Use in the Lower Basin and deliveries to Mexico: Bureau of Reclamation, <a href="https://www.usbr.gov/lc/region/g4000/wtracct.html">Consumptive Uses and Losses data</a>, 1971 to 2025. State figures are for the main river only, because that is what the shares are measured on.</li>
+          <li>Use in the Upper Basin: Bureau of Reclamation, <a href="https://www.usbr.gov/uc/DocLibrary/reports.html">Consumptive Uses and Losses data</a>, 1971 to 2025, provisional. It includes water pumped from wells.</li>
+          <li>Tribal rights: the five river reservations from the <a href="https://www.usbr.gov/lc/region/pao/pdfiles/scconsolidateddecree2006.pdf">consolidated decree</a> of 2006, article II(D). The basin total and its share of the flow: Water &amp; Tribes Initiative, <a href="https://www.colorado.edu/center/gwc/sites/default/files/attached-files/policy-brief-1-the-status-of-tribal-water-rights.pdf">policy brief</a>, 2021.</li>
+          <li>The Lee Ferry dispute: <a href="https://www.cpr.org/2026/09/09/colorado-river-supreme-court-stakes/">Colorado Public Radio</a>, September 2026. The lawsuits: Western Water, <a href="https://www.western-water.com/2026/12/10/u-s-moves-to-dismiss-colorado-river-lawsuit-claims/">10 December</a> and <a href="https://www.western-water.com/2026/12/22/lawsuit-warns-central-arizona-project-canal-could-run-dry/">22 December 2026</a>. The lower states’ agreement: <a href="https://lakepowellchronicle.com/stories/new-colorado-river-deals-bring-514b-tribal-water-push-temporary-cuts-and-new-rules-for-lake,134530">Lake Powell Chronicle</a>, December 2026.</li>
           <li>2027 and 2028 rules: Interior Department, <a href="https://www.usbr.gov/ColoradoRiverBasin/post2026/decision-doc/">operating guidelines</a>, August 2026. Powell’s dead pool: <a href="https://coloradosun.com/2023/08/04/lake-powell-colorado-river-explainer/">Colorado Sun</a>. Mead’s: <a href="https://www.nps.gov/lake/learn/nature/storage-capacity-of-lake-mead.htm">National Park Service</a>.</li>
           <li>Rivers and lakes: U.S. Geological Survey, <a href="https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer">National Hydrography Dataset</a>. Besides the named rivers, the map shows streams with an average flow of at least 100 cubic feet per second, and lakes of at least 2 square kilometres that hold water all year. Each one is followed downstream to the Colorado, so the smaller streams that link them are drawn too. Water that never reaches the river is left out. Lakes are drawn as last mapped, not at today’s level.</li>
           <li>Map projection: Albers Equal Area Conic, so areas compare fairly. Standard parallels 29.5° and 45.5° N, central meridian 111° W, NAD83.</li>
@@ -219,6 +288,6 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <script src="https://unpkg.com/proj4@2.23.0/dist/proj4.js"></script>
 <script src="https://unpkg.com/ol@10.11.0/dist/ol.js"></script>
 <!-- browsers keep .js files for 30 days: change v whenever story.js changes -->
-<script src="story.js?v=20261227d"></script>
+<script src="story.js?v=20261227f"></script>
 </body>
 </html>

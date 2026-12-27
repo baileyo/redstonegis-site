@@ -1,0 +1,496 @@
+year,party,basin,share_on_paper_maf,use_maf
+1971,California,lower,4.4,5.1328
+1972,California,lower,4.4,5.15
+1973,California,lower,4.4,5.2307
+1974,California,lower,4.4,5.3291
+1975,California,lower,4.4,4.8943
+1976,California,lower,4.4,4.6162
+1977,California,lower,4.4,5.0114
+1978,California,lower,4.4,4.4194
+1979,California,lower,4.4,4.7026
+1980,California,lower,4.4,4.6417
+1981,California,lower,4.4,4.6894
+1982,California,lower,4.4,4.2107
+1983,California,lower,4.4,4.1698
+1984,California,lower,4.4,4.583
+1985,California,lower,4.4,4.6981
+1986,California,lower,4.4,4.7247
+1987,California,lower,4.4,4.7991
+1988,California,lower,4.4,4.94
+1989,California,lower,4.4,5.041
+1990,California,lower,4.4,5.1271
+1991,California,lower,4.4,4.9122
+1992,California,lower,4.4,4.4611
+1993,California,lower,4.4,4.7533
+1994,California,lower,4.4,5.1468
+1995,California,lower,4.4,4.8366
+1996,California,lower,4.4,5.2257
+1997,California,lower,4.4,5.1618
+1998,California,lower,4.4,4.9529
+1999,California,lower,4.4,5.107
+2000,California,lower,4.4,5.2686
+2001,California,lower,4.4,5.1685
+2002,California,lower,4.4,5.2755
+2003,California,lower,4.4,4.4087
+2004,California,lower,4.4,4.3162
+2005,California,lower,4.4,4.3293
+2006,California,lower,4.4,4.2937
+2007,California,lower,4.4,4.3707
+2008,California,lower,4.4,4.4988
+2009,California,lower,4.4,4.3581
+2010,California,lower,4.4,4.3568
+2011,California,lower,4.4,4.3127
+2012,California,lower,4.4,4.4167
+2013,California,lower,4.4,4.4758
+2014,California,lower,4.4,4.6497
+2015,California,lower,4.4,4.6208
+2016,California,lower,4.4,4.3811
+2017,California,lower,4.4,4.0265
+2018,California,lower,4.4,4.2655
+2019,California,lower,4.4,3.8407
+2020,California,lower,4.4,4.0599
+2021,California,lower,4.4,4.4047
+2022,California,lower,4.4,4.4242
+2023,California,lower,4.4,3.6992
+2024,California,lower,4.4,3.9437
+2025,California,lower,4.4,3.647
+1971,Arizona,lower,2.8,1.1841
+1972,Arizona,lower,2.8,1.0892
+1973,Arizona,lower,2.8,1.1424
+1974,Arizona,lower,2.8,1.1988
+1975,Arizona,lower,2.8,1.2298
+1976,Arizona,lower,2.8,1.1248
+1977,Arizona,lower,2.8,1.1054
+1978,Arizona,lower,2.8,1.1151
+1979,Arizona,lower,2.8,1.0212
+1980,Arizona,lower,2.8,1.0774
+1981,Arizona,lower,2.8,1.2625
+1982,Arizona,lower,2.8,1.1005
+1983,Arizona,lower,2.8,0.9409
+1984,Arizona,lower,2.8,1.0324
+1985,Arizona,lower,2.8,1.1073
+1986,Arizona,lower,2.8,1.2273
+1987,Arizona,lower,2.8,1.5525
+1988,Arizona,lower,2.8,1.7293
+1989,Arizona,lower,2.8,2.0201
+1990,Arizona,lower,2.8,2.0963
+1991,Arizona,lower,2.8,1.7
+1992,Arizona,lower,2.8,1.7399
+1993,Arizona,lower,2.8,2.0783
+1994,Arizona,lower,2.8,2.0773
+1995,Arizona,lower,2.8,2.042
+1996,Arizona,lower,2.8,2.5441
+1997,Arizona,lower,2.8,2.6994
+1998,Arizona,lower,2.8,2.4199
+1999,Arizona,lower,2.8,2.5782
+2000,Arizona,lower,2.8,2.6411
+2001,Arizona,lower,2.8,2.6878
+2002,Arizona,lower,2.8,2.8017
+2003,Arizona,lower,2.8,2.8289
+2004,Arizona,lower,2.8,2.7833
+2005,Arizona,lower,2.8,2.4274
+2006,Arizona,lower,2.8,2.7807
+2007,Arizona,lower,2.8,2.7816
+2008,Arizona,lower,2.8,2.7518
+2009,Arizona,lower,2.8,2.831
+2010,Arizona,lower,2.8,2.7796
+2011,Arizona,lower,2.8,2.7804
+2012,Arizona,lower,2.8,2.7891
+2013,Arizona,lower,2.8,2.7783
+2014,Arizona,lower,2.8,2.7742
+2015,Arizona,lower,2.8,2.6042
+2016,Arizona,lower,2.8,2.6128
+2017,Arizona,lower,2.8,2.5095
+2018,Arizona,lower,2.8,2.6323
+2019,Arizona,lower,2.8,2.4917
+2020,Arizona,lower,2.8,2.4708
+2021,Arizona,lower,2.8,2.4257
+2022,Arizona,lower,2.8,2.0142
+2023,Arizona,lower,2.8,1.8895
+2024,Arizona,lower,2.8,1.9345
+2025,Arizona,lower,2.8,1.9105
+1971,Nevada,lower,0.3,0.0505
+1972,Nevada,lower,0.3,0.081
+1973,Nevada,lower,0.3,0.0926
+1974,Nevada,lower,0.3,0.0948
+1975,Nevada,lower,0.3,0.1012
+1976,Nevada,lower,0.3,0.0731
+1977,Nevada,lower,0.3,0.0731
+1978,Nevada,lower,0.3,0.0712
+1979,Nevada,lower,0.3,0.0888
+1980,Nevada,lower,0.3,0.0924
+1981,Nevada,lower,0.3,0.1099
+1982,Nevada,lower,0.3,0.1023
+1983,Nevada,lower,0.3,0.0865
+1984,Nevada,lower,0.3,0.1014
+1985,Nevada,lower,0.3,0.1016
+1986,Nevada,lower,0.3,0.1121
+1987,Nevada,lower,0.3,0.1088
+1988,Nevada,lower,0.3,0.1289
+1989,Nevada,lower,0.3,0.1525
+1990,Nevada,lower,0.3,0.1673
+1991,Nevada,lower,0.3,0.1642
+1992,Nevada,lower,0.3,0.1606
+1993,Nevada,lower,0.3,0.1799
+1994,Nevada,lower,0.3,0.2056
+1995,Nevada,lower,0.3,0.2012
+1996,Nevada,lower,0.3,0.2374
+1997,Nevada,lower,0.3,0.2234
+1998,Nevada,lower,0.3,0.2169
+1999,Nevada,lower,0.3,0.2572
+2000,Nevada,lower,0.3,0.2901
+2001,Nevada,lower,0.3,0.2931
+2002,Nevada,lower,0.3,0.3252
+2003,Nevada,lower,0.3,0.2707
+2004,Nevada,lower,0.3,0.2668
+2005,Nevada,lower,0.3,0.2765
+2006,Nevada,lower,0.3,0.2737
+2007,Nevada,lower,0.3,0.2835
+2008,Nevada,lower,0.3,0.2655
+2009,Nevada,lower,0.3,0.2491
+2010,Nevada,lower,0.3,0.2331
+2011,Nevada,lower,0.3,0.2201
+2012,Nevada,lower,0.3,0.2376
+2013,Nevada,lower,0.3,0.2239
+2014,Nevada,lower,0.3,0.2251
+2015,Nevada,lower,0.3,0.2231
+2016,Nevada,lower,0.3,0.2388
+2017,Nevada,lower,0.3,0.244
+2018,Nevada,lower,0.3,0.2445
+2019,Nevada,lower,0.3,0.2343
+2020,Nevada,lower,0.3,0.2562
+2021,Nevada,lower,0.3,0.2429
+2022,Nevada,lower,0.3,0.2245
+2023,Nevada,lower,0.3,0.1875
+2024,Nevada,lower,0.3,0.2134
+2025,Nevada,lower,0.3,0.1976
+1971,Colorado,upper,3.8554,1.8682
+1972,Colorado,upper,3.8554,1.9263
+1973,Colorado,upper,3.8554,1.6873
+1974,Colorado,upper,3.8554,2.0184
+1975,Colorado,upper,3.8554,1.9508
+1976,Colorado,upper,3.8554,1.8393
+1977,Colorado,upper,3.8554,1.6982
+1978,Colorado,upper,3.8554,2.0618
+1979,Colorado,upper,3.8554,1.8967
+1980,Colorado,upper,3.8554,1.8662
+1981,Colorado,upper,3.8554,2.1164
+1982,Colorado,upper,3.8554,2.0572
+1983,Colorado,upper,3.8554,1.9219
+1984,Colorado,upper,3.8554,1.871
+1985,Colorado,upper,3.8554,2.0025
+1986,Colorado,upper,3.8554,1.8371
+1987,Colorado,upper,3.8554,1.915
+1988,Colorado,upper,3.8554,2.2986
+1989,Colorado,upper,3.8554,2.4228
+1990,Colorado,upper,3.8554,2.1226
+1991,Colorado,upper,3.8554,1.8837
+1992,Colorado,upper,3.8554,1.6769
+1993,Colorado,upper,3.8554,1.8105
+1994,Colorado,upper,3.8554,2.0136
+1995,Colorado,upper,3.8554,1.679
+1996,Colorado,upper,3.8554,1.8883
+1997,Colorado,upper,3.8554,1.6241
+1998,Colorado,upper,3.8554,1.7854
+1999,Colorado,upper,3.8554,1.8049
+2000,Colorado,upper,3.8554,2.1984
+2001,Colorado,upper,3.8554,2.2194
+2002,Colorado,upper,3.8554,1.825
+2003,Colorado,upper,3.8554,1.9769
+2004,Colorado,upper,3.8554,1.8201
+2005,Colorado,upper,3.8554,1.8393
+2006,Colorado,upper,3.8554,1.9517
+2007,Colorado,upper,3.8554,2.0387
+2008,Colorado,upper,3.8554,2.1075
+2009,Colorado,upper,3.8554,2.0722
+2010,Colorado,upper,3.8554,1.8518
+2011,Colorado,upper,3.8554,2.0486
+2012,Colorado,upper,3.8554,2.1646
+2013,Colorado,upper,3.8554,1.5212
+2014,Colorado,upper,3.8554,1.7554
+2015,Colorado,upper,3.8554,1.598
+2016,Colorado,upper,3.8554,1.9433
+2017,Colorado,upper,3.8554,2.0602
+2018,Colorado,upper,3.8554,2.0828
+2019,Colorado,upper,3.8554,2.1041
+2020,Colorado,upper,3.8554,2.1763
+2021,Colorado,upper,3.8554,1.8085
+2022,Colorado,upper,3.8554,1.8214
+2023,Colorado,upper,3.8554,2.3116
+2024,Colorado,upper,3.8554,1.923
+2025,Colorado,upper,3.8554,2.1435
+1971,Utah,upper,1.7135,0.7744
+1972,Utah,upper,1.7135,0.7919
+1973,Utah,upper,1.7135,0.7745
+1974,Utah,upper,1.7135,0.8002
+1975,Utah,upper,1.7135,0.6779
+1976,Utah,upper,1.7135,0.6979
+1977,Utah,upper,1.7135,0.438
+1978,Utah,upper,1.7135,0.7232
+1979,Utah,upper,1.7135,0.7692
+1980,Utah,upper,1.7135,0.7297
+1981,Utah,upper,1.7135,0.6621
+1982,Utah,upper,1.7135,0.6417
+1983,Utah,upper,1.7135,0.5993
+1984,Utah,upper,1.7135,0.6426
+1985,Utah,upper,1.7135,0.7659
+1986,Utah,upper,1.7135,0.7325
+1987,Utah,upper,1.7135,0.7704
+1988,Utah,upper,1.7135,0.7409
+1989,Utah,upper,1.7135,0.76
+1990,Utah,upper,1.7135,0.8046
+1991,Utah,upper,1.7135,0.8518
+1992,Utah,upper,1.7135,0.8125
+1993,Utah,upper,1.7135,0.8582
+1994,Utah,upper,1.7135,0.8689
+1995,Utah,upper,1.7135,0.8397
+1996,Utah,upper,1.7135,0.9157
+1997,Utah,upper,1.7135,0.7816
+1998,Utah,upper,1.7135,0.8173
+1999,Utah,upper,1.7135,0.919
+2000,Utah,upper,1.7135,0.9587
+2001,Utah,upper,1.7135,1.0359
+2002,Utah,upper,1.7135,0.7978
+2003,Utah,upper,1.7135,0.8858
+2004,Utah,upper,1.7135,0.8487
+2005,Utah,upper,1.7135,0.9976
+2006,Utah,upper,1.7135,0.8374
+2007,Utah,upper,1.7135,0.9509
+2008,Utah,upper,1.7135,0.8441
+2009,Utah,upper,1.7135,0.8906
+2010,Utah,upper,1.7135,0.9478
+2011,Utah,upper,1.7135,0.8612
+2012,Utah,upper,1.7135,0.9261
+2013,Utah,upper,1.7135,0.772
+2014,Utah,upper,1.7135,0.8757
+2015,Utah,upper,1.7135,0.9393
+2016,Utah,upper,1.7135,0.9407
+2017,Utah,upper,1.7135,1.0196
+2018,Utah,upper,1.7135,0.935
+2019,Utah,upper,1.7135,0.9694
+2020,Utah,upper,1.7135,1.1265
+2021,Utah,upper,1.7135,0.8264
+2022,Utah,upper,1.7135,0.906
+2023,Utah,upper,1.7135,1.0408
+2024,Utah,upper,1.7135,1.0997
+2025,Utah,upper,1.7135,0.9773
+1971,Wyoming,upper,1.043,0.3742
+1972,Wyoming,upper,1.043,0.3603
+1973,Wyoming,upper,1.043,0.3532
+1974,Wyoming,upper,1.043,0.4228
+1975,Wyoming,upper,1.043,0.3369
+1976,Wyoming,upper,1.043,0.3356
+1977,Wyoming,upper,1.043,0.2388
+1978,Wyoming,upper,1.043,0.3653
+1979,Wyoming,upper,1.043,0.3675
+1980,Wyoming,upper,1.043,0.3646
+1981,Wyoming,upper,1.043,0.333
+1982,Wyoming,upper,1.043,0.326
+1983,Wyoming,upper,1.043,0.3427
+1984,Wyoming,upper,1.043,0.3089
+1985,Wyoming,upper,1.043,0.3326
+1986,Wyoming,upper,1.043,0.4669
+1987,Wyoming,upper,1.043,0.4713
+1988,Wyoming,upper,1.043,0.5547
+1989,Wyoming,upper,1.043,0.4715
+1990,Wyoming,upper,1.043,0.5122
+1991,Wyoming,upper,1.043,0.55
+1992,Wyoming,upper,1.043,0.544
+1993,Wyoming,upper,1.043,0.4997
+1994,Wyoming,upper,1.043,0.6137
+1995,Wyoming,upper,1.043,0.4282
+1996,Wyoming,upper,1.043,0.6509
+1997,Wyoming,upper,1.043,0.5462
+1998,Wyoming,upper,1.043,0.4985
+1999,Wyoming,upper,1.043,0.6495
+2000,Wyoming,upper,1.043,0.6014
+2001,Wyoming,upper,1.043,0.6477
+2002,Wyoming,upper,1.043,0.5248
+2003,Wyoming,upper,1.043,0.5688
+2004,Wyoming,upper,1.043,0.4918
+2005,Wyoming,upper,1.043,0.6095
+2006,Wyoming,upper,1.043,0.5976
+2007,Wyoming,upper,1.043,0.6041
+2008,Wyoming,upper,1.043,0.5837
+2009,Wyoming,upper,1.043,0.5258
+2010,Wyoming,upper,1.043,0.6771
+2011,Wyoming,upper,1.043,0.5585
+2012,Wyoming,upper,1.043,0.6111
+2013,Wyoming,upper,1.043,0.5327
+2014,Wyoming,upper,1.043,0.5854
+2015,Wyoming,upper,1.043,0.6353
+2016,Wyoming,upper,1.043,0.5998
+2017,Wyoming,upper,1.043,0.6547
+2018,Wyoming,upper,1.043,0.7145
+2019,Wyoming,upper,1.043,0.6511
+2020,Wyoming,upper,1.043,0.728
+2021,Wyoming,upper,1.043,0.5896
+2022,Wyoming,upper,1.043,0.6649
+2023,Wyoming,upper,1.043,0.5877
+2024,Wyoming,upper,1.043,0.6848
+2025,Wyoming,upper,1.043,0.6771
+1971,New Mexico,upper,0.8381,0.194
+1972,New Mexico,upper,0.8381,0.2049
+1973,New Mexico,upper,0.8381,0.3137
+1974,New Mexico,upper,0.8381,0.2039
+1975,New Mexico,upper,0.8381,0.2955
+1976,New Mexico,upper,0.8381,0.2933
+1977,New Mexico,upper,0.8381,0.2206
+1978,New Mexico,upper,0.8381,0.3256
+1979,New Mexico,upper,0.8381,0.4172
+1980,New Mexico,upper,0.8381,0.425
+1981,New Mexico,upper,0.8381,0.2774
+1982,New Mexico,upper,0.8381,0.4059
+1983,New Mexico,upper,0.8381,0.4111
+1984,New Mexico,upper,0.8381,0.3766
+1985,New Mexico,upper,0.8381,0.3817
+1986,New Mexico,upper,0.8381,0.3682
+1987,New Mexico,upper,0.8381,0.3299
+1988,New Mexico,upper,0.8381,0.305
+1989,New Mexico,upper,0.8381,0.3524
+1990,New Mexico,upper,0.8381,0.3525
+1991,New Mexico,upper,0.8381,0.327
+1992,New Mexico,upper,0.8381,0.2881
+1993,New Mexico,upper,0.8381,0.3322
+1994,New Mexico,upper,0.8381,0.3153
+1995,New Mexico,upper,0.8381,0.3286
+1996,New Mexico,upper,0.8381,0.3124
+1997,New Mexico,upper,0.8381,0.3676
+1998,New Mexico,upper,0.8381,0.3546
+1999,New Mexico,upper,0.8381,0.3604
+2000,New Mexico,upper,0.8381,0.3006
+2001,New Mexico,upper,0.8381,0.3665
+2002,New Mexico,upper,0.8381,0.2832
+2003,New Mexico,upper,0.8381,0.3672
+2004,New Mexico,upper,0.8381,0.3804
+2005,New Mexico,upper,0.8381,0.4489
+2006,New Mexico,upper,0.8381,0.371
+2007,New Mexico,upper,0.8381,0.4031
+2008,New Mexico,upper,0.8381,0.4308
+2009,New Mexico,upper,0.8381,0.4233
+2010,New Mexico,upper,0.8381,0.3777
+2011,New Mexico,upper,0.8381,0.3958
+2012,New Mexico,upper,0.8381,0.3946
+2013,New Mexico,upper,0.8381,0.2993
+2014,New Mexico,upper,0.8381,0.3501
+2015,New Mexico,upper,0.8381,0.3449
+2016,New Mexico,upper,0.8381,0.3465
+2017,New Mexico,upper,0.8381,0.46
+2018,New Mexico,upper,0.8381,0.3507
+2019,New Mexico,upper,0.8381,0.4341
+2020,New Mexico,upper,0.8381,0.3917
+2021,New Mexico,upper,0.8381,0.3599
+2022,New Mexico,upper,0.8381,0.3499
+2023,New Mexico,upper,0.8381,0.4246
+2024,New Mexico,upper,0.8381,0.346
+2025,New Mexico,upper,0.8381,0.3044
+1971,"Arizona, upper part",upper,0.05,0.0112
+1972,"Arizona, upper part",upper,0.05,0.0121
+1973,"Arizona, upper part",upper,0.05,0.0131
+1974,"Arizona, upper part",upper,0.05,0.0191
+1975,"Arizona, upper part",upper,0.05,0.0247
+1976,"Arizona, upper part",upper,0.05,0.0316
+1977,"Arizona, upper part",upper,0.05,0.0347
+1978,"Arizona, upper part",upper,0.05,0.0326
+1979,"Arizona, upper part",upper,0.05,0.035
+1980,"Arizona, upper part",upper,0.05,0.0378
+1981,"Arizona, upper part",upper,0.05,0.0403
+1982,"Arizona, upper part",upper,0.05,0.0392
+1983,"Arizona, upper part",upper,0.05,0.0413
+1984,"Arizona, upper part",upper,0.05,0.0433
+1985,"Arizona, upper part",upper,0.05,0.0412
+1986,"Arizona, upper part",upper,0.05,0.0319
+1987,"Arizona, upper part",upper,0.05,0.033
+1988,"Arizona, upper part",upper,0.05,0.036
+1989,"Arizona, upper part",upper,0.05,0.0379
+1990,"Arizona, upper part",upper,0.05,0.0341
+1991,"Arizona, upper part",upper,0.05,0.0338
+1992,"Arizona, upper part",upper,0.05,0.0339
+1993,"Arizona, upper part",upper,0.05,0.034
+1994,"Arizona, upper part",upper,0.05,0.0348
+1995,"Arizona, upper part",upper,0.05,0.0341
+1996,"Arizona, upper part",upper,0.05,0.031
+1997,"Arizona, upper part",upper,0.05,0.0314
+1998,"Arizona, upper part",upper,0.05,0.0343
+1999,"Arizona, upper part",upper,0.05,0.0364
+2000,"Arizona, upper part",upper,0.05,0.0385
+2001,"Arizona, upper part",upper,0.05,0.0376
+2002,"Arizona, upper part",upper,0.05,0.0382
+2003,"Arizona, upper part",upper,0.05,0.0363
+2004,"Arizona, upper part",upper,0.05,0.0367
+2005,"Arizona, upper part",upper,0.05,0.0362
+2006,"Arizona, upper part",upper,0.05,0.036
+2007,"Arizona, upper part",upper,0.05,0.0376
+2008,"Arizona, upper part",upper,0.05,0.0361
+2009,"Arizona, upper part",upper,0.05,0.0365
+2010,"Arizona, upper part",upper,0.05,0.034
+2011,"Arizona, upper part",upper,0.05,0.0348
+2012,"Arizona, upper part",upper,0.05,0.0343
+2013,"Arizona, upper part",upper,0.05,0.035
+2014,"Arizona, upper part",upper,0.05,0.0362
+2015,"Arizona, upper part",upper,0.05,0.0291
+2016,"Arizona, upper part",upper,0.05,0.0281
+2017,"Arizona, upper part",upper,0.05,0.0285
+2018,"Arizona, upper part",upper,0.05,0.029
+2019,"Arizona, upper part",upper,0.05,0.0289
+2020,"Arizona, upper part",upper,0.05,0.011
+2021,"Arizona, upper part",upper,0.05,0.0103
+2022,"Arizona, upper part",upper,0.05,0.0104
+2023,"Arizona, upper part",upper,0.05,0.0106
+2024,"Arizona, upper part",upper,0.05,0.0109
+2025,"Arizona, upper part",upper,0.05,0.0104
+1971,Mexico,mexico,1.5,1.5
+1972,Mexico,mexico,1.5,1.5
+1973,Mexico,mexico,1.5,1.5
+1974,Mexico,mexico,1.5,1.5
+1975,Mexico,mexico,1.5,1.5
+1976,Mexico,mexico,1.5,1.5
+1977,Mexico,mexico,1.5,1.5
+1978,Mexico,mexico,1.5,1.5
+1979,Mexico,mexico,1.5,1.7
+1980,Mexico,mexico,1.5,1.7
+1981,Mexico,mexico,1.5,1.7
+1982,Mexico,mexico,1.5,1.5
+1983,Mexico,mexico,1.5,1.7
+1984,Mexico,mexico,1.5,1.7
+1985,Mexico,mexico,1.5,1.7
+1986,Mexico,mexico,1.5,1.7
+1987,Mexico,mexico,1.5,1.7
+1988,Mexico,mexico,1.5,1.7
+1989,Mexico,mexico,1.5,1.5
+1990,Mexico,mexico,1.5,1.5
+1991,Mexico,mexico,1.5,1.5
+1992,Mexico,mexico,1.5,1.5
+1993,Mexico,mexico,1.5,1.5
+1994,Mexico,mexico,1.5,1.5
+1995,Mexico,mexico,1.5,1.5
+1996,Mexico,mexico,1.5,1.5
+1997,Mexico,mexico,1.5,1.7
+1998,Mexico,mexico,1.5,1.7
+1999,Mexico,mexico,1.5,1.7
+2000,Mexico,mexico,1.5,1.7
+2001,Mexico,mexico,1.5,1.5
+2002,Mexico,mexico,1.5,1.5
+2003,Mexico,mexico,1.5,1.5
+2004,Mexico,mexico,1.5,1.5
+2005,Mexico,mexico,1.5,1.5
+2006,Mexico,mexico,1.5,1.5
+2007,Mexico,mexico,1.5,1.5
+2008,Mexico,mexico,1.5,1.5
+2009,Mexico,mexico,1.5,1.5
+2010,Mexico,mexico,1.5,1.5
+2011,Mexico,mexico,1.5,1.4497
+2012,Mexico,mexico,1.5,1.367
+2013,Mexico,mexico,1.5,1.3732
+2014,Mexico,mexico,1.5,1.5491
+2015,Mexico,mexico,1.5,1.5
+2016,Mexico,mexico,1.5,1.5
+2017,Mexico,mexico,1.5,1.5
+2018,Mexico,mexico,1.5,1.4933
+2019,Mexico,mexico,1.5,1.4631
+2020,Mexico,mexico,1.5,1.4326
+2021,Mexico,mexico,1.5,1.4551
+2022,Mexico,mexico,1.5,1.4498
+2023,Mexico,mexico,1.5,1.3827
+2024,Mexico,mexico,1.5,1.3184
+2025,Mexico,mexico,1.5,1.2405
