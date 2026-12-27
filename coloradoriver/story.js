@@ -228,8 +228,9 @@ add('places', PLACES.map(([x, y, t, side]) => new ol.Feature({t, side, geometry:
     text: new Text({text: st ? [...t].join('\u200a') : t, font: `${st ? 500 : 400} ${px}px ${UI}`, fill: new Fill({color: st ? '#7f8c86' : '#a9b5af'}), stroke: thin, offsetY: st || f.get('side') ? 0 : -9, ...(f.get('side') ? {textAlign: 'right', offsetX: -18} : {}), padding: [2, 4, 2, 4]})});
 }, {declutter: 'text', zIndex: 10});
 
+// nameWater() has already kept these clear of the other labels, so they are always drawn, and towns give way to them
 layers.water = new ol.layer.Vector({source: new ol.source.Vector(), zIndex: 15, declutter: 'text', style: f => new Style({text: new Text({
-  text: f.get('t'), font: f.get('font'), placement: 'line', textBaseline: 'middle', maxAngle: 1.2, overflow: true, padding: [1, 1, 1, 1], fill: new Fill({color: '#1259b8'}), stroke: new Stroke({color: '#fff', width: 3.5})})})});
+  text: f.get('t'), font: f.get('font'), placement: 'line', textBaseline: 'middle', maxAngle: 1.2, overflow: true, declutterMode: 'obstacle', padding: [1, 1, 1, 1], fill: new Fill({color: '#1259b8'}), stroke: new Stroke({color: '#fff', width: 3.5})})})});
 
 const popEl = document.createElement('div'); popEl.className = 'pop'; popEl.hidden = true;
 const popup = new ol.Overlay({element: popEl, positioning: 'bottom-center', offset: [0, -12], stopEvent: true});
@@ -344,7 +345,7 @@ function nameWater() {
     src.addFeature(new ol.Feature({t, font, geometry: new ol.geom.LineString(best.at_.map(toMap))}));
     return true;
   };
-  const river = (f, less = 0) => { const c = f.get('cls'), fs = (c === 3 ? 18 : c === 2 ? 15 : 13) - (s ? 3 : 0) - less; return put(f.get('name'), `italic 600 ${fs}px ${UI}`, fs, (drawn.get(f) || []).map(smooth), null, 0, less * .08); };
+  const river = (f, less = 0, ironed = 0) => { const c = f.get('cls'), fs = (c === 3 ? 18 : c === 2 ? 15 : 13) - (s ? 3 : 0) - less; return put(f.get('name'), `italic 600 ${fs}px ${UI}`, fs, (drawn.get(f) || []).map(run => { let p = smooth(run); for (let i = 0; i < ironed; i++) p = smooth(p); return p; }), null, 0, less * .08); };
   const lake = l => {
       const p = toPx(l.at), fs = (l.area > 3e8 ? 15 : 12.5) - (s ? 2 : 0), font = `600 ${fs}px ${UI}`; if (!inView(p)) return;
       // along the river it sits on, or level beside it where it is small or off the named rivers
@@ -354,7 +355,7 @@ function nameWater() {
       const flat = []; for (const y of [p[1], p[1] + 6, p[1] - 6]) for (const x of [p[0] + 8, p[0] - 8 - w, p[0] - w / 2]) flat.push(Array.from({length: Math.ceil(w / STEP) + 1}, (_, i) => [x + i * STEP, y]));
       put(l.name, font, fs, flat, box, 30);
     };
-  const colorado = () => [0, 2, 4].some(less => river(COLO, less));   // smaller where it is crowded, but always there if it fits
+  const colorado = () => [[0, 0], [2, 0], [4, 0], [2, 3], [4, 3], [4, 8]].some(([less, ironed]) => river(COLO, less, ironed));   // where it is crowded, smaller and then on a straighter line, so that it is always there
   if (zoomed < 3) colorado();
   if (zoomed > 1.12) {
     const shown = LAKES.filter(l => l.area / r / r > 45 || (l.gauged && layers['res-top'].getVisible()));
