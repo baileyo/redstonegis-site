@@ -81,7 +81,7 @@ st("Ohio","federal","published","GLO patent; company and Fire Lands partitions",
 st("Texas","texas","published","Texas GLO land grant file",
    [META["Texas"]["patents"], 289957, 397983, 397983], 67, [1,1,1,.5,1], [20,40,80], [40,100,200],
    acres="164.7M acres mapped",
-   note="Share = county-and-abstract surveys on the map, 296,131 of 397,983 (74.4%). 90% of mapped rows sit inside their own Railroad Commission survey polygon; the 296,383 surveys carrying a grant are on the parcels map (parcels.html) since 6 Dec 2026.")
+   note="Share = county-and-abstract surveys on the map, 296,352 of 397,983 (74.5%). 90% of mapped rows sit inside their own Railroad Commission survey polygon; the 296,604 surveys carrying a grant are on the parcels map (parcels.html) since 6 Dec 2026 (221 added 20 Dec 2026). Counting the 22,571 patents filed again under a later county, whose surveys are already drawn, 308,438 of 313,200 patented surveys (98.5%) are on the map; most of the 74,049 unmatched records were never patented.")
 st("North Carolina","state","published","State Archives land grant file",
    [206518, 219791, 219791, 222000], 0, [1,1,1,.5,1], [10,20,40], [41000,62000,104000],
    note="Placed by grant-date county and named stream (112,705, of them 1,840 beside a named neighbour's grant) or spread over the county (93,286). Wake County plat pilot waiting on its 20-file sample. Parcels would mean plotting each metes-and-bounds survey.")
@@ -186,7 +186,7 @@ def derived():
         a = AREA.get(n) or AREA.get(ALIAS.get(n, ""), {"pct": 0, "total": 0})
         on, lo, mid, hi = d["rec"]
         recp = [round(100*on/hi, 1) if hi else None, round(100*on/mid, 1) if mid else None, round(100*on/lo, 1) if lo else None]
-        if d["name"] == "Texas": recp = [74.4, 74.4, 74.4]
+        if d["name"] == "Texas": recp = [74.5, 74.5, 74.5]
         g = GRID.get(n, {})
         docs = DOCS.get(d["ab"], 0)
         out.append({**d, "area": a["pct"], "cells": a["total"], "recp": recp, "y0": g.get("y0"), "y1": g.get("y1"),

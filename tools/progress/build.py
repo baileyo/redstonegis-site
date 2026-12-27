@@ -194,7 +194,7 @@ About {100*par/mid:.0f}% of all original titles have their own drawn boundary. M
 Doing the same work by hand, abstracting each record and placing it on a dated county map, would take about <b>{f0(man[1])}</b> hours ({rng(man)}), roughly {man[1]/2000:.0f} working years.</p></div>
 <div><h2>Hours left</h2>
 <div class="bars">{bar('Coarse, all states', lc[1], mb_lp[1])}{bar('Parcels, federal states', fed_lp[1], mb_lp[1], 'c')}{bar('Parcels, New England towns', ne_lp[1], mb_lp[1], 'b')}{bar('Parcels, metes and bounds', mb_lp[1], mb_lp[1])}</div>
-<p class="small">Federal parcels were built by rule on 1 December 2026: each GLO land description matched to BLM's PLSS second division (CadNSDI quarter-quarters and lots), or cut from BLM's section outline where BLM has the section undivided. 92% of the 5.9 million patents in the 30 federal states now have their own parcel polygon and 99% have at least a quarter or section (old-survey lots numbered within a quarter, mostly in Missouri and Illinois, are shown by their quarter); the rest give no section. Metes-and-bounds grants have to be plotted one survey at a time, at 0.2 to 0.6 hours each unless someone has already drawn them; that is where the {f0(lp[1]/1000)}k hours sit. Finding existing tract maps (as in Pennsylvania's warrantee township maps or Frey's Maryland plats) is the largest saving available.</p></div>
+<p class="small">Federal parcels were built by rule on 1 December 2026 and extended on 20 December 2026: each GLO land description matched to BLM's PLSS second division (CadNSDI quarter-quarters and lots), or cut from BLM's section outline where BLM has the section undivided. The December 20 pass placed most old-survey lots (numbered within a quarter, mostly in Missouri and Illinois) by acreage and survey layout, holding back 999 that would sit on an existing exact parcel. 95% of the 5.9 million patents in the 30 federal states now have their own parcel polygon and 99% have at least a quarter or section; the rest give no section. Metes-and-bounds grants have to be plotted one survey at a time, at 0.2 to 0.6 hours each unless someone has already drawn them; that is where the {f0(lp[1]/1000)}k hours sit. Finding existing tract maps (as in Pennsylvania's warrantee township maps or Frey's Maryland plats) is the largest saving available.</p></div>
 </div></section>
 
 <section class="band"><h2>Territories</h2>
@@ -284,7 +284,7 @@ def parcel_block(name):
             f"<p class=\"cap\">{f0(live)} patents (GLO document type Patent; cancelled patents, survey plats, land status records and control-document entries left out). Each land description in the GLO record (aliquot such as NW¼SE¼, or a government lot) was matched to "
             f"the BLM Cadastral National Spatial Data Infrastructure second division; one patent's descriptions are joined into one polygon. "
             f"{row['parcel_pct']}% have their own parcel polygon, covering {I('unique_parcel_acres')/1e6:.1f} million acres of ground once overlaps are counted once. "
-            f"Built 1 December 2026; one GeoPackage per state (patent_parcels layer, with each patent's matching level).</p>")
+            f"Built 1 December 2026, extended 20 December 2026; one GeoPackage per state (patent_parcels layer, with each patent's matching level).</p>")
 
 def state_page(ab):
     r = next(x for x in ALL if x["ab"] == ab); c = PAGES[ab]; b = c; h = HRS[r["name"]]
