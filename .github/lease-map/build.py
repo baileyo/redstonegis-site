@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Turn the lease-map-source files (mlrs_map.py on Aurelius1) into one PMTiles file per type and status.
+"""Turn the lease-map-source files (mlrs_map.py on Aurelius1), once albers.py has put them in Albers, into one PMTiles file per type and status.
 
-    python build.py SOURCE OUT      needs tippecanoe on the PATH
+    python build.py ALBERS OUT      ALBERS is what albers.py wrote; needs tippecanoe on the PATH
 
 OUT gets <type>-<status>-<as_of>.pmtiles and index.json. The date is in the file name because the page reads small pieces of a file
 while people are using it: a file must never change under a reader.
@@ -16,7 +16,7 @@ MAXZOOM = {'open': 12, 'closed': 11}
 def build(key, layer):
     name = '%s-%s.pmtiles' % (key, layer['as_of'])
     path = os.path.join(OUT, name)
-    subprocess.run(['tippecanoe', '-q', '-f', '-P', '-o', path, '-l', 'cases', '-Z3', '-z%d' % MAXZOOM[key.rsplit('-', 1)[1]],
+    subprocess.run(['tippecanoe', '-q', '-f', '-P', '-o', path, '-l', 'cases', '-s', 'EPSG:3857', '-Z1', '-z%d' % MAXZOOM[key.rsplit('-', 1)[1]],
                     '--coalesce-densest-as-needed', '--extend-zooms-if-still-dropping', '--maximum-tile-bytes=700000', '-n', key,
                     '-A', 'BLM MLRS'] + [os.path.join(SRC, f) for f in layer['files']], check=True)
     size = os.path.getsize(path)

@@ -1,12 +1,12 @@
 // Shared by the maps of MLRS cases (leasemap.js on Leases, leasetime.js on Historical Leases): the map with the shared base
-// (basemap.js) and full screen button, serial number labels, the list of cases under a click, and the "Zoom to" list.
+// (basemap.js) and full screen button, in North America Albers (albers.js), serial number labels, the list of cases under a click, and the "Zoom to" list.
 window.caseMap = (function () {
   'use strict';
   var MUT = '#565C65';
   var ML = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl', PM = 'https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js';
   var PICK = 8;      // closer than this no shapes are merged, so a click finds real cases
   var LABEL = 12.5;  // serial numbers from about 1:100,000
-  var US = [[-125, 24.5], [-66.5, 49.5]];
+  var US = [-125, 24.5, -66.5, 49.5], ROOM = [[-76, -60], [46, 68]];  // ROOM: how far the map can be moved, on albers.js's square; the whole of the US and room around it
   var BOX = { Alaska: [-170, 54, -130, 71.5], Arizona: [-114.9, 31.3, -109, 37.1], California: [-124.5, 32.5, -114.1, 42.1], Colorado: [-109.1, 36.9, -102, 41.1],
     Idaho: [-117.3, 41.9, -111, 49.1], Kansas: [-102.1, 36.9, -94.6, 40.1], Montana: [-116.1, 44.3, -104, 49.1], Nebraska: [-104.1, 39.9, -95.3, 43.1],
     Nevada: [-120.1, 35, -114, 42.1], 'New Mexico': [-109.1, 31.3, -103, 37.1], 'North Dakota': [-104.1, 45.9, -96.5, 49.1], Oklahoma: [-103.1, 33.6, -94.4, 37.1],
@@ -26,7 +26,7 @@ window.caseMap = (function () {
   function ready() {
     if (!waiting) {
       var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = ML + '.css'; document.head.appendChild(css);
-      waiting = Promise.all([load(ML + '.js'), load(PM)]).then(function () { maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile); });
+      waiting = Promise.all([load(ML + '.js'), load(PM)]).then(function () { maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile); albers.protocol(); });
     }
     return waiting;
   }
@@ -111,10 +111,11 @@ window.caseMap = (function () {
   Full.prototype.onRemove = function () { this.el.remove(); };
 
   function create(id, wrap) {
-    var sources = { lands: { type: 'raster', tiles: [baseMap.LANDS.tiles], tileSize: 256, maxzoom: baseMap.LANDS.maxzoom },
-      states: { type: 'geojson', data: baseMap.states, tolerance: 0.2 }, cities: { type: 'geojson', data: baseMap.cities } };
+    var NONE = { type: 'FeatureCollection', features: [] };
+    var sources = { lands: albers.raster('lands', baseMap.LANDS.tiles, baseMap.LANDS.maxzoom),
+      states: { type: 'geojson', data: NONE, tolerance: 0.2 }, cities: { type: 'geojson', data: NONE } };
     var layers = baseMap.BASES.map(function (b, i) {
-      sources[b[0]] = { type: 'raster', tiles: [baseMap.TNM + b[2] + '/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 16, attribution: baseMap.CREDIT + ' Cases: BLM MLRS.' };
+      sources[b[0]] = albers.raster(b[0], baseMap.TNM + b[2] + '/MapServer/tile/{z}/{y}/{x}', 16, { attribution: baseMap.CREDIT + ' Cases: BLM MLRS.' });
       return { id: b[0], type: 'raster', source: b[0], layout: { visibility: i ? 'none' : 'visible' } };
     });
     var width = function (extra) { return ['interpolate', ['linear'], ['zoom'], 3, 0.8 + extra, 10, 1.8 + extra]; };
@@ -123,20 +124,23 @@ window.caseMap = (function () {
       { id: 'states', type: 'line', source: 'states', layout: { 'line-join': 'round' }, paint: { 'line-color': '#3A3F47', 'line-width': width(0) } },
       { id: 'cities', type: 'symbol', source: 'cities', filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'city:', ['case', ['<=', ['get', 'z'], 4], '1', '0'], ':', ['get', 'n']],
         'icon-anchor': 'left', 'icon-offset': [-5, 0], 'icon-padding': 3, 'symbol-sort-key': ['get', 'z'] } });
-    var map = new maplibregl.Map({ container: id, bounds: US, fitBoundsOptions: { padding: 10 }, minZoom: 2, maxZoom: 17, dragRotate: false, cooperativeGestures: true,
+    var map = new maplibregl.Map({ container: id, bounds: albers.bounds.apply(null, US), fitBoundsOptions: { padding: 10 }, maxBounds: ROOM, renderWorldCopies: false, minZoom: 1.5, maxZoom: 17, dragRotate: false, cooperativeGestures: true,
       style: { version: 8, sources: sources, layers: layers } });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
     map.addControl(new Full(wrap, document.getElementById(id)), 'top-right');
     baseControls(map);
-    map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-left');
+    map.addControl(new albers.Scale(), 'bottom-left');
+    ['states', 'cities'].forEach(function (k) {
+      albers.geojson(baseMap[k]).then(function (g) { var set = function () { map.getSource(k).setData(g); }; if (map.getSource(k)) set(); else map.once('load', set); }).catch(function () {});
+    });
     map.on('styleimagemissing', function (e) { drawLabel(map, e.id); });
     return map;
   }
   function zoomTo(map, select) {
     Object.keys(BOX).forEach(function (st) { var o = document.createElement('option'); o.value = o.textContent = st; select.appendChild(o); });
     select.addEventListener('change', function () {
-      map.fitBounds(this.value ? [BOX[this.value].slice(0, 2), BOX[this.value].slice(2)] : US, { padding: 10 });
+      map.fitBounds(albers.bounds.apply(null, this.value ? BOX[this.value] : US), { padding: 10 });
     });
   }
 

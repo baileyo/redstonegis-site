@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Lease coverage by year of issue, for the time slider map on public_lands/leasing/history.html.
 
-    python timeline.py SOURCE OUT      after build.py; needs numpy
+    python timeline.py ALBERS OUT      after build.py; ALBERS is what albers.py wrote; needs numpy
 
 Zoomed out, map tiles merge neighbouring leases and lose their dates, so the page paints this file instead: a grid of cells about a
 mile and a half across, listing for every type, year of issue and year of closing the cells its leases cover. Zoomed in, the page
 uses the tiles from build.py.
-Writes lease-time-2-<as_of>.bin and adds "timeline" to OUT/index.json.
+Writes lease-time-3-<as_of>.bin and adds "timeline" to OUT/index.json.
 
 File layout: a 4-byte little-endian length, that many bytes of JSON, then the cells. Each run in the JSON is
 [region, series, open, year, leases, cells, end], where end is the year the leases closed, or 0 when they still exist (open = 1) or BLM's
@@ -17,18 +17,21 @@ import collections, concurrent.futures, gzip, json, math, os, struct, sys
 
 import numpy as np
 
-N = 16384  # cells around the world, web mercator
+import albers
+
+N = 16384  # cells across the map square, which is SIDE meters wide (albers.py)
+SIDE = 2 * math.pi * 6378137
 FIRST = 1920
 SERIES = ['og_comp', 'og_noncomp', 'og_sim', 'og_other', 'geothermal', 'coal', 'nonenergy']
 
 
-def cell_y(lat):
-    return (0.5 - math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)) / (2 * math.pi)) * N
-
-
 def region(west, south, east, north):
-    x, y = int((west + 180) / 360 * N), int(cell_y(north))
-    return {'x': x, 'y': y, 'w': int((east + 180) / 360 * N) + 1 - x, 'h': int(cell_y(south)) + 1 - y}
+    """The part of the grid that holds a box of longitudes and latitudes."""
+    lon, lat = np.meshgrid(np.linspace(west, east, 200), np.linspace(south, north, 200))
+    x, y = albers.forward(lon, lat)
+    x, y = (x / SIDE + 0.5) * N, (0.5 - y / SIDE) * N
+    left, top = int(x.min()), int(y.min())
+    return {'x': left, 'y': top, 'w': int(x.max()) + 1 - left, 'h': int(y.max()) + 1 - top}
 
 
 REGIONS = [region(-125, 24.4, -66.8, 49.5), region(-170, 51, -129.9, 71.5)]  # lower 48, Alaska
@@ -55,9 +58,7 @@ def cover(polygons):
         a, b = [], []
         for ring in poly:
             p = np.array(ring)
-            x = (p[:, 0] + 180) / 360 * N
-            y = (0.5 - np.log(np.tan(np.pi / 4 + np.radians(p[:, 1]) / 2)) / (2 * np.pi)) * N
-            q = np.column_stack((x, y))
+            q = np.column_stack(((p[:, 0] / SIDE + 0.5) * N, (0.5 - p[:, 1] / SIDE) * N))
             a.append(q[:-1])
             b.append(q[1:])
         outer, a, b = a[0], np.concatenate(a), np.concatenate(b)
@@ -127,9 +128,9 @@ def main():
                 d >>= 7
             body.append(d)
         runs.append([key[0], SERIES.index(key[1]), key[2], key[3], leases[key], len(cells[key]), key[4]])
-    # the 2 in the name marks this layout: browsers keep a file they have already read under the same name
+    # the 3 in the name marks this layout: browsers keep a file they have already read under the same name
     head = json.dumps({'as_of': index['as_of'], 'n': N, 'first': FIRST, 'last': last, 'regions': REGIONS, 'series': SERIES, 'runs': runs}, separators=(',', ':')).encode()
-    name = 'lease-time-2-%s.bin' % index['as_of']
+    name = 'lease-time-3-%s.bin' % index['as_of']
     with open(os.path.join(out, name), 'wb') as fh:
         fh.write(struct.pack('<I', len(head)) + head + body)
     index['timeline'] = {'file': name, 'bytes': 4 + len(head) + len(body), 'leases': total}

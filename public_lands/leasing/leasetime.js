@@ -1,4 +1,4 @@
-// Historical Leases page: the leasing-through-time map. Zoomed out it paints lease_tiles/lease-time-2-<date>.bin, a grid of the ground
+// Historical Leases page: the leasing-through-time map. Zoomed out it paints lease_tiles_albers/lease-time-3-<date>.bin, a grid of the ground
 // leased by year (timeline.py describes the file). From zoom 8 it draws the lease shapes from the same tiles as the Leases page.
 //
 // A lease is in one of three states for the period shown (state() for the grid, filterShapes() for the shapes, the same rule):
@@ -101,7 +101,7 @@
       ['closed', 'open'].forEach(function (st) {
         var l = index.layers[g + '-' + st];
         if (!l || !l.tiles) return;
-        map.addSource(g + '-' + st, { type: 'vector', url: 'pmtiles://' + new URL('lease_tiles/' + l.tiles, location.href).href });
+        map.addSource(g + '-' + st, { type: 'vector', url: 'pmtiles://' + new URL('lease_tiles_albers/' + l.tiles, location.href).href });
         sources.push({ id: g + '-' + st, group: g, open: st === 'open' });
       });
     });
@@ -226,11 +226,11 @@
   }
 
   var get = function (url, how) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw r; return r[how](); }); };
-  get('lease_tiles/index.json', 'json')
+  get('lease_tiles_albers/index.json', 'json')
     .then(function (ix) {
       index = ix;
       if (!ix.timeline) throw { status: 404 };
-      return Promise.all([fetch('lease_tiles/' + ix.timeline.file).then(function (r) { if (!r.ok) throw r; return r.arrayBuffer(); }), caseMap.ready(),
+      return Promise.all([fetch('lease_tiles_albers/' + ix.timeline.file).then(function (r) { if (!r.ok) throw r; return r.arrayBuffer(); }), caseMap.ready(),
         get('lease_data/history.json', 'json').then(function (h) {
           records = { leases: 0, closed: 0, dated: 0 };
           h.series.forEach(function (s) { records.leases += s.leases; records.closed += s.closed_leases; records.dated += s.closed_leases - s.no_close_date; });

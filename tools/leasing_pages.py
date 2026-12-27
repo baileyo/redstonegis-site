@@ -22,7 +22,7 @@ FOOT=f'''<footer style="border-top: 1px solid {LINE}; margin-top: 48px"><div sty
 <span>Data: BLM Mineral &amp; Land Records System (MLRS), harvested weekly. Sale results: BLM sale notices and results. Built by Redstone GIS.</span>
 <span><a href="https://www.blm.gov/services/land-records/mlrs">About MLRS</a> · Downloads · API · About the data</span></div></footer>'''
 MAPS=('Leases','History','Sales','Noms','Review')  # pages with a zoomable map, which get the full screen button
-EXTRA={'Leases':'\n<script src="casemap.js" defer></script>\n<script src="leasemap.js" defer></script>','History':'\n<script src="history.js" defer></script>\n<script src="casemap.js" defer></script>\n<script src="leasetime.js" defer></script>'}
+EXTRA={'Leases':'\n<script src="albers.js" defer></script>\n<script src="casemap.js" defer></script>\n<script src="leasemap.js" defer></script>','History':'\n<script src="history.js" defer></script>\n<script src="albers.js" defer></script>\n<script src="casemap.js" defer></script>\n<script src="leasetime.js" defer></script>'}
 FULL='\n<script src="mapfull.js" defer></script>\n<script src="basemap.js" defer></script>'
 def page(name,title,body,h):
     return f'''<!DOCTYPE html>
