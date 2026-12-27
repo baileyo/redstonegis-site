@@ -4,11 +4,13 @@
     python timeline.py SOURCE OUT      after build.py; needs numpy
 
 Zoomed out, map tiles merge neighbouring leases and lose their dates, so the page paints this file instead: a grid of cells about a
-mile and a half across, listing for every type and year the cells its leases cover. Zoomed in, the page uses the tiles from build.py.
-Writes lease-time-<as_of>.bin and adds "timeline" to OUT/index.json.
+mile and a half across, listing for every type, year of issue and year of closing the cells its leases cover. Zoomed in, the page
+uses the tiles from build.py.
+Writes lease-time-2-<as_of>.bin and adds "timeline" to OUT/index.json.
 
 File layout: a 4-byte little-endian length, that many bytes of JSON, then the cells. Each run in the JSON is
-[region, series, open, year, leases, cells]; its cells are ascending numbers (row * width + column) stored as differences,
+[region, series, open, year, leases, cells, end], where end is the year the leases closed, or 0 when they still exist (open = 1) or BLM's
+data has no closing date for them (open = 0). Its cells are ascending numbers (row * width + column) stored as differences,
 7 bits to a byte, high bit set when more follow. A lease is counted in the region that holds it.
 """
 import collections, concurrent.futures, gzip, json, math, os, struct, sys
@@ -82,18 +84,18 @@ def read(job):
         for line in fh:
             f = json.loads(line)
             p = f['properties']
-            k, year = series(group, p.get('t', '')), int(p.get('e', '0')[:4])
+            k, year, end = series(group, p.get('t', '')), int(p.get('e', '0')[:4]), int(p.get('c', '0')[:4])
             if not k or not FIRST <= year <= last:
                 continue
             seen = set()
             for col, row in cover(f['geometry']['coordinates']):
                 for i, r in enumerate(REGIONS):
                     if 0 <= col - r['x'] < r['w'] and 0 <= row - r['y'] < r['h']:
-                        cells[i, k, is_open, year].add((row - r['y']) * r['w'] + col - r['x'])
+                        cells[i, k, is_open, year, end].add((row - r['y']) * r['w'] + col - r['x'])
                         seen.add(i)
                         break
             if seen:
-                leases[min(seen), k, is_open, year] += 1
+                leases[min(seen), k, is_open, year, end] += 1
     return cells, leases
 
 
@@ -116,7 +118,7 @@ def main():
     if total < 200000:
         sys.exit('Only %d dated leases, no timeline written.' % total)
     runs, body = [], bytearray()
-    for key in sorted(cells, key=lambda k: (k[0], SERIES.index(k[1]), k[2], k[3])):
+    for key in sorted(cells, key=lambda k: (k[0], SERIES.index(k[1]), k[2:])):
         prev = 0
         for c in sorted(cells[key]):
             d, prev = c - prev, c
@@ -124,9 +126,10 @@ def main():
                 body.append(d & 127 | 128)
                 d >>= 7
             body.append(d)
-        runs.append([key[0], SERIES.index(key[1]), key[2], key[3], leases[key], len(cells[key])])
+        runs.append([key[0], SERIES.index(key[1]), key[2], key[3], leases[key], len(cells[key]), key[4]])
+    # the 2 in the name marks this layout: browsers keep a file they have already read under the same name
     head = json.dumps({'as_of': index['as_of'], 'n': N, 'first': FIRST, 'last': last, 'regions': REGIONS, 'series': SERIES, 'runs': runs}, separators=(',', ':')).encode()
-    name = 'lease-time-%s.bin' % index['as_of']
+    name = 'lease-time-2-%s.bin' % index['as_of']
     with open(os.path.join(out, name), 'wb') as fh:
         fh.write(struct.pack('<I', len(head)) + head + body)
     index['timeline'] = {'file': name, 'bytes': 4 + len(head) + len(body), 'leases': total}
