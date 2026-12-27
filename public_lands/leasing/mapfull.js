@@ -6,7 +6,8 @@
   'use strict';
   var css = document.createElement('style');
   css.textContent =
-    '.mapfull-btn.mapfull-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;height:32px;margin:0;padding:0 10px;border:none;border-radius:4px;background:#FFFFFF;color:#1B1E23;font:600 12px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}' +
+    // three times, to win over OpenLayers' larger type on touch screens
+    '.mapfull-btn.mapfull-btn.mapfull-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;height:32px;margin:0;padding:0 10px;border:none;border-radius:4px;background:#FFFFFF;color:#1B1E23;font:600 12px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}' +
     '.mapfull-btn.mapfull-btn:hover{background:#EFEDE6}' +
     '.mapfull .mapfull-btn.mapfull-btn{height:40px;padding:0 14px;background:#A3242A;color:#FFFFFF;font-size:14px}' +
     '.mapfull .mapfull-btn.mapfull-btn:hover{background:#7E171B}' +

@@ -168,7 +168,7 @@
   function start() {
     map = caseMap.create('ht', $('ht-wrap'));
     map.once('load', function () {
-      addGrids(); addShapes(); draw();
+      addGrids(); addShapes(); caseMap.lift(map); draw();
       map.on('zoomend', zoomed);
       caseMap.clicks(map, sources.map(function (s) { return 'now-' + s.id; }).concat(sources.map(function (s) { return 'past-' + s.id; })));
       ['ht-year', 'ht-span', 'ht-type', 'ht-open', 'ht-play'].forEach(function (id) { $(id).disabled = false; });
