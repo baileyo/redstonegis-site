@@ -293,7 +293,7 @@ const halo = new Stroke({color: 'rgba(8,11,10,.85)', width: 3.5}), thin = new St
 let view = null;
 const labelStyle = f => {
   const [, , t, cls, a, n, k] = LAB[f.get('k')], s = small.matches, px = cls === 'big' ? (s ? 15 : 19) : s ? 11 : 13;
-  const font = cls === 'big' ? `${px}px "IM Fell English",Georgia,serif` : `500 ${px}px ${UI}`, mono = t && n.includes(' of ') ? font : `500 ${s ? 12 : 14}px "IBM Plex Mono",monospace`;
+  const font = cls === 'big' ? `${px}px "IM Fell English",Georgia,serif` : `500 ${px}px ${UI}`, mono = t && n && n.includes(' of ') ? font : `500 ${s ? 12 : 14}px "IBM Plex Mono",monospace`;
   const off = k ? size(k, map.getView().getResolution() || 2400) + 4 : 8;
   return new Style({text: new Text({text: n ? (t ? [t, font, '\n', font, n, mono] : [n, mono]) : t, font, fill: new Fill({color: cls === 'st' ? MUTED : INK}), stroke: halo,
     textAlign: ALIGN[a] || 'center', justify: n && t ? ALIGN[a] || 'center' : 'center', textBaseline: BASEL[a] || 'middle', offsetX: {left: off, right: -off}[a] || 0, offsetY: {top: off, bottom: -off}[a] || 0, padding: [2, 3, 2, 3], overflow: true})});
