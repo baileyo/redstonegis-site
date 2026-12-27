@@ -35,13 +35,14 @@
       map.addLayer(Object.assign({ id: st + '-label', type: 'symbol', minzoom: caseMap.LABEL,
         layout: { 'icon-image': ['concat', 'sn:', ['get', 's']], 'icon-padding': 4 } }, base));
     });
+    caseMap.lift(map);
     describe();
   }
 
   function start() {
     map = caseMap.create('lm', $('lm-wrap'));
     caseMap.clicks(map, ['open-fill', 'closed-fill']);
-    map.on('error', function (e) { if (e && e.sourceId && e.sourceId !== 'topo' && e.sourceId !== 'imagery') note('Some shapes did not load. Reload the page to try again.'); });
+    map.on('error', function (e) { if (e && (e.sourceId === 'open' || e.sourceId === 'closed')) note('Some shapes did not load. Reload the page to try again.'); });
     map.once('load', draw);
 
     $('lm-types').addEventListener('click', function (e) {
