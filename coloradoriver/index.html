@@ -8,7 +8,7 @@
 <title>The Colorado River: supply and storage</title>
 <meta name="description" content="How much water the Colorado River carries, how much was promised, and what is left in Lake Powell and Lake Mead.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/ol@10.11.0/ol.css">
 <script defer src="/analytics/rs.js"></script>
 <style>
@@ -36,6 +36,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(480px,44%)}
 #stage{position:sticky;top:52px;height:calc(100vh - 52px);height:calc(100svh - 52px);border-right:1px solid var(--rule)}
 #map{position:absolute;inset:0;background:#0c100f}
 #key{position:absolute;left:14px;top:14px;max-width:290px;background:rgba(20,26,25,.93);border:1px solid var(--border);border-radius:3px;padding:9px 12px;font-size:14px;line-height:1.35}
+#key{transition:opacity 1.5s} #key.wait{opacity:0;transition:none}
 #key b{display:block;margin-bottom:5px}
 #key .r{display:flex;align-items:center;gap:8px;margin-top:3px} #key i{flex:none;width:14px;height:14px;border-radius:2px}
 #key i.c{border-radius:50%} #key i.l{height:3px} #key .ramp{height:10px;border-radius:2px;margin:4px 0 2px}
@@ -218,6 +219,6 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <script src="https://unpkg.com/proj4@2.23.0/dist/proj4.js"></script>
 <script src="https://unpkg.com/ol@10.11.0/dist/ol.js"></script>
 <!-- browsers keep .js files for 30 days: change v whenever story.js changes -->
-<script src="story.js?v=20261227b"></script>
+<script src="story.js?v=20261227c"></script>
 </body>
 </html>
