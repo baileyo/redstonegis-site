@@ -160,10 +160,12 @@ history=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">Federal mineral leases issued and closed each year since 1920. <span id="asof"></span></p>
 <style>{POPUP}</style>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
-{h2("Leasing Through Time",'Press Play or drag the slider to see where leases were issued each year. Zoom in and click a lease for its record.')}
+{h2("Leasing Through Time",'Press Play or drag the slider to see which leases were active each year. Zoom in and click a lease for its record.')}
 <form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px">
 <label style="{lab}">Type<select id="ht-type" disabled style="{ctl}; max-width: 100%"></select></label>
-<label style="{lab}">Highlight<select id="ht-span" disabled style="{ctl}"><option value="1">1 year</option><option value="5">5 years</option><option value="10">10 years</option></select></label>
+<label style="{lab}">Period<select id="ht-span" disabled style="{ctl}"><option value="1">1 year</option><option value="5">5 years</option><option value="10">10 years</option><option value="all">Cumulative since 1920</option><option value="custom">Custom</option></select></label>
+<span id="ht-custom" style="display: none; gap: 12px"><label style="{lab}">From<input id="ht-from" type="number" step="1" inputmode="numeric" disabled style="{ctl}; width: 92px"/></label>
+<label style="{lab}">To<input id="ht-to" type="number" step="1" inputmode="numeric" disabled style="{ctl}; width: 92px"/></label></span>
 <label style="{lab}">Zoom to<select id="ht-state" style="{ctl}"><option value="">Lower 48</option></select></label>
 <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px"><input type="checkbox" id="ht-open" disabled/>Only leases that still exist today</label>
 </form>
@@ -173,10 +175,11 @@ history=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif
 <output id="ht-now" for="ht-year" style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; min-width: 76px"></output>
 <span style="flex: 1 1 260px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: {MUT}"><span id="ht-first"></span><input id="ht-year" type="range" step="1" disabled aria-label="Year" style="flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: {RED}"/><span id="ht-last"></span></span>
 </div>
-<div id="ht" style="height: 600px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of leases by year of issue"></div>
+<div id="ht" style="height: 600px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of leases active in the period shown"></div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums">
-<span><span style="display: inline-block; width: 14px; height: 14px; background: {RED}; opacity: .8; vertical-align: -2px"></span> <span id="ht-n-now">Issued in the year shown</span></span>
-<span><span style="display: inline-block; width: 14px; height: 14px; background: {MUT}; opacity: .4; vertical-align: -2px"></span> <span id="ht-n-past">Issued earlier</span></span></div>
+<span><span style="display: inline-block; width: 14px; height: 14px; background: {RED}; opacity: .8; vertical-align: -2px"></span> <span id="ht-n-active">Active in the year shown</span></span>
+<span><span style="display: inline-block; width: 14px; height: 14px; background: #E07B39; opacity: .75; vertical-align: -2px"></span> <span id="ht-n-maybe">May still be active, closing date unknown</span></span>
+<span><span style="display: inline-block; width: 14px; height: 14px; background: {MUT}; opacity: .4; vertical-align: -2px"></span> <span id="ht-n-ended">Leased earlier</span></span></div>
 </div>
 <p id="ht-note" style="margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: {MUT}">Loading the map.</p>
 </section>

@@ -46,7 +46,7 @@ window.caseMap = (function () {
     var line = function (k, v) { return v ? '<div><span style="color:' + MUT + '">' + k + '</span> ' + esc(v) + '</div>' : ''; };
     return '<div style="padding:8px 0;border-top:1px solid #DEDBD3"><strong>' + esc(p.s) + '</strong>' + (p.l ? ' <span style="color:' + MUT + '">' + esc(p.l) + '</span>' : '') +
       '<div>' + esc(p.t) + '</div>' + line('Status', (p.d || '') + (p.p ? ', producing' : '')) + line('Acres', p.a ? fmt(p.a) : '') + line('Effective', p.e) +
-      line('Expires', p.x) + line('Status date', p.u) + line('Holder', p.n) + '</div>';
+      line('Expires', p.x) + line('Closed', p.c) + line('Status date', p.u) + line('Holder', p.n) + '</div>';
   }
   function closePopup() { if (popup) popup.remove(); }
   function at(map, layers, point) {
