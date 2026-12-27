@@ -1,12 +1,12 @@
 {
  "as_of": "2026-12-20",
  "fluid_as_of": "2026-12-20",
- "mining_as_of": "2026-11-29",
+ "mining_as_of": "2026-12-27",
  "fluid_authorized": 33239,
  "fluid_closed": 453742,
  "fluid_pending": 1000,
- "mining_active": 599530,
- "mining_total": 4410842,
+ "mining_active": 605822,
+ "mining_total": 4417283,
  "by_state": {
   "AK": {
    "leases": 482,
