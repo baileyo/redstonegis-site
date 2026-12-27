@@ -1,10 +1,9 @@
-// Shared by the maps of MLRS cases (leasemap.js on Leases, leasetime.js on Historical Leases): the base map with its Topo / Imagery
-// and full screen buttons, serial number labels, the list of cases under a click, and the "Zoom to" list.
+// Shared by the maps of MLRS cases (leasemap.js on Leases, leasetime.js on Historical Leases): the map with the shared base
+// (basemap.js) and full screen button, serial number labels, the list of cases under a click, and the "Zoom to" list.
 window.caseMap = (function () {
   'use strict';
   var MUT = '#565C65';
   var ML = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl', PM = 'https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js';
-  var TNM = 'https://basemap.nationalmap.gov/arcgis/rest/services/';
   var PICK = 8;      // closer than this no shapes are merged, so a click finds real cases
   var LABEL = 12.5;  // serial numbers from about 1:100,000
   var US = [[-125, 24.5], [-66.5, 49.5]];
@@ -32,13 +31,25 @@ window.caseMap = (function () {
     return waiting;
   }
 
-  // Serial numbers are drawn as small pictures, so the map needs no font server
+  // Serial numbers and city names are drawn as small pictures, so the map needs no font server
   function drawLabel(map, id) {
+    if (id.indexOf('city:') === 0) { drawCity(map, id); return; }
     if (id.indexOf('sn:') !== 0 || map.hasImage(id)) return;
     var c = document.createElement('canvas'), k = 2, g = c.getContext('2d'), font = '600 ' + 11 * k + 'px Inter, system-ui, sans-serif';
     g.font = font; c.width = Math.ceil(g.measureText(id.slice(3)).width) + 8 * k; c.height = 16 * k;
     g.font = font; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3 * k; g.strokeStyle = 'rgba(255,255,255,.92)';
     g.strokeText(id.slice(3), 4 * k, 8 * k); g.fillStyle = '#1B1E23'; g.fillText(id.slice(3), 4 * k, 8 * k);
+    map.addImage(id, g.getImageData(0, 0, c.width, c.height), { pixelRatio: k });
+  }
+
+  function drawCity(map, id) {
+    if (map.hasImage(id)) return;
+    var big = id.charAt(5) === '1', name = id.slice(7), k = 2, size = big ? 13 : 12, c = document.createElement('canvas'), g = c.getContext('2d');
+    var font = (big ? 600 : 500) + ' ' + size * k + 'px Inter, system-ui, sans-serif';
+    g.font = font; c.width = Math.ceil(g.measureText(name).width) + 16 * k; c.height = 18 * k;
+    g.font = font; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3 * k; g.strokeStyle = 'rgba(255,255,255,.92)';
+    g.beginPath(); g.arc(5 * k, 9 * k, (big ? 3 : 2.5) * k, 0, 7); g.stroke(); g.fillStyle = baseMap.INK; g.fill();
+    g.strokeText(name, 11 * k, 9 * k); g.fillText(name, 11 * k, 9 * k);
     map.addImage(id, g.getImageData(0, 0, c.width, c.height), { pixelRatio: k });
   }
 
@@ -70,22 +81,22 @@ window.caseMap = (function () {
     map.on('mousemove', function (e) { map.getCanvas().style.cursor = at(map, layers, e.point).length ? 'pointer' : ''; });
   }
 
-  function Toggle() {}
-  Toggle.prototype.onAdd = function (m) {
-    var el = document.createElement('div'); el.className = 'maplibregl-ctrl maplibregl-ctrl-group'; el.style.display = 'flex';
-    ['topo', 'imagery'].forEach(function (b) {
-      var x = document.createElement('button'); x.type = 'button'; x.textContent = b === 'topo' ? 'Topo' : 'Imagery';
-      x.style.cssText = 'width:auto;padding:0 10px;font:600 12px Inter,system-ui,sans-serif'; el.appendChild(x);
-      var paint = function (on) { x.setAttribute('aria-pressed', on); x.style.background = on ? '#1B1E23' : ''; x.style.color = on ? '#fff' : ''; };
-      paint(b === 'topo');
-      x.addEventListener('click', function () {
-        ['topo', 'imagery'].forEach(function (k) { m.setLayoutProperty(k, 'visibility', k === b ? 'visible' : 'none'); });
-        Array.prototype.forEach.call(el.children, function (o) { var on = o === x; o.setAttribute('aria-pressed', on); o.style.background = on ? '#1B1E23' : ''; o.style.color = on ? '#fff' : ''; });
-      });
-    });
-    return (this.el = el);
-  };
-  Toggle.prototype.onRemove = function () { this.el.remove(); };
+  // any element as a map control
+  function Box(el) { this.el = el; }
+  Box.prototype.onAdd = function () { this.el.classList.add('maplibregl-ctrl'); return this.el; };
+  Box.prototype.onRemove = function () { this.el.remove(); };
+
+  var OVER = ['states-casing', 'states', 'cities'];
+  function baseControls(map) {
+    var show = function (id, on) { map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }, key = baseMap.key();
+    map.addControl(new Box(baseMap.bar(key, function (name) {
+      baseMap.BASES.forEach(function (b) { show(b[0], b[0] === name); });
+      OVER.forEach(function (id) { show(id, name !== 'topo'); });  // the topo map has its own
+    }, function (on) { show('lands', on); })), 'top-right');
+    map.addControl(new Box(key), 'bottom-right');
+  }
+  // state lines and cities go over whatever has been added to the map
+  function lift(map) { OVER.forEach(function (id) { map.moveLayer(id); }); }
 
   function Full(wrap, el) { this.wrap = wrap; this.map = el; }
   Full.prototype.onAdd = function (m) {
@@ -100,16 +111,24 @@ window.caseMap = (function () {
   Full.prototype.onRemove = function () { this.el.remove(); };
 
   function create(id, wrap) {
-    var raster = function (name) {
-      return { type: 'raster', tiles: [TNM + name + '/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 16, attribution: 'Basemap: USGS The National Map. Cases: BLM MLRS.' };
-    };
+    var sources = { lands: { type: 'raster', tiles: [baseMap.LANDS.tiles], tileSize: 256, maxzoom: baseMap.LANDS.maxzoom },
+      states: { type: 'geojson', data: baseMap.states, tolerance: 0.2 }, cities: { type: 'geojson', data: baseMap.cities } };
+    var layers = baseMap.BASES.map(function (b, i) {
+      sources[b[0]] = { type: 'raster', tiles: [baseMap.TNM + b[2] + '/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 16, attribution: baseMap.CREDIT + ' Cases: BLM MLRS.' };
+      return { id: b[0], type: 'raster', source: b[0], layout: { visibility: i ? 'none' : 'visible' } };
+    });
+    var width = function (extra) { return ['interpolate', ['linear'], ['zoom'], 3, 0.8 + extra, 10, 1.8 + extra]; };
+    layers.push({ id: 'lands', type: 'raster', source: 'lands', layout: { visibility: 'none' }, paint: { 'raster-opacity': baseMap.LANDS.opacity } },
+      { id: 'states-casing', type: 'line', source: 'states', layout: { 'line-join': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-opacity': 0.6, 'line-width': width(2) } },
+      { id: 'states', type: 'line', source: 'states', layout: { 'line-join': 'round' }, paint: { 'line-color': '#3A3F47', 'line-width': width(0) } },
+      { id: 'cities', type: 'symbol', source: 'cities', filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'city:', ['case', ['<=', ['get', 'z'], 4], '1', '0'], ':', ['get', 'n']],
+        'icon-anchor': 'left', 'icon-offset': [-5, 0], 'icon-padding': 3, 'symbol-sort-key': ['get', 'z'] } });
     var map = new maplibregl.Map({ container: id, bounds: US, fitBoundsOptions: { padding: 10 }, minZoom: 2, maxZoom: 17, dragRotate: false, cooperativeGestures: true,
-      style: { version: 8, sources: { topo: raster('USGSTopo'), imagery: raster('USGSImageryOnly') }, layers: [
-        { id: 'topo', type: 'raster', source: 'topo' }, { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: 'none' } }] } });
+      style: { version: 8, sources: sources, layers: layers } });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
     map.addControl(new Full(wrap, document.getElementById(id)), 'top-right');
-    map.addControl(new Toggle(), 'top-right');
+    baseControls(map);
     map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-left');
     map.on('styleimagemissing', function (e) { drawLabel(map, e.id); });
     return map;
@@ -121,5 +140,5 @@ window.caseMap = (function () {
     });
   }
 
-  return { ready: ready, create: create, clicks: clicks, closePopup: closePopup, zoomTo: zoomTo, fmt: fmt, esc: esc, PICK: PICK, LABEL: LABEL };
+  return { ready: ready, create: create, lift: lift, clicks: clicks, closePopup: closePopup, zoomTo: zoomTo, fmt: fmt, esc: esc, PICK: PICK, LABEL: LABEL };
 })();

@@ -200,12 +200,14 @@ for (const [k, id] of [['lees', '09380000'], ['hoover', '09421500'], ['imperial'
 const ORI = {1401: [-106.9, 39.75], 1402: [-107.4, 38.5], 1403: [-109.0, 38.3], 1404: [-109.3, 41.8], 1405: [-107.9, 40.35], 1406: [-110.3, 39.7], 1407: [-111.5, 37.75], 1408: [-108.6, 36.6], 1502: [-110.3, 35.3], 1501: [-113.6, 36.3], 1503: [-114.4, 34.2]};
 for (const k in ORI) LAB['o' + k] = [...ORI[k], '', '', 'center', nf(flow.origin[k], 1).replace('-', '−')];
 const oriKeys = Object.keys(ORI).map(k => 'o' + k);
+// a fourth value puts the name left of its dot: above it, Phoenix would hide the stream that joins Lake Pleasant to the Gila
 const PLACES = [[-107.6, 43.0, 'WYOMING'], [-111.7, 39.3, 'UTAH'], [-105.9, 38.9, 'COLORADO'], [-116.6, 39.3, 'NEVADA'], [-111.9, 34.9, 'ARIZONA'], [-106.4, 34.2, 'NEW MEXICO'], [-117.6, 35.6, 'CALIFORNIA'], [-112.2, 30.6, 'SONORA'], [-113.4, 43.3, 'IDAHO'],
-  [-104.99, 39.74, 'Denver'], [-111.89, 40.76, 'Salt Lake City'], [-115.14, 36.17, 'Las Vegas'], [-112.07, 33.45, 'Phoenix'], [-110.97, 32.22, 'Tucson'], [-118.24, 34.05, 'Los Angeles'], [-117.16, 32.72, 'San Diego'], [-106.65, 35.08, 'Albuquerque'],
+  [-104.99, 39.74, 'Denver'], [-111.89, 40.76, 'Salt Lake City'], [-115.14, 36.17, 'Las Vegas'], [-112.07, 33.45, 'Phoenix', 'left'], [-110.97, 32.22, 'Tucson'], [-118.24, 34.05, 'Los Angeles'], [-117.16, 32.72, 'San Diego'], [-106.65, 35.08, 'Albuquerque'],
   [-108.55, 39.06, 'Grand Junction'], [-111.65, 35.2, 'Flagstaff'], [-114.62, 32.69, 'Yuma'], [-115.45, 32.62, 'Mexicali'], [-108.21, 36.73, 'Farmington'], [-109.2, 41.59, 'Rock Springs'], [-109.55, 38.57, 'Moab'], [-113.58, 37.1, 'St. George'], [-111.46, 36.91, 'Page'], [-110.25, 36.73, 'Kayenta'], [-112.53, 37.05, 'Kanab'], [-111.6, 37.77, 'Escalante'], [-114.98, 36.04, 'Henderson'], [-114.06, 35.19, 'Kingman']];
 const TOWNS = new Set(['Moab', 'St. George', 'Page', 'Kayenta', 'Kanab', 'Escalante', 'Henderson', 'Kingman']);
 const UI = '"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif';
-const halo = new Stroke({color: 'rgba(8,11,10,.85)', width: 3.5}), ALIGN = {left: 'left', right: 'right'}, BASEL = {top: 'top', bottom: 'bottom'};
+const halo = new Stroke({color: 'rgba(8,11,10,.85)', width: 3.5}), thin = new Stroke({color: 'rgba(8,11,10,.6)', width: 2.5}),   // thin lets rivers show behind place names
+  ALIGN = {left: 'left', right: 'right'}, BASEL = {top: 'top', bottom: 'bottom'};
 let view = null;
 const labelStyle = f => {
   const [, , t, cls, a, n, k] = LAB[f.get('k')], s = small.matches, px = cls === 'big' ? (s ? 15 : 19) : s ? 11 : 13;
@@ -217,11 +219,11 @@ const labelStyle = f => {
 const labelSrc = new ol.source.Vector();
 const labFeat = Object.fromEntries(Object.keys(LAB).map(k => [k, new ol.Feature({k, geometry: new ol.geom.Point(XY(...LAB[k]))})]));
 layers.labels = new ol.layer.Vector({source: labelSrc, style: labelStyle, declutter: 'text', zIndex: 20, updateWhileAnimating: true, updateWhileInteracting: true});
-add('places', PLACES.map(([x, y, t]) => new ol.Feature({t, geometry: new ol.geom.Point(XY(x, y))})), (f, r) => {
+add('places', PLACES.map(([x, y, t, side]) => new ol.Feature({t, side, geometry: new ol.geom.Point(XY(x, y))})), (f, r) => {
   if (TOWNS.has(f.get('t')) && (r > 900 || layers.gages.getVisible())) return null;   // small towns only where there is room
   const t = f.get('t'), st = t === t.toUpperCase(), px = small.matches ? 10 : 12;
   return new Style({zIndex: st ? 1 : 0, ...(st ? {} : {image: new Circle({radius: 2, fill: new Fill({color: MUTED})})}),
-    text: new Text({text: st ? [...t].join('\u200a') : t, font: `${st ? 500 : 400} ${px}px ${UI}`, fill: new Fill({color: st ? '#7f8c86' : '#a9b5af'}), stroke: halo, offsetY: st ? 0 : -9, padding: [2, 4, 2, 4]})});
+    text: new Text({text: st ? [...t].join('\u200a') : t, font: `${st ? 500 : 400} ${px}px ${UI}`, fill: new Fill({color: st ? '#7f8c86' : '#a9b5af'}), stroke: thin, offsetY: st || f.get('side') ? 0 : -9, ...(f.get('side') ? {textAlign: 'right', offsetX: -18} : {}), padding: [2, 4, 2, 4]})});
 }, {declutter: 'text', zIndex: 10});
 
 const popEl = document.createElement('div'); popEl.className = 'pop'; popEl.hidden = true;

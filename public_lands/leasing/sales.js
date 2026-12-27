@@ -154,12 +154,13 @@
   }
 
   // ---------- map of nominated lands and sale parcels (OpenLayers, loaded only when a state is chosen).
-  // Drawn in the state's UTM zone (NAD83); USGS The National Map draws the topo or imagery basemap in that zone.
+  // Drawn in the state's UTM zone (NAD83); USGS The National Map draws the basemap in that zone
+  // (basemap.js has the choices), and BLM's public lands tiles are reshaped to it by OpenLayers.
   var OL_VER = '10.11.0', PROJ4_VER = '2.23.0', map = null, mapReady = null, shapeCache = {}, byLand = {};
   var vsrc = null, vlayer = null, bases = {}, overlay = null, look = { hi: '', focus: null, zone: null };
   // the zone covering most of each state (BLM administrative states); others use the zone at the middle of their lands
   var ZONES = { AK: 5, AZ: 12, CA: 11, CO: 13, ID: 11, MT: 12, ND: 14, NE: 14, NM: 13, NV: 11, OK: 14, OR: 10, SD: 14, TX: 14, UT: 12, WA: 10, WY: 13 };
-  var TNM = 'https://basemap.nationalmap.gov/arcgis/rest/services/';
+  var statesSrc = null, citiesSrc = null;
   function loadScript(src) {
     return new Promise(function (ok, fail) { var js = document.createElement('script'); js.src = src; js.onload = ok; js.onerror = fail; document.head.appendChild(js); });
   }
@@ -228,6 +229,22 @@
     return new ol.style.Style({ zIndex: -f.get('size'), text: new ol.style.Text({ text: f.get('t'), font: '600 12px Inter,system-ui,sans-serif', overflow: true,
       fill: new ol.style.Fill({ color: INK }), stroke: new ol.style.Stroke({ color: '#FFFFFF', width: 3.5 }) }) });
   }
+  function cityStyle(f, res) {
+    // the zoom each city starts at is a web map zoom; at 40 degrees north that is this many meters to a pixel
+    if (f.get('z') > Math.log(59959 / res) / Math.LN2) return null;
+    var big = f.get('z') <= 4, halo = new ol.style.Stroke({ color: 'rgba(255,255,255,.92)', width: 3 }), ink = new ol.style.Fill({ color: INK });
+    return new ol.style.Style({ zIndex: -f.get('z'), image: new ol.style.Circle({ radius: big ? 4 : 3.5, fill: ink, stroke: new ol.style.Stroke({ color: '#FFFFFF', width: 1.5 }) }),
+      text: new ol.style.Text({ text: f.get('n'), font: big ? '600 13px Inter,system-ui,sans-serif' : '500 12px Inter,system-ui,sans-serif', textAlign: 'left', offsetX: 7, fill: ink, stroke: halo }) });
+  }
+  // the state lines and cities, again in each new zone
+  function drawBase(code) {
+    [[baseMap.states, statesSrc], [baseMap.cities, citiesSrc]].forEach(function (x) {
+      getJSON(x[0]).then(function (g) {
+        if ('EPSG:' + (26900 + look.zone) !== code) return;
+        x[1].clear(); x[1].addFeatures(new ol.format.GeoJSON().readFeatures(g, { dataProjection: 'EPSG:4326', featureProjection: code }));
+      }).catch(function () {});
+    });
+  }
   function showScale() {
     var res = map.getView().getResolution(); if (!res || !look.zone) return;
     var n = res / PX, step = Math.pow(10, Math.floor(Math.log(n) / Math.LN10) - 1);
@@ -255,39 +272,39 @@
     mapReady = loadScript('https://unpkg.com/proj4@' + PROJ4_VER + '/dist/proj4.js').then(function () {
       return loadScript('https://unpkg.com/ol@' + OL_VER + '/dist/ol.js');
     }).then(function () {
-      var base = function (svc, on) {
-        return new ol.layer.Image({ visible: on, source: new ol.source.ImageArcGISRest({ url: TNM + svc + '/MapServer', ratio: 1.2, crossOrigin: 'anonymous',
-          attributions: 'Basemap: USGS The National Map. Land shapes: BLM lease sale GIS files and PLSS CadNSDI.' }) });
-      };
-      bases = { topo: base('USGSTopo', true), imagery: base('USGSImageryOnly', false) };
+      baseMap.BASES.forEach(function (b, i) {
+        bases[b[0]] = new ol.layer.Image({ visible: !i, source: new ol.source.ImageArcGISRest({ url: baseMap.TNM + b[2] + '/MapServer', ratio: 1.2, crossOrigin: 'anonymous',
+          attributions: baseMap.CREDIT + ' Land shapes: BLM lease sale GIS files and PLSS CadNSDI.' }) });
+      });
+      var lands = new ol.layer.Tile({ visible: false, opacity: baseMap.LANDS.opacity, source: new ol.source.XYZ({ url: baseMap.LANDS.tiles, maxZoom: baseMap.LANDS.maxzoom, crossOrigin: 'anonymous' }) });
+      statesSrc = new ol.source.Vector(); citiesSrc = new ol.source.Vector();
+      var line = function (color, w) { return new ol.style.Style({ stroke: new ol.style.Stroke({ color: color, width: w }) }); };
+      var over = [new ol.layer.Vector({ source: statesSrc, style: [line('rgba(255,255,255,.6)', 3.5), line('#3A3F47', 1.5)] }),
+        new ol.layer.Vector({ source: citiesSrc, style: cityStyle, declutter: true })];
       vsrc = new ol.source.Vector();
       vlayer = new ol.layer.Vector({ source: vsrc, style: styleFor });
       lsrc = new ol.source.Vector();
       llayer = new ol.layer.Vector({ source: lsrc, style: labelStyle, declutter: true, maxResolution: LABEL_SCALE * PX });
       var box = document.createElement('div');
-      box.className = 'ol-unselectable ol-control'; box.style.cssText = 'bottom:8px;left:8px;top:auto;right:auto;display:flex;align-items:center;gap:0;font:600 12px Inter,system-ui,sans-serif';
-      box.innerHTML = '<span id="nmap-zone" style="padding:0 8px;color:' + INK + ';background:rgba(255,255,255,.85);height:28px;line-height:28px;border-radius:4px 0 0 4px"></span>' +
-        '<button type="button" data-base="topo" aria-pressed="true" style="width:auto;padding:0 10px;margin:0;height:28px;border-radius:0">Topo</button>' +
-        '<button type="button" data-base="imagery" aria-pressed="false" style="width:auto;padding:0 10px;margin:0;height:28px;border-radius:0 4px 4px 0">Imagery</button>';
-      var paint = function (which) {
-        Object.keys(bases).forEach(function (k) { bases[k].setVisible(k === which); });
-        box.querySelectorAll('button').forEach(function (b) {
-          var on = b.getAttribute('data-base') === which; b.setAttribute('aria-pressed', on);
-          b.style.background = on ? RED : 'rgba(255,255,255,.9)'; b.style.color = on ? '#FFFFFF' : INK;
-        });
-      };
-      box.addEventListener('click', function (e) { var b = e.target.closest('button[data-base]'); if (b) paint(b.getAttribute('data-base')); });
+      box.className = 'ol-unselectable ol-control'; box.style.cssText = 'bottom:8px;left:8px;top:auto;right:auto;display:flex;align-items:center;background:none;font:600 12px Inter,system-ui,sans-serif';
+      box.innerHTML = '<span id="nmap-zone" style="padding:0 8px;color:' + INK + ';background:rgba(255,255,255,.85);height:30px;line-height:30px;border-radius:4px"></span>';
+      var key = baseMap.key(), keyBox = document.createElement('div');
+      keyBox.className = 'ol-unselectable ol-control'; keyBox.style.cssText = 'bottom:36px;right:8px;top:auto;left:auto;background:none'; keyBox.appendChild(key);
+      var bar = baseMap.bar(key, function (name) {
+        Object.keys(bases).forEach(function (k) { bases[k].setVisible(k === name); });
+        over.forEach(function (l) { l.setVisible(name !== 'topo'); });  // the topo map has its own
+      }, function (on) { lands.setVisible(on); });
       var pop = document.createElement('div');
       pop.style.cssText = 'background:#FFFFFF;border:1px solid ' + LINE + ';border-radius:8px;padding:10px 28px 10px 12px;font-size:13px;line-height:1.45;max-width:300px;box-shadow:0 2px 10px rgba(0,0,0,.2);position:relative';
       overlay = new ol.Overlay({ element: pop, positioning: 'bottom-center', offset: [0, -10], autoPan: { animation: { duration: 200 }, margin: 40 } });
-      map = new ol.Map({ target: 'nmap', layers: [bases.topo, bases.imagery, vlayer, llayer], overlays: [overlay],
-        controls: ol.control.defaults.defaults({ rotate: false, attributionOptions: { collapsible: true } }).extend([new ol.control.Control({ element: box })]) });
-      paint('topo');
-      var full = document.createElement('div'); full.className = 'ol-unselectable ol-control'; full.style.cssText = 'top:8px;right:8px';
+      map = new ol.Map({ target: 'nmap', layers: [bases.relief, bases.topo, bases.imagery, lands, vlayer].concat(over, llayer), overlays: [overlay],
+        controls: ol.control.defaults.defaults({ rotate: false, attributionOptions: { collapsible: true } }).extend([new ol.control.Control({ element: box }), new ol.control.Control({ element: keyBox })]) });
+      var full = document.createElement('div'); full.className = 'ol-unselectable ol-control'; full.style.cssText = 'top:8px;right:8px;left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;background:none';
       full.appendChild(mapFull($('nmap-wrap'), $('nmap'), function (k) {
         map.updateSize();
         var v = map.getView(); if (v.getResolution()) v.setResolution(v.getResolution() / k);
       }));
+      full.appendChild(bar);
       map.addControl(new ol.control.Control({ element: full }));
       map.on('moveend', showScale);
       map.on('singleclick', function (e) {
@@ -309,7 +326,7 @@
     }
     var code = 'EPSG:' + (26900 + zone);
     if (!ol.proj.get(code)) { proj4.defs(code, '+proj=utm +zone=' + zone + ' +datum=NAD83 +units=m +no_defs'); ol.proj.proj4.register(proj4); }
-    if (look.zone !== zone) { look.zone = zone; map.setView(new ol.View({ projection: code, center: [500000, 4400000], zoom: 2, minResolution: 0.5 })); }
+    if (look.zone !== zone) { look.zone = zone; map.setView(new ol.View({ projection: code, center: [500000, 4400000], zoom: 2, minResolution: 0.5 })); drawBase(code); }
     return code;
   }
   function bounds(geoms) {
