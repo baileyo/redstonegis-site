@@ -7,8 +7,8 @@
 //   ended    any other lease issued before the period
 (function () {
   'use strict';
-  var RED = '#A3242A', ORANGE = '#E07B39', GRAY = '#565C65';
-  var STATES = [{ id: 'ended', rgb: [86, 92, 101], alpha: 50, more: 3.5 }, { id: 'maybe', rgb: [224, 123, 57], alpha: 120, more: 5 }, { id: 'active', rgb: [163, 36, 42], alpha: 140, more: 5 }];  // the last one present wins a cell
+  var RED = '#A3242A', PURPLE = '#7A3FA8', GRAY = '#565C65';
+  var STATES = [{ id: 'ended', rgb: [86, 92, 101], alpha: 50, more: 3.5 }, { id: 'maybe', rgb: [122, 63, 168], alpha: 120, more: 5 }, { id: 'active', rgb: [163, 36, 42], alpha: 140, more: 5 }];  // the last one present wins a cell
   var TERM = { oil_gas: 10, geothermal: 10, coal: 20, nonenergy: 20 };  // usual first term, years
   var fmt = caseMap.fmt, SHAPES = 8, COARSE = 4.8;  // below COARSE a grid cell is smaller than a screen pixel, so 4 x 4 cells are painted as one
   var GROUPS = ['oil_gas', 'geothermal', 'coal', 'nonenergy'];
@@ -109,7 +109,7 @@
       sources.forEach(function (s) { map.addLayer(Object.assign({ id: kind + '-' + s.id, source: s.id, 'source-layer': 'cases', minzoom: SHAPES, layout: {} }, spec)); });
     };
     each('ended', { type: 'fill', paint: { 'fill-color': GRAY, 'fill-opacity': 0.22 } });
-    each('maybe', { type: 'fill', paint: { 'fill-color': ORANGE, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.5, 12, 0.35] } });
+    each('maybe', { type: 'fill', paint: { 'fill-color': PURPLE, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.5, 12, 0.35] } });
     each('active', { type: 'fill', paint: { 'fill-color': RED, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 0.4] } });
     each('edge', { type: 'line', paint: { 'line-color': RED, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.4, 12, 1.6] } });
     sources.forEach(function (s) {
@@ -200,8 +200,8 @@
     runs.forEach(function (r) { if (!r.open) { closed += r.leases; if (r.end) { dated += r.leases; if (r.region === 1) inAlaska += r.leases; } } });
     $('ht-note').textContent = 'A lease is red from the year it was issued until the year it closed, by the dates in BLM MLRS (' + head.as_of + '). BLM\'s data has a closing date for only ' +
       fmt(dated) + ' of the ' + fmt(closed) + ' closed leases drawn here' + (inAlaska * 2 > dated ? ', most of them in Alaska' : '') +
-      '. A closed lease with no closing date is red in the year it was issued, then orange for its usual first term (10 years for oil, gas and geothermal, 20 for coal and other solid minerals), then gray. ' +
-      'Some orange leases ended sooner, and some gray ones kept producing for longer. ' +
+      '. A closed lease with no closing date is red in the year it was issued, then purple for its usual first term (10 years for oil, gas and geothermal, 20 for coal and other solid minerals), then gray. ' +
+      'Some purple leases ended sooner, and some gray ones kept producing for longer. ' +
       (records ? fmt(records.leases - drawn) + ' of ' + fmt(records.leases) + ' lease records have no effective date or no shape and are not drawn. ' : '') +
       'BLM sometimes replaces the effective date when it closes a lease, so some older leases appear in the year they closed, mostly from 2020 on. ' +
       'In Texas and the Appalachians BLM often draws a much larger area than the lease itself.';

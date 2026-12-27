@@ -178,7 +178,7 @@ history=f"""<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif
 <div id="ht" style="height: 600px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of leases active in the period shown"></div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums">
 <span><span style="display: inline-block; width: 14px; height: 14px; background: {RED}; opacity: .8; vertical-align: -2px"></span> <span id="ht-n-active">Active in the year shown</span></span>
-<span><span style="display: inline-block; width: 14px; height: 14px; background: #E07B39; opacity: .75; vertical-align: -2px"></span> <span id="ht-n-maybe">May still be active, closing date unknown</span></span>
+<span><span style="display: inline-block; width: 14px; height: 14px; background: #7A3FA8; opacity: .75; vertical-align: -2px"></span> <span id="ht-n-maybe">May still be active, closing date unknown</span></span>
 <span><span style="display: inline-block; width: 14px; height: 14px; background: {MUT}; opacity: .4; vertical-align: -2px"></span> <span id="ht-n-ended">Leased earlier</span></span></div>
 </div>
 <p id="ht-note" style="margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: {MUT}">Loading the map.</p>
