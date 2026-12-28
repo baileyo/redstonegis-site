@@ -1,8 +1,27 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "tracking_started": "2026-11-17",
   "plan_date": "2026-11-10",
   "events": [
+    {
+      "id": "d-2026-12-21-so3458",
+      "date": "2026-12-21",
+      "cat": "decision",
+      "kind": "Secretary's Order (reorganization; not a sale)",
+      "title": "Secretary's Order 3458 eliminates BLM district offices and creates a headquarters directorate for \"Energy Dominance, Minerals and Realty\"",
+      "place": "Interior Department, Washington, DC",
+      "state": "DC",
+      "lat": 38.8946,
+      "lon": -77.0425,
+      "precision": "building",
+      "acres": null,
+      "authority": "Secretary's Order 3458",
+      "recipient": "",
+      "deadline": "",
+      "status": "Signed 2026-12-21; one of several orders reorganizing BLM, OSMRE, the Park Service and Fish and Wildlife Service",
+      "link": "https://www.doi.gov/sites/default/files/document_secretarys_orders/so_blm-osmre_508_final-signed_0.pdf",
+      "note": "Moves BLM to state and field offices, shifting district-office functions to state, field or headquarters offices. The order does not mention land sales, disposal or the strategic plan; AP (2026-12-21) reports critics including The Wilderness Society."
+    },
     {
       "id": "d-2026-12-23-farmbill-signed",
       "date": "2026-12-23",
