@@ -33,6 +33,8 @@ STATE = {
   "U.S. Census Bureau. <i>TIGER/Line Shapefiles, 2023</i>: linear hydrography and areal water.",
   "South Carolina. Secretary of the Province. “Index to Grants, A–K” and “L–Z” (colonial grants, 1675–1775, with a few of 1785–87). Manuscript, South Carolina Department of Archives and History, Columbia. Microfilm, FamilySearch film 22581. Transcribed for this project, November–December 2026.",
   "South Carolina. “Land Grants, Class 2, No. 1, 1784” (state grants, 16 July 1784–8 February 1785). Columbia. Microfilm, FamilySearch film 22544 (image group 8616139), filmed 4 December 1950. https://www.familysearch.org/search/film/008616139?cat=362216. Read for this project, December 2026.",
+  "South Carolina. “Land Grants, Class 2, No. 2, 1785” (bounty grants to officers and soldiers, 16 July 1784–1789). Columbia. Microfilm, FamilySearch film 22544 (image group 8616139), filmed 4 December 1950. https://www.familysearch.org/search/film/008616139?cat=362216. Read for this project, December 2026.",
+  "South Carolina. “Land Grants, Class 2, No. 3, 1784” (state grants, 16 July 1784–4 February 1785). Columbia. Microfilm, FamilySearch film 22544 (image group 8616139), filmed 4 December 1950. https://www.familysearch.org/search/film/008616139?cat=362216. Read for this project, December 2026.",
  ],
  "credit_archives": ["South Carolina Department of Archives and History (custodian of the grant books and indexes)",
                      "South Carolina Secretary of State (the office that kept the indexes)"],
