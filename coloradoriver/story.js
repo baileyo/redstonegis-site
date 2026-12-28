@@ -1,10 +1,10 @@
-/* The Colorado River: law, supply and storage. Charts are plain SVG; the map is OpenLayers with proj4, as on public_lands/leasing. */
+/* The Colorado River: law, supply, storage and canals. Charts are plain SVG; the map is OpenLayers with proj4, as on public_lands/leasing. */
 (async () => {
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const BLUE = '#3987e5', ORANGE = '#d95926', AQUA = '#00a888';
 const get = n => fetch(`data/${n}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
-let geo, flow, gages, store, law, events;
-try { [geo, flow, gages, store, law, events] = await Promise.all(['map', 'flow', 'gages', 'storage', 'law', 'events'].map(get)); }
+let geo, flow, gages, store, law, events, mov;
+try { [geo, flow, gages, store, law, events, mov] = await Promise.all(['map', 'flow', 'gages', 'storage', 'law', 'events', 'moving'].map(get)); }
 catch (e) { $('#key').innerHTML = '<b>The data could not be loaded</b>Reload the page to try again.'; return; }
 
 // ---------- numbers in the text ----------
@@ -42,6 +42,10 @@ const upUse = party.CO.use.v.map((_, i) => [party.CO.use.y0 + i, UP.reduce((a, k
 Object.assign(K, {useall: nf(total([...LOW, ...UP, 'MX'], 'recent'), 1), useuppct: nf(100 * total(UP, 'recent') / total(UP, 'paper')),
   evapl: nf(since21(law.evapLower), 1), evapu: nf(since21(law.evapUpper), 1), tribl: nf(since21(law.tribLower), 1),
   upmax: nf(upUse[upTop][1], 1), upmaxy: upUse[upTop][0], ten: nf(last(law.ten.v), 1), teny: law.ten.y0 + law.ten.v.length - 1, five: nf(Math.round(TRIBES.reduce((a, t) => a + t[1], 0) / 1000) * 1000)});
+const yr = (s, y) => s.v[y - s.y0], peak = (s, from, way) => s.v.map((v, i) => [s.y0 + i, v]).filter(r => r[0] >= from && r[1] != null).reduce((a, r) => way * r[1] > way * a[1] ? r : a);
+const craLo = peak(mov.flow.cra, 2016, -1), craHi = peak(mov.flow.cra, 2016, 1), aw = mov.away, exAvg = k => mean(span(mov.exports[k], ...mov.years));
+Object.assign(K, {away: nf(aw.imperial + aw.mwd + aw.upper, 1), awayimp: nf(aw.imperial, 1), awaymwd: nf(aw.mwd, 1), awayup: nf(aw.upper, 1), awayup2: nf(aw.upper, 2), cap21: nf(yr(mov.flow.cap, 2021), 2), cap23: nf(yr(mov.flow.cap, 2023), 2),
+  cralo: nf(craLo[1], 2), craloy: craLo[0], crahi: nf(craHi[1], 2), crahiy: craHi[0], iid: nf(mov.users.iid.last / 1e6, 2), co: nf(exAvg('CO'), 1), wy: nf(exAvg('WY') * 1000), copct: nf(100 * exAvg('CO') / exAvg('all'))});
 for (const g of gages) K['g' + g.id] = nf(ten(g), 1);
 for (const [c, s] of [['p', store.powell], ['m', store.mead]])
   Object.assign(K, {[c + 'now']: nf(s.now, 2), [c + 'date']: day(s.date), [c + 'low']: nf(s.low, 2), [c + 'lowd']: day(s.lowDate)});
@@ -91,7 +95,7 @@ function chart(id, o) {
       $$('circle', hv).forEach(c => c.remove());
       if (!o.stack) rows.forEach(([q, v]) => hv.insertAdjacentHTML('beforeend', `<circle cx="${px}" cy="${Y(v)}" r="4.5" fill="${q.color}" stroke="#0c100f" stroke-width="2"/>`));
       const list = o.stack ? [...rows].reverse() : rows;
-      tip.innerHTML = `<b>${o.when(x, i)}</b>` + list.map(([q, v]) => `<span><i style="background:${q.color}"></i>${q.name} ${o.fmt(v)}</span>`).join('') + (o.stack ? `<span>Both ${o.fmt(rows.reduce((a, r) => a + r[1], 0))}</span>` : '') + (o.note ? o.note(x) : '');
+      tip.innerHTML = `<b>${o.when(x, i)}</b>` + list.map(([q, v]) => `<span><i style="background:${q.color}"></i>${q.name} ${o.fmt(v)}</span>`).join('') + (o.stack ? `<span>${o.sum || 'Both'} ${o.fmt(rows.reduce((a, r) => a + r[1], 0))}</span>` : '') + (o.note ? o.note(x) : '');
       tip.hidden = false; const w = tip.offsetWidth, k = box.clientWidth / W;
       tip.style.left = Math.max(0, Math.min(box.clientWidth - w, px * k + (px > W / 2 ? -w - 12 : 12))) + 'px';
     };
@@ -213,6 +217,40 @@ level('mead', store.mead, {color: ORANGE, x: [1935, nowY], y: [850, 1250], yt: [
   table('both', ['End of month', 'Mead', 'Powell', 'Both'], mp.map(([x, v], i) => [mon(x), dash(v), dash(pw[i][1]), dash(v + (pw[i][1] || 0))]).reverse());
 }
 
+// ---------- canals and tunnels ----------
+// id: name, who gets the water, note under the chart, text above the chart
+const DRAWS = {
+  aac: ['All-American Canal', 'Imperial Irrigation District, Coachella Valley Water District', 'Measured below Pilot Knob, near Yuma.', 'Imperial and Coachella hold some of the oldest rights on the lower river. Their draw has eased since 2003, when they agreed to save water and sell it to San Diego and other cities, and again since 2023, when the federal government began paying for more.'],
+  mex: ['Mexico, at Morelos Dam', 'Irrigation District 014, Mexicali, Tecate, Tijuana', 'Deliveries counted toward the treaty. In wet years Mexico may be given up to 1.7 million. Flood water that reached the border is left out.', 'The treaty of 1944 promises Mexico 1.5 million acre-feet a year. Mexico has taken less since 2020 under agreements on shortage and on saving water in Lake Mead.'],
+  cap: ['Central Arizona Project', 'Phoenix, Tucson, central Arizona farms and tribes', 'Measured at the intake on Lake Havasu.', 'The canal to Phoenix and Tucson started in 1985 and reached about 1.5 million acre-feet a year. Under the 2022 shortage it dropped by almost 30% in one year.'],
+  cra: ['Colorado River Aqueduct', 'Metropolitan Water District: Los Angeles, San Diego and 24 other agencies', 'Measured at the intake on Lake Havasu to 2021, then from Reclamation’s accounts.', 'The aqueduct to Southern California ran nearly full into 2002, partly on water that Arizona was not yet using. It was cut back in 2003 and has swung up and down since.'],
+  pvid: ['Palo Verde Canal', 'Palo Verde Irrigation District, around Blythe', 'Water diverted. More than half of it drains back to the river.', 'Palo Verde’s right dates from 1877, the oldest of California’s large ones. Its draw has fallen as Metropolitan pays farmers to leave some fields dry.'],
+  gila: ['Gila Gravity Main Canal', 'Wellton-Mohawk, Yuma Mesa and other Arizona farm districts near Yuma', 'Water diverted. Some of it drains back to the river.', 'This canal leaves the Arizona side of Imperial Dam and feeds the winter vegetable fields around Yuma.'],
+  crit: ['Colorado River Indian Reservation canal', 'Colorado River Indian Tribes, around Parker', 'Water diverted. Some of it drains back to the river.', 'The tribes hold one of the largest rights on the lower river and one of the oldest, from 1865. In Arizona they farm around Parker.'],
+  snwa: ['Las Vegas intake, Lake Mead', 'Southern Nevada Water Authority: Las Vegas, Henderson, North Las Vegas', '', '']};
+const drawKeys = Object.keys(DRAWS).sort((a, b) => mov.recent[b] - mov.recent[a]);
+$('#draws').innerHTML = drawKeys.map(k => `<li><button data-d="${k}"><span>${DRAWS[k][0]}<small>${DRAWS[k][1]}</small></span><span class="bar"><i style="width:${100 * mov.recent[k] / mov.recent.aac}%"></i></span><span class="n">${nf(mov.recent[k], 1)}</span></button></li>`).join('');
+$('#draw-seg').innerHTML = drawKeys.filter(k => DRAWS[k][3]).map(k => `<button data-d="${k}" aria-pressed="false">${{aac: 'All-American', mex: 'Mexico', cap: 'Central Arizona', cra: 'Southern California', pvid: 'Palo Verde', gila: 'Gila Gravity', crit: 'Colorado River tribes'}[k]}</button>`).join('');
+function drawChart(k) {
+  const s = mov.flow[k], y = s.v.map((v, i) => [s.y0 + i, v]), hi = Math.max(...s.v.filter(v => v != null)), step = [.2, .5, 1].find(q => hi * 1.05 / q <= 7), max = Math.ceil(hi * 1.05 / step) * step, y1 = last(y)[0];
+  $$('#draw-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === k));
+  $('#draw-t').textContent = DRAWS[k][0]; $('#draw-n').textContent = DRAWS[k][2]; $('#draw-p').textContent = DRAWS[k][3];
+  chart('draw', {x: [y[0][0] - 1, y1 + 1], y: [0, max], yt: Array.from({length: Math.round(max / step) + 1}, (_, i) => i * step), yd: step < 1 ? 1 : 0, xt: [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].filter(t => t > y[0][0]),
+    series: [{name: k === 'mex' ? 'Delivered' : 'Taken', color: AQUA, pts: y}], fmt: v => nf(v, 2), when: v => v, aria: `Line chart of the water taken by ${DRAWS[k][0]} each year from ${y[0][0]} to ${y1}.`});
+  table('draw', ['Year', 'Million acre-feet'], y.map(([a, v]) => [a, dash(v)]).reverse());
+}
+drawChart('cap'); $('#draw-seg').onclick = e => { const b = e.target.closest('button'); if (b) drawChart(b.dataset.d); };
+{
+  const kt = v => nf(v), rows = ids => mov.tunnelUse.filter(t => ids(t.id)).map(t => `<tr><td>${t.name}<small>${t.to}</small></td><td>${t.built ?? '–'}</td><td>${kt(t.kaf)}</td><td><small>${t.years}</small></td></tr>`).join('');
+  const west = ['strawberry', 'duchesne', 'sjc'], head = '<thead><tr><th></th><th>Built</th><th>Carries</th><th>Average of</th></tr></thead>';
+  $('#t-front').innerHTML = head + `<tbody>${rows(i => !west.includes(i))}</tbody>`; $('#t-west').innerHTML = head + `<tbody>${rows(i => west.includes(i))}</tbody>`;
+  const E = mov.exports, ey = E.all.v.map((_, i) => E.all.y0 + i), of = f => ey.map((y, i) => [y, f(i)]);
+  chart('exp', {stack: true, sum: 'All', x: [ey[0], last(ey)], y: [0, 1.2], yt: [0, .2, .4, .6, .8, 1, 1.2], yd: 1, xt: [1980, 1990, 2000, 2010, 2020],
+    series: [{name: 'Colorado', color: BLUE, pts: of(i => E.CO.v[i])}, {name: 'New Mexico', color: ORANGE, pts: of(i => E.NM.v[i])}, {name: 'Utah and Wyoming', color: AQUA, pts: of(i => E.UT.v[i] + E.WY.v[i])}],
+    fmt: v => nf(v, 2), when: v => v, aria: 'Stacked area chart of water sent out of the Upper Basin by Colorado, New Mexico, and Utah with Wyoming, 1971 to 2025.'});
+  table('exp', ['Year', 'Colorado', 'New Mexico', 'Utah', 'Wyoming', 'All'], ey.map((y, i) => [y, ...['CO', 'NM', 'UT', 'WY', 'all'].map(k => nf(E[k].v[i], 3))]).reverse());
+}
+
 $('#res').innerHTML = res.map((r, i) => `<li><button data-i="${i}"><span>${r.name}${r.cap ? '' : '*'}</span><span class="bar"><i style="width:${Math.min(100, r.pct)}%"></i></span><span class="n">${r.pct}%</span><span class="m">${nf(r.af / 1000)}</span></button></li>`).join('');
 
 // ---------- map ----------
@@ -267,6 +305,15 @@ add('share-use', pts(law.parties.filter(p => p.lon), p => ({k: Math.sqrt(p.recen
 add('tribes', TRIBES.map(t => new ol.Feature({geometry: new ol.geom.Point(XY(t[3], t[4])), k: Math.sqrt(t[1] / 1e5), t})).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(0,168,136,.85)', BG, 1.5));
 add('marks', [], dot(5.5, '#e9a24a', BG, 2));
 
+// Canals and tunnels: wider where they carry more, with a circle where a canal takes its water in or a tunnel lets it out.
+const GOLD = '#e9a24a', movF = k => fmtJ.readFeatures(mov[k]), carry = {...mov.recent, coach: mov.users.cvwd.recent / 1e6, ...Object.fromEntries(mov.tunnelUse.map(t => [t.id, t.kaf / 1000]))};
+add('feeders', movF('feeders'), (f, r) => line(WATER, mix(.6, 1.7, r)));
+const pipe = (f, r) => { const w = Math.max(1.6, 2.3 * (carry[f.get('id')] || 0)) * mix(.8, 1.6, r); return [line(BG, w + 2), line(GOLD, w)]; };
+add('canals', movF('canals'), pipe); add('tunnels', movF('tunnels'), pipe);
+const spot = (k, at, v) => new ol.Feature({geometry: new ol.geom.Point(XY(...at)), k: Math.sqrt(v), d: k});
+add('draws', drawKeys.map(k => spot(k, mov.at[k], mov.recent[k])).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(233,162,74,.85)', BG, 1.5));
+add('outs', mov.tunnelUse.filter(t => mov.outlets[t.id]).map(t => spot(t.id, mov.outlets[t.id], t.kaf / 1000)).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(233,162,74,.85)', BG, 1.5));
+
 // Labels. The story's own come first; places are dropped where they would touch one.
 const LAB = {
   lees: [-111.59, 36.865, 'Lees Ferry', '', 'left'], canyon: [-112.6, 36.2, 'Grand Canyon', 'st', 'top'],
@@ -279,6 +326,11 @@ for (const [k, id] of [['lees', '09380000'], ['hoover', '09421500'], ['imperial'
 for (const p of law.parties) if (p.lon) LAB['s' + p.id] = [p.lon, p.lat, p.name, '', {CA: 'bottom', MX: 'right'}[p.id] || 'left', `${nf(p.recent, 1)} of ${nf(p.paper, 1)}`, Math.sqrt(p.paper)];
 TRIBES.forEach((t, i) => LAB['t' + i] = [t[3], t[4], t[0], '', i === 2 ? 'right' : 'left', nf(t[1]), Math.sqrt(t[1] / 1e5)]);
 events.forEach((e, i) => (e.at || []).forEach(([t, x, y, a], j) => LAB[`e${i}_${j}`] = [x, y, t, '', a || 'left']));
+const DLAB = {aac: ['All-American Canal', 'bottom'], cap: ['Central Arizona Project', 'left'], cra: ['Colorado River Aqueduct', 'right'], pvid: ['Palo Verde Canal', 'right'], gila: ['Gila Gravity Main Canal', 'left'], crit: ['Colorado River Indian Reservation', 'left'], snwa: ['Las Vegas', 'right'], mex: ['Mexico', 'left']};
+for (const k in DLAB) LAB['d_' + k] = [...mov.at[k], DLAB[k][0], '', DLAB[k][1], nf(mov.recent[k], 1), Math.sqrt(mov.recent[k]) * (k === 'cra' ? 1.7 : 1)];
+const TLAB = {adams: 'left', moffat: 'left', roberts: 'left', homestake: 'right', boustead: 'left', twin: 'left', hoosier: 'left', strawberry: 'left', duchesne: 'left', sjc: 'left'};
+for (const t of mov.tunnelUse) if (TLAB[t.id]) LAB['x_' + t.id] = [...mov.outlets[t.id], t.name.replace(/,.*/, '').replace('San Juan-Chama tunnels', 'San Juan-Chama'), '', TLAB[t.id], nf(t.kaf), Math.sqrt(t.kaf / 1000) * (t.id === 'homestake' ? 2.2 : 1)];
+Object.assign(LAB, {x_co: [-105.35, 39.75, 'Front Range', '', 'left', nf(exAvg('CO'), 1)], x_ut: [-111.4, 40.3, 'Wasatch Front', '', 'right', nf(exAvg('UT'), 1)], x_nm: [-106.55, 36.85, 'Rio Grande', '', 'left', nf(exAvg('NM'), 1)]});
 const ORI = {1401: [-106.9, 39.75], 1402: [-107.4, 38.5], 1403: [-108.75, 38.1], 1404: [-109.3, 41.8], 1405: [-107.9, 40.35], 1406: [-110.3, 39.7], 1407: [-111.35, 38.15], 1408: [-108.6, 36.6], 1502: [-110.3, 35.3], 1501: [-113.6, 36.3], 1503: [-113.55, 34.75]};
 for (const k in ORI) LAB['o' + k] = [...ORI[k], '', '', 'center', nf(flow.origin[k], 1).replace('-', '−')];
 const oriKeys = Object.keys(ORI).map(k => 'o' + k);
@@ -315,15 +367,18 @@ layers.water = new ol.layer.Vector({source: new ol.source.Vector(), zIndex: 15, 
 const popEl = document.createElement('div'); popEl.className = 'pop'; popEl.hidden = true;
 const popup = new ol.Overlay({element: popEl, positioning: 'bottom-center', offset: [0, -12], stopEvent: true});
 const map = new ol.Map({target: 'map', overlays: [popup],
-  layers: [relief, ...['sea', 'fill-basin', 'fill-origin', 'context', 'line-basin', 'rivers', 'lakes', 'main', 'divide', 'gages', 'res-top', 'res-now', 'share-paper', 'share-use', 'tribes', 'marks', 'places', 'water', 'labels'].map(k => layers[k])],
+  layers: [relief, ...['sea', 'fill-basin', 'fill-origin', 'context', 'line-basin', 'rivers', 'feeders', 'lakes', 'main', 'canals', 'tunnels', 'divide', 'gages', 'res-top', 'res-now', 'share-paper', 'share-use', 'tribes', 'marks', 'draws', 'outs', 'places', 'water', 'labels'].map(k => layers[k])],
   view: new ol.View({projection: 'BASIN', center: XY(-110.9, 37.3), resolution: 2400, minResolution: 30, maxResolution: 5000, enableRotation: false, extent: boxOf([[-121, 28], [-101, 46.5]]), constrainOnlyCenter: true}),
   interactions: ol.interaction.defaults.defaults({mouseWheelZoom: false, altShiftDragRotate: false, pinchRotate: false}),
   controls: ol.control.defaults.defaults({rotate: false, attributionOptions: {collapsible: true, collapsed: true}}).extend([new ol.control.ScaleLine({units: 'us', minWidth: 60})])});
 
-const sw = (c, t, cls = '') => `<div class="r"><i class="${cls}" style="background:${c}"></i>${t}</div>`;
+const sw = (c, t, cls = '') => `<div class="r${cls.includes('opt') ? ' opt' : ''}"><i class="${cls}" style="background:${c}"></i>${t}</div>`;
 const resKey = `<b>Reservoirs, ${day(P.date)}</b>${sw('transparent;border:1.5px solid #e4e8e2', 'What it can hold', 'c')}${sw(BLUE, 'What it holds now', 'c')}`;
 const WET = ['rivers', 'lakes', 'main'], BASE = ['line-basin', ...WET], BASIN = ol.extent.buffer(ol.extent.boundingExtent(feats('basins').flatMap(f => { const e = f.getGeometry().getExtent(); return [[e[0], e[1]], [e[2], e[3]]]; })), 8000);
 const lakeNote = r => `${r.pct}% full on ${day(r.date)}. The outline is the one the U.S. Geological Survey maps, larger than the lake is now.`;
+const PIPES = ['line-basin', 'feeders', 'canals', 'tunnels', ...WET], LOWBOX = boxOf([[-118.4, 31.8], [-110.6, 36.4]]);
+const drawKey = `<b>Water taken from the lower river</b>Million acre-feet a year, 2021 to 2025${sw(GOLD, 'Canal, wider where it carries more', 'l opt')}${sw(GOLD, 'Where the water leaves the river', 'c opt')}`;
+const tunKey = `<b>Tunnels out of the basin</b>Thousands of acre-feet a year${sw(GOLD, 'Tunnel', 'l opt')}${sw(GOLD, 'Where the water comes out', 'c opt')}${sw(WATER, 'Rivers, and streams that feed a tunnel', 'l opt')}`;
 const VIEWS = {
   basin: {b: BASIN, on: ['fill-basin', ...BASE], lab: ['upper', 'lower', 'lees'], key: `<b>The Colorado River basin</b>${sw(BLUE, 'Upper Basin')}${sw(ORANGE, 'Lower Basin')}`},
   origin: {b: BASIN, on: ['fill-origin', ...WET], lab: oriKeys, key: `<b>Natural flow gained in each area</b>Million acre-feet a year, 1991 to 2020<div class="ramp" style="background:linear-gradient(90deg,#13243a,#1f4a80 28%,#2f70bf 57%,#4f97ea)"></div><div class="rl"><span>0</span><span>3.5</span></div>${sw('#5a3524', 'Loses water')}${sw('#3b4441', 'No figures')}`},
@@ -337,13 +392,20 @@ const VIEWS = {
   rules: {b: boxOf([[-116.6, 31.8], [-109.6, 38.2]]), on: ['fill-basin', ...BASE], lab: ['lees', 'glen', 'hoover', 'border'], key: `<b>Where the rules bite</b>Releases from Glen Canyon Dam and Hoover Dam${sw(BLUE, 'Upper Basin')}${sw(ORANGE, 'Lower Basin')}`},
   storage: {b: BASIN, on: ['res-top', 'res-now', ...BASE], lab: [], key: resKey},
   powell: {b: boxOf([[-111.9, 36.6], [-109.9, 38.2]]), on: ['fill-basin', ...BASE], lab: ['lees', 'glen'], key: `<b>Lake Powell</b>${lakeNote(P)}`},
-  mead: {b: boxOf([[-115.3, 35.5], [-113.7, 36.8]]), on: BASE, lab: ['hoover'], key: `<b>Lake Mead</b>${lakeNote(M)}`}};
-const TOGGLE = ['fill-basin', 'fill-origin', 'line-basin', ...WET, 'divide', 'gages', 'res-top', 'res-now', 'share-paper', 'share-use', 'tribes', 'marks'];
+  mead: {b: boxOf([[-115.3, 35.5], [-113.7, 36.8]]), on: BASE, lab: ['hoover'], key: `<b>Lake Mead</b>${lakeNote(M)}`},
+  moving: {pad: [12, 34, 12, 12], b: ol.extent.extend(boxOf([[-118.3, 33], [-117, 34.3]]), BASIN), on: ['fill-basin', 'draws', 'outs', ...PIPES], lab: ['d_aac', 'd_cap', 'd_cra', 'x_co', 'x_ut', 'x_nm'], key: `<b>Canals and tunnels</b>Million acre-feet a year${sw(GOLD, 'Wider lines carry more', 'l opt')}${sw(GOLD, 'Where it leaves the river, or comes out of a tunnel', 'c opt')}`},
+  canals: {pad: [60, 12, 12, 12], b: LOWBOX, on: ['fill-basin', 'draws', ...PIPES], lab: drawKeys.map(k => 'd_' + k), key: drawKey},
+  cap: {pad: [80, 12, 12, 12], b: boxOf([[-114.7, 31.8], [-110.6, 34.7]]), on: ['draws', ...PIPES], lab: ['d_cap'], key: drawKey},
+  cra: {pad: [50, 12, 12, 12], b: boxOf([[-118.4, 32.5], [-113.9, 34.8]]), on: ['draws', ...PIPES], lab: ['d_cra'], key: drawKey},
+  aac: {pad: [12, 30, 12, 12], b: boxOf([[-116.6, 32.2], [-113.5, 34.0]]), on: ['draws', ...PIPES], lab: ['d_aac', 'd_mex', 'd_gila', 'd_pvid'], key: drawKey},
+  tunnels: {pad: [30, 60, 12, 12], b: boxOf([[-107, 38.95], [-105.1, 40.5]]), on: ['fill-basin', 'outs', ...PIPES], lab: ['adams', 'moffat', 'roberts', 'homestake', 'boustead', 'twin', 'hoosier'].map(k => 'x_' + k), key: tunKey},
+  west: {pad: [60, 60, 12, 12], b: boxOf([[-112.9, 36.3], [-105.3, 42]]), on: ['fill-basin', 'outs', ...PIPES], lab: ['x_strawberry', 'x_duchesne', 'x_sjc'], key: tunKey}};
+const TOGGLE = ['fill-basin', 'fill-origin', 'line-basin', ...WET, 'divide', 'gages', 'res-top', 'res-now', 'share-paper', 'share-use', 'tribes', 'marks', 'feeders', 'canals', 'tunnels', 'draws', 'outs'];
 const shut = () => { popEl.hidden = true; popup.setPosition(undefined); };
 function frame(v) {
   if (!map.getSize() || !map.getSize()[0]) map.updateSize();
   map.getView().cancelAnimations();
-  map.getView().fit(v.b, {size: map.getSize(), padding: small.matches ? [12, 12, 12, 12] : [30, 30, 60, 30], duration: calm || !framed ? 0 : 1400, callback: nameWater}); framed = true;
+  map.getView().fit(v.b, {size: map.getSize(), padding: small.matches ? v.pad || [12, 12, 12, 12] : [30, 30, 60, 30], duration: calm || !framed ? 0 : 1400, callback: nameWater}); framed = true;
 }
 let framed = false, touched = false;
 
@@ -389,7 +451,7 @@ function nameWater() {
     const x0 = a === 'left' ? p[0] + off : a === 'right' ? p[0] - off - w : p[0] - w / 2, y0 = a === 'top' ? p[1] + off : a === 'bottom' ? p[1] - off - h : p[1] - h / 2;
     boxes.push([x0 - 4, y0 - 3, x0 + w + 4, y0 + h + 3]);
   }
-  for (const l of ['gages', 'res-top', 'share-paper', 'tribes', 'marks']) if (layers[l].getVisible()) for (const f of layers[l].getSource().getFeatures()) rounds.push([...toPx(f.getGeometry().getCoordinates()), (f.get('k') ? size(f.get('k'), r) : 6) + 2]);
+  for (const l of ['gages', 'res-top', 'share-paper', 'tribes', 'marks', 'draws', 'outs']) if (layers[l].getVisible()) for (const f of layers[l].getSource().getFeatures()) rounds.push([...toPx(f.getGeometry().getCoordinates()), (f.get('k') ? size(f.get('k'), r) : 6) + 2]);
   const inView = ([x, y]) => x > -40 && y > -40 && x < W + 40 && y < H + 40;
   const runs = f => {   // the stretches of a river that are in view, in pixels
     const out = [];
@@ -511,21 +573,38 @@ const pop = (xy, html) => {
   popup.setPosition(xy); popup.panIntoView({margin: 12, animation: calm ? undefined : {duration: 250}});
 };
 const resHTML = r => `<b>${r.name}</b><br>${r.dam}${r.built ? `, completed ${r.built}` : ''}, ${r.river} River<br>Holds ${nf(r.af)} acre-feet on ${day(r.date)}: ${r.pct}% of ${r.cap ? 'capacity' : 'the most it has held'}${r.cap ? ` (${nf(r.cap)})` : ` (${nf(r.top)}, ${day(r.topDate)})`}`;
-function gageHTML(g) {
+function sparkline(g) {
   const W = 230, H = 56, m = Math.max(...g.v.filter(v => v != null)), n = Math.max(1, g.v.length - 1); let d = '', pen = false;
   g.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + (i / n * W).toFixed(1) + ',' + (H - v / m * (H - 4)).toFixed(1); pen = true; });
+  return `<svg width="${W}" height="${H + 16}" style="display:block;margin-top:6px"><path d="${d}" fill="none" stroke="${AQUA}" stroke-width="1.5"/><text x="0" y="${H + 13}" fill="#94a19a" font-size="12">${g.y0}</text><text x="${W}" y="${H + 13}" text-anchor="end" fill="#94a19a" font-size="12">${g.y0 + g.v.length - 1}</text></svg>`;
+}
+function gageHTML(g) {
   const e = g.y0 + g.v.length - 1, f = v => nf(v, v < 1 ? 2 : 1);
-  return `<b>${g.name}</b><br>${f(last(g.v))} million acre-feet in water year ${e}<br>Average of the last ten years ${f(ten(g))}, whole record ${f(mean(g.v))}<svg width="${W}" height="${H + 16}" style="display:block;margin-top:6px"><path d="${d}" fill="none" stroke="${AQUA}" stroke-width="1.5"/><text x="0" y="${H + 13}" fill="#94a19a" font-size="12">${g.y0}</text><text x="${W}" y="${H + 13}" text-anchor="end" fill="#94a19a" font-size="12">${e}</text></svg>`;
+  return `<b>${g.name}</b><br>${f(last(g.v))} million acre-feet in water year ${e}<br>Average of the last ten years ${f(ten(g))}, whole record ${f(mean(g.v))}${sparkline(g)}`;
 }
 const shareHTML = p => `<b>${p.name}</b><br>Share on paper: ${nf(p.paper, 2)} million acre-feet a year<br>${p.id === 'MX' ? 'Delivered' : 'Used'}: ${nf(p.recent, 2)}, the average of ${p.years[0]} to ${p.years[1]}${p.id === 'AZ' ? '<br>Main river only. Arizona also holds 0.05 in the Upper Basin.' : ''}`;
 const tribeHTML = t => `<b>${t[0]} Reservation</b><br>May divert up to ${nf(t[1])} acre-feet a year<br>Oldest right dates from ${t[2]}`;
-const hit = e => map.forEachFeatureAtPixel(e.pixel, (f, l) => f.get('p') ? [f, shareHTML(f.get('p'))] : f.get('t') ? [f, tribeHTML(f.get('t'))] : l === layers.gages ? [f, gageHTML(gages[f.get('i')])] : [f, resHTML(res[f.get('i')])], {hitTolerance: 4, layerFilter: l => [layers.gages, layers['res-top'], layers['share-paper'], layers.tribes].includes(l)});
-map.on('singleclick', e => { const h = hit(e); h ? pop(h[0].getGeometry().getCoordinates(), h[1]) : shut(); });
+const LINES = {coach: ['Coachella Canal', 'Coachella Valley Water District', 'Branches off the All-American Canal. 123 miles.'], sd: ['San Diego Aqueduct', 'San Diego County Water Authority', 'Branches off the Colorado River Aqueduct. No separate figure here.']};
+function pipeHTML(k) {
+  const t = mov.tunnelUse.find(q => q.id === k), row = (a, b) => b ? `<br>${a}: ${b}` : '';
+  if (t) return `<b>${t.name.replace(/,.*/, '')}</b>${row('To', t.to)}${row('Owner', t.owner)}${row('Built', t.built)}${row('Length', t.miles && t.miles + ' miles')}<br>Carries ${nf(t.kaf * 1000)} acre-feet a year (${t.years})`;
+  if (LINES[k]) return `<b>${LINES[k][0]}</b><br>${LINES[k][1]}<br>${LINES[k][2]}${k === 'coach' ? `<br>The district used ${nf(mov.users.cvwd.recent)} acre-feet a year, 2021 to 2025` : ''}`;
+  const s = mov.flow[k], more = {aac: ['Reclamation, run by the Imperial Irrigation District', '1940', '80 miles', '15,155 cubic feet per second'], cap: ['Central Arizona Water Conservation District', '1973–1993', '336 miles'], cra: ['Metropolitan Water District of Southern California', '1933–1941', '242 miles', 'about 1.25 million acre-feet a year']}[k] || [];
+  const spark = s.v.length > 8 ? sparkline(s) : '';
+  return `<b>${DRAWS[k][0]}</b><br>${DRAWS[k][1]}${row(k === 'cap' ? 'Run by' : 'Owner', more[0])}${row('Built', more[1])}${row('Length', more[2])}${row('Capacity', more[3])}<br>${k === 'mex' ? 'Received' : 'Took'} ${nf(last(s.v), 2)} million acre-feet in 2025, and ${nf(mov.recent[k], 2)} a year since 2021${spark}`;
+}
+const hit = e => map.forEachFeatureAtPixel(e.pixel, (f, l) => f.get('d') ? [f, pipeHTML(f.get('d'))] : f.get('id') ? [f, pipeHTML(f.get('id'))] : f.get('p') ? [f, shareHTML(f.get('p'))] : f.get('t') ? [f, tribeHTML(f.get('t'))] : l === layers.gages ? [f, gageHTML(gages[f.get('i')])] : [f, resHTML(res[f.get('i')])], {hitTolerance: 4, layerFilter: l => [layers.gages, layers['res-top'], layers['share-paper'], layers.tribes, layers.draws, layers.outs, layers.canals, layers.tunnels].includes(l)});
+map.on('singleclick', e => { const h = hit(e); h ? pop(h[0].getGeometry().getType() === 'Point' ? h[0].getGeometry().getCoordinates() : e.coordinate, h[1]) : shut(); });
 map.on('pointermove', e => { if (!e.dragging) map.getTargetElement().style.cursor = hit(e) ? 'pointer' : ''; });
 $('#res').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const r = res[b.dataset.i], xy = XY(r.lon, r.lat);
   go('storage'); shut(); touched = true; map.getView().cancelAnimations();
   map.getView().animate({center: xy, resolution: small.matches ? 700 : 450, duration: calm ? 0 : 1200}, done => done && pop(xy, resHTML(r)));
+};
+$('#draws').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.d, xy = XY(...mov.at[k]);
+  go('canals'); shut(); touched = true; map.getView().cancelAnimations();
+  map.getView().animate({center: xy, resolution: small.matches ? 700 : 450, duration: calm ? 0 : 1200}, done => done && pop(xy, pipeHTML(k)));
 };
 document.documentElement.dataset.ready = '1';
 })();

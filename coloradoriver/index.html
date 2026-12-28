@@ -5,8 +5,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0c100f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Colorado River: law, supply and storage</title>
-<meta name="description" content="How much water the Colorado River carries, who it was promised to, who uses it, and what is left in Lake Powell and Lake Mead.">
+<title>The Colorado River: law, supply, storage and canals</title>
+<meta name="description" content="How much water the Colorado River carries, who it was promised to, who uses it, and what is left in Lake Powell and Lake Mead, and where canals and tunnels carry it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/ol@10.11.0/ol.css">
@@ -76,6 +76,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 .res button{display:grid;grid-template-columns:118px minmax(0,1fr) 46px 78px;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);font:15px var(--ui);padding:7px 0;text-align:left;cursor:pointer}
 .res button:hover{background:var(--panel)} .res .bar{height:12px;background:#222c29;border-radius:0 4px 4px 0;overflow:hidden} .res .bar i{display:block;height:100%;background:var(--blue);border-radius:0 4px 4px 0}
 .res .n{font-family:var(--mono);font-size:14px;text-align:right} .res .m{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+#draws button{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 46px} #draws small{display:block;font-size:13px;line-height:1.3;color:var(--muted)} #draws .bar i{background:var(--accent)} .nb{white-space:nowrap}
 .seg.wrap{display:flex;flex-wrap:wrap}
 .tl svg{display:block;width:100%;touch-action:manipulation} .tl text{font:13px var(--ui);fill:var(--muted)} .tl .ev{cursor:pointer} .tl .ev:focus{outline:none} .tl .ev:focus-visible circle.hit{stroke:var(--accent);stroke-width:2}
 .card{border:1px solid var(--border);border-radius:3px;background:var(--panel);padding:14px 16px 12px;margin-top:10px;min-height:290px;display:flex;flex-direction:column}
@@ -83,6 +84,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 .card .nav{margin-left:auto;display:flex;gap:6px} .card .nav button{background:none;border:1px solid var(--border);border-radius:3px;color:var(--ink);font:15px var(--ui);padding:6px 12px;cursor:pointer} .card .nav button:hover:enabled{background:#24302d} .card .nav button:disabled{opacity:.4;cursor:default}
 .evl{margin:6px 0 0;padding:0;list-style:none} .evl li{border-bottom:1px solid var(--rule)} .evl button{display:grid;grid-template-columns:46px 1fr;width:100%;background:none;border:0;color:var(--ink);font:15px/1.35 var(--ui);text-align:left;padding:7px 0;cursor:pointer} .evl button:hover{background:var(--panel)} .evl b{font-family:var(--mono);font-weight:400;color:var(--muted)}
 .alloc{margin:16px 0 6px;font-size:15px} .alloc th{position:static;background:none;color:var(--muted);vertical-align:bottom} .alloc td{font-family:var(--mono);font-size:14px;padding:6px 8px} .alloc th{padding:4px 8px} .alloc td:first-child{font-family:var(--ui);font-size:15px;padding-left:0} .alloc th:first-child{padding-left:0} .alloc tr.g td{color:var(--muted);font-family:var(--ui);font-size:14px;padding-top:12px} .alloc tr.s td{font-weight:600;border-bottom-color:var(--border)}
+.alloc td small{display:block;font-size:13px;line-height:1.3;color:var(--muted)}
 .alloc .bar{position:relative;display:block;width:100%;min-width:90px;height:12px;background:none} .alloc .bar i{position:absolute;left:0;top:0;height:12px;border-radius:0 3px 3px 0} .alloc .bar i.p{border:1.5px solid var(--ink);background:none} .alloc .bar i.u{background:var(--aqua);height:12px} .alloc td.b{width:34%}
 footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-bottom:8px} footer ul{padding-left:20px;font-size:15px;line-height:1.45}
 @media(max-width:900px){
@@ -91,11 +93,13 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
   header{padding:7px 12px;gap:6px 8px} header .name{font-size:18px} header nav a{padding:6px 5px;font-size:14px}
   main{grid-template-columns:minmax(0,1fr)}
   #stage{top:46px;height:44svh;z-index:10;border-right:0;border-bottom:1px solid var(--rule)}
+  #key .opt{display:none}
   #key{left:8px;top:8px;font-size:12px;padding:6px 9px;max-width:158px} #key.low{left:auto;top:auto;right:8px;bottom:34px} #key b{margin-bottom:2px}
   .intro,.step{min-height:0;padding:28px 0} .intro{display:block}
   .figs{gap:12px} .figs b{font-size:26px} .figs div{font-size:14px}
   .card{min-height:0} .alloc td.b,.alloc th.b{display:none}
   .res button{grid-template-columns:100px minmax(0,1fr) 40px 66px;gap:8px;font-size:14px;min-height:40px}
+  #draws button{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 40px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -103,7 +107,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <body>
 <header>
   <a class="name" href="#top">The Colorado River</a>
-  <nav aria-label="Sections"><a href="#river">The river</a><a href="#law">The law</a><a href="#supply">Supply</a><a href="#storage">Storage</a></nav>
+  <nav aria-label="Sections"><a href="#river">The river</a><a href="#law">The law</a><a href="#supply">Supply</a><a href="#storage">Storage</a><a href="#moving">Canals</a></nav>
 </header>
 <main id="top">
   <div id="stage">
@@ -262,6 +266,78 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
         <ul class="res" id="res"></ul>
         <p class="under">Percent of capacity, and thousands of acre-feet stored. Reservoirs marked * are compared with the most they have ever held, because Reclamation’s reports used here do not give a current capacity. Reservoirs on the Gila River system, such as Roosevelt and San Carlos, are not in this data. <a href="data/reservoirs_now.csv" download>Download the data (CSV)</a></p>
       </div>
+    </section>
+    <section id="moving">
+      <div class="step" data-view="moving">
+        <h2>Much of the river leaves by canal and tunnel</h2>
+        <p>Each year about <span data-k="away">4.4</span> million acre-feet is carried out of the Colorado’s basin for good. It waters Los Angeles, San Diego, Denver, Salt Lake City and Albuquerque, and the farms of California’s Imperial Valley. Almost none of it drains back to the river.</p>
+        <p>That is more than a third of what the river has naturally produced above Lees Ferry since 2000. Other canals carry water a long way but stay inside the basin. The longest runs <span class="nb">336 miles</span> to Phoenix and Tucson.</p>
+        <div class="figs">
+          <div><b data-k="awayimp">2.7</b>million acre-feet to the Imperial and Coachella valleys</div>
+          <div><b data-k="awaymwd">0.9</b>to the cities of coastal Southern California</div>
+          <div><b data-k="awayup">0.7</b>out of the Upper Basin, mostly under the Rockies</div>
+        </div>
+        <p class="small">Yearly averages, 2021 to 2025. The Imperial and Coachella valleys drain to the Salton Sea, not to the river.</p>
+      </div>
+      <div class="step" data-view="canals" id="canals">
+        <h2>Eight draws on the lower river</h2>
+        <p>Below Hoover Dam the river is shared out through a handful of intakes. One of them, the All-American Canal, takes more than the next two together. Choose one to find it on the map.</p>
+        <ul class="res" id="draws"></ul>
+        <p class="under">Millions of acre-feet a year, average of 2021 to 2025, as taken from the river. Some of it comes back: Las Vegas returns most of its water to Lake Mead, and farms at Palo Verde, Yuma and the Colorado River Indian Reservation drain partly to the river.</p>
+      </div>
+      <div class="step" data-view="canals" id="draws-by-year">
+        <h2>Who has taken more, and who has been cut</h2>
+        <p id="draw-p"></p>
+        <figure>
+          <figcaption><span class="t" id="draw-t"></span><span class="u">Million acre-feet per calendar year</span></figcaption>
+          <div class="seg wrap" role="group" aria-label="Choose a canal" id="draw-seg"></div>
+          <div class="plot" id="c-draw"></div>
+          <div class="under"><span id="draw-n"></span> <a href="data/lower_canals.csv" download>Download the data (CSV)</a></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-draw"></div></details>
+        </figure>
+      </div>
+      <div class="step" data-view="cap" id="cap">
+        <h2>Phoenix and Tucson are uphill from the river</h2>
+        <p>The Central Arizona Project lifts water about 3,000 feet and moves it 336 miles across the desert. Congress approved it in 1968, and it was built between 1973 and 1993. Cities, farms and tribes along the way buy from it, among them the Gila River Indian Community.</p>
+        <p>To win California’s votes in 1968, Arizona agreed that this canal would be cut before California is. So it was hit first and hardest when shortage came: it took <span data-k="cap21">1.36</span> million acre-feet in 2021 and <span data-k="cap23">0.82</span> in 2023.</p>
+      </div>
+      <div class="step" data-view="cra" id="aqueduct">
+        <h2>Southern California pumps its share over the mountains</h2>
+        <p>The Metropolitan Water District’s Colorado River Aqueduct has run since 1941. Five pumping plants raise the water 1,617 feet on its 242-mile way from Lake Havasu. The district sells it to 26 cities and local agencies that serve about 19 million people, from Los Angeles to San Diego.</p>
+        <p>How much it takes swings from year to year, from <span data-k="cralo">0.54</span> million acre-feet in <span data-k="craloy">2019</span> to <span data-k="crahi">1.13</span> in <span data-k="crahiy">2022</span>. It draws harder when the snow is thin in Northern California, its other source.</p>
+      </div>
+      <div class="step" data-view="aac" id="all-american">
+        <h2>The largest canal feeds one valley</h2>
+        <p>The All-American Canal runs 80 miles along the border from Imperial Dam. It is the only source of Colorado River water for the Imperial Valley, with about 500,000 acres of farmland. The Coachella Canal branches off it and runs 123 miles north.</p>
+        <p>The Imperial Irrigation District alone used <span data-k="iid">2.19</span> million acre-feet in 2025. That is more than Arizona and Nevada together used from the main river.</p>
+        <p>A mile below the northern border, Mexico’s Morelos Dam turns the rest into the canals of the Mexicali Valley. It waters Irrigation District 014 and supplies Mexicali, Tecate and Tijuana. Before the All-American Canal opened in 1940, Imperial’s water came through Mexico too, by the Alamo Canal.</p>
+        <p class="small">Mexico’s canals are not drawn: the river data used for this map stops at the border.</p>
+      </div>
+      <div class="step" data-view="tunnels" id="tunnels">
+        <h2>Through the Rockies to the Front Range</h2>
+        <p>In Colorado most of the water is west of the Continental Divide and most of the people are east of it. Tunnels under the peaks, and a few high ditches, carry about <span data-k="co">0.5</span> million acre-feet a year across. It goes to Denver, Colorado Springs, Aurora, Pueblo, Fort Collins and the farms around them.</p>
+        <p>The biggest is the Adams Tunnel. It runs 13 miles under Rocky Mountain National Park and has carried the Colorado-Big Thompson Project’s water since 1947.</p>
+        <table class="alloc" id="t-front"></table>
+        <p class="under">Thousands of acre-feet a year, ten water years (November to October). Smaller ditches are left out. <a href="data/colorado_tunnels_by_year.csv" download>Download each year (CSV)</a></p>
+      </div>
+      <div class="step" data-view="west" id="utah-new-mexico">
+        <h2>Utah and New Mexico have tunnels too</h2>
+        <p>Utah sends water from the Uinta Basin west to the Wasatch Front, mostly through Strawberry Reservoir. New Mexico takes three streams that feed the San Juan, high in Colorado, and runs them south through 26 miles of tunnel to the Rio Grande. Albuquerque and Santa Fe drink it.</p>
+        <table class="alloc" id="t-west"></table>
+        <p class="under">Thousands of acre-feet a year. <a href="data/tunnels.csv" download>Download all the tunnels (CSV)</a></p>
+        <p>Cheyenne, Wyoming, takes water from the Little Snake River through a short tunnel, and trades it for water nearer the city. That is about <span data-k="wy">12</span> thousand acre-feet a year. It is not drawn.</p>
+      </div>
+      <div class="step" data-view="moving" id="exports">
+        <h2>Exports from the Upper Basin have held steady</h2>
+        <p>The four upper states send out <span data-k="awayup2">0.73</span> million acre-feet a year between them, and <span data-k="copct">69</span>% of it is Colorado’s. After farming it is the Upper Basin’s largest use. Unlike farm water, none of it seeps back to the river.</p>
+        <figure>
+          <figcaption><span class="t">Water sent out of the Upper Basin, by state</span><span class="u">Million acre-feet per calendar year</span></figcaption>
+          <div class="lg"><span><i class="a" style="background:var(--blue)"></i>Colorado</span><span><i class="a" style="background:var(--orange)"></i>New Mexico</span><span><i class="a" style="background:var(--aqua)"></i>Utah and Wyoming</span></div>
+          <div class="plot" id="c-exp"></div>
+          <div class="under">Reclamation’s provisional figures, less the small amounts brought in. Utah’s own count is higher in some years. <a href="data/upper_basin_exports.csv" download>Download the data (CSV)</a></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-exp"></div></details>
+        </figure>
+      </div>
       <footer>
         <h3>Sources and notes</h3>
         <ul>
@@ -275,6 +351,11 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
           <li>Tribal rights: the five river reservations from the <a href="https://www.usbr.gov/lc/region/pao/pdfiles/scconsolidateddecree2006.pdf">consolidated decree</a> of 2006, article II(D). The basin total and its share of the flow: Water &amp; Tribes Initiative, <a href="https://www.colorado.edu/center/gwc/sites/default/files/attached-files/policy-brief-1-the-status-of-tribal-water-rights.pdf">policy brief</a>, 2021.</li>
           <li>The Lee Ferry dispute: <a href="https://www.cpr.org/2026/09/09/colorado-river-supreme-court-stakes/">Colorado Public Radio</a>, September 2026. The lawsuits: Western Water, <a href="https://www.western-water.com/2026/12/10/u-s-moves-to-dismiss-colorado-river-lawsuit-claims/">10 December</a> and <a href="https://www.western-water.com/2026/12/22/lawsuit-warns-central-arizona-project-canal-could-run-dry/">22 December 2026</a>. The lower states’ agreement: <a href="https://lakepowellchronicle.com/stories/new-colorado-river-deals-bring-514b-tribal-water-push-temporary-cuts-and-new-rules-for-lake,134530">Lake Powell Chronicle</a>, December 2026.</li>
           <li>2027 and 2028 rules: Interior Department, <a href="https://www.usbr.gov/ColoradoRiverBasin/post2026/decision-doc/">operating guidelines</a>, August 2026. Powell’s dead pool: <a href="https://coloradosun.com/2023/08/04/lake-powell-colorado-river-explainer/">Colorado Sun</a>. Mead’s: <a href="https://www.nps.gov/lake/learn/nature/storage-capacity-of-lake-mead.htm">National Park Service</a>.</li>
+          <li>Canals on the lower river: U.S. Geological Survey gages at each intake, added up by calendar year. The Colorado River Aqueduct from 2022, the Las Vegas intake and the use of each district are from Reclamation’s <a href="https://www.usbr.gov/lc/region/g4000/wtracct.html">Colorado River Accounting and Water Use Reports</a>. The All-American Canal is measured below Pilot Knob, after water bound for Yuma and Mexico has left it.</li>
+          <li>Water sent out of the Upper Basin: Bureau of Reclamation, <a href="https://www.usbr.gov/uc/DocLibrary/reports.html">Consumptive Uses and Losses data</a>, 1971 to 2025, provisional.</li>
+          <li>Tunnels on the Front Range and Arkansas: Colorado Division of Water Resources, <a href="https://dwr.state.co.us/Tools/Structures">diversion records</a>. The history of the Twin Lakes Tunnel: <a href="https://www.aspentimes.com/news/the-unknown-story-of-the-roaring-fork-headwaters/">Aspen Times</a>. San Juan-Chama: Reclamation’s Azotea Tunnel record. Utah: Utah State University, <a href="https://www.usu.edu/ilwa/coloradoriver/files/news/Tranbasin-Fact-Sheet.pdf">fact sheet</a>. Cheyenne: Reclamation, and <a href="https://cowboystatedaily.com/2023/03/28/if-colorado-river-option-dries-up-cheyenne-may-have-to-look-elsewhere-for-70-of-its-water/">Cowboy State Daily</a>.</li>
+          <li>Canal histories: <a href="https://www.cap-az.com/about/history-of-cap/">Central Arizona Project</a>, Metropolitan Water District <a href="https://www.mwdh2o.com/media/ja5k5pcu/cra_fact-sheet-2021.pdf">fact sheet</a>, and the Water Education Foundation on the <a href="https://www.watereducation.org/aquapedia-background/all-american-canal">All-American Canal</a> and <a href="https://watereducation.org/aquapedia/mexico-and-colorado-river-water">Mexico</a>.</li>
+          <li>Canal and tunnel lines: National Hydrography Dataset. The Adams, Roberts, Moffat, Duchesne and Syar tunnels are drawn as straight lines between their ends. So are short stretches of canal that run underground and are missing from the source. The streams that feed each tunnel are drawn down to the river.</li>
           <li>Rivers and lakes: U.S. Geological Survey, <a href="https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer">National Hydrography Dataset</a>. Besides the named rivers, the map shows streams with an average flow of at least 100 cubic feet per second, and lakes of at least 2 square kilometres that hold water all year. Each one is followed downstream to the Colorado, so the smaller streams that link them are drawn too. Water that never reaches the river is left out. Lakes are drawn as last mapped, not at today’s level.</li>
           <li>Map projection: Albers Equal Area Conic, so areas compare fairly. Standard parallels 29.5° and 45.5° N, central meridian 111° W, NAD83.</li>
           <li>Basin boundary: U.S. Geological Survey, <a href="https://www.usgs.gov/national-hydrography/watershed-boundary-dataset">Watershed Boundary Dataset</a>. The area drawn includes the Great Divide Basin in Wyoming, which has no outlet, and leaves out streams in southern Arizona that reach the Gulf of California on their own. Only the upper part of the delta in Mexico is in the source.</li>
@@ -288,6 +369,6 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <script src="https://unpkg.com/proj4@2.23.0/dist/proj4.js"></script>
 <script src="https://unpkg.com/ol@10.11.0/dist/ol.js"></script>
 <!-- browsers keep .js files for 30 days: change v whenever story.js changes -->
-<script src="story.js?v=20261227f"></script>
+<script src="story.js?v=20261227i"></script>
 </body>
 </html>
