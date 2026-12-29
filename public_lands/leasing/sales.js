@@ -154,12 +154,10 @@
   }
 
   // ---------- map of nominated lands and sale parcels (OpenLayers, loaded only when a state is chosen).
-  // Drawn in the state's UTM zone (NAD83); USGS The National Map draws the basemap in that zone
-  // (basemap.js has the choices), and BLM's public lands tiles are reshaped to it by OpenLayers.
+  // Drawn in the state's UTM zone, or in Albers when more than a state is in view (projection.js has the rule); USGS The National
+  // Map draws the basemap in that projection (basemap.js has the choices), and OpenLayers reshapes BLM's public lands tiles to it.
   var OL_VER = '10.11.0', PROJ4_VER = '2.23.0', map = null, mapReady = null, shapeCache = {}, byLand = {};
-  var vsrc = null, vlayer = null, bases = {}, overlay = null, look = { hi: '', focus: null, zone: null };
-  // the zone covering most of each state (BLM administrative states); others use the zone at the middle of their lands
-  var ZONES = { AK: 5, AZ: 12, CA: 11, CO: 13, ID: 11, MT: 12, ND: 14, NE: 14, NM: 13, NV: 11, OK: 14, OR: 10, SD: 14, TX: 14, UT: 12, WA: 10, WY: 13 };
+  var vsrc = null, vlayer = null, bases = {}, overlay = null, look = { hi: '', focus: null, view: null, fc: null };
   var statesSrc = null, citiesSrc = null;
   function loadScript(src) {
     return new Promise(function (ok, fail) { var js = document.createElement('script'); js.src = src; js.onload = ok; js.onerror = fail; document.head.appendChild(js); });
@@ -236,19 +234,19 @@
     return new ol.style.Style({ zIndex: -f.get('z'), image: new ol.style.Circle({ radius: big ? 4 : 3.5, fill: ink, stroke: new ol.style.Stroke({ color: '#FFFFFF', width: 1.5 }) }),
       text: new ol.style.Text({ text: f.get('n'), font: big ? '600 13px Inter,system-ui,sans-serif' : '500 12px Inter,system-ui,sans-serif', textAlign: 'left', offsetX: 7, fill: ink, stroke: halo }) });
   }
-  // the state lines and cities, again in each new zone
+  // the state lines and cities, again in each new projection
   function drawBase(code) {
     [[baseMap.states, statesSrc], [baseMap.cities, citiesSrc]].forEach(function (x) {
-      getJSON(x[0]).then(function (g) {
-        if ('EPSG:' + (26900 + look.zone) !== code) return;
+      projection.geojson(projection.get(look.view.zone), x[0], function (c) { return c; }).then(function (g) {
+        if (codeOf(look.view.zone) !== code) return;
         x[1].clear(); x[1].addFeatures(new ol.format.GeoJSON().readFeatures(g, { dataProjection: 'EPSG:4326', featureProjection: code }));
       }).catch(function () {});
     });
   }
   function showScale() {
-    var res = map.getView().getResolution(); if (!res || !look.zone) return;
+    var res = map.getView().getResolution(); if (!res || !look.view) return;
     var n = res / PX, step = Math.pow(10, Math.floor(Math.log(n) / Math.LN10) - 1);
-    set('nmap-zone', 'UTM zone ' + look.zone + 'N · 1:' + fmt(Math.round(n / step) * step));
+    set('nmap-zone', projection.get(look.view.zone).name + ' · 1:' + fmt(Math.round(n / step) * step));
   }
   function popupHtml(p) {
     if (p.review) return reviewPopup(p);
@@ -270,7 +268,7 @@
     if (mapReady) return mapReady;
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/ol@' + OL_VER + '/ol.css'; document.head.appendChild(css);
     mapReady = loadScript('https://unpkg.com/proj4@' + PROJ4_VER + '/dist/proj4.js').then(function () {
-      return loadScript('https://unpkg.com/ol@' + OL_VER + '/dist/ol.js');
+      return Promise.all([loadScript('https://unpkg.com/ol@' + OL_VER + '/dist/ol.js'), projection.load()]);
     }).then(function () {
       baseMap.BASES.forEach(function (b, i) {
         bases[b[0]] = new ol.layer.Image({ visible: !i, source: new ol.source.ImageArcGISRest({ url: baseMap.TNM + b[2] + '/MapServer', ratio: 1.2, crossOrigin: 'anonymous',
@@ -306,7 +304,7 @@
       }));
       full.appendChild(bar);
       map.addControl(new ol.control.Control({ element: full }));
-      map.on('moveend', showScale);
+      map.on('moveend', function () { follow(); showScale(); });
       map.on('singleclick', function (e) {
         var f = map.forEachFeatureAtPixel(e.pixel, function (x) { return x; }, { hitTolerance: 3, layerFilter: function (l) { return l === vlayer; } });
         if (!f) { overlay.setPosition(undefined); return; }
@@ -318,16 +316,35 @@
     });
     return mapReady;
   }
-  function useZone(st, fc) {
-    var zone = ZONES[st];
-    if (!zone) {
-      var bb = bounds(fc.features.map(function (f) { return f.geometry; }));
-      zone = bb ? Math.floor(((bb[0] + bb[2]) / 2 + 180) / 6) + 1 : 13;
+  function codeOf(zone) {
+    var code = zone ? 'EPSG:' + (26900 + zone) : 'ESRI:102008';
+    if (!ol.proj.get(code)) {
+      proj4.defs(code, zone ? '+proj=utm +zone=' + zone + ' +datum=NAD83 +units=m +no_defs' : '+proj=aea +lat_0=40 +lon_0=-96 +lat_1=20 +lat_2=60 +x_0=0 +y_0=0 +datum=NAD83 +units=m +no_defs');
+      ol.proj.proj4.register(proj4);
     }
-    var code = 'EPSG:' + (26900 + zone);
-    if (!ol.proj.get(code)) { proj4.defs(code, '+proj=utm +zone=' + zone + ' +datum=NAD83 +units=m +no_defs'); ol.proj.proj4.register(proj4); }
-    if (look.zone !== zone) { look.zone = zone; map.setView(new ol.View({ projection: code, center: [500000, 4400000], zoom: 2, minResolution: 0.5 })); drawBase(code); }
     return code;
+  }
+  // Put the map in the projection of a view (projection.js), at the same place and scale
+  function useView(view) {
+    var code = codeOf(view.zone), old = look.view && map.getView(), same = look.view && look.view.zone === view.zone;
+    look.view = view;
+    if (same) return;
+    overlay.setPosition(undefined);
+    map.setView(new ol.View({ projection: code, center: old && old.getCenter() ? ol.proj.transform(old.getCenter(), old.getProjection(), code) : [0, 0],
+      resolution: old && old.getResolution() || 2000, minResolution: 0.5, maxResolution: 20000 }));
+    drawBase(code); drawFeatures();
+  }
+  function drawFeatures() {
+    vsrc.clear(); lsrc.clear();
+    if (!look.fc) return;
+    vsrc.addFeatures(new ol.format.GeoJSON().readFeatures({ type: 'FeatureCollection', features: look.fc.features.filter(function (f) { return f.geometry && f.geometry.coordinates.length; }) },
+      { dataProjection: 'EPSG:4326', featureProjection: codeOf(look.view.zone) }));
+    drawLabels(vsrc.getFeatures());
+  }
+  function follow() {
+    var v = map.getView(), size = map.getSize();
+    if (!look.view || !v.getCenter() || !size) return;
+    useView(projection.choose(look.view, ol.proj.toLonLat(v.getCenter(), v.getProjection()), v.getResolution(), size[0], size[1]));
   }
   function bounds(geoms) {
     var b = [180, 90, -180, -90];
@@ -338,20 +355,19 @@
   }
   function fitBox(bb, pad, minRes) {
     if (!bb) return;
-    var ext = ol.proj.transformExtent(bb, 'EPSG:4326', map.getView().getProjection());
+    var ext = ol.proj.transformExtent(bb, 'EPSG:4326', map.getView().getProjection(), 8);
     map.getView().fit(ext, { padding: [pad, pad, pad, pad], minResolution: minRes || 2, duration: 0 });
   }
   function drawShapes(fc, note, st) {
     $('nmap-wrap').style.display = '';
     return loadMap().then(function () {
-      var code = useZone(st, fc);
+      var zone = projection.ZONES[st], was = look.view && look.view.zone;
       map.updateSize();
       overlay.setPosition(undefined);
-      vsrc.clear();
-      vsrc.addFeatures(new ol.format.GeoJSON().readFeatures({ type: 'FeatureCollection', features: fc.features.filter(function (f) { return f.geometry && f.geometry.coordinates.length; }) },
-        { dataProjection: 'EPSG:4326', featureProjection: code }));
-      look.hi = ''; look.focus = null; vlayer.changed();
-      drawLabels(vsrc.getFeatures());
+      look.hi = ''; look.focus = null; look.fc = fc;
+      // a sale of BLM's Eastern States office can take in many states: that is a continental view until the map is on one of them
+      useView(zone ? { zone: zone, st: st, held: true } : { zone: 0 });
+      if (was === look.view.zone) drawFeatures();
       fitBox(bounds(fc.features.map(function (f) { return f.geometry; })), 30, 5);
       var ap = fc.features.filter(function (f) { return f.properties.approx; }).length;
       set('nmap-note', fmt(fc.features.length) + ' of ' + fmt(note) + ' lands drawn' + (ap ? ', ' + fmt(ap) + ' approximate' : '') + '.');
