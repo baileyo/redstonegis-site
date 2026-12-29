@@ -32,13 +32,6 @@
       ['subsurface.html', 'Subsurface'],
       ['water.html', 'Western water rights'],
       ['offshore.html', 'Offshore']]],
-    ['Towns and tracts up close', [
-      ['firelands.html', 'Connecticut Fire Lands'],
-      ['de-tracts.html', 'Delaware creek surveys'],
-      ['ma-lots.html', 'Massachusetts town lots'],
-      ['nh-lots.html', 'New Hampshire town lots'],
-      ['nj-tracts.html', 'New Jersey tracts'],
-      ['tx-trees-austin.html', 'Texas bearing trees']]],
     ['About the project', [
       ['progress.html', 'Progress and methods']]]
   ];
@@ -48,8 +41,6 @@
   const base = new URL('.', document.currentScript.src).href;
   const here = location.href.split(/[?#]/)[0].replace(/\/$/, '/index.html');
   const place = here.startsWith(base) ? here.slice(base.length) : '';
-  // A single town's page counts as part of its state's list page.
-  const section = place.replace(/^((?:ma|nh)-lots|nj-tracts)-.*/, '$1.html');
 
   const css = `
 .glo-menu{font:500 14px/1.2 "IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;color:var(--ink,#e4e8e2);background:var(--panel,#141a19);
@@ -110,7 +101,7 @@ header:has(>.glo-menu)>.brand{flex:1 1 380px;min-width:0}
     const list = el('ul');
     for (const [file, name] of pages) {
       const a = el('a', { href: base + file, textContent: name });
-      if (file === section) a.setAttribute('aria-current', file === place ? 'page' : 'true');
+      if (file === place) a.setAttribute('aria-current', 'page');
       list.append(el('li', {}, a));
     }
     cols.append(el('section', {}, el('h2', { textContent: title }), list));

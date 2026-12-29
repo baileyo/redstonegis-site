@@ -34,7 +34,7 @@ S = {
  ],
  cautions=["The Railroad Commission polygons interpret GLO county maps; they are not legal boundaries.", "Small subdivided surveys, such as about 7,000 El Paso school tracts, often have no polygon.", "Confirmed Spanish and Mexican grants are picked out by size and county, not read from each file; the total matches the published one.", "Total acreage, 164.7 million, is within 1% of the published class totals added together (about 163 million), but the split between classes differs: certificates were bought and sold, and the Land Office files a grant under the certificate that paid for it."],
  next="Polygons for the small subdivided tracts; the undated mineral and clerk-return files.",
- next_html='Polygons for the small subdivided tracts; the undated mineral files and the clerk returns outside Austin County. <b>Pilot:</b> <a href="../tx-trees-austin.html">bearing trees in the Austin County surveys</a>; Washington and Colorado counties are next.',
+ next_html='Polygons for the small subdivided tracts; the undated mineral files and the clerk returns outside Austin County.',
  bib=["Texas General Land Office. <i>Land Grant Database</i>. Austin. Accessed 9–14 November 2026. https://www.glo.texas.gov/archives-heritage/search-our-collections/land-grant-search.",
       "Railroad Commission of Texas. <i>Original Land Survey Polygons</i> (North, South, East and West regions). Austin, updated October 2026. Via data.austintexas.gov.",
       "Texas State Historical Association. “General Land Office.” <i>Handbook of Texas Online</i>. Accessed 3 December 2026. https://www.tshaonline.org/handbook/entries/general-land-office.", TIGER],
