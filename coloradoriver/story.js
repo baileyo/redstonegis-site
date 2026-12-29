@@ -262,7 +262,7 @@ const boxOf = ([[w, s], [e, n]]) => ol.extent.boundingExtent([0, .25, .5, .75, 1
 const small = matchMedia('(max-width:900px)'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 await Promise.race([Promise.all(['500 13px', '600 13px', 'italic 600 13px'].map(f => document.fonts.load(f + ' "IBM Plex Sans Condensed"')).concat(document.fonts.load('19px "IM Fell English"'), document.fonts.load('500 14px "IBM Plex Mono"'))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 
-const {Style, Fill, Stroke, Circle, Text} = ol.style, INK = '#e4e8e2', MUTED = '#94a19a', BG = '#0c100f', WATER = '#8fc1f7';
+const {Style, Fill, Stroke, Circle, Icon, Text} = ol.style, INK = '#e4e8e2', MUTED = '#94a19a', BG = '#0c100f', WATER = '#8fc1f7';
 const fmtJ = new ol.format.GeoJSON(), layers = {};
 const feats = k => fmtJ.readFeatures(geo[k]);
 const pts = (d, p) => d.map((r, i) => new ol.Feature({geometry: new ol.geom.Point(XY(r.lon, r.lat)), i, ...p(r)}));
@@ -297,8 +297,26 @@ const dot = (rad, c, stroke, w) => new Style({image: new Circle({radius: rad, fi
 const size = (k, r) => mix(4 + 7.4 * k, 6 + 16 * k, r);
 const big = (a, b) => b.get('k') - a.get('k');
 add('gages', pts(gages, g => ({k: Math.sqrt(ten(g))})).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(0,168,136,.8)', BG, 1.5));
-add('res-top', pts(res, r => ({k: Math.sqrt((r.cap || r.top) / 1e6)})).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(12,16,15,.45)', INK, 1.5));
-add('res-now', pts(res, r => ({k: Math.sqrt(r.af / 1e6)})).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(57,135,229,.95)', BG, 0.01));
+// A reservoir is a cup: its face is sized by what the reservoir can hold, and water stands in it to the percentage it holds now.
+// It stands on its reservoir, so that Lake Mohave's cup, just downstream, is clear of Lake Mead's.
+const cupBox = rad => [1.8, 2.1].map(k => Math.round(rad * k * (small.matches ? .8 : 1))), cups = new Map(), WATERLINE = '#a9d0fb';
+function cup(w, h, pct) {   // the drawing, kept for each size
+  const id = w + ':' + h + ':' + pct; if (cups.has(id)) return cups.get(id);
+  const D = 3, c = document.createElement('canvas'), g = c.getContext('2d'), m = 2, lw = w > 30 ? 2 : 1.5, t = w * .1; c.width = (w + 2 * m) * D; c.height = (h + 2 * m) * D;
+  g.scale(D, D); g.translate(m, m);
+  const side = y => t * y / h, q = Math.min(w * .12, 6);   // how far the wall leans in at depth y; the rounding of the foot
+  const wall = () => { g.moveTo(0, 0); g.lineTo(side(h - q), h - q); g.quadraticCurveTo(t, h, t + q, h); g.lineTo(w - t - q, h); g.quadraticCurveTo(w - t, h, w - side(h - q), h - q); g.lineTo(w, 0); };
+  g.beginPath(); wall(); g.closePath(); g.fillStyle = 'rgba(12,16,15,.72)'; g.fill();
+  const y = h * (1 - Math.min(100, pct) / 100);
+  g.save(); g.clip(); g.fillStyle = BLUE; g.fillRect(0, y, w, h - y); g.fillStyle = WATERLINE; g.fillRect(0, y, w, w > 30 ? 2 : 1); g.restore();
+  g.beginPath(); wall(); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+  cups.set(id, c); return c;
+}
+add('cups', pts(res, r => ({k: Math.sqrt((r.cap || r.top) / 1e6), pct: r.pct})).sort(big), (f, r) => {
+  const [w, h] = cupBox(size(f.get('k'), r)), pct = f.get('pct'), fs = Math.min(17, Math.round(w * .28)), top = h * (1 - Math.min(100, pct) / 100);
+  return new Style({image: new Icon({img: cup(w, h, pct), scale: 1 / 3, anchor: [.5, 1]}),
+    ...(w > 36 ? {text: new Text({text: pct + '%', font: `500 ${fs}px "IBM Plex Mono"`, fill: new Fill({color: '#fff'}), offsetY: (top > fs * 1.8 ? top - fs * .75 : top + fs) - h})} : {})});
+});
 
 add('share-paper', pts(law.parties.filter(p => p.lon), p => ({k: Math.sqrt(p.paper), p})).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(12,16,15,.45)', INK, 1.5));
 add('share-use', pts(law.parties.filter(p => p.lon), p => ({k: Math.sqrt(p.recent), p})).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(0,168,136,.9)', BG, .01));
@@ -356,6 +374,10 @@ layers.labels = new ol.layer.Vector({source: labelSrc, style: labelStyle, declut
 add('places', PLACES.map(([x, y, t, side]) => new ol.Feature({t, side, geometry: new ol.geom.Point(XY(x, y))})), (f, r) => {
   if (TOWNS.has(f.get('t')) && (r > 900 || layers.gages.getVisible())) return null;   // small towns only where there is room
   const t = f.get('t'), st = t === t.toUpperCase(), px = small.matches ? 10 : 12;
+  if (layers.cups.getVisible()) {   // no names showing through the cups
+    const [x, y] = f.getGeometry().getCoordinates(), half = t.length * px * (st ? .35 : .23), cx = f.get('side') ? x - (18 + half) * r : x, cy = st || f.get('side') ? y : y + 9 * r;
+    if (layers.cups.getSource().getFeatures().some(c => { const [a, b] = c.getGeometry().getCoordinates(), [w, h] = cupBox(size(c.get('k'), r)); return Math.abs(cx - a) < (w / 2 + half) * r && cy > b - 8 * r && cy < b + (h + 8) * r; })) return null;
+  }
   return new Style({zIndex: st ? 1 : 0, ...(st ? {} : {image: new Circle({radius: 2, fill: new Fill({color: MUTED})})}),
     text: new Text({text: st ? [...t].join('\u200a') : t, font: `${st ? 500 : 400} ${px}px ${UI}`, fill: new Fill({color: st ? '#7f8c86' : '#a9b5af'}), stroke: thin, offsetY: st || f.get('side') ? 0 : -9, ...(f.get('side') ? {textAlign: 'right', offsetX: -18} : {}), padding: [2, 4, 2, 4]})});
 }, {declutter: 'text', zIndex: 10});
@@ -367,13 +389,14 @@ layers.water = new ol.layer.Vector({source: new ol.source.Vector(), zIndex: 15, 
 const popEl = document.createElement('div'); popEl.className = 'pop'; popEl.hidden = true;
 const popup = new ol.Overlay({element: popEl, positioning: 'bottom-center', offset: [0, -12], stopEvent: true});
 const map = new ol.Map({target: 'map', overlays: [popup],
-  layers: [relief, ...['sea', 'fill-basin', 'fill-origin', 'context', 'line-basin', 'rivers', 'feeders', 'lakes', 'main', 'canals', 'tunnels', 'divide', 'gages', 'res-top', 'res-now', 'share-paper', 'share-use', 'tribes', 'marks', 'draws', 'outs', 'places', 'water', 'labels'].map(k => layers[k])],
+  layers: [relief, ...['sea', 'fill-basin', 'fill-origin', 'context', 'line-basin', 'rivers', 'feeders', 'lakes', 'main', 'canals', 'tunnels', 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'marks', 'draws', 'outs', 'places', 'water', 'labels'].map(k => layers[k])],
   view: new ol.View({projection: 'BASIN', center: XY(-110.9, 37.3), resolution: 2400, minResolution: 30, maxResolution: 5000, enableRotation: false, extent: boxOf([[-121, 28], [-101, 46.5]]), constrainOnlyCenter: true}),
   interactions: ol.interaction.defaults.defaults({mouseWheelZoom: false, altShiftDragRotate: false, pinchRotate: false}),
   controls: ol.control.defaults.defaults({rotate: false, attributionOptions: {collapsible: true, collapsed: true}}).extend([new ol.control.ScaleLine({units: 'us', minWidth: 60})])});
 
 const sw = (c, t, cls = '') => `<div class="r${cls.includes('opt') ? ' opt' : ''}"><i class="${cls}" style="background:${c}"></i>${t}</div>`;
-const resKey = `<b>Reservoirs, ${day(P.date)}</b>${sw('transparent;border:1.5px solid #e4e8e2', 'What it can hold', 'c')}${sw(BLUE, 'What it holds now', 'c')}`;
+const cupKey = (pct, t) => `<div class="r"><svg width="16" height="19" viewBox="-1 -1 16 19" aria-hidden="true">${pct ? '<path d="M.7 8H13.3L12.5 15.5Q12.4 17 11 17H3Q1.6 17 1.5 15.5Z" fill="#3987e5"/>' : ''}<path d="M0 0L1.5 15.5Q1.6 17 3 17H11Q12.4 17 12.5 15.5L14 0" fill="none" stroke="#e4e8e2" stroke-width="1.5" stroke-linecap="round"/></svg>${t}</div>`;
+const resKey = `<b>Reservoirs, ${day(P.date)}</b>${cupKey(0, 'Cup: what it can hold')}${cupKey(1, 'Water: how full it is now')}`;
 const WET = ['rivers', 'lakes', 'main'], BASE = ['line-basin', ...WET], BASIN = ol.extent.buffer(ol.extent.boundingExtent(feats('basins').flatMap(f => { const e = f.getGeometry().getExtent(); return [[e[0], e[1]], [e[2], e[3]]]; })), 8000);
 const lakeNote = r => `${r.pct}% full on ${day(r.date)}. The outline is the one the U.S. Geological Survey maps, larger than the lake is now.`;
 const PIPES = ['line-basin', 'feeders', 'canals', 'tunnels', ...WET], LOWBOX = boxOf([[-118.4, 31.8], [-110.6, 36.4]]);
@@ -390,7 +413,7 @@ const VIEWS = {
   ferry: {b: boxOf([[-112.9, 35.6], [-105.6, 43.5]]), on: ['fill-basin', 'divide', ...BASE], lab: small.matches ? ['lees'] : ['lees', 'upper'], key: `<b>What the upper states must let pass</b>The Compact measures it at one point.${sw('#e9a24a', 'Edge between the two basins', 'l')}`},
   tribes: {b: boxOf([[-116.2, 32.3], [-112.6, 35.4]]), on: ['tribes', ...BASE], lab: TRIBES.map((_, i) => 't' + i), key: `<b>Tribal rights to the lower river</b>${sw(AQUA, 'Most each reservation may divert, acre-feet a year', 'c')}`},
   rules: {b: boxOf([[-116.6, 31.8], [-109.6, 38.2]]), on: ['fill-basin', ...BASE], lab: ['lees', 'glen', 'hoover', 'border'], key: `<b>Where the rules bite</b>Releases from Glen Canyon Dam and Hoover Dam${sw(BLUE, 'Upper Basin')}${sw(ORANGE, 'Lower Basin')}`},
-  storage: {b: BASIN, on: ['res-top', 'res-now', ...BASE], lab: [], key: resKey},
+  storage: {b: BASIN, on: ['cups', ...BASE], lab: [], key: resKey},
   powell: {b: boxOf([[-111.9, 36.6], [-109.9, 38.2]]), on: ['fill-basin', ...BASE], lab: ['lees', 'glen'], key: `<b>Lake Powell</b>${lakeNote(P)}`},
   mead: {b: boxOf([[-115.3, 35.5], [-113.7, 36.8]]), on: BASE, lab: ['hoover'], key: `<b>Lake Mead</b>${lakeNote(M)}`},
   moving: {pad: [12, 34, 12, 12], b: ol.extent.extend(boxOf([[-118.3, 33], [-117, 34.3]]), BASIN), on: ['fill-basin', 'draws', 'outs', ...PIPES], lab: ['d_aac', 'd_cap', 'd_cra', 'x_co', 'x_ut', 'x_nm'], key: `<b>Canals and tunnels</b>Million acre-feet a year${sw(GOLD, 'Wider lines carry more', 'l opt')}${sw(GOLD, 'Where it leaves the river, or comes out of a tunnel', 'c opt')}`},
@@ -400,7 +423,7 @@ const VIEWS = {
   aac: {pad: [12, 30, 12, 12], b: boxOf([[-116.6, 32.2], [-113.5, 34.0]]), on: ['draws', ...PIPES], lab: ['d_aac', 'd_mex', 'd_gila', 'd_pvid'], key: drawKey},
   tunnels: {pad: [30, 60, 12, 12], b: boxOf([[-107, 38.95], [-105.1, 40.5]]), on: ['fill-basin', 'outs', ...PIPES], lab: ['adams', 'moffat', 'roberts', 'homestake', 'boustead', 'twin', 'hoosier'].map(k => 'x_' + k), key: tunKey},
   west: {pad: [60, 60, 12, 12], b: boxOf([[-112.9, 36.3], [-105.3, 42]]), on: ['fill-basin', 'outs', ...PIPES], lab: ['x_strawberry', 'x_duchesne', 'x_sjc'], key: tunKey}};
-const TOGGLE = ['fill-basin', 'fill-origin', 'line-basin', ...WET, 'divide', 'gages', 'res-top', 'res-now', 'share-paper', 'share-use', 'tribes', 'marks', 'feeders', 'canals', 'tunnels', 'draws', 'outs'];
+const TOGGLE = ['fill-basin', 'fill-origin', 'line-basin', ...WET, 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'marks', 'feeders', 'canals', 'tunnels', 'draws', 'outs'];
 const shut = () => { popEl.hidden = true; popup.setPosition(undefined); };
 function frame(v) {
   if (!map.getSize() || !map.getSize()[0]) map.updateSize();
@@ -451,7 +474,8 @@ function nameWater() {
     const x0 = a === 'left' ? p[0] + off : a === 'right' ? p[0] - off - w : p[0] - w / 2, y0 = a === 'top' ? p[1] + off : a === 'bottom' ? p[1] - off - h : p[1] - h / 2;
     boxes.push([x0 - 4, y0 - 3, x0 + w + 4, y0 + h + 3]);
   }
-  for (const l of ['gages', 'res-top', 'share-paper', 'tribes', 'marks', 'draws', 'outs']) if (layers[l].getVisible()) for (const f of layers[l].getSource().getFeatures()) rounds.push([...toPx(f.getGeometry().getCoordinates()), (f.get('k') ? size(f.get('k'), r) : 6) + 2]);
+  for (const l of ['gages', 'share-paper', 'tribes', 'marks', 'draws', 'outs']) if (layers[l].getVisible()) for (const f of layers[l].getSource().getFeatures()) rounds.push([...toPx(f.getGeometry().getCoordinates()), (f.get('k') ? size(f.get('k'), r) : 6) + 2]);
+  if (layers.cups.getVisible()) for (const f of layers.cups.getSource().getFeatures()) { const [x, y] = toPx(f.getGeometry().getCoordinates()), [w, h] = cupBox(size(f.get('k'), r)); boxes.push([x - w / 2 - 3, y - h - 3, x + w / 2 + 3, y + 3]); }
   const inView = ([x, y]) => x > -40 && y > -40 && x < W + 40 && y < H + 40;
   const runs = f => {   // the stretches of a river that are in view, in pixels
     const out = [];
@@ -505,7 +529,7 @@ function nameWater() {
   const colorado = () => [[0, 0], [2, 0], [4, 0], [2, 3], [4, 3], [4, 8]].some(([less, ironed]) => river(COLO, less, ironed));   // where it is crowded, smaller and then on a straighter line, so that it is always there
   if (zoomed < 3) colorado();
   if (zoomed > 1.12) {
-    const shown = LAKES.filter(l => l.area / r / r > 45 || (l.gauged && layers['res-top'].getVisible()));
+    const shown = LAKES.filter(l => l.area / r / r > 45 || (l.gauged && layers.cups.getVisible()));
     shown.filter(l => l.area > 3e8).forEach(lake);
     if (zoomed >= 3) colorado();   // close in, the lake is the subject
     NAMED.filter(f => f !== COLO && (f.get('cls') > 1 || zoomed > 1.25)).forEach(f => river(f));
@@ -568,9 +592,9 @@ map.on('pointerdrag', () => touched = true);
 new ResizeObserver(() => { map.updateSize(); if (!touched) { framed = false; frame(VIEWS[view]); } }).observe($('#map'));
 
 // ---------- clicking the map ----------
-const pop = (xy, html) => {
+const pop = (xy, html, below) => {   // below: under a cup, which stands on its point
   popEl.innerHTML = '<button type="button" aria-label="Close">×</button>' + html; popEl.hidden = false; $('button', popEl).onclick = shut;
-  popup.setPosition(xy); popup.panIntoView({margin: 12, animation: calm ? undefined : {duration: 250}});
+  popup.setPositioning(below ? 'top-center' : 'bottom-center'); popup.setOffset([0, below ? 10 : -12]); popup.setPosition(xy); popup.panIntoView({margin: 12, animation: calm ? undefined : {duration: 250}});
 };
 const resHTML = r => `<b>${r.name}</b><br>${r.dam}${r.built ? `, completed ${r.built}` : ''}, ${r.river} River<br>Holds ${nf(r.af)} acre-feet on ${day(r.date)}: ${r.pct}% of ${r.cap ? 'capacity' : 'the most it has held'}${r.cap ? ` (${nf(r.cap)})` : ` (${nf(r.top)}, ${day(r.topDate)})`}`;
 function sparkline(g) {
@@ -593,13 +617,13 @@ function pipeHTML(k) {
   const spark = s.v.length > 8 ? sparkline(s) : '';
   return `<b>${DRAWS[k][0]}</b><br>${DRAWS[k][1]}${row(k === 'cap' ? 'Run by' : 'Owner', more[0])}${row('Built', more[1])}${row('Length', more[2])}${row('Capacity', more[3])}<br>${k === 'mex' ? 'Received' : 'Took'} ${nf(last(s.v), 2)} million acre-feet in 2025, and ${nf(mov.recent[k], 2)} a year since 2021${spark}`;
 }
-const hit = e => map.forEachFeatureAtPixel(e.pixel, (f, l) => f.get('d') ? [f, pipeHTML(f.get('d'))] : f.get('id') ? [f, pipeHTML(f.get('id'))] : f.get('p') ? [f, shareHTML(f.get('p'))] : f.get('t') ? [f, tribeHTML(f.get('t'))] : l === layers.gages ? [f, gageHTML(gages[f.get('i')])] : [f, resHTML(res[f.get('i')])], {hitTolerance: 4, layerFilter: l => [layers.gages, layers['res-top'], layers['share-paper'], layers.tribes, layers.draws, layers.outs, layers.canals, layers.tunnels].includes(l)});
-map.on('singleclick', e => { const h = hit(e); h ? pop(h[0].getGeometry().getType() === 'Point' ? h[0].getGeometry().getCoordinates() : e.coordinate, h[1]) : shut(); });
+const hit = e => map.forEachFeatureAtPixel(e.pixel, (f, l) => f.get('d') ? [f, pipeHTML(f.get('d'))] : f.get('id') ? [f, pipeHTML(f.get('id'))] : f.get('p') ? [f, shareHTML(f.get('p'))] : f.get('t') ? [f, tribeHTML(f.get('t'))] : l === layers.gages ? [f, gageHTML(gages[f.get('i')])] : [f, resHTML(res[f.get('i')])], {hitTolerance: 4, layerFilter: l => [layers.gages, layers.cups, layers['share-paper'], layers.tribes, layers.draws, layers.outs, layers.canals, layers.tunnels].includes(l)});
+map.on('singleclick', e => { const h = hit(e); h ? pop(h[0].getGeometry().getType() === 'Point' ? h[0].getGeometry().getCoordinates() : e.coordinate, h[1], h[0].get('pct') != null) : shut(); });
 map.on('pointermove', e => { if (!e.dragging) map.getTargetElement().style.cursor = hit(e) ? 'pointer' : ''; });
 $('#res').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const r = res[b.dataset.i], xy = XY(r.lon, r.lat);
   go('storage'); shut(); touched = true; map.getView().cancelAnimations();
-  map.getView().animate({center: xy, resolution: small.matches ? 700 : 450, duration: calm ? 0 : 1200}, done => done && pop(xy, resHTML(r)));
+  map.getView().animate({center: xy, resolution: small.matches ? 700 : 450, duration: calm ? 0 : 1200}, done => done && pop(xy, resHTML(r), true));
 };
 $('#draws').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.d, xy = XY(...mov.at[k]);
