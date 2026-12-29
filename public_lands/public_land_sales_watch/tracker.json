@@ -1,8 +1,46 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "tracking_started": "2026-11-17",
   "plan_date": "2026-11-10",
   "events": [
+    {
+      "id": "p-2026-12-17-hr197-winnie",
+      "date": "2026-12-17",
+      "cat": "parcel",
+      "kind": "Land exchange (bill; cleared Congress)",
+      "title": "Congress clears H.R. 197, the Lake Winnibigoshish Land Exchange Act: about 17.5 acres of Chippewa National Forest land traded for about 36.7 private acres",
+      "place": "Lake Winnibigoshish, Itasca County, MN (Chippewa National Forest)",
+      "state": "MN",
+      "lat": 47.2372,
+      "lon": -93.5302,
+      "precision": "county (plotted at Grand Rapids, the Itasca County seat; the bill's map was not viewed and no legal description is in the text)",
+      "acres": 17.5,
+      "authority": "Act of Congress (H.R. 197); equal-value exchange with cash equalization",
+      "recipient": "Big Winnie Land and Timber, LLC (Bowen Lodge owner)",
+      "deadline": "",
+      "status": "Passed House 2025-01-21; passed Senate by unanimous consent 2026-12-17; presented to the President 2026-12-22; not yet signed",
+      "link": "https://www.govinfo.gov/bulkdata/BILLS/uslm/119/2/hr/BILLS-119hr197enr.xml",
+      "note": "Enrolled text: the federal parcel goes to BWLT with a reserved road easement; about 36.7 acres return to the Chippewa National Forest; independent appraisal; BWLT pays costs. Action dates per FastDemocracy; Sen. Smith's release (2026-12-22) says it is headed to the President. Logged late. Does not cite the strategic plan."
+    },
+    {
+      "id": "d-2026-12-10-burgum-notforsale",
+      "date": "2026-12-10",
+      "cat": "decision",
+      "kind": "Interior",
+      "title": "Secretary Burgum posts that parks, refuges, monuments and \"last best places\" are not for sale and that Interior has no plan for a sell-off; open letter calls the plan line a longstanding program",
+      "place": "Interior Department, Washington, DC",
+      "state": "DC",
+      "lat": 38.8946,
+      "lon": -77.0425,
+      "precision": "building",
+      "acres": null,
+      "authority": "",
+      "recipient": "",
+      "deadline": "",
+      "status": "Statement on X with a two-page open letter; plan text unchanged as far as known",
+      "link": "https://www.backcountryhunters.org/news/details/bha-focuses-on-hill-as-key-public-lands-decisions-take-shape",
+      "note": "Quote per BHA (2026-12-16), which notes it does not mention national forests or BLM land; the letter's content (offering land to local leaders, citing the roughly 940-acre SNPLMA sale to Las Vegas) is per Wes Siler (2026-12-11), letter itself not read. Post not read directly (x.com blocked). Logged late."
+    },
     {
       "id": "d-2026-12-21-so3458",
       "date": "2026-12-21",
@@ -1901,6 +1939,10 @@
     {
       "date": "2027-01-02",
       "what": "Appeal period ends: Camas Valley, OR R&PP fire station decision"
+    },
+    {
+      "date": "2027-01-02",
+      "what": "President's action due (our count: 10 days excluding Sundays from presentment 2026-12-22) on H.R. 2317 (Nevada lands and 1,691-acre Utah sale) and H.R. 197 (Lake Winnibigoshish exchange)"
     },
     {
       "date": "2027-01-03",
