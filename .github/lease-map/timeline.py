@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Lease coverage by year of issue, for the time slider map on public_lands/leasing/history.html.
 
-    python timeline.py ALBERS OUT      after build.py; ALBERS is what albers.py wrote; needs numpy
+    python timeline.py PROJECTED OUT      after build.py; PROJECTED is what project.py wrote; needs numpy
 
 Zoomed out, map tiles merge neighbouring leases and lose their dates, so the page paints this file instead: a grid of cells about a
 mile and a half across, listing for every type, year of issue and year of closing the cells its leases cover. Zoomed in, the page
 uses the tiles from build.py.
-Writes lease-time-3-<as_of>.bin and adds "timeline" to OUT/index.json.
+Writes lease-time-3-<as_of>.bin in Albers and lease-time-3-z<zone>-<as_of>.bin in each UTM zone, for the state views, and adds "timeline" to OUT/index.json.
 
 File layout: a 4-byte little-endian length, that many bytes of JSON, then the cells. Each run in the JSON is
 [region, series, open, year, leases, cells, end], where end is the year the leases closed, or 0 when they still exist (open = 1) or BLM's
@@ -17,24 +17,34 @@ import collections, concurrent.futures, gzip, json, math, os, struct, sys
 
 import numpy as np
 
-import albers
+import project
 
-N = 16384  # cells across the map square, which is SIDE meters wide (albers.py)
+N = 16384  # cells across the map square, which is SIDE meters wide (project.py)
 SIDE = 2 * math.pi * 6378137
 FIRST = 1920
 SERIES = ['og_comp', 'og_noncomp', 'og_sim', 'og_other', 'geothermal', 'coal', 'nonenergy']
 
 
-def region(west, south, east, north):
+def region(west, south, east, north, zone=0):
     """The part of the grid that holds a box of longitudes and latitudes."""
     lon, lat = np.meshgrid(np.linspace(west, east, 200), np.linspace(south, north, 200))
-    x, y = albers.forward(lon, lat)
+    x, y = project.forward(lon, lat, zone)
     x, y = (x / SIDE + 0.5) * N, (0.5 - y / SIDE) * N
     left, top = int(x.min()), int(y.min())
     return {'x': left, 'y': top, 'w': int(x.max()) + 1 - left, 'h': int(y.max()) + 1 - top}
 
 
-REGIONS = [region(-125, 24.4, -66.8, 49.5), region(-170, 51, -129.9, 71.5)]  # lower 48, Alaska
+REGIONS = {0: [region(-125, 24.4, -66.8, 49.5), region(-170, 51, -129.9, 71.5)]}  # lower 48, Alaska
+
+
+def zone_regions():
+    """One region for each UTM zone: the lands around its states that project.py keeps."""
+    dx, dy = project.WIDE
+    for zone, b in project.boxes(os.path.join(os.path.dirname(__file__), '../../public_lands/leasing/base_map/areas.json')).items():
+        if zone == 5:
+            b = b[:1]  # Alaska, without Hawaii, which has no leases
+        west, south, east, north = (f(x[i] for x in b) for i, f in enumerate((min, min, max, max)))
+        REGIONS[zone] = [region(max(west - dx, -179 if zone == 5 else -125), max(south - dy, 24.4), min(east + dx, -66.8), min(north + dy, 71.5 if zone == 5 else 49.5), zone)]
 
 
 def series(group, product):
@@ -79,7 +89,7 @@ def cover(polygons):
 
 
 def read(job):
-    path, group, is_open, last = job
+    path, group, is_open, last, regions = job
     cells, leases = collections.defaultdict(set), collections.Counter()
     with gzip.open(path, 'rt', encoding='utf-8') as fh:
         for line in fh:
@@ -90,7 +100,7 @@ def read(job):
                 continue
             seen = set()
             for col, row in cover(f['geometry']['coordinates']):
-                for i, r in enumerate(REGIONS):
+                for i, r in enumerate(regions):
                     if 0 <= col - r['x'] < r['w'] and 0 <= row - r['y'] < r['h']:
                         cells[i, k, is_open, year, end].add((row - r['y']) * r['w'] + col - r['x'])
                         seen.add(i)
@@ -107,16 +117,25 @@ def main():
     with open(os.path.join(src, 'index.json'), encoding='utf-8') as fh:
         layers = json.load(fh)['layers']
     last = int(index['as_of'][:4])
-    jobs = [(os.path.join(src, f), g, int(st == 'open'), last) for g in ('oil_gas', 'geothermal', 'coal', 'nonenergy')
-            for st in ('closed', 'open') for f in layers['%s-%s' % (g, st)]['files']]
-    cells, leases = collections.defaultdict(set), collections.Counter()
+    zone_regions()
     with concurrent.futures.ProcessPoolExecutor() as pool:
-        for c, n in pool.map(read, jobs):
-            for k, v in c.items():
-                cells[k] |= v
-            leases.update(n)
+        for zone, regions in REGIONS.items():
+            write(pool, src, out, index, layers, last, zone, regions)
+    with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as fh:
+        json.dump(index, fh, separators=(',', ':'))
+
+
+def write(pool, src, out, index, layers, last, zone, regions):
+    src = os.path.join(src, project.folder(zone))
+    jobs = [(os.path.join(src, f), g, int(st == 'open'), last, regions) for g in ('oil_gas', 'geothermal', 'coal', 'nonenergy')
+            for st in ('closed', 'open') for f in layers['%s-%s' % (g, st)]['files'] if os.path.exists(os.path.join(src, f))]
+    cells, leases = collections.defaultdict(set), collections.Counter()
+    for c, n in pool.map(read, jobs):
+        for k, v in c.items():
+            cells[k] |= v
+        leases.update(n)
     total = sum(leases.values())
-    if total < 200000:
+    if not zone and total < 200000:
         sys.exit('Only %d dated leases, no timeline written.' % total)
     runs, body = [], bytearray()
     for key in sorted(cells, key=lambda k: (k[0], SERIES.index(k[1]), k[2:])):
@@ -129,14 +148,15 @@ def main():
             body.append(d)
         runs.append([key[0], SERIES.index(key[1]), key[2], key[3], leases[key], len(cells[key]), key[4]])
     # the 3 in the name marks this layout: browsers keep a file they have already read under the same name
-    head = json.dumps({'as_of': index['as_of'], 'n': N, 'first': FIRST, 'last': last, 'regions': REGIONS, 'series': SERIES, 'runs': runs}, separators=(',', ':')).encode()
-    name = 'lease-time-3-%s.bin' % index['as_of']
+    head = json.dumps({'as_of': index['as_of'], 'n': N, 'first': FIRST, 'last': last, 'regions': regions, 'series': SERIES, 'runs': runs}, separators=(',', ':')).encode()
+    name = 'lease-time-3-%s%s.bin' % ('z%d-' % zone if zone else '', index['as_of'])
     with open(os.path.join(out, name), 'wb') as fh:
         fh.write(struct.pack('<I', len(head)) + head + body)
-    index['timeline'] = {'file': name, 'bytes': 4 + len(head) + len(body), 'leases': total}
-    with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as fh:
-        json.dump(index, fh, separators=(',', ':'))
-    print('%s: %s leases, %s cells, %.1f MB' % (name, f'{total:,}', f'{sum(r[5] for r in runs):,}', index['timeline']['bytes'] / 1e6))
+    if zone:
+        index['timeline']['zones'][zone] = name
+    else:
+        index['timeline'] = {'file': name, 'bytes': 4 + len(head) + len(body), 'leases': total, 'zones': {}}
+    print('%s: %s leases, %s cells, %.1f MB' % (name, f'{total:,}', f'{sum(r[5] for r in runs):,}', (4 + len(head) + len(body)) / 1e6), flush=True)
 
 
 if __name__ == '__main__':

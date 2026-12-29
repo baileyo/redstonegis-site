@@ -24,7 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: .github
+          sparse-checkout: |
+            .github
+            public_lands/leasing/base_map
 
       - name: Get the shapes
         id: source
@@ -48,9 +50,9 @@ jobs:
         if: steps.source.outputs.ready
         run: |
           pip install --quiet tippecanoe==2.72.0 numpy
-          python .github/lease-map/albers.py "$RUNNER_TEMP/src" "$RUNNER_TEMP/albers"
-          python .github/lease-map/build.py "$RUNNER_TEMP/albers" "$RUNNER_TEMP/tiles"
-          python .github/lease-map/timeline.py "$RUNNER_TEMP/albers" "$RUNNER_TEMP/tiles"
+          python .github/lease-map/project.py "$RUNNER_TEMP/src" "$RUNNER_TEMP/projected"
+          python .github/lease-map/build.py "$RUNNER_TEMP/projected" "$RUNNER_TEMP/tiles"
+          python .github/lease-map/timeline.py "$RUNNER_TEMP/projected" "$RUNNER_TEMP/tiles"
 
       # Tiles first, then a check that the server hands out parts of a file (the map needs that), then index.json,
       # so the page never points at tiles that are missing or unreadable. The previous set stays for people with the page open.

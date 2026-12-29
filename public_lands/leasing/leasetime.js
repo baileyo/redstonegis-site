@@ -15,7 +15,7 @@
   var TYPES = [['', 'All mineral leases'], ['oil_gas', 'Oil and gas, all'], ['og_comp', 'Oil and gas, competitive'], ['og_noncomp', 'Oil and gas, noncompetitive'],
     ['og_sim', 'Oil and gas, simultaneous (lottery)'], ['og_other', 'Oil and gas, other'], ['geothermal', 'Geothermal'], ['coal', 'Coal'], ['nonenergy', 'Other solid minerals']];
   var $ = function (id) { return document.getElementById(id); };
-  var index, head, runs, map, grids, timer = 0, records = null, length = 20;  // length: years in a custom period
+  var index, head, runs, cover, map, grids, timer = 0, records = null, length = 20;  // length: years in a custom period
   if (!$('ht')) return;
 
   // ---------- what is asked for
@@ -35,7 +35,7 @@
 
   // ---------- grid
   function decode(buffer) {
-    var bytes = new Uint8Array(buffer), n = new DataView(buffer).getUint32(0, true), at = 4 + n;
+    var bytes = new Uint8Array(buffer), n = new DataView(buffer).getUint32(0, true), at = 4 + n, head, runs;
     head = JSON.parse(new TextDecoder().decode(bytes.subarray(4, at)));
     runs = head.runs.map(function (r) {
       var cells = new Uint32Array(r[5]), prev = 0;
@@ -46,19 +46,33 @@
       }
       return { region: r[0], series: head.series[r[1]], open: r[2], year: r[3], leases: r[4], cells: cells, end: r[6] || 0 };
     });
+    return { head: head, runs: runs };
   }
   function corners(r, w, h, n) {
     var lon = function (x) { return x / n * 360 - 180; };
     var lat = function (y) { return Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI; };
     return [[lon(r.x), lat(r.y)], [lon(r.x + w), lat(r.y)], [lon(r.x + w), lat(r.y + h)], [lon(r.x), lat(r.y + h)]];
   }
+  // The grid of the map's projection. Each UTM zone has its own file, for the lands around its states only, so the figures on the page
+  // always come from the Albers one (head and runs), which has every lease.
+  var covers = {};
+  function getCover(zone) {
+    return covers[zone] = covers[zone] || fetch('lease_tiles_albers/' + index.timeline.zones[zone]).then(function (r) { if (!r.ok) throw r; return r.arrayBuffer(); }).then(decode);
+  }
+  function clear() {
+    (grids || []).forEach(function (g) { map.removeLayer(g.id); map.removeSource(g.id); });
+    sources.forEach(function (s) {
+      ['ended', 'maybe', 'active', 'edge', 'label'].forEach(function (k) { map.removeLayer(k + '-' + s.id); });
+      map.removeSource(s.id);
+    });
+    grids = []; sources = [];
+  }
   function addGrids() {
-    grids = [];
-    head.regions.forEach(function (r, i) {
+    cover.head.regions.forEach(function (r, i) {
       [4, 1].forEach(function (k) {
         var c = document.createElement('canvas'); c.width = Math.ceil(r.w / k); c.height = Math.ceil(r.h / k);
         var id = 'grid-' + i + '-' + k, cx = c.getContext('2d');
-        map.addSource(id, { type: 'canvas', canvas: c, animate: false, coordinates: corners(r, c.width * k, c.height * k, head.n) });
+        map.addSource(id, { type: 'canvas', canvas: c, animate: false, coordinates: corners(r, c.width * k, c.height * k, cover.head.n) });
         map.addLayer(Object.assign({ id: id, type: 'raster', source: id, maxzoom: k === 4 ? COARSE : SHAPES, paint: { 'raster-fade-duration': 0, 'raster-resampling': 'nearest' } }, k === 4 ? {} : { minzoom: COARSE }));
         grids.push({ id: id, region: i, k: k, w: r.w, cw: c.width, cx: cx, img: cx.createImageData(c.width, c.height),
           full: STATES.map(function () { return new Uint8Array(c.width * c.height); }) });
@@ -67,7 +81,7 @@
   }
   function paintGrid(g, q) {
     g.full.forEach(function (f) { f.fill(0); });
-    runs.forEach(function (r) {
+    cover.runs.forEach(function (r) {
       var st = r.region === g.region ? state(r, q) : -1;
       if (st < 0) return;
       var into = g.full[st], cells = r.cells, i, c, k = g.k, w = g.w, cw = g.cw;
@@ -99,9 +113,9 @@
   function addShapes() {
     GROUPS.forEach(function (g) {
       ['closed', 'open'].forEach(function (st) {
-        var l = index.layers[g + '-' + st];
-        if (!l || !l.tiles) return;
-        map.addSource(g + '-' + st, { type: 'vector', url: 'pmtiles://' + new URL('lease_tiles_albers/' + l.tiles, location.href).href });
+        var url = caseMap.tilesOf(map, index.layers[g + '-' + st]);
+        if (!url) return;
+        map.addSource(g + '-' + st, { type: 'vector', url: url });
         sources.push({ id: g + '-' + st, group: g, open: st === 'open' });
       });
     });
@@ -210,9 +224,16 @@
   function start() {
     map = caseMap.create('ht', $('ht-wrap'));
     map.once('load', function () {
-      addGrids(); addShapes(); caseMap.lift(map); draw();
+      var all = cover, show = function () { clear(); addGrids(); addShapes(); caseMap.lift(map); draw(); };
+      show();
+      map.on('projection', function () {
+        var zone = map.proj.zone;
+        clear();  // what is there belongs to the last projection
+        (zone ? getCover(zone) : Promise.resolve(all)).then(function (c) { if (map.proj.zone === zone) { cover = c; show(); } })
+          .catch(function () { $('ht-note').textContent = 'Some shapes did not load. Reload the page to try again.'; });
+      });
       map.on('zoomend', zoomed);
-      caseMap.clicks(map, sources.map(function (s) { return 'active-' + s.id; }).concat(sources.map(function (s) { return 'maybe-' + s.id; }), sources.map(function (s) { return 'ended-' + s.id; })));
+      caseMap.clicks(map, function () { return [].concat.apply([], ['active-', 'maybe-', 'ended-'].map(function (k) { return sources.map(function (s) { return k + s.id; }); })); });
       ['ht-year', 'ht-span', 'ht-type', 'ht-open', 'ht-play', 'ht-from', 'ht-to'].forEach(function (id) { $(id).disabled = false; });
     });
     map.on('error', function (e) { if (e && e.sourceId && sources.some(function (s) { return s.id === e.sourceId; })) $('ht-note').textContent = 'Some shapes did not load. Reload the page to try again.'; });
@@ -237,7 +258,7 @@
         }).catch(function () {})]);
     })
     .then(function (got) {
-      decode(got[0]);
+      cover = decode(got[0]); head = cover.head; runs = cover.runs;
       TYPES.forEach(function (t) { var o = document.createElement('option'); o.value = t[0]; o.textContent = t[1]; $('ht-type').appendChild(o); });
       ['ht-year', 'ht-from', 'ht-to'].forEach(function (id) { $(id).min = head.first; $(id).max = head.last; $(id).value = head.last; });
       $('ht-first').textContent = head.first; $('ht-last').textContent = head.last;

@@ -24,9 +24,10 @@
     ['closed', 'open'].forEach(function (st) {
       ['label', 'line', 'fill'].forEach(function (l) { if (map.getLayer(st + '-' + l)) map.removeLayer(st + '-' + l); });
       if (map.getSource(st)) map.removeSource(st);
-      if (!$('lm-' + st).checked || !layer(st).tiles) return;
+      var url = caseMap.tilesOf(map, layer(st));
+      if (!$('lm-' + st).checked || !url) return;
       var color = st === 'open' ? RED : BLUE;
-      map.addSource(st, { type: 'vector', url: 'pmtiles://' + new URL('lease_tiles_albers/' + layer(st).tiles, location.href).href });
+      map.addSource(st, { type: 'vector', url: url });
       var base = { source: st, 'source-layer': 'cases' };
       map.addLayer(Object.assign({ id: st + '-fill', type: 'fill', paint: { 'fill-color': color,
         'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, st === 'open' ? 0.75 : 0.45, 10, st === 'open' ? 0.35 : 0.15] } }, base));
@@ -43,7 +44,7 @@
     map = caseMap.create('lm', $('lm-wrap'));
     caseMap.clicks(map, ['open-fill', 'closed-fill']);
     map.on('error', function (e) { if (e && (e.sourceId === 'open' || e.sourceId === 'closed')) note('Some shapes did not load. Reload the page to try again.'); });
-    map.once('load', draw);
+    map.once('load', function () { draw(); map.on('projection', draw); });
 
     $('lm-types').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
