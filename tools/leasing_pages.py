@@ -24,6 +24,7 @@ FOOT=f'''<footer style="border-top: 1px solid {LINE}; margin-top: 48px"><div sty
 MAPS=('Leases','History','Sales','Noms','Review')  # pages with a zoomable map, which get the full screen button
 EXTRA={'Leases':'\n<script src="casemap.js" defer></script>\n<script src="leasemap.js" defer></script>','History':'\n<script src="history.js" defer></script>\n<script src="casemap.js" defer></script>\n<script src="leasetime.js" defer></script>'}
 FULL='\n<script src="mapfull.js" defer></script>\n<script src="basemap.js" defer></script>\n<script src="projection.js" defer></script>'
+CSS={'Review':'.scrolls{overflow: auto; max-height: 560px; border: 1px solid #DEDBD3; border-radius: 8px}\n.scrolls thead th{position: sticky; top: 0; z-index: 1}\n.scrolls tr.total>*{position: sticky; bottom: 0; background: #EFEDE6}\n.nw{white-space: nowrap}\n#rs td, #rs th{padding: 11px 7px; font-size: 13px}\n.t:has(#rs) thead th{padding: 11px 7px}\n'}
 def page(name,title,body,h):
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -45,7 +46,7 @@ a{{color:{RED}}}a:hover{{color:#7A1A1F}}
 .t th, .t td{{border-bottom: 1px solid {LINE}; padding: 11px 12px; text-align: left; vertical-align: top}}
 .t thead th{{background: #EFEDE6; font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: {MUT}}}
 .t tbody tr:last-child td, .t tbody tr:last-child th{{border-bottom: none}}
-@media (max-width: 640px){{main{{padding:20px 16px !important}} h1{{font-size:32px !important}}}}
+{CSS.get(name,'')}@media (max-width: 640px){{main{{padding:20px 16px !important}} h1{{font-size:32px !important}}}}
 </style>
 </head>
 <body>
@@ -251,6 +252,13 @@ noms=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; f
 </section>'''
 
 # ---------- Review. Filled by sales.js from sale_data/results.json.
+def cols(cs):
+    return ''.join(f'<th scope="col"{" style=" + chr(34) + "text-align: right" + chr(34) if c[0]==">" else ""}>{c.lstrip(">")}</th>' for c in cs)
+MONEY=['>Acres','>High bid per acre','>Advanced rental','>Total bonus','>Admin fee','>Total','>Total per acre']
+def sumtable(tid,cs,width,scroll=''):
+    # scroll: a name for the table, which then scrolls inside its own box with its heading and total row in view
+    box=f'class="scrolls" tabindex="0" role="region" aria-label="{scroll}"' if scroll else 'style="overflow-x: auto"'
+    return f'<div {box}><table class="t" style="min-width: {width}px"><thead><tr>{cols(cs)}</tr></thead><tbody id="{tid}"></tbody></table></div>'
 review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 36px">Lease Sale Review</h1>
 <p style="margin: 0 0 20px; font-size: 16px; color: {MUT}">How many parcels sold, for how much, and to whom, for every competitive sale in the last three years. <span id="r-asof"></span></p>
 <form onsubmit="return false" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px">
@@ -260,20 +268,29 @@ review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 <div id="nmap" style="height: 520px; border-radius: 10px; overflow: hidden; border: 1px solid {LINE}; background: #F2F0EA" role="region" aria-label="Map of the parcels in the chosen lease sale"></div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 8px; font-size: 12px; color: {MUT}"><span id="nmap-legend" style="display: contents"></span><span id="nmap-note"></span></div></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px">
-{kpi("Parcels sold","[N] of [N]","Sales held in the selected period","sold")}
+{kpi("Leases sold","[N] of [N]","Sales held in the selected period","sold")}
 {kpi("Total receipts","[$]","Bonus bids, first-year rental and fees","rcpt")}
+{kpi("Total per acre","[$]","Total receipts divided by acres","tpa")}
 {kpi("Median bid per acre","[$]","Parcels with a published bid","bpa")}
 {kpi("Top 5 buyers&#39; share","[x]%","Of acres sold with a buyer named","top5")}
 </div>
+<section id="ls-wrap" style="display: none; background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px; margin-bottom: 24px">
+{h2("Lease Sale Summary",'<span id="ls-sub"></span>')}
+<h3 style="margin: 0 0 8px; font-size: 16px">By Lessee</h3>
+{sumtable("lb",["Lessee name",">Leases sold"]+MONEY,1080)}
+<h3 style="margin: 24px 0 8px; font-size: 16px">By Lease</h3>
+{sumtable("ls",["Lease","Parcel","Lessee name"]+MONEY,1180,"Every lease in the sale")}
+<p id="ls-note" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
+</section>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px">
-<div style="flex: 999 1 560px; min-width: 0">{card(h2("Sales Held",'<span id="rs-sub">Newest first.</span>')+f'<div style="overflow-x: auto"><table class="t" style="min-width: 760px"><thead><tr><th scope="col" style="width: 13%">Sale date</th><th scope="col" style="width: 8%">State</th><th scope="col" style="width: 11%">Type</th><th scope="col" style="width: 12%; text-align: right">Parcels sold</th><th scope="col" style="width: 12%; text-align: right">Acres sold</th><th scope="col" style="width: 12%; text-align: right">Receipts</th><th scope="col" style="width: 32%">Top buyer</th></tr></thead><tbody id="rs"><tr><th scope="row">[Sale date]</th><td>[State]</td><td>[Type]</td><td style="text-align: right">[N]</td><td style="text-align: right">[acres]</td><td style="text-align: right">[$]</td><td>[Top buyer]</td></tr></tbody></table></div><p id="rs-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>')}</div>
+<div style="flex: 1 1 100%; min-width: 0">{card(h2("Sales Held",'<span id="rs-sub">Newest first. Map shows a sale&#39;s leases and its summary.</span>')+sumtable("rs",["Sale date",'<span class="sr">Map</span>',"State","Type",">Leases sold"]+MONEY+["Top buyer"],1180)+f'<p id="rs-more" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>')}</div>
 <div style="flex: 1 1 400px; min-width: 0">{card(h2("Receipts by Sale",'<span id="rb-sub">The 12 largest in the selected period, US dollars.</span>')+f'<div id="rb" style="display: flex; flex-direction: column; gap: 10px"></div>')}</div></div>
 <section style="background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 24px">
 {h2("Top Buyers","Ranked by acres won in the selected period.")}
-<div style="overflow-x: auto"><table class="t" style="min-width: 680px"><thead><tr><th scope="col" style="width: 6%">Rank</th><th scope="col" style="width: 34%">Buyer</th><th scope="col" style="width: 12%; text-align: right">Parcels</th><th scope="col" style="width: 14%; text-align: right">Acres</th><th scope="col" style="width: 18%; text-align: right">Total paid</th><th scope="col" style="width: 16%; text-align: right">Avg bid $/acre</th></tr></thead><tbody id="rt"><tr><th scope="row">1</th><td>[Company name]</td><td style="text-align: right">[parcels]</td><td style="text-align: right">[acres]</td><td style="text-align: right">[$ total]</td><td style="text-align: right">[$/acre]</td></tr></tbody></table></div>
+<div style="overflow-x: auto"><table class="t" style="min-width: 680px"><thead><tr><th scope="col" style="width: 6%">Rank</th><th scope="col" style="width: 34%">Buyer</th><th scope="col" style="width: 12%; text-align: right">Leases</th><th scope="col" style="width: 14%; text-align: right">Acres</th><th scope="col" style="width: 18%; text-align: right">Total paid</th><th scope="col" style="width: 16%; text-align: right">Avg bid $/acre</th></tr></thead><tbody id="rt"><tr><th scope="row">1</th><td>[Company name]</td><td style="text-align: right">[parcels]</td><td style="text-align: right">[acres]</td><td style="text-align: right">[$ total]</td><td style="text-align: right">[$/acre]</td></tr></tbody></table></div>
 <p id="rt-note" style="margin: 12px 0 0; font-size: 13px; color: {MUT}"></p>
 </section>
-<p style="margin: 16px 0 0; font-size: 13px; color: {MUT}">Sources: sale results files in <a href="https://nflss.blm.gov/s/sales">BLM&#39;s National Fluids Lease Sale System</a> (per parcel, with buyer and bid). Sales with no results file there, mostly 2024 and 2025, show the leases BLM MLRS records as issued from that sale, with acres but no bids or buyers.</p>'''
+<p style="margin: 16px 0 0; font-size: 13px; color: {MUT}">Sources: sale results files in <a href="https://nflss.blm.gov/s/sales">BLM&#39;s National Fluids Lease Sale System</a> (per parcel, with buyer and bid). Total is the high bid (total bonus), the first year&#39;s advanced rental and the administrative fee; total per acre is that total divided by the acres leased. Sales with no results file there, mostly 2024 and 2025, show the leases BLM MLRS records as issued from that sale, with acres but no bids or buyers.</p>'''
 
 
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public_lands','leasing')
