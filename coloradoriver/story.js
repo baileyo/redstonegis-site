@@ -1,10 +1,10 @@
-/* The Colorado River: law, supply, storage, canals and users. Charts are plain SVG; the map is OpenLayers with proj4, as on public_lands/leasing. */
+/* The Colorado River: first rights, law, supply, storage, canals and users. Charts are plain SVG; the map is OpenLayers with proj4, as on public_lands/leasing. */
 (async () => {
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const BLUE = '#3987e5', ORANGE = '#d95926', AQUA = '#00a888';
 const get = n => fetch(`data/${n}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
-let geo, flow, gages, store, law, events, mov, usr;
-try { [geo, flow, gages, store, law, events, mov, usr] = await Promise.all(['map', 'flow', 'gages', 'storage', 'law', 'events', 'moving', 'users'].map(get)); }
+let geo, flow, gages, store, law, events, mov, usr, rts;
+try { [geo, flow, gages, store, law, events, mov, usr, rts] = await Promise.all(['map', 'flow', 'gages', 'storage', 'law', 'events', 'moving', 'users', 'rights'].map(get)); }
 catch (e) { $('#key').innerHTML = '<b>The data could not be loaded</b>Reload the page to try again.'; return; }
 
 // ---------- numbers in the text ----------
@@ -56,6 +56,10 @@ Object.assign(K, {utotal: nf(usr.total, 1), ufarmpct: nf(100 * farmsAll / usr.to
   uiidnv: word(Math.round(uBy.iid.maf / .3)), uevap: nf(usr.byUse.evap, 1), uevap2: nf(usr.byUse.evap, 1), uevapx: nf(usr.byUse.evap / uBy.snwa.maf),
   uyears: uy, uyears2: uy, uyears3: uy, un: word(usr.users.length, true), un2: nf(usr.users.length), unlow: word(nLow, true), utoppct: nf(100 * named / usr.total),
   utribes: nf(usr.tribesLower, 2), utribespct: nf(100 * usr.tribesLower * 1e6 / TRIBES.reduce((a, t) => a + t[1], 0)), five2: K.five});
+// rights by date: rts.n has a row for each year, with the rights of each kind
+const rSum = (a, b, ks = [0, 1, 2]) => rts.n.slice(Math.max(0, a - rts.y0), b - rts.y0 + 1).reduce((t, r) => t + ks.reduce((q, i) => q + r[i], 0), 0), rEnd = rts.y0 + rts.n.length - 1;
+const thou = v => nf(Math.round(v / 1000) * 1000), hund = v => nf(Math.round(v / 100) * 100);
+Object.assign(K, {rgr22: thou(rSum(0, 1921, [0, 1])), rcl22: thou(rSum(0, 1921, [2])), r83: thou(rts.az1883), r83s: hund(rts.az1883State), rwell: nf(100 * rSum(1970, rEnd, [1]) / rSum(0, rEnd, [1]))});
 for (const g of gages) K['g' + g.id] = nf(ten(g), 1);
 for (const [c, s] of [['p', store.powell], ['m', store.mead]])
   Object.assign(K, {[c + 'now']: nf(s.now, 2), [c + 'date']: day(s.date), [c + 'low']: nf(s.low, 2), [c + 'lowd']: day(s.lowDate)});
@@ -140,6 +144,61 @@ chart('tree', {x: [762, 2010], y: [10, 18], yt: [10, 12, 14, 16, 18], xt: [800, 
   refs: [{y: 16.5, label: 'Promised: 16.5'}, {y: mean(span(nat, 2000, natEnd)), label: `Since 2000, natural flow: ${n00}`, below: true}],
   fmt: maf, when: y => `${y - 24} to ${y}`, aria: 'Line chart of the 25-year average river flow reconstructed from tree rings, 762 to 2005.'});
 table('tree', ['25 years ending', 'Average flow'], run25.map((v, i) => [tree.y0 + i, v]).filter(r => r[1] != null && (r[0] % 5 === 0)).map(r => [r[0], nf(r[1], 2)]).reverse());
+
+// ---------- the rights by date: a year slider under a bar chart; the map draws the same year ----------
+const RKIND = [[AQUA, 'Stream, spring or pond, confirmed'], [ORANGE, 'Well, confirmed'], ['#8d85a8', 'Claimed, not yet proved']];
+const race = {y: 1922, on: [true, true, true], playing: false, draw: () => {}};   // draw: the map takes this over once it is ready
+{
+  const box = $('#c-race'), BIN = 5, bins = []; for (let y = rts.y0; y <= rEnd; y += BIN) bins.push(y);
+  $('#race-kinds').innerHTML = RKIND.map(([c, t], i) => `<label><input type="checkbox" data-i="${i}" checked><i style="background:${c}"></i><span>${t}</span><b></b></label>`).join('');
+  box.innerHTML = `<div></div><input type="range" id="race-y" min="${rts.y0}" max="${rEnd}" step="1" aria-label="Year">`;
+  const inp = $('#race-y'), play = $('#race-play'); let W = 0, X, timer;
+  const chart_ = () => {
+    W = Math.max(280, box.clientWidth); const L = 54, R = 12, T = 18, H = 218, B = 48, y0 = H - B;
+    X = y => L + (y - rts.y0) / (rEnd + 1 - rts.y0) * (W - L - R);
+    const ks = [0, 1, 2].filter(i => race.on[i]), top = Math.max(1, ...bins.map(b => rSum(b, b + BIN - 1, ks))), step = [500, 1000, 2000, 5000].find(q => top / q <= 4) || 5000, max = Math.ceil(top / step) * step, Y = v => y0 - v / max * (y0 - T);
+    let g = ''; for (let t = 0; t <= max; t += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#26302d"/><text x="${L - 7}" y="${Y(t) + 4}" text-anchor="end">${nf(t)}</text>`;
+    for (const b of bins) { let v = 0; for (const i of [0, 1, 2].filter(i => race.on[i])) { const n = rSum(b, b + BIN - 1, [i]); g += `<rect data-b="${b}" x="${X(b) + .75}" width="${Math.max(1, X(Math.min(b + BIN, rEnd + 1)) - X(b) - 1.5)}" y="${Y(v + n)}" height="${Y(v) - Y(v + n)}" fill="${RKIND[i][0]}"/>`; v += n; } }
+    g += `<line x1="${X(1922)}" x2="${X(1922)}" y1="${T - 4}" y2="${y0}" stroke="#e4e8e2" stroke-dasharray="3 3"/><text class="ref" x="${X(1922) + 5}" y="${T + 6}" stroke="#0c100f" stroke-width="4" paint-order="stroke">1922: the Compact</text>`;
+    for (const t of W < 420 ? [1850, 1900, 1950, 2000] : [1850, 1875, 1900, 1925, 1950, 1975, 2000, 2025]) g += `<text x="${X(t)}" y="${H - 2}" text-anchor="middle">${t}</text>`;
+    box.firstChild.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of rights by five-year period from ${rts.y0} to ${rEnd}. The table below has the numbers.">${g}</svg>`;
+    // the thumb's middle runs over the same span as the bars
+    inp.style.left = X(rts.y0) - 10 + 'px'; inp.style.width = X(rEnd) - X(rts.y0) + 20 + 'px'; inp.style.top = y0 + 1 + 'px';
+    dim();
+  };
+  const dim = () => $$('rect', box).forEach(r => r.setAttribute('fill-opacity', +r.dataset.b <= race.y ? 1 : .25));
+  race.set = y => {
+    race.y = Math.max(rts.y0, Math.min(rEnd, y)); inp.value = race.y;
+    const by = [0, 1, 2].map(i => rSum(0, race.y, [i])), all = by.reduce((a, v, i) => a + (race.on[i] ? v : 0), 0);
+    inp.setAttribute('aria-valuetext', `${race.y}: ${nf(all)} rights`);
+    $('#race-n').textContent = race.y; $('#race-s').textContent = `${nf(all)} rights dated by the end of this year`;
+    $$('#race-kinds b').forEach((e, i) => e.textContent = nf(by[i])); dim(); race.draw();
+  };
+  race.stop = () => { clearInterval(timer); if (!race.playing) return; race.playing = false; play.textContent = 'Play'; race.draw(); };
+  play.onclick = () => {
+    if (race.playing) return race.stop();
+    if (race.y >= rEnd) race.set(rts.y0); race.playing = true; play.textContent = 'Pause';
+    timer = setInterval(() => { race.set(race.y + 1); if (race.y >= rEnd) race.stop(); }, 100);
+  };
+  inp.oninput = () => { race.stop(); race.set(+inp.value); };
+  $('#race-kinds').onchange = e => { race.on[e.target.dataset.i] = e.target.checked; chart_(); race.set(race.y); };
+  chart_(); race.set(race.y);
+  new ResizeObserver(() => { if (Math.max(280, box.clientWidth) !== W) chart_(); }).observe(box);
+  const dec = []; for (let y = rts.y0; y <= rEnd; y += 10) dec.push(y);
+  table('race', ['Dated', 'Stream, confirmed', 'Well, confirmed', 'Claimed'], dec.map(y => [`${y} to ${Math.min(y + 9, rEnd)}`, ...[0, 1, 2].map(i => nf(rSum(y, y + 9, [i])))]).reverse());
+}
+// large old rights: year, name, note, amount, longitude, latitude, side of the label
+const SENIORS = [
+  [1861, 'Ute Indian Tribe, Uinta Basin', 'The date of the Uintah Valley reservation', 'several rivers', -110.0, 40.3, 'left'],
+  [1865, 'Colorado River Indian Tribes', 'The largest of five tribal rights on the lower river', '719,248 acre-feet', -114.35, 34.0, 'left'],
+  [1877, 'Palo Verde Irrigation District', 'Farms around Blythe, California', '219,780 acre-feet', -114.51, 33.73, 'right'],
+  [1882, 'Grand Valley Canal', 'Farms around Grand Junction, Colorado', '521 cubic feet a second', -108.350, 39.101, 'right'],
+  [1901, 'Imperial Irrigation District', 'The largest right in the lower river’s decree', '2,600,000 acre-feet', -115.5, 32.85, 'top'],
+  [1901, 'Gunnison Tunnel', 'Carries the Gunnison to farms around Montrose, Colorado', '1,175 cubic feet a second', -107.650, 38.524, 'left'],
+  [1902, 'Shoshone Power Plant', 'Keeps water in the river through Glenwood Canyon', '1,250 cubic feet a second', -107.194, 39.588, 'left'],
+  [1921, 'Moffat Tunnel', 'Carries Fraser River water to Denver', '928 cubic feet a second', -105.761, 39.887, 'right'],
+  [1968, 'Central Arizona Project', 'Authorized last, and behind California in a shortage', 'what is left of Arizona’s share', -114.16, 34.29, 'left']];
+$('#seniors-list').innerHTML = SENIORS.map((r, i) => `<li><button data-i="${i}"><span class="n" style="text-align:left">${r[0]}</span><span>${r[1]}<small>${r[2]}</small></span><span class="m">${r[3]}</span></button></li>`).join('');
 
 // ---------- the law ----------
 {
@@ -398,6 +457,40 @@ add('draws', drawKeys.map(k => spot(k, mov.at[k], mov.recent[k])).sort(big), (f,
 add('users', usr.users.map(u => new ol.Feature({geometry: new ol.geom.Point(XY(u.lon, u.lat)), k: Math.sqrt(u.maf), u})).sort(big), (f, r) => dot(size(f.get('k'), r), USEC[f.get('u').use] + 'd9', BG, 1.5));
 add('outs', mov.tunnelUse.filter(t => mov.outlets[t.id]).map(t => spot(t.id, mov.outlets[t.id], t.kaf / 1000)).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(233,162,74,.85)', BG, 1.5));
 
+add('seniors', SENIORS.map(r => new ol.Feature({geometry: new ol.geom.Point(XY(r[4], r[5])), s: r})), dot(6, GOLD, BG, 2));
+
+// The rights are drawn straight into the pixels of their own canvas: 184,000 points are too many for a vector layer.
+// Claims go underneath. While the years play, the newest points are white.
+const rightsAt = {n: 0};
+layers.rights = new ol.layer.Layer({className: 'rights', render: fs => {
+  const c = rightsAt.canvas || (rightsAt.canvas = Object.assign(document.createElement('canvas'), {className: 'rights'})), pr = fs.pixelRatio, W = Math.round(fs.size[0] * pr), H = Math.round(fs.size[1] * pr);
+  c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = c.getContext('2d'); if (!rightsAt.x) { g.clearRect(0, 0, W, H); return c; }
+  const img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer), r = fs.viewState.resolution / pr, [cx, cy] = fs.viewState.center;
+  const kx = rts.step / r, ky = rts.step / r, ox = (rts.x - cx) / r + W / 2, oy = H / 2 - (rts.y - cy) / r, d = Math.max(2, Math.round(mix(small.matches ? 1.3 : 1.7, 5, fs.viewState.resolution) * pr));
+  const upto = rts.upto[race.y - rts.y0], fresh = race.playing && race.y > rts.y0 ? rts.upto[Math.max(0, race.y - rts.y0 - 2)] : upto, {x, y, k} = rightsAt;
+  const paint = (i, col) => { const a = Math.round(ox + x[i] * kx - d / 2), b = Math.round(oy - y[i] * ky - d / 2); if (a < 0 || b < 0 || a + d > W || b + d > H) return; for (let q = 0; q < d; q++) for (let p = 0, o = (b + q) * W + a; p < d; p++) px[o + p] = col; };
+  if (race.on[2]) for (let i = 0; i < fresh; i++) if (k[i] === 2) paint(i, rightsAt.col[2]);
+  for (let i = 0; i < fresh; i++) if (k[i] !== 2 && race.on[k[i]]) paint(i, rightsAt.col[k[i]]);
+  for (let i = fresh; i < upto; i++) if (race.on[k[i]]) paint(i, 0xffe2e8e4);
+  g.putImageData(img, 0, 0); return c;
+}});
+rightsAt.col = RKIND.map(([c], i) => { const n = parseInt(c.slice(1), 16); return ((i === 2 ? 0xd0 : 0xf0) << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; });
+race.draw = () => layers.rights.changed();
+fetch('data/rights.bin', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('rights'); return r.arrayBuffer(); }).then(b => {
+  const v = new DataView(b), n = b.byteLength / 5; rightsAt.x = new Uint16Array(n); rightsAt.y = new Uint16Array(n); rightsAt.k = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { rightsAt.x[i] = v.getUint16(i * 5, true); rightsAt.y[i] = v.getUint16(i * 5 + 2, true); rightsAt.k[i] = v.getUint8(i * 5 + 4); }
+  rightsAt.n = n; layers.rights.changed();
+}).catch(() => { VIEWS.rights.key = '<b>The rights could not be loaded</b>Reload the page to try again.'; if (view === 'rights') $('#key').innerHTML = VIEWS.rights.key; });
+function rightsHTML([mx, my]) {   // what is at a clicked spot, for the year on the slider
+  if (!rightsAt.x) return null; const r = map.getView().getResolution() * 5 / rts.step, qx = (mx - rts.x) / rts.step, qy = (my - rts.y) / rts.step, got = [], upto = rts.upto[race.y - rts.y0];
+  for (let i = 0; i < upto; i++) if (Math.abs(rightsAt.x[i] - qx) < r && Math.abs(rightsAt.y[i] - qy) < r && race.on[rightsAt.k[i]]) got.push(i);
+  if (!got.length) return null; const yearOf = i => { let a = 0, b = rts.upto.length - 1; while (a < b) { const m = a + b >> 1; rts.upto[m] > i ? b = m : a = m + 1; } return rts.y0 + a; };
+  const when = i => yearOf(i) === rts.y0 ? rts.y0 + ' or earlier' : yearOf(i), num = [0, 1, 2].map(q => got.filter(i => rightsAt.k[i] === q).length);
+  return `<b>${got.length === 1 ? 'One right here' : nf(got.length) + ' rights at or near this spot'}</b><br>${got.length === 1 ? 'Dated ' + when(got[0]) : 'Oldest: ' + when(got[0]) + '. Newest by ' + race.y + ': ' + yearOf(last(got))}${num.map((v, q) => v ? `<br>${RKIND[q][1]}${got.length > 1 ? ': ' + nf(v) : ''}` : '').join('')}`;
+}
+
 // Labels. The story's own come first; places are dropped where they would touch one.
 const LAB = {
   lees: [-111.59, 36.865, 'Lees Ferry', '', 'left'], canyon: [-112.6, 36.2, 'Grand Canyon', 'st', 'top'],
@@ -419,6 +512,8 @@ const ULAB = {iid: ['Imperial', 'left'], cap: ['Central Arizona Project', 'left'
   wm: ['Wellton-Mohawk', 'top'], ycwua: ['Yuma County', 'right'], snwa: ['Southern Nevada', 'left'], ymidd: ['Yuma Mesa', 'bottom'], fmit: ['Fort Mojave', 'left'], yid: ['Yuma I.D.', 'top'],
   cbt: ['Colorado-Big Thompson', 'right'], denver: ['Denver Water', 'right'], cup: ['Central Utah', 'right'], sjc: ['San Juan-Chama', 'left']};
 for (const u of usr.users) LAB['u_' + u.id] = [u.lon, u.lat, (ULAB[u.id] || [u.name])[0], '', (ULAB[u.id] || [, 'left'])[1], v2(u.maf), Math.sqrt(u.maf)];
+SENIORS.forEach((r, i) => LAB['r' + i] = [r[4], r[5], r[1].replace(' Irrigation District', '').replace(', ', ',\n'), '', r[6], String(r[0])]);
+LAB.nodates = [-108.05, 36.3, 'New Mexico:\nno dates', 'st', 'center'];
 const ORI = {1401: [-106.9, 39.75], 1402: [-107.4, 38.5], 1403: [-108.75, 38.1], 1404: [-109.3, 41.8], 1405: [-107.9, 40.35], 1406: [-110.3, 39.7], 1407: [-111.35, 38.15], 1408: [-108.6, 36.6], 1502: [-110.3, 35.3], 1501: [-113.6, 36.3], 1503: [-113.55, 34.75]};
 for (const k in ORI) LAB['o' + k] = [...ORI[k], '', '', 'center', nf(flow.origin[k], 1).replace('-', '−')];
 const oriKeys = Object.keys(ORI).map(k => 'o' + k);
@@ -459,7 +554,7 @@ layers.water = new ol.layer.Vector({source: new ol.source.Vector(), zIndex: 15, 
 const popEl = document.createElement('div'); popEl.className = 'pop'; popEl.hidden = true;
 const popup = new ol.Overlay({element: popEl, positioning: 'bottom-center', offset: [0, -12], stopEvent: true});
 const map = new ol.Map({target: 'map', overlays: [popup],
-  layers: [relief, ...['sea', 'fill-basin', 'fill-origin', 'context', 'line-basin', 'rivers', 'feeders', 'lakes', 'main', 'canals', 'tunnels', 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'marks', 'draws', 'outs', 'users', 'places', 'water', 'labels'].map(k => layers[k])],
+  layers: [relief, ...['sea', 'fill-basin', 'fill-origin', 'context', 'line-basin', 'rivers', 'feeders', 'lakes', 'main', 'rights', 'canals', 'tunnels', 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'seniors', 'marks', 'draws', 'outs', 'users', 'places', 'water', 'labels'].map(k => layers[k])],
   view: new ol.View({projection: 'BASIN', center: XY(-110.9, 37.3), resolution: 2400, minResolution: 30, maxResolution: 5000, enableRotation: false, extent: boxOf([[-121, 28], [-101, 46.5]]), constrainOnlyCenter: true}),
   interactions: ol.interaction.defaults.defaults({mouseWheelZoom: false, altShiftDragRotate: false, pinchRotate: false}),
   controls: ol.control.defaults.defaults({rotate: false, attributionOptions: {collapsible: true, collapsed: true}}).extend([new ol.control.ScaleLine({units: 'us', minWidth: 60})])});
@@ -478,6 +573,8 @@ const VIEWS = {
   divide: {b: boxOf([[-113.4, 35.7], [-109.8, 38.2]]), on: ['fill-basin', 'divide', ...BASE], lab: ['lees', 'canyon'], key: `<b>The Compact’s dividing line</b>${sw('#e9a24a', 'Edge between the two basins', 'l')}${sw(BLUE, 'Upper Basin')}${sw(ORANGE, 'Lower Basin')}`},
   gages: {b: boxOf([[-116.6, 31.4], [-109.6, 37.6]]), on: ['gages', ...BASE], lab: ['g_lees', 'g_hoover', 'g_imperial', 'g_border', 'delta'], key: `<b>Measured flow at river gages</b>${sw(AQUA, 'Average of the last ten years on record, million acre-feet', 'c')}`},
   supply: {b: boxOf([[-112.9, 35.6], [-105.6, 43.5]]), on: ['fill-basin', 'gages', ...BASE], lab: ['g_lees'], key: `<b>Everything above Lees Ferry</b>One gage measures what the whole Upper Basin sends down.${sw(AQUA, 'River gage', 'c')}`},
+  rights: {b: BASIN, on: ['rights', ...BASE], lab: ['nodates'], key: `<b>Water rights by date</b>${RKIND.map(([c, t]) => sw(c, t)).join('')}`},
+  seniors: {pad: [30, 60, 12, 40], b: BASIN, on: ['fill-basin', 'seniors', ...BASE], lab: SENIORS.map((_, i) => 'r' + i), key: `<b>Large old rights</b>${sw(GOLD, 'Where the water is taken, and the date of the right', 'c')}`},
   shares: {b: BASIN, on: ['fill-basin', 'share-paper', 'share-use', ...BASE], lab: law.parties.filter(p => p.lon).map(p => 's' + p.id), key: `<b>Shares and use</b>Million acre-feet a year${sw('transparent;border:1.5px solid #e4e8e2', 'Share on paper', 'c')}${sw(AQUA, 'Used since 2021', 'c')}`},
   event: {b: BASIN, on: ['fill-basin', 'marks', ...BASE], lab: [], key: ''},
   ferry: {b: boxOf([[-112.9, 35.6], [-105.6, 43.5]]), on: ['fill-basin', 'divide', ...BASE], lab: small.matches ? ['lees'] : ['lees', 'upper'], key: `<b>What the upper states must let pass</b>The Compact measures it at one point.${sw('#e9a24a', 'Edge between the two basins', 'l')}`},
@@ -495,7 +592,7 @@ const VIEWS = {
   west: {pad: [60, 60, 12, 12], b: boxOf([[-112.9, 36.3], [-105.3, 42]]), on: ['fill-basin', 'outs', ...PIPES], lab: ['x_strawberry', 'x_duchesne', 'x_sjc'], key: tunKey},
   users: {pad: [12, 34, 12, 12], b: ol.extent.extend(boxOf([[-118.3, 33], [-104.4, 40.7]]), BASIN), on: ['users', 'canals', 'tunnels', ...BASE], lab: usr.users.map(u => 'u_' + u.id),
     key: `<b>The largest users</b>Million acre-feet a year, ${uy}${['farms', 'cities', 'cap', 'out'].map(k => sw(USEC[k], USEN[k], 'c')).join('')}${sw(GOLD, 'Canal or tunnel', 'l opt')}`}};
-const TOGGLE = ['fill-basin', 'fill-origin', 'line-basin', ...WET, 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'marks', 'feeders', 'canals', 'tunnels', 'draws', 'outs', 'users'];
+const TOGGLE = ['fill-basin', 'fill-origin', 'line-basin', ...WET, 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'marks', 'feeders', 'canals', 'tunnels', 'draws', 'outs', 'users', 'rights', 'seniors'];
 const shut = () => { popEl.hidden = true; popup.setPosition(undefined); };
 function frame(v) {
   if (!map.getSize() || !map.getSize()[0]) map.updateSize();
@@ -546,7 +643,7 @@ function nameWater() {
     const x0 = a === 'left' ? p[0] + off : a === 'right' ? p[0] - off - w : p[0] - w / 2, y0 = a === 'top' ? p[1] + off : a === 'bottom' ? p[1] - off - h : p[1] - h / 2;
     boxes.push([x0 - 4, y0 - 3, x0 + w + 4, y0 + h + 3]);
   }
-  for (const l of ['gages', 'share-paper', 'tribes', 'marks', 'draws', 'outs']) if (layers[l].getVisible()) for (const f of layers[l].getSource().getFeatures()) rounds.push([...toPx(f.getGeometry().getCoordinates()), (f.get('k') ? size(f.get('k'), r) : 6) + 2]);
+  for (const l of ['gages', 'share-paper', 'tribes', 'marks', 'draws', 'outs', 'seniors']) if (layers[l].getVisible()) for (const f of layers[l].getSource().getFeatures()) rounds.push([...toPx(f.getGeometry().getCoordinates()), (f.get('k') ? size(f.get('k'), r) : 6) + 2]);
   if (layers.cups.getVisible()) for (const f of layers.cups.getSource().getFeatures()) { const [x, y] = toPx(f.getGeometry().getCoordinates()), [w, h] = cupBox(size(f.get('k'), r)); boxes.push([x - w / 2 - 3, y - h - 3, x + w / 2 + 3, y + 3]); }
   const inView = ([x, y]) => x > -40 && y > -40 && x < W + 40 && y < H + 40;
   const runs = f => {   // the stretches of a river that are in view, in pixels
@@ -640,7 +737,7 @@ function stopIntro() {
   for (const l of ls) l.setOpacity(1);
 }
 function go(name) {
-  if (name === view) return; view = name; touched = false; const v = VIEWS[name]; shut(); stopIntro();
+  if (name === view) return; view = name; if (name !== 'rights') race.stop(); touched = false; const v = VIEWS[name]; shut(); stopIntro();
   for (const l of TOGGLE) layers[l].setVisible(v.on.includes(l));
   labelSrc.clear(); labelSrc.addFeatures(v.lab.map(k => labFeat[k]));
   $('#key').innerHTML = v.key; $('#key').classList.toggle('low', name === 'gages');
@@ -690,8 +787,9 @@ function pipeHTML(k) {
   return `<b>${DRAWS[k][0]}</b><br>${DRAWS[k][1]}${row(k === 'cap' ? 'Run by' : 'Owner', more[0])}${row('Built', more[1])}${row('Length', more[2])}${row('Capacity', more[3])}<br>${k === 'mex' ? 'Received' : 'Took'} ${nf(last(s.v), 2)} million acre-feet in 2025, and ${nf(mov.recent[k], 2)} a year since 2021${spark}`;
 }
 const userHTML = u => `<b>${u.name}</b><br>${u.kind}, ${STATE[u.party]}<br>${u.what}<br>${u.last == null ? `Its tunnels carry ${nf(Math.round(u.maf * 1e3) * 1000)} acre-feet a year (${u.years})` : `Used ${nf(u.maf * 1e6)} acre-feet a year, ${u.years}<br>In ${usr.years[1]}: ${nf(u.last)}`}`;
-const hit = e => map.forEachFeatureAtPixel(e.pixel, (f, l) => f.get('u') ? [f, userHTML(f.get('u'))] : f.get('d') ? [f, pipeHTML(f.get('d'))] : f.get('id') ? [f, pipeHTML(f.get('id'))] : f.get('p') ? [f, shareHTML(f.get('p'))] : f.get('t') ? [f, tribeHTML(f.get('t'))] : l === layers.gages ? [f, gageHTML(gages[f.get('i')])] : [f, resHTML(res[f.get('i')])], {hitTolerance: 4, layerFilter: l => [layers.gages, layers.cups, layers['share-paper'], layers.tribes, layers.draws, layers.outs, layers.canals, layers.tunnels].includes(l)});
-map.on('singleclick', e => { const h = hit(e); h ? pop(h[0].getGeometry().getType() === 'Point' ? h[0].getGeometry().getCoordinates() : e.coordinate, h[1], h[0].get('pct') != null) : shut(); });
+const seniorHTML = r => `<b>${r[1]}</b><br>${r[2]}<br>${r[0] === 1968 ? 'Authorized in' : 'Right dated'} ${r[0]}<br>${r[3][0].toUpperCase() + r[3].slice(1)}`;
+const hit = e => map.forEachFeatureAtPixel(e.pixel, (f, l) => f.get('s') ? [f, seniorHTML(f.get('s'))] : f.get('u') ? [f, userHTML(f.get('u'))] : f.get('d') ? [f, pipeHTML(f.get('d'))] : f.get('id') ? [f, pipeHTML(f.get('id'))] : f.get('p') ? [f, shareHTML(f.get('p'))] : f.get('t') ? [f, tribeHTML(f.get('t'))] : l === layers.gages ? [f, gageHTML(gages[f.get('i')])] : [f, resHTML(res[f.get('i')])], {hitTolerance: 4, layerFilter: l => [layers.gages, layers.cups, layers['share-paper'], layers.tribes, layers.draws, layers.outs, layers.canals, layers.tunnels, layers.seniors].includes(l)});
+map.on('singleclick', e => { const h = hit(e); h ? pop(h[0].getGeometry().getType() === 'Point' ? h[0].getGeometry().getCoordinates() : e.coordinate, h[1], h[0].get('pct') != null) : (q => q ? pop(e.coordinate, q) : shut())(view === 'rights' && rightsHTML(e.coordinate)); });
 map.on('pointermove', e => { if (!e.dragging) map.getTargetElement().style.cursor = hit(e) ? 'pointer' : ''; });
 $('#res').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const r = res[b.dataset.i], xy = XY(r.lon, r.lat);
@@ -702,6 +800,11 @@ $('#draws').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.d, xy = XY(...mov.at[k]);
   go('canals'); shut(); touched = true; map.getView().cancelAnimations();
   map.getView().animate({center: xy, resolution: small.matches ? 700 : 450, duration: calm ? 0 : 1200}, done => done && pop(xy, pipeHTML(k)));
+};
+$('#seniors-list').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const r = SENIORS[b.dataset.i], xy = XY(r[4], r[5]);
+  go('seniors'); shut(); touched = true; map.getView().cancelAnimations();
+  map.getView().animate({center: xy, resolution: small.matches ? 900 : 600, duration: calm ? 0 : 1200}, done => done && pop(xy, seniorHTML(r)));
 };
 $('#users-list').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const u = uBy[b.dataset.u], xy = XY(u.lon, u.lat);

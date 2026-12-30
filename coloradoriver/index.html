@@ -5,8 +5,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0c100f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Colorado River: law, supply, storage and canals</title>
-<meta name="description" content="How much water the Colorado River carries, who it was promised to, what is left in Lake Powell and Lake Mead, where canals and tunnels carry it, and who uses it.">
+<title>The Colorado River: first rights, law, supply, storage and canals</title>
+<meta name="description" content="How much water the Colorado River carries, who claimed it first, who it was promised to, what is left in Lake Powell and Lake Mead, where canals and tunnels carry it, and who uses it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/ol@10.11.0/ol.css">
@@ -88,6 +88,14 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 .alloc{margin:16px 0 6px;font-size:15px} .alloc th{position:static;background:none;color:var(--muted);vertical-align:bottom} .alloc td{font-family:var(--mono);font-size:14px;padding:6px 8px} .alloc th{padding:4px 8px} .alloc td:first-child{font-family:var(--ui);font-size:15px;padding-left:0} .alloc th:first-child{padding-left:0} .alloc tr.g td{color:var(--muted);font-family:var(--ui);font-size:14px;padding-top:12px} .alloc tr.s td{font-weight:600;border-bottom-color:var(--border)}
 .alloc td small{display:block;font-size:13px;line-height:1.3;color:var(--muted)}
 .alloc .bar{position:relative;display:block;width:100%;min-width:90px;height:12px;background:none} .alloc .bar i{position:absolute;left:0;top:0;height:12px;border-radius:0 3px 3px 0} .alloc .bar i.p{border:1.5px solid var(--ink);background:none} .alloc .bar i.u{background:var(--aqua);height:12px} .alloc td.b{width:34%}
+.race .now{display:flex;align-items:center;gap:8px 16px;margin:4px 0 2px} .race .now b{font-family:var(--mono);font-weight:500;font-size:44px;line-height:1.1;min-width:2.5em} .race .now span{font-size:15px;line-height:1.35;color:var(--muted)}
+.race .now button{margin-left:auto;flex:none;background:var(--accent);color:#1a1206;border:0;border-radius:3px;min-width:78px;min-height:38px;font:600 15px var(--ui);cursor:pointer}
+.kinds{margin:8px 0 4px;padding:0;border:0} .kinds label{display:grid;grid-template-columns:18px 12px minmax(0,1fr) auto;gap:9px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.3;cursor:pointer} .kinds i{width:12px;height:12px;border-radius:2px} .kinds b{font-family:var(--mono);font-weight:400;font-size:15px} .kinds input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+#c-race{position:relative;margin-top:12px} #c-race svg{display:block;width:100%;height:auto} #c-race text{font:13px var(--ui);fill:var(--muted)} #c-race text.ref{fill:var(--ink)}
+#race-y{position:absolute;margin:0;height:28px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+#race-y::-webkit-slider-runnable-track{height:4px;background:#47554f;border-radius:2px} #race-y::-moz-range-track{height:4px;background:#47554f;border-radius:2px}
+#race-y::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--ink);border:3px solid var(--accent)} #race-y::-moz-range-thumb{box-sizing:border-box;width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--accent)}
+#seniors-list button{grid-template-columns:52px minmax(0,1fr) auto} #seniors-list small{display:block;font-size:13px;line-height:1.3;color:var(--muted)}
 footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-bottom:8px} footer ul{padding-left:20px;font-size:15px;line-height:1.45}
 @media(max-width:900px){
   body{font-size:17px}
@@ -109,7 +117,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <body>
 <header>
   <a class="name" href="#top">The Colorado River</a>
-  <nav aria-label="Sections"><a href="#river">The river</a><a href="#law">The law</a><a href="#supply">Supply</a><a href="#storage">Storage</a><a href="#moving">Canals</a><a href="#users">Users</a></nav>
+  <nav aria-label="Sections"><a href="#river">The river</a><a href="#history">First rights</a><a href="#law">The law</a><a href="#supply">Supply</a><a href="#storage">Storage</a><a href="#moving">Canals</a><a href="#users">Users</a></nav>
 </header>
 <main id="top">
   <div id="stage">
@@ -140,6 +148,36 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
         <p>Over the last ten years on record, an average of <span data-k="g09380000">8.1</span> million acre-feet a year passed Lees Ferry. Below Hoover Dam it was <span data-k="g09421500">8.6</span>. By Imperial Dam, after the pumps for Los Angeles, San Diego, Phoenix and Tucson and the farm canals along the way, it was <span data-k="g09429490">5.1</span>.</p>
         <p>The All-American Canal takes most of what is left there, for California’s Imperial Valley. About <span data-k="g09522000">1.3</span> crossed the northern border with Mexico, where Morelos Dam turns it into the canals of the Mexicali Valley. In most years the channel below runs dry before the Gulf of California.</p>
         <p class="small">Each circle is a U.S. Geological Survey gage, sized by its average flow. Click one for its record.</p>
+      </div>
+    </section>
+    <section id="history">
+      <div class="step" data-view="rights" id="first">
+        <h2>First in time, first in right</h2>
+        <p>People were moving this river’s water long before any state kept a record of it. In the Salt River Valley, where Phoenix is now, the Hohokam dug hundreds of miles of canals by hand and watered more than 100,000 acres. They left them around 1450.</p>
+        <p>The settlers who came in the 1800s took water under a simple rule: whoever first puts it to use holds the best right to it. In a dry year the oldest right is filled in full before the next one gets anything. The date on a right matters as much as the amount.</p>
+        <p>So every state keeps a list of who came when. The map shows the rights still on those lists, each at the spot where its water is taken.</p>
+      </div>
+      <div class="step" data-view="rights" id="race">
+        <h2>Most of the oldest dates are only claims</h2>
+        <p>Move the slider to see which of today’s rights were already dated by a given year. It starts at 1922, when the seven states signed the Compact.</p>
+        <figure class="race">
+          <figcaption><span class="t">Rights to water in the basin, by the date each one claims</span><span class="u">Rights still on the states’ books, new in each five years</span></figcaption>
+          <div class="now"><b id="race-n">1922</b><span id="race-s"></span><button type="button" id="race-play">Play</button></div>
+          <fieldset class="kinds" id="race-kinds" aria-label="Kinds of right to show"></fieldset>
+          <div id="c-race"></div>
+          <div class="under">Rights dated before 1850 are counted in 1850. <a href="data/rights_by_year.csv" download>Download the data (CSV)</a></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-race"></div></details>
+        </figure>
+        <p>By 1922 there were <span data-k="rgr22">28,000</span> rights that a court or a state has since confirmed. Another <span data-k="rcl22">50,000</span> rest on a claim to early use that nobody has ruled on, nearly all in Arizona and Utah. More than half of those were filed by public agencies. Utah’s are nearly all for watering livestock. In Arizona, <span data-k="r83">7,000</span> carry the same year, 1883, and the State Land Department filed <span data-k="r83s">6,400</span> of them.</p>
+        <p>Wells came later. <span data-k="rwell">72</span>% of the well rights shown date from 1970 or after.</p>
+        <p class="small">A dot is a place and a date, not an amount: a stock pond counts the same as a canal. New Mexico and California do not publish dates in the files used here, so their rights are missing. So are Arizona’s wells, which are registered but hold no place in line, and rights that have been cancelled or abandoned. Few tribal rights are in the state files, which is why the Navajo Nation looks empty.</p>
+      </div>
+      <div class="step" data-view="seniors" id="seniors">
+        <h2>The rights that decide who goes short</h2>
+        <p>The rights that matter most in a dry year are large as well as old. These are some of the best known. Select one to find it on the map.</p>
+        <ul class="res" id="seniors-list"></ul>
+        <p>The oldest here belong to tribes, whose rights date from when their reservations were set aside. On the lower river, rights in use before June 1929 are filled first in a shortage. The Central Arizona Project came last, and Congress put it behind California’s 4.4 million acre-feet.</p>
+        <p class="under">Amounts are the most each right may take: acre-feet a year on the lower river, cubic feet per second in Colorado, as each decree states them. One cubic foot per second, running all year, is about 724 acre-feet.</p>
       </div>
     </section>
     <section id="law">
@@ -382,6 +420,9 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
           <li>Measured flow: U.S. Geological Survey <a href="https://api.waterdata.usgs.gov/">daily mean flow</a>, added up by water year. Years missing more than five days are left out. Recent readings are provisional.</li>
           <li>Tree rings: Meko and others, 2007, <a href="https://treeflow.info/node/92">Colorado River at Lees Ferry</a>, TreeFlow.</li>
           <li>Reservoir levels, storage and capacity: Bureau of Reclamation, <a href="https://www.usbr.gov/uc/water/hydrodata/reservoir_data/site_map.html">reservoir data</a> and <a href="https://www.usbr.gov/lc/region/g4000/hourly/levels.html">lower river levels</a>. Mead’s capacity is to the bottom of its flood-control space.</li>
+          <li>Water rights by date: Arizona Department of Water Resources, <a href="https://dwr.state.co.us/Tools/WaterRights/NetAmounts">Colorado Division of Water Resources</a>, Nevada Division of Water Resources, <a href="https://www.waterrights.utah.gov/">Utah Division of Water Rights</a> and Wyoming State Engineer’s Office, downloaded in December 2026. Confirmed means decreed by a court, or a state permit, certificate or approved application. Everything else is counted as a claim, including Arizona’s statements of claim and stock pond filings, which the state says <a href="https://www.azwater.gov/surface-water-faqs">do not create a right</a>, and Utah’s diligence claims. A right with several points is counted once. Colorado’s dates are when the water was first claimed; its place in line also depends on when a court confirmed it.</li>
+          <li>Early canals: American Society of Civil Engineers, <a href="https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/hohokam-canal-system">Hohokam Canal System</a>, and Reclamation, <a href="https://www.usbr.gov/lc/phoenix/AZ100/1899/firstfarmers.html">Reclamation and Arizona</a>. The rule of first use: <a href="https://dwr.colorado.gov/services/water-administration/water-rights">Colorado Division of Water Resources</a>.</li>
+          <li>The large old rights: lower river from the <a href="https://www.usbr.gov/lc/region/pao/pdfiles/scconsolidateddecree2006.pdf">consolidated decree</a> of 2006, Colorado’s from its state records, the Ute Indian Tribe’s date from the <a href="https://law.justia.com/codes/utah/2024/title-73/chapter-21/section-105/">Ute Indian Water Compact</a>, and the Central Arizona Project’s place from the <a href="https://www.usbr.gov/lc/region/pao/pdfiles/crbproj.pdf">Colorado River Basin Project Act</a>.</li>
           <li>The law: each entry on the timeline links to its text or an official account. Reclamation keeps <a href="https://www.usbr.gov/lc/region/pao/lawofrvr.html">copies of the main documents</a>. Upper Basin shares are the 1948 percentages applied to 7.45 million acre-feet, which is 7.5 less Arizona’s 50,000.</li>
           <li>Use in the Lower Basin and deliveries to Mexico: Bureau of Reclamation, <a href="https://www.usbr.gov/lc/region/g4000/wtracct.html">Consumptive Uses and Losses data</a>, 1971 to 2025. State figures are for the main river only, because that is what the shares are measured on.</li>
           <li>Use in the Upper Basin: Bureau of Reclamation, <a href="https://www.usbr.gov/uc/DocLibrary/reports.html">Consumptive Uses and Losses data</a>, 1971 to 2025, provisional. It includes water pumped from wells.</li>
@@ -408,6 +449,6 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <script src="https://unpkg.com/proj4@2.23.0/dist/proj4.js"></script>
 <script src="https://unpkg.com/ol@10.11.0/dist/ol.js"></script>
 <!-- browsers keep .js files for 30 days: change v whenever story.js changes -->
-<script src="story.js?v=20261230a"></script>
+<script src="story.js?v=20261230b"></script>
 </body>
 </html>
