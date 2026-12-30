@@ -3,6 +3,7 @@
 One scrolling page, `coloradoriver/index.html` with `story.js`, reading the files in `coloradoriver/data/`.
 Phase 1 covers the river, how much water there is, and storage. Phase 2 adds the law: who was promised what, a timeline,
 use against shares, the ten-year flow at Lee Ferry, tribal rights and the 2027 and 2028 rules.
+The section on first rights shows the basin's water rights by date on a year slider, and a few large old ones by name.
 Phase 3 adds the canals, aqueducts and tunnels that move the water, and what they carry.
 Section 7 adds who uses the water: a flow chart from each state to each use and on to the largest named users, and a list of them.
 
@@ -20,6 +21,12 @@ Section 7 adds who uses the water: a flow chart from each state to each use and 
   `build_law.py` and `build_moving.py`. It reads each Lower Basin user from Reclamation's yearly Colorado River Accounting and Water Use
   Reports (PDF), so it needs `pdftotext` from poppler-utils, and it stops if a state's users do not add up to the state's total in the
   report. Move `YEARS` on when a new report comes out; if Reclamation changes how it names a user, fix the pattern in `LOW`.
+- `export_rights.py <D:\Water_Ownership> <raw folder>` cuts the inputs for `build_rights.py` out of the combined western water rights file
+  and Utah's own download. Run it on the PC that holds them; it only reads them. The copies made in December 2026 are in
+  `D:\Water_Ownership\Colorado_River\rights_extract`.
+- `build_rights.py <repo>/coloradoriver/data <raw folder>` makes `rights.bin`, `rights.json` and `rights_by_year.csv`. Run it after
+  `build_map.py`. The rules for what counts as confirmed, claimed or left out are at the top of the script. The named rights
+  (`SENIORS` in `story.js`) are typed in by hand from the decree and Colorado's records.
 - `build_map.py <inputs> <repo>/coloradoriver/data` makes `map.json`. Rivers and lakes are fetched from the USGS National
   Hydrography Dataset map service (hydro.nationalmap.gov); basins, state lines and sea come from the files listed at the
   top of the script. Only needed if the map itself changes.
