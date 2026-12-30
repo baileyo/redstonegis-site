@@ -1,0 +1,31 @@
+party,use,million_acre_feet_a_year
+California,farms,0.3638
+California,cities and industry,0.0024
+California,sent out of the basin,3.6576
+Arizona,farms,1.0079
+Arizona,cities and industry,0.0422
+Arizona,Central Arizona Project,0.9848
+Nevada,farms,0.002
+Nevada,cities and industry,0.2111
+Lower river reservoirs,reservoir evaporation,0.8335
+Colorado,farms,1.3413
+Colorado,cities and industry,0.0654
+Colorado,sent out of the basin,0.5043
+Colorado,reservoir evaporation,0.0906
+Utah,farms,0.6996
+Utah,cities and industry,0.0396
+Utah,sent out of the basin,0.1456
+Utah,reservoir evaporation,0.0852
+Wyoming,farms,0.5628
+Wyoming,cities and industry,0.0333
+Wyoming,sent out of the basin,0.0121
+Wyoming,reservoir evaporation,0.0326
+New Mexico,farms,0.2275
+New Mexico,cities and industry,0.0321
+New Mexico,sent out of the basin,0.0725
+New Mexico,reservoir evaporation,0.0248
+"Arizona, upper part",farms,0.002
+"Arizona, upper part",cities and industry,0.0036
+"Arizona, upper part",reservoir evaporation,0.0049
+"Lake Powell, Flaming Gorge and the Aspinall Unit",reservoir evaporation,0.3201
+Mexico,delivered to Mexico,1.3692

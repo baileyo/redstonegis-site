@@ -4,6 +4,7 @@ One scrolling page, `coloradoriver/index.html` with `story.js`, reading the file
 Phase 1 covers the river, how much water there is, and storage. Phase 2 adds the law: who was promised what, a timeline,
 use against shares, the ten-year flow at Lee Ferry, tribal rights and the 2027 and 2028 rules.
 Phase 3 adds the canals, aqueducts and tunnels that move the water, and what they carry.
+Section 7 adds who uses the water: a flow chart from each state to each use and on to the largest named users, and a list of them.
 
 - `build_data.py <repo>/coloradoriver/data [raw folder]` downloads the flow and reservoir records and rewrites
   `flow.json`, `gages.json`, `storage.json` and the CSV downloads. Run it again to refresh the page; the numbers in the
@@ -15,6 +16,10 @@ Phase 3 adds the canals, aqueducts and tunnels that move the water, and what the
   `tunnels.csv` and `colorado_tunnels_by_year.csv`. Run it after `build_map.py` and `build_law.py`. It follows the stream at each tunnel's intake down to the river and
   stops if any canal or tunnel is left loose. Reclamation's lower river accounts (`MWD`, `CAP`, `IID`, `CVWD`, `SNWA`) and the Utah
   and New Mexico tunnel volumes (`T_`) are typed in by hand: add a year to each, and move `YEARS` and `TEN`, when new reports come out.
+- `build_users.py <repo>/coloradoriver/data <raw folder>` makes `users.json`, `use_by_kind.csv` and `lower_basin_users.csv`. Run it after
+  `build_law.py` and `build_moving.py`. It reads each Lower Basin user from Reclamation's yearly Colorado River Accounting and Water Use
+  Reports (PDF), so it needs `pdftotext` from poppler-utils, and it stops if a state's users do not add up to the state's total in the
+  report. Move `YEARS` on when a new report comes out; if Reclamation changes how it names a user, fix the pattern in `LOW`.
 - `build_map.py <inputs> <repo>/coloradoriver/data` makes `map.json`. Rivers and lakes are fetched from the USGS National
   Hydrography Dataset map service (hydro.nationalmap.gov); basins, state lines and sea come from the files listed at the
   top of the script. Only needed if the map itself changes.
