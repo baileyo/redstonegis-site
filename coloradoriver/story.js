@@ -1,10 +1,10 @@
-/* The Colorado River: law, supply, storage and canals. Charts are plain SVG; the map is OpenLayers with proj4, as on public_lands/leasing. */
+/* The Colorado River: law, supply, storage, canals and users. Charts are plain SVG; the map is OpenLayers with proj4, as on public_lands/leasing. */
 (async () => {
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const BLUE = '#3987e5', ORANGE = '#d95926', AQUA = '#00a888';
 const get = n => fetch(`data/${n}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
-let geo, flow, gages, store, law, events, mov;
-try { [geo, flow, gages, store, law, events, mov] = await Promise.all(['map', 'flow', 'gages', 'storage', 'law', 'events', 'moving'].map(get)); }
+let geo, flow, gages, store, law, events, mov, usr;
+try { [geo, flow, gages, store, law, events, mov, usr] = await Promise.all(['map', 'flow', 'gages', 'storage', 'law', 'events', 'moving', 'users'].map(get)); }
 catch (e) { $('#key').innerHTML = '<b>The data could not be loaded</b>Reload the page to try again.'; return; }
 
 // ---------- numbers in the text ----------
@@ -46,6 +46,16 @@ const yr = (s, y) => s.v[y - s.y0], peak = (s, from, way) => s.v.map((v, i) => [
 const craLo = peak(mov.flow.cra, 2016, -1), craHi = peak(mov.flow.cra, 2016, 1), aw = mov.away, exAvg = k => mean(span(mov.exports[k], ...mov.years));
 Object.assign(K, {away: nf(aw.imperial + aw.mwd + aw.upper, 1), awayimp: nf(aw.imperial, 1), awaymwd: nf(aw.mwd, 1), awayup: nf(aw.upper, 1), awayup2: nf(aw.upper, 2), cap21: nf(yr(mov.flow.cap, 2021), 2), cap23: nf(yr(mov.flow.cap, 2023), 2),
   cralo: nf(craLo[1], 2), craloy: craLo[0], crahi: nf(craHi[1], 2), crahiy: craHi[0], iid: nf(mov.users.iid.last / 1e6, 2), co: nf(exAvg('CO'), 1), wy: nf(exAvg('WY') * 1000), copct: nf(100 * exAvg('CO') / exAvg('all'))});
+// who uses it
+const uBy = Object.fromEntries(usr.users.map(u => [u.id, u])), named = usr.users.reduce((a, u) => a + u.maf, 0);
+const farmsAll = usr.byUse.farms + uBy.iid.maf + uBy.cvwd.maf, uy = `${usr.years[0]} to ${usr.years[1]}`;
+const WORD = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const word = (n, cap) => { const w = WORD[n] || nf(n); return cap ? w[0].toUpperCase() + w.slice(1) : w; };
+const nLow = usr.users.filter(u => ['CA', 'AZ', 'NV'].includes(u.party)).length;
+Object.assign(K, {utotal: nf(usr.total, 1), ufarmpct: nf(100 * farmsAll / usr.total), ufarmpct2: nf(100 * farmsAll / usr.total), uiid: nf(uBy.iid.maf, 1), uiid2: nf(uBy.iid.maf, 1),
+  uiidnv: word(Math.round(uBy.iid.maf / .3)), uevap: nf(usr.byUse.evap, 1), uevap2: nf(usr.byUse.evap, 1), uevapx: nf(usr.byUse.evap / uBy.snwa.maf),
+  uyears: uy, uyears2: uy, uyears3: uy, un: word(usr.users.length, true), un2: nf(usr.users.length), unlow: word(nLow, true), utoppct: nf(100 * named / usr.total),
+  utribes: nf(usr.tribesLower, 2), utribespct: nf(100 * usr.tribesLower * 1e6 / TRIBES.reduce((a, t) => a + t[1], 0)), five2: K.five});
 for (const g of gages) K['g' + g.id] = nf(ten(g), 1);
 for (const [c, s] of [['p', store.powell], ['m', store.mead]])
   Object.assign(K, {[c + 'now']: nf(s.now, 2), [c + 'date']: day(s.date), [c + 'low']: nf(s.low, 2), [c + 'lowd']: day(s.lowDate)});
@@ -253,6 +263,61 @@ drawChart('cap'); $('#draw-seg').onclick = e => { const b = e.target.closest('bu
 
 $('#res').innerHTML = res.map((r, i) => `<li><button data-i="${i}"><span>${r.name}${r.cap ? '' : '*'}</span><span class="bar"><i style="width:${Math.min(100, r.pct)}%"></i></span><span class="n">${r.pct}%</span><span class="m">${nf(r.af / 1000)}</span></button></li>`).join('');
 
+// ---------- who uses it: a flow chart from each state to each use to the largest users ----------
+const USEC = {farms: AQUA, cities: BLUE, cap: '#e9a24a', out: ORANGE, evap: '#7f8c86', mexico: '#b48ee8'};
+const USEN = {farms: 'Farms', cities: 'Cities and industry', cap: 'Central Arizona Project', out: 'Piped out of the basin', evap: 'Lost from reservoirs', mexico: 'Delivered to Mexico'};
+const PARTYN = {CO: 'Colorado', UT: 'Utah', WY: 'Wyoming', NM: 'New Mexico', AZU: 'Arizona (upper)', URES: 'Upper reservoirs', CA: 'California', AZ: 'Arizona', NV: 'Nevada', LRES: 'Lower reservoirs', MX: 'Mexico'};
+const PARTYL = {...PARTYN, URES: 'Powell, Flaming Gorge and the Aspinall Unit', LRES: 'Mead, Mohave and Havasu'};
+const OTHER = {farms: 'Other farms, mostly upstream', cities: 'Other towns and industry', out: 'Other tunnels and ditches', cap: 'Other'};
+const SKN = {iid: 'Imperial Irrigation District', cap: 'Central Arizona Project', mwd: 'Metropolitan Water District', cvwd: 'Coachella Valley W.D.', pvid: 'Palo Verde I.D.', crit: 'Colorado River Indian Tribes', wm: 'Wellton-Mohawk I.D.D.', ycwua: 'Yuma County Water Users', snwa: 'Las Vegas (SNWA)', ymidd: 'Yuma Mesa I.D.D.', fmit: 'Fort Mojave Tribe', yid: 'Yuma I.D.', cbt: 'Colorado-Big Thompson', denver: 'Denver Water', cup: 'Central Utah projects', sjc: 'San Juan-Chama'};
+const UORDER = Object.keys(USEN), PORDER = Object.keys(PARTYN).filter(k => usr.flows.some(f => f[0] === k));
+const useSum = k => usr.flows.filter(f => f[1] === k).reduce((a, f) => a + f[2], 0);
+const ends = [];   // the third column: named users, then what is left of each use
+for (const k of ['farms', 'cities', 'cap', 'out']) {
+  const us = usr.users.filter(u => u.use === k).sort((a, b) => b.maf - a.maf), left = useSum(k) - us.reduce((a, u) => a + u.maf, 0);
+  ends.push(...us.map(u => ({id: u.id, name: u.name, use: k, v: u.maf})));
+  if (left > .01) ends.push({id: 'other_' + k, name: OTHER[k], use: k, v: left, other: true});
+}
+$('#sk-lg').innerHTML = UORDER.map(k => `<span><i class="a" style="background:${USEC[k]}"></i>${USEN[k]}</span>`).join('');
+const v2 = v => nf(v, v < 1 ? 2 : 1);
+function sankey() {
+  const box = $('#c-sankey'), W = Math.max(520, box.clientWidth), H = 680, T = 6, B = 6, NW = 10;
+  const x0 = 0, x2 = W - 214, x1 = Math.round(x2 * .47);
+  const cols = [PORDER.map(k => ({k, v: usr.flows.filter(f => f[0] === k).reduce((a, f) => a + f[2], 0)})), UORDER.map(k => ({k, v: useSum(k)})), ends.map(e => ({k: e.id, v: e.v, e}))];
+  const GAP = [7, 16, 3], k = Math.min(...cols.map((c, i) => (H - T - B - GAP[i] * (c.length - 1)) / c.reduce((a, n) => a + n.v, 0)));
+  for (const [i, c] of cols.entries()) {   // stack each column, centred
+    const h = c.reduce((a, n) => a + n.v * k, 0) + GAP[i] * (c.length - 1); let y = T + (H - T - B - h) / 2;
+    for (const n of c) { n.y = y; n.h = Math.max(1, n.v * k); n.out = n.y; n.in = n.y; y += n.v * k + GAP[i]; }
+  }
+  const at = (i, key) => cols[i].find(n => n.k === key);
+  const band = (xa, ya, xb, yb, h, c, t) => { const m = (xa + xb) / 2; return `<path d="M${xa},${ya.toFixed(1)}C${m},${ya.toFixed(1)} ${m},${yb.toFixed(1)} ${xb},${yb.toFixed(1)}v${h.toFixed(1)}C${m},${(yb + h).toFixed(1)} ${m},${(ya + h).toFixed(1)} ${xa},${(ya + h).toFixed(1)}Z" fill="${c}" fill-opacity=".42"><title>${t}</title></path>`; };
+  let s = '';
+  for (const p of cols[0]) for (const u of UORDER) {   // state to use, in the order of the uses on the right
+    const f = usr.flows.filter(q => q[0] === p.k && q[1] === u).reduce((a, q) => a + q[2], 0); if (!f) continue;
+    const a = p, b = at(1, u), h = f * k; s += band(x0 + NW, a.out, x1, b.in, h, USEC[u], `${PARTYL[p.k]}, ${USEN[u].toLowerCase()}: ${v2(f)} million acre-feet a year`); a.out += h; b.in += h;
+  }
+  for (const n of cols[2]) { const a = at(1, n.e.use), h = n.v * k; s += band(x1 + NW, a.out, x2, n.y, h, USEC[n.e.use], `${n.e.name}: ${v2(n.v)} million acre-feet a year`); a.out += h; }
+  for (const [i, c] of cols.entries()) for (const n of c) s += `<rect x="${[x0, x1, x2][i]}" y="${n.y.toFixed(1)}" width="${NW}" height="${n.h.toFixed(1)}" fill="${i === 0 ? '#c9d1cc' : USEC[i === 1 ? n.k : n.e.use]}"/>`;
+  const spread = (ls, lo, hi, gap) => {   // labels in order, at least gap apart, kept inside the chart
+    for (let i = 1; i < ls.length; i++) ls[i].ly = Math.max(ls[i].ly, ls[i - 1].ly + gap);
+    if (ls.length && last(ls).ly > hi) { last(ls).ly = hi; for (let i = ls.length - 2; i >= 0; i--) ls[i].ly = Math.min(ls[i].ly, ls[i + 1].ly - gap); }
+    for (const l of ls) l.ly = Math.max(lo, l.ly);
+  };
+  const lab = (x, n, name, v, two) => { const lead = Math.abs(n.ly - (n.y + n.h / 2)) > 3, y = n.ly + (two ? -3 : 4);
+    return (lead ? `<path d="M${x},${(n.y + n.h / 2).toFixed(1)}L${x + 4},${n.ly.toFixed(1)}" stroke="#5d6b65" fill="none"/>` : '') +
+      `<text class="n" x="${x + 6}" y="${y.toFixed(1)}" stroke="#0c100f" stroke-width="3.5" paint-order="stroke">${name}${two ? `<tspan class="v" x="${x + 6}" dy="15">` : ' <tspan class="v" dx="2">'}${v2(n.v)}</tspan></text>`; };
+  cols[0].forEach(n => n.ly = n.y + n.h / 2); spread(cols[0], T + 6, H - B - 4, 15);
+  for (const n of cols[0]) s += lab(x0 + NW, n, PARTYN[n.k], n.v);
+  for (const n of cols[1]) { n.ly = n.y + n.h / 2; s += lab(x1 + NW, n, USEN[n.k], n.v, true); }
+  cols[2].forEach(n => n.ly = n.y + n.h / 2); spread(cols[2], T + 6, H - B - 4, 14.5);
+  for (const n of cols[2]) s += lab(x2 + NW, n, n.e.other ? n.e.name : SKN[n.e.id] || n.e.name, n.v);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Flow chart: water used from the Colorado River, from each state to each use and on to the largest users, ${uy}. The same figures are in the table below.">${s}</svg>`;
+}
+sankey(); { let w = $('#c-sankey').clientWidth; new ResizeObserver(() => { const b = $('#c-sankey'); if (b.clientWidth !== w) { w = b.clientWidth; sankey(); } }).observe($('#c-sankey')); }
+table('sankey', ['From', 'Use', 'Million acre-feet a year'], [...usr.flows].sort((a, b) => PORDER.indexOf(a[0]) - PORDER.indexOf(b[0]) || UORDER.indexOf(a[1]) - UORDER.indexOf(b[1])).map(f => [PARTYL[f[0]], USEN[f[1]], nf(f[2], 3)]));
+const STATE = {CA: 'California', AZ: 'Arizona', NV: 'Nevada', CO: 'Colorado', UT: 'Utah', NM: 'New Mexico'};
+$('#users-list').innerHTML = usr.users.map(u => `<li><button data-u="${u.id}"><span>${u.name}<small>${u.kind}, ${STATE[u.party]}. ${u.what}</small></span><span class="bar"><i style="width:${100 * u.maf / usr.users[0].maf}%;background:${USEC[u.use]}"></i></span><span class="n">${v2(u.maf)}</span></button></li>`).join('');
+
 // ---------- map ----------
 if (!window.ol || !window.proj4) { $('#key').innerHTML = '<b>The map could not be loaded</b>The text and charts still work.'; return; }
 // Albers Equal Area Conic centred on the basin. map.json is already in these metres; points come as longitude and latitude.
@@ -330,6 +395,7 @@ const pipe = (f, r) => { const w = Math.max(1.6, 2.3 * (carry[f.get('id')] || 0)
 add('canals', movF('canals'), pipe); add('tunnels', movF('tunnels'), pipe);
 const spot = (k, at, v) => new ol.Feature({geometry: new ol.geom.Point(XY(...at)), k: Math.sqrt(v), d: k});
 add('draws', drawKeys.map(k => spot(k, mov.at[k], mov.recent[k])).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(233,162,74,.85)', BG, 1.5));
+add('users', usr.users.map(u => new ol.Feature({geometry: new ol.geom.Point(XY(u.lon, u.lat)), k: Math.sqrt(u.maf), u})).sort(big), (f, r) => dot(size(f.get('k'), r), USEC[f.get('u').use] + 'd9', BG, 1.5));
 add('outs', mov.tunnelUse.filter(t => mov.outlets[t.id]).map(t => spot(t.id, mov.outlets[t.id], t.kaf / 1000)).sort(big), (f, r) => dot(size(f.get('k'), r), 'rgba(233,162,74,.85)', BG, 1.5));
 
 // Labels. The story's own come first; places are dropped where they would touch one.
@@ -349,6 +415,10 @@ for (const k in DLAB) LAB['d_' + k] = [...mov.at[k], DLAB[k][0], '', DLAB[k][1],
 const TLAB = {adams: 'left', moffat: 'left', roberts: 'left', homestake: 'right', boustead: 'left', twin: 'left', hoosier: 'left', strawberry: 'left', duchesne: 'left', sjc: 'left'};
 for (const t of mov.tunnelUse) if (TLAB[t.id]) LAB['x_' + t.id] = [...mov.outlets[t.id], t.name.replace(/,.*/, '').replace('San Juan-Chama tunnels', 'San Juan-Chama'), '', TLAB[t.id], nf(t.kaf), Math.sqrt(t.kaf / 1000) * (t.id === 'homestake' ? 2.2 : 1)];
 Object.assign(LAB, {x_co: [-105.35, 39.75, 'Front Range', '', 'left', nf(exAvg('CO'), 1)], x_ut: [-111.4, 40.3, 'Wasatch Front', '', 'right', nf(exAvg('UT'), 1)], x_nm: [-106.55, 36.85, 'Rio Grande', '', 'left', nf(exAvg('NM'), 1)]});
+const ULAB = {iid: ['Imperial', 'left'], cap: ['Central Arizona Project', 'left'], mwd: ['Metropolitan', 'left'], cvwd: ['Coachella Valley', 'right'], pvid: ['Palo Verde', 'left'], crit: ['Colorado River Indian Tribes', 'left'],
+  wm: ['Wellton-Mohawk', 'top'], ycwua: ['Yuma County', 'right'], snwa: ['Southern Nevada', 'left'], ymidd: ['Yuma Mesa', 'bottom'], fmit: ['Fort Mojave', 'left'], yid: ['Yuma I.D.', 'top'],
+  cbt: ['Colorado-Big Thompson', 'right'], denver: ['Denver Water', 'right'], cup: ['Central Utah', 'right'], sjc: ['San Juan-Chama', 'left']};
+for (const u of usr.users) LAB['u_' + u.id] = [u.lon, u.lat, (ULAB[u.id] || [u.name])[0], '', (ULAB[u.id] || [, 'left'])[1], v2(u.maf), Math.sqrt(u.maf)];
 const ORI = {1401: [-106.9, 39.75], 1402: [-107.4, 38.5], 1403: [-108.75, 38.1], 1404: [-109.3, 41.8], 1405: [-107.9, 40.35], 1406: [-110.3, 39.7], 1407: [-111.35, 38.15], 1408: [-108.6, 36.6], 1502: [-110.3, 35.3], 1501: [-113.6, 36.3], 1503: [-113.55, 34.75]};
 for (const k in ORI) LAB['o' + k] = [...ORI[k], '', '', 'center', nf(flow.origin[k], 1).replace('-', '−')];
 const oriKeys = Object.keys(ORI).map(k => 'o' + k);
@@ -389,7 +459,7 @@ layers.water = new ol.layer.Vector({source: new ol.source.Vector(), zIndex: 15, 
 const popEl = document.createElement('div'); popEl.className = 'pop'; popEl.hidden = true;
 const popup = new ol.Overlay({element: popEl, positioning: 'bottom-center', offset: [0, -12], stopEvent: true});
 const map = new ol.Map({target: 'map', overlays: [popup],
-  layers: [relief, ...['sea', 'fill-basin', 'fill-origin', 'context', 'line-basin', 'rivers', 'feeders', 'lakes', 'main', 'canals', 'tunnels', 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'marks', 'draws', 'outs', 'places', 'water', 'labels'].map(k => layers[k])],
+  layers: [relief, ...['sea', 'fill-basin', 'fill-origin', 'context', 'line-basin', 'rivers', 'feeders', 'lakes', 'main', 'canals', 'tunnels', 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'marks', 'draws', 'outs', 'users', 'places', 'water', 'labels'].map(k => layers[k])],
   view: new ol.View({projection: 'BASIN', center: XY(-110.9, 37.3), resolution: 2400, minResolution: 30, maxResolution: 5000, enableRotation: false, extent: boxOf([[-121, 28], [-101, 46.5]]), constrainOnlyCenter: true}),
   interactions: ol.interaction.defaults.defaults({mouseWheelZoom: false, altShiftDragRotate: false, pinchRotate: false}),
   controls: ol.control.defaults.defaults({rotate: false, attributionOptions: {collapsible: true, collapsed: true}}).extend([new ol.control.ScaleLine({units: 'us', minWidth: 60})])});
@@ -422,8 +492,10 @@ const VIEWS = {
   cra: {pad: [50, 12, 12, 12], b: boxOf([[-118.4, 32.5], [-113.9, 34.8]]), on: ['draws', ...PIPES], lab: ['d_cra'], key: drawKey},
   aac: {pad: [12, 30, 12, 12], b: boxOf([[-116.6, 32.2], [-113.5, 34.0]]), on: ['draws', ...PIPES], lab: ['d_aac', 'd_mex', 'd_gila', 'd_pvid'], key: drawKey},
   tunnels: {pad: [30, 60, 12, 12], b: boxOf([[-107, 38.95], [-105.1, 40.5]]), on: ['fill-basin', 'outs', ...PIPES], lab: ['adams', 'moffat', 'roberts', 'homestake', 'boustead', 'twin', 'hoosier'].map(k => 'x_' + k), key: tunKey},
-  west: {pad: [60, 60, 12, 12], b: boxOf([[-112.9, 36.3], [-105.3, 42]]), on: ['fill-basin', 'outs', ...PIPES], lab: ['x_strawberry', 'x_duchesne', 'x_sjc'], key: tunKey}};
-const TOGGLE = ['fill-basin', 'fill-origin', 'line-basin', ...WET, 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'marks', 'feeders', 'canals', 'tunnels', 'draws', 'outs'];
+  west: {pad: [60, 60, 12, 12], b: boxOf([[-112.9, 36.3], [-105.3, 42]]), on: ['fill-basin', 'outs', ...PIPES], lab: ['x_strawberry', 'x_duchesne', 'x_sjc'], key: tunKey},
+  users: {pad: [12, 34, 12, 12], b: ol.extent.extend(boxOf([[-118.3, 33], [-104.4, 40.7]]), BASIN), on: ['users', 'canals', 'tunnels', ...BASE], lab: usr.users.map(u => 'u_' + u.id),
+    key: `<b>The largest users</b>Million acre-feet a year, ${uy}${['farms', 'cities', 'cap', 'out'].map(k => sw(USEC[k], USEN[k], 'c')).join('')}${sw(GOLD, 'Canal or tunnel', 'l opt')}`}};
+const TOGGLE = ['fill-basin', 'fill-origin', 'line-basin', ...WET, 'divide', 'gages', 'cups', 'share-paper', 'share-use', 'tribes', 'marks', 'feeders', 'canals', 'tunnels', 'draws', 'outs', 'users'];
 const shut = () => { popEl.hidden = true; popup.setPosition(undefined); };
 function frame(v) {
   if (!map.getSize() || !map.getSize()[0]) map.updateSize();
@@ -617,7 +689,8 @@ function pipeHTML(k) {
   const spark = s.v.length > 8 ? sparkline(s) : '';
   return `<b>${DRAWS[k][0]}</b><br>${DRAWS[k][1]}${row(k === 'cap' ? 'Run by' : 'Owner', more[0])}${row('Built', more[1])}${row('Length', more[2])}${row('Capacity', more[3])}<br>${k === 'mex' ? 'Received' : 'Took'} ${nf(last(s.v), 2)} million acre-feet in 2025, and ${nf(mov.recent[k], 2)} a year since 2021${spark}`;
 }
-const hit = e => map.forEachFeatureAtPixel(e.pixel, (f, l) => f.get('d') ? [f, pipeHTML(f.get('d'))] : f.get('id') ? [f, pipeHTML(f.get('id'))] : f.get('p') ? [f, shareHTML(f.get('p'))] : f.get('t') ? [f, tribeHTML(f.get('t'))] : l === layers.gages ? [f, gageHTML(gages[f.get('i')])] : [f, resHTML(res[f.get('i')])], {hitTolerance: 4, layerFilter: l => [layers.gages, layers.cups, layers['share-paper'], layers.tribes, layers.draws, layers.outs, layers.canals, layers.tunnels].includes(l)});
+const userHTML = u => `<b>${u.name}</b><br>${u.kind}, ${STATE[u.party]}<br>${u.what}<br>${u.last == null ? `Its tunnels carry ${nf(Math.round(u.maf * 1e3) * 1000)} acre-feet a year (${u.years})` : `Used ${nf(u.maf * 1e6)} acre-feet a year, ${u.years}<br>In ${usr.years[1]}: ${nf(u.last)}`}`;
+const hit = e => map.forEachFeatureAtPixel(e.pixel, (f, l) => f.get('u') ? [f, userHTML(f.get('u'))] : f.get('d') ? [f, pipeHTML(f.get('d'))] : f.get('id') ? [f, pipeHTML(f.get('id'))] : f.get('p') ? [f, shareHTML(f.get('p'))] : f.get('t') ? [f, tribeHTML(f.get('t'))] : l === layers.gages ? [f, gageHTML(gages[f.get('i')])] : [f, resHTML(res[f.get('i')])], {hitTolerance: 4, layerFilter: l => [layers.gages, layers.cups, layers['share-paper'], layers.tribes, layers.draws, layers.outs, layers.canals, layers.tunnels].includes(l)});
 map.on('singleclick', e => { const h = hit(e); h ? pop(h[0].getGeometry().getType() === 'Point' ? h[0].getGeometry().getCoordinates() : e.coordinate, h[1], h[0].get('pct') != null) : shut(); });
 map.on('pointermove', e => { if (!e.dragging) map.getTargetElement().style.cursor = hit(e) ? 'pointer' : ''; });
 $('#res').onclick = e => {
@@ -629,6 +702,11 @@ $('#draws').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.d, xy = XY(...mov.at[k]);
   go('canals'); shut(); touched = true; map.getView().cancelAnimations();
   map.getView().animate({center: xy, resolution: small.matches ? 700 : 450, duration: calm ? 0 : 1200}, done => done && pop(xy, pipeHTML(k)));
+};
+$('#users-list').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const u = uBy[b.dataset.u], xy = XY(u.lon, u.lat);
+  go('users'); shut(); touched = true; map.getView().cancelAnimations();
+  map.getView().animate({center: xy, resolution: small.matches ? 900 : 600, duration: calm ? 0 : 1200}, done => done && pop(xy, userHTML(u)));
 };
 document.documentElement.dataset.ready = '1';
 })();

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0c100f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Colorado River: law, supply, storage and canals</title>
-<meta name="description" content="How much water the Colorado River carries, who it was promised to, who uses it, and what is left in Lake Powell and Lake Mead, and where canals and tunnels carry it.">
+<meta name="description" content="How much water the Colorado River carries, who it was promised to, what is left in Lake Powell and Lake Mead, where canals and tunnels carry it, and who uses it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/ol@10.11.0/ol.css">
@@ -78,6 +78,8 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 .res .n{font-family:var(--mono);font-size:14px;text-align:right} .res .m{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
 #draws button{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 46px} #draws small{display:block;font-size:13px;line-height:1.3;color:var(--muted)} #draws .bar i{background:var(--accent)} .nb{white-space:nowrap}
 .seg.wrap{display:flex;flex-wrap:wrap}
+.wide{overflow-x:auto;margin:0 -4px;padding:0 4px} #c-sankey{min-width:520px} #c-sankey text{font-size:12.5px} #c-sankey text.v{font-family:var(--mono);font-size:12px;fill:var(--ink)} #c-sankey text.n{fill:var(--ink)} #c-sankey path:hover{fill-opacity:.75}
+#users-list button{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 46px} #users-list small{display:block;font-size:13px;line-height:1.3;color:var(--muted)}
 .tl svg{display:block;width:100%;touch-action:manipulation} .tl text{font:13px var(--ui);fill:var(--muted)} .tl .ev{cursor:pointer} .tl .ev:focus{outline:none} .tl .ev:focus-visible circle.hit{stroke:var(--accent);stroke-width:2}
 .card{border:1px solid var(--border);border-radius:3px;background:var(--panel);padding:14px 16px 12px;margin-top:10px;min-height:290px;display:flex;flex-direction:column}
 .card .yr{font-family:var(--mono);font-size:15px;color:var(--accent)} .card h3{margin:2px 0 8px} .card p{margin:0 0 10px;font-size:16.5px} .card .foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:auto;font-size:14px}
@@ -99,7 +101,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
   .figs{gap:12px} .figs b{font-size:26px} .figs div{font-size:14px}
   .card{min-height:0} .alloc td.b,.alloc th.b{display:none}
   .res button{grid-template-columns:100px minmax(0,1fr) 40px 66px;gap:8px;font-size:14px;min-height:40px}
-  #draws button{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 40px}
+  #draws button,#users-list button{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 40px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -107,7 +109,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <body>
 <header>
   <a class="name" href="#top">The Colorado River</a>
-  <nav aria-label="Sections"><a href="#river">The river</a><a href="#law">The law</a><a href="#supply">Supply</a><a href="#storage">Storage</a><a href="#moving">Canals</a></nav>
+  <nav aria-label="Sections"><a href="#river">The river</a><a href="#law">The law</a><a href="#supply">Supply</a><a href="#storage">Storage</a><a href="#moving">Canals</a><a href="#users">Users</a></nav>
 </header>
 <main id="top">
   <div id="stage">
@@ -338,6 +340,41 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
           <details><summary>Show as a table</summary><div class="scroll" id="t-exp"></div></details>
         </figure>
       </div>
+    </section>
+    <section id="users">
+      <div class="step" data-view="users" id="who-uses">
+        <h2>Farms use most of the river</h2>
+        <p>Since 2021 the river and its upper tributaries have given up about <span data-k="utotal">12.8</span> million acre-feet a year to the people who use them, to reservoir evaporation, and to Mexico. Farms took <span data-k="ufarmpct">55</span>% of it, counting the Imperial and Coachella valleys, whose water is piped out of the basin.</p>
+        <p>One irrigation district, Imperial, used <span data-k="uiid">2.4</span> million acre-feet a year, about <span data-k="uiidnv">eight</span> times Nevada’s whole share. The reservoirs lost <span data-k="uevap">1.4</span> million acre-feet a year to the air, <span data-k="uevapx">7</span> times what Las Vegas takes.</p>
+        <div class="figs">
+          <div><b><span data-k="ufarmpct2">55</span>%</b>of the water went to farms</div>
+          <div><b data-k="uiid2">2.4</b>million acre-feet to the Imperial Valley alone</div>
+          <div><b data-k="uevap2">1.4</b>million acre-feet lost from reservoirs</div>
+        </div>
+        <p class="small">Yearly averages, <span data-k="uyears">2021 to 2025</span>. Use means water taken and not returned. Upper Basin figures cover its tributaries and wells. Lower Basin figures are for the main river only, which is what its shares are measured on.</p>
+      </div>
+      <div class="step" data-view="users" id="flows">
+        <h2>Where each state’s water goes</h2>
+        <p>Read from left to right: who uses the water, what it is for, and the largest users that can be named. The Upper Basin’s farms are thousands of ditches and small companies, which Reclamation counts by river, not by name.</p>
+        <figure>
+          <figcaption><span class="t">From each state to each use</span><span class="u">Million acre-feet a year, <span data-k="uyears2">2021 to 2025</span></span></figcaption>
+          <div class="lg" id="sk-lg"></div>
+          <div class="wide"><div class="plot" id="c-sankey"></div></div>
+          <div class="under">Reclamation’s use accounts for each basin. The named users are from Reclamation’s yearly accounting for the lower river and, for the Upper Basin projects, from what their tunnels carry. <a href="data/use_by_kind.csv" download>Download the data (CSV)</a></div>
+          <details><summary>Show as a table</summary><div class="scroll" id="t-sankey"></div></details>
+        </figure>
+      </div>
+      <div class="step" data-view="users" id="largest">
+        <h2><span data-k="un">Sixteen</span> users take half of it</h2>
+        <p>The <span data-k="un2">16</span> largest users that can be named took <span data-k="utoppct">50</span>% of all the water used. <span data-k="unlow">Twelve</span> of them are on the lower river. Select one to find it on the map.</p>
+        <ul class="res" id="users-list"></ul>
+        <p class="under">Lower river users: Reclamation’s yearly accounting reports, average of <span data-k="uyears3">2021 to 2025</span>. Upper Basin projects: what their tunnels carried, averaged over the years shown in the canals section. <a href="data/lower_basin_users.csv" download>Download the lower river users by year (CSV)</a></p>
+      </div>
+      <div class="step" data-view="users" id="tribal-use">
+        <h2>The river tribes use less than they are owed</h2>
+        <p>The tribes along the lower river used <span data-k="utribes">0.36</span> million acre-feet a year, most of it on the Colorado River Indian Tribes’ farms at Parker. That is <span data-k="utribespct">38</span>% of the <span data-k="five2">950,000</span> acre-feet their decree lets them divert, although use is counted after return flows and the decree counts diversions.</p>
+        <p>Other tribes in central Arizona, the largest the Gila River Indian Community, take their Colorado River water through the Central Arizona Project, so it is counted there. Reclamation’s Upper Basin accounts do not show the Navajo Nation’s or the Ute tribes’ use on its own.</p>
+      </div>
       <footer>
         <h3>Sources and notes</h3>
         <ul>
@@ -352,6 +389,8 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
           <li>The Lee Ferry dispute: <a href="https://www.cpr.org/2026/09/09/colorado-river-supreme-court-stakes/">Colorado Public Radio</a>, September 2026. The lawsuits: Western Water, <a href="https://www.western-water.com/2026/12/10/u-s-moves-to-dismiss-colorado-river-lawsuit-claims/">10 December</a> and <a href="https://www.western-water.com/2026/12/22/lawsuit-warns-central-arizona-project-canal-could-run-dry/">22 December 2026</a>. The lower states’ agreement: <a href="https://lakepowellchronicle.com/stories/new-colorado-river-deals-bring-514b-tribal-water-push-temporary-cuts-and-new-rules-for-lake,134530">Lake Powell Chronicle</a>, December 2026.</li>
           <li>2027 and 2028 rules: Interior Department, <a href="https://www.usbr.gov/ColoradoRiverBasin/post2026/decision-doc/">operating guidelines</a>, August 2026. Powell’s dead pool: <a href="https://coloradosun.com/2023/08/04/lake-powell-colorado-river-explainer/">Colorado Sun</a>. Mead’s: <a href="https://www.nps.gov/lake/learn/nature/storage-capacity-of-lake-mead.htm">National Park Service</a>.</li>
           <li>Canals on the lower river: U.S. Geological Survey gages at each intake, added up by calendar year. The Colorado River Aqueduct from 2022, the Las Vegas intake and the use of each district are from Reclamation’s <a href="https://www.usbr.gov/lc/region/g4000/wtracct.html">Colorado River Accounting and Water Use Reports</a>. The All-American Canal is measured below Pilot Knob, after water bound for Yuma and Mexico has left it.</li>
+          <li>Use by state and purpose: Bureau of Reclamation’s Consumptive Uses and Losses data for the <a href="https://www.usbr.gov/lc/region/g4000/wtracct.html">Lower Basin</a> and the <a href="https://www.usbr.gov/uc/DocLibrary/reports.html">Upper Basin</a>, 2021 to 2025. Farms include livestock and stock ponds. Cities and industry include power plants and mines. Water sent out of the Upper Basin is net of the small amounts brought in.</li>
+          <li>Named users on the lower river: Bureau of Reclamation, <a href="https://www.usbr.gov/lc/region/g4000/wtracct.html">Colorado River Accounting and Water Use Reports</a>, 2021 to 2025. Each state’s users are checked to add up to the state’s total in the report. The Southern Nevada Water Authority figure includes the City of Henderson and Basic Water Company, which drew on their own until 2022, and is net of the return flow credited at Las Vegas Wash. Tribes on the lower river include the Colorado River Indian Tribes and the Fort Mojave, Quechan, Cocopah and Chemehuevi tribes, in all three states.</li>
           <li>Water sent out of the Upper Basin: Bureau of Reclamation, <a href="https://www.usbr.gov/uc/DocLibrary/reports.html">Consumptive Uses and Losses data</a>, 1971 to 2025, provisional.</li>
           <li>Tunnels on the Front Range and Arkansas: Colorado Division of Water Resources, <a href="https://dwr.state.co.us/Tools/Structures">diversion records</a>. The history of the Twin Lakes Tunnel: <a href="https://www.aspentimes.com/news/the-unknown-story-of-the-roaring-fork-headwaters/">Aspen Times</a>. San Juan-Chama: Reclamation’s Azotea Tunnel record. Utah: Utah State University, <a href="https://www.usu.edu/ilwa/coloradoriver/files/news/Tranbasin-Fact-Sheet.pdf">fact sheet</a>. Cheyenne: Reclamation, and <a href="https://cowboystatedaily.com/2023/03/28/if-colorado-river-option-dries-up-cheyenne-may-have-to-look-elsewhere-for-70-of-its-water/">Cowboy State Daily</a>.</li>
           <li>Canal histories: <a href="https://www.cap-az.com/about/history-of-cap/">Central Arizona Project</a>, Metropolitan Water District <a href="https://www.mwdh2o.com/media/ja5k5pcu/cra_fact-sheet-2021.pdf">fact sheet</a>, and the Water Education Foundation on the <a href="https://www.watereducation.org/aquapedia-background/all-american-canal">All-American Canal</a> and <a href="https://watereducation.org/aquapedia/mexico-and-colorado-river-water">Mexico</a>.</li>
@@ -369,6 +408,6 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <script src="https://unpkg.com/proj4@2.23.0/dist/proj4.js"></script>
 <script src="https://unpkg.com/ol@10.11.0/dist/ol.js"></script>
 <!-- browsers keep .js files for 30 days: change v whenever story.js changes -->
-<script src="story.js?v=20261229a"></script>
+<script src="story.js?v=20261230a"></script>
 </body>
 </html>
