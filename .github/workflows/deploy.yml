@@ -24,6 +24,10 @@ jobs:
             exit 1
           fi
 
+      # Not kept in the repo. If this fails, the last file uploaded stays on the server.
+      - name: Add up leased acres by state for the leasing Home page
+        run: python3 .github/leasing/by_state.py || echo "::warning::lease_data/by_state.json was not rebuilt"
+
       - name: Set up SSH key
         run: |
           mkdir -p ~/.ssh

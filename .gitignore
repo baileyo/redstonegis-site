@@ -4,3 +4,5 @@ FireCost/asof.json
 __pycache__/
 FireCost/timeline.json
 FireCost/lite.json
+# Added up from the lease files on every deploy (.github/leasing/by_state.py)
+public_lands/leasing/lease_data/by_state.json

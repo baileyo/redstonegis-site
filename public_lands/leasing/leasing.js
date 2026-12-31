@@ -169,7 +169,10 @@
         $('f-q').addEventListener('input', render);
         $('f-exp').addEventListener('change', render);
         var h = (location.hash || '').slice(1).toUpperCase();
-        if (h) { $('f-state').value = h; loadState(h); }
+        // #NM/TX, from the Home page: the New Mexico office's leases that are in Texas, whose serials start TXNM
+        var part = h.split('/');
+        if (part[1]) $('f-q').value = part[1] + part[0];
+        if (h) { $('f-state').value = part[0]; loadState(part[0]); if (part[1]) $('lf').scrollIntoView(); }
       }
     })
     .catch(function () { /* no data yet: leave the prototype content in place */ });
