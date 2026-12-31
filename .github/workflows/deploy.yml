@@ -40,6 +40,17 @@ jobs:
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 \
             "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" bash -s < .github/usa-lands/move.sh
 
+      # Before the upload, so the Colorado pages are never on the server without their login. If this fails, nothing is uploaded.
+      # Accounts: the COLORADO_LOGIN secret, one name:password to a line. To change them, edit the secret and run this workflow again.
+      - name: Put the login on the Colorado review
+        env:
+          COLORADO_LOGIN: ${{ secrets.COLORADO_LOGIN }}
+        run: |
+          python3 .github/leasing-colorado/accounts.py > "$RUNNER_TEMP/accounts"
+          SSH="ssh -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}"
+          $SSH 'cat > colorado-login.sh' < .github/leasing-colorado/login.sh
+          $SSH 'bash colorado-login.sh; r=$?; rm -f colorado-login.sh; exit $r' < "$RUNNER_TEMP/accounts"
+
       # Uploads only changed files. Never deletes anything on the server,
       # and skips the folders that are uploaded by hand (see .deployignore).
       - name: Sync site to DreamHost

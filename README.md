@@ -16,3 +16,8 @@ The "All maps" menu on every GLO page comes from `usa_lands/nav.js`. To add a pa
 
 The land maps were at `/GLO/` until December 2026. Old `/GLO/` addresses forward to the same page in `/usa_lands/`;
 `.github/usa-lands/move.sh` keeps that rule in place. Upload files by hand to `usa_lands/`, never to `GLO/`.
+
+The Colorado wildlife review (`public_lands/leasing/colorado/`) is behind a login. Accounts are in the repo secret `COLORADO_LOGIN`,
+one `name:password` to a line; after changing it, run the "Deploy to DreamHost" workflow. With no secret the folder is closed to everyone.
+Its results are built by the "Colorado wildlife review" workflow and exist only on the server, because this repo is public.
+Pages: `tools/leasing_pages.py` (which runs `tools/colorado_pages.py`). Method: `.github/leasing-colorado/`.

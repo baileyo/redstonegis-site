@@ -24,3 +24,8 @@ usa_lands/glo_acres_grid.txt
 tools/
 FireCost/lite.json
 FireCost/fd/
+
+# Colorado wildlife review: the login file is written on the server by .github/leasing-colorado/login.sh, and the results
+# are uploaded there by the colorado-review workflow. Neither belongs in this public repo.
+public_lands/leasing/colorado/.htaccess
+public_lands/leasing/colorado/review_data/

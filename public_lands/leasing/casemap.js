@@ -140,7 +140,9 @@ window.caseMap = (function () {
     use(map, projection.choose(map.view, projection.real(map.proj, map.getCenter()), projection.resolution(map.getZoom()), el.clientWidth, el.clientHeight));
   }
 
-  function create(id, wrap) {
+  // only: a state, for a page about one state. The map then stays on it, in its zone.
+  function create(id, wrap, only) {
+    var home = only && projection.state(only), first = projection.get(home ? home.zone : 0);
     var NONE = { type: 'FeatureCollection', features: [] };
     var sources = { lands: projection.raster('lands', baseMap.LANDS.tiles, baseMap.LANDS.maxzoom),
       states: { type: 'geojson', data: NONE, tolerance: 0.2 }, cities: { type: 'geojson', data: NONE } };
@@ -148,22 +150,24 @@ window.caseMap = (function () {
       sources[b[0]] = projection.raster(b[0], baseMap.TNM + b[2] + '/MapServer/tile/{z}/{y}/{x}', 16, { attribution: baseMap.CREDIT + ' Cases: BLM MLRS.' });
       return { id: b[0], type: 'raster', source: b[0], layout: { visibility: i ? 'none' : 'visible' } };
     });
+    if (home) Object.keys(sources).forEach(function (k) { if (sources[k].tiles) sources[k].tiles = projection.tiles(k, first); });
     var width = function (extra) { return ['interpolate', ['linear'], ['zoom'], 3, 0.8 + extra, 10, 1.8 + extra]; };
     layers.push({ id: 'lands', type: 'raster', source: 'lands', layout: { visibility: 'none' }, paint: { 'raster-opacity': baseMap.LANDS.opacity } },
       { id: 'states-casing', type: 'line', source: 'states', layout: { 'line-join': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-opacity': 0.6, 'line-width': width(2) } },
       { id: 'states', type: 'line', source: 'states', layout: { 'line-join': 'round' }, paint: { 'line-color': '#3A3F47', 'line-width': width(0) } },
       { id: 'cities', type: 'symbol', source: 'cities', filter: ['<=', ['get', 'z'], ['zoom']], layout: { 'icon-image': ['concat', 'city:', ['case', ['<=', ['get', 'z'], 4], '1', '0'], ':', ['get', 'n']],
         'icon-anchor': 'left', 'icon-offset': [-5, 0], 'icon-padding': 3, 'symbol-sort-key': ['get', 'z'] } });
-    var map = new maplibregl.Map({ container: id, bounds: projection.bounds(projection.get(0), US), fitBoundsOptions: { padding: 10 }, maxBounds: ROOM, renderWorldCopies: false, minZoom: 1.5, maxZoom: 17, dragRotate: false, cooperativeGestures: true,
+    var map = new maplibregl.Map({ container: id, bounds: projection.bounds(first, home ? home.box : US), fitBoundsOptions: { padding: 10 },
+      maxBounds: home ? projection.bounds(first, [home.box[0] - 3, home.box[1] - 2.5, home.box[2] + 3, home.box[3] + 2.5]) : ROOM, renderWorldCopies: false, minZoom: home ? 4 : 1.5, maxZoom: 17, dragRotate: false, cooperativeGestures: true,
       style: { version: 8, sources: sources, layers: layers } });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
     map.addControl(new Full(wrap, document.getElementById(id)), 'top-right');
     baseControls(map);
-    map.scaleBar = new projection.Scale(projection.get(0));
+    map.scaleBar = new projection.Scale(first);
     map.addControl(map.scaleBar, 'bottom-left');
-    map.view = { zone: 0 }; map.proj = projection.get(0);
-    map.once('load', function () { lines(map); follow(map); map.on('moveend', function () { follow(map); }); });
+    map.view = { zone: first.zone }; map.proj = first;
+    map.once('load', function () { lines(map); if (home) return; follow(map); map.on('moveend', function () { follow(map); }); });
     map.on('styleimagemissing', function (e) { drawLabel(map, e.id); });
     return map;
   }
@@ -175,5 +179,5 @@ window.caseMap = (function () {
     });
   }
 
-  return { ready: ready, tilesOf: tilesOf, create: create, lift: lift, clicks: clicks, closePopup: closePopup, zoomTo: zoomTo, fmt: fmt, esc: esc, PICK: PICK, LABEL: LABEL };
+  return { ready: ready, tilesOf: tilesOf, create: create, lift: lift, clicks: clicks, at: at, closePopup: closePopup, zoomTo: zoomTo, fmt: fmt, esc: esc, PICK: PICK, LABEL: LABEL };
 })();
