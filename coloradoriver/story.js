@@ -3,8 +3,8 @@
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const BLUE = '#3987e5', ORANGE = '#d95926', AQUA = '#00a888';
 const get = n => fetch(`data/${n}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
-let geo, flow, gages, store, law, events, mov, usr, rts;
-try { [geo, flow, gages, store, law, events, mov, usr, rts] = await Promise.all(['map', 'flow', 'gages', 'storage', 'law', 'events', 'moving', 'users', 'rights'].map(get)); }
+let geo, flow, gages, store, law, events, mov, usr, rts, spec;
+try { [geo, flow, gages, store, law, events, mov, usr, rts, spec] = await Promise.all(['map', 'flow', 'gages', 'storage', 'law', 'events', 'moving', 'users', 'rights', 'named'].map(get)); }
 catch (e) { $('#key').innerHTML = '<b>The data could not be loaded</b>Reload the page to try again.'; return; }
 
 // ---------- numbers in the text ----------
@@ -37,7 +37,7 @@ const K = {
 const party = Object.fromEntries(law.parties.map(p => [p.id, p])), LOW = ['CA', 'AZ', 'NV'], UP = ['CO', 'UT', 'WY', 'NM', 'AZU'];
 const total = (ids, k) => ids.reduce((a, i) => a + party[i][k], 0), since21 = d => mean(span(d, 2021, d.y0 + d.v.length - 1));
 // the five reservations of Arizona v. California: most they may divert, acre-feet, and the oldest priority date
-const TRIBES = [['Colorado River Indian Tribes', 719248, 1865, -114.35, 34.0], ['Fort Mojave', 132789, 1890, -114.6, 34.9], ['Fort Yuma (Quechan)', 77966, 1884, -114.58, 32.8], ['Chemehuevi', 11340, 1907, -114.42, 34.52], ['Cocopah', 9707, 1917, -114.76, 32.6]];
+const TRIBES = spec.tribes;
 const upUse = party.CO.use.v.map((_, i) => [party.CO.use.y0 + i, UP.reduce((a, k) => a + party[k].use.v[i], 0)]), upTop = upUse.reduce((b, r, i) => r[1] > upUse[b][1] ? i : b, 0);
 Object.assign(K, {useall: nf(total([...LOW, ...UP, 'MX'], 'recent'), 1), useuppct: nf(100 * total(UP, 'recent') / total(UP, 'paper')),
   evapl: nf(since21(law.evapLower), 1), evapu: nf(since21(law.evapUpper), 1), tribl: nf(since21(law.tribLower), 1),
@@ -188,16 +188,7 @@ const race = {y: 1922, on: [true, true, true], playing: false, draw: () => {}}; 
   table('race', ['Dated', 'Stream, confirmed', 'Well, confirmed', 'Claimed'], dec.map(y => [`${y} to ${Math.min(y + 9, rEnd)}`, ...[0, 1, 2].map(i => nf(rSum(y, y + 9, [i])))]).reverse());
 }
 // large old rights: year, name, note, amount, longitude, latitude, side of the label
-const SENIORS = [
-  [1861, 'Ute Indian Tribe, Uinta Basin', 'The date of the Uintah Valley reservation', 'several rivers', -110.0, 40.3, 'left'],
-  [1865, 'Colorado River Indian Tribes', 'The largest of five tribal rights on the lower river', '719,248 acre-feet', -114.35, 34.0, 'left'],
-  [1877, 'Palo Verde Irrigation District', 'Farms around Blythe, California', '219,780 acre-feet', -114.51, 33.73, 'right'],
-  [1882, 'Grand Valley Canal', 'Farms around Grand Junction, Colorado', '521 cubic feet a second', -108.350, 39.101, 'right'],
-  [1901, 'Imperial Irrigation District', 'The largest right in the lower river’s decree', '2,600,000 acre-feet', -115.5, 32.85, 'top'],
-  [1901, 'Gunnison Tunnel', 'Carries the Gunnison to farms around Montrose, Colorado', '1,175 cubic feet a second', -107.650, 38.524, 'left'],
-  [1902, 'Shoshone Power Plant', 'Keeps water in the river through Glenwood Canyon', '1,250 cubic feet a second', -107.194, 39.588, 'left'],
-  [1921, 'Moffat Tunnel', 'Carries Fraser River water to Denver', '928 cubic feet a second', -105.761, 39.887, 'right'],
-  [1968, 'Central Arizona Project', 'Authorized last, and behind California in a shortage', 'what is left of Arizona’s share', -114.16, 34.29, 'left']];
+const SENIORS = spec.seniors;
 $('#seniors-list').innerHTML = SENIORS.map((r, i) => `<li><button data-i="${i}"><span class="n" style="text-align:left">${r[0]}</span><span>${r[1]}<small>${r[2]}</small></span><span class="m">${r[3]}</span></button></li>`).join('');
 
 // ---------- the law ----------
@@ -288,15 +279,7 @@ level('mead', store.mead, {color: ORANGE, x: [1935, nowY], y: [850, 1250], yt: [
 
 // ---------- canals and tunnels ----------
 // id: name, who gets the water, note under the chart, text above the chart
-const DRAWS = {
-  aac: ['All-American Canal', 'Imperial Irrigation District, Coachella Valley Water District', 'Measured below Pilot Knob, near Yuma.', 'Imperial and Coachella hold some of the oldest rights on the lower river. Their draw has eased since 2003, when they agreed to save water and sell it to San Diego and other cities, and again since 2023, when the federal government began paying for more.'],
-  mex: ['Mexico, at Morelos Dam', 'Irrigation District 014, Mexicali, Tecate, Tijuana', 'Deliveries counted toward the treaty. In wet years Mexico may be given up to 1.7 million. Flood water that reached the border is left out.', 'The treaty of 1944 promises Mexico 1.5 million acre-feet a year. Mexico has taken less since 2020 under agreements on shortage and on saving water in Lake Mead.'],
-  cap: ['Central Arizona Project', 'Phoenix, Tucson, central Arizona farms and tribes', 'Measured at the intake on Lake Havasu.', 'The canal to Phoenix and Tucson started in 1985 and reached about 1.5 million acre-feet a year. Under the 2022 shortage it dropped by almost 30% in one year.'],
-  cra: ['Colorado River Aqueduct', 'Metropolitan Water District: Los Angeles, San Diego and 24 other agencies', 'Measured at the intake on Lake Havasu to 2021, then from Reclamation’s accounts.', 'The aqueduct to Southern California ran nearly full into 2002, partly on water that Arizona was not yet using. It was cut back in 2003 and has swung up and down since.'],
-  pvid: ['Palo Verde Canal', 'Palo Verde Irrigation District, around Blythe', 'Water diverted. More than half of it drains back to the river.', 'Palo Verde’s right dates from 1877, the oldest of California’s large ones. Its draw has fallen as Metropolitan pays farmers to leave some fields dry.'],
-  gila: ['Gila Gravity Main Canal', 'Wellton-Mohawk, Yuma Mesa and other Arizona farm districts near Yuma', 'Water diverted. Some of it drains back to the river.', 'This canal leaves the Arizona side of Imperial Dam and feeds the winter vegetable fields around Yuma.'],
-  crit: ['Colorado River Indian Reservation canal', 'Colorado River Indian Tribes, around Parker', 'Water diverted. Some of it drains back to the river.', 'The tribes hold one of the largest rights on the lower river and one of the oldest, from 1865. In Arizona they farm around Parker.'],
-  snwa: ['Las Vegas intake, Lake Mead', 'Southern Nevada Water Authority: Las Vegas, Henderson, North Las Vegas', '', '']};
+const DRAWS = spec.draws;
 const drawKeys = Object.keys(DRAWS).sort((a, b) => mov.recent[b] - mov.recent[a]);
 $('#draws').innerHTML = drawKeys.map(k => `<li><button data-d="${k}"><span>${DRAWS[k][0]}<small>${DRAWS[k][1]}</small></span><span class="bar"><i style="width:${100 * mov.recent[k] / mov.recent.aac}%"></i></span><span class="n">${nf(mov.recent[k], 1)}</span></button></li>`).join('');
 $('#draw-seg').innerHTML = drawKeys.filter(k => DRAWS[k][3]).map(k => `<button data-d="${k}" aria-pressed="false">${{aac: 'All-American', mex: 'Mexico', cap: 'Central Arizona', cra: 'Southern California', pvid: 'Palo Verde', gila: 'Gila Gravity', crit: 'Colorado River tribes'}[k]}</button>`).join('');
@@ -777,7 +760,7 @@ function gageHTML(g) {
 }
 const shareHTML = p => `<b>${p.name}</b><br>Share on paper: ${nf(p.paper, 2)} million acre-feet a year<br>${p.id === 'MX' ? 'Delivered' : 'Used'}: ${nf(p.recent, 2)}, the average of ${p.years[0]} to ${p.years[1]}${p.id === 'AZ' ? '<br>Main river only. Arizona also holds 0.05 in the Upper Basin.' : ''}`;
 const tribeHTML = t => `<b>${t[0]} Reservation</b><br>May divert up to ${nf(t[1])} acre-feet a year<br>Oldest right dates from ${t[2]}`;
-const LINES = {coach: ['Coachella Canal', 'Coachella Valley Water District', 'Branches off the All-American Canal. 123 miles.'], sd: ['San Diego Aqueduct', 'San Diego County Water Authority', 'Branches off the Colorado River Aqueduct. No separate figure here.']};
+const LINES = spec.lines;
 function pipeHTML(k) {
   const t = mov.tunnelUse.find(q => q.id === k), row = (a, b) => b ? `<br>${a}: ${b}` : '';
   if (t) return `<b>${t.name.replace(/,.*/, '')}</b>${row('To', t.to)}${row('Owner', t.owner)}${row('Built', t.built)}${row('Length', t.miles && t.miles + ' miles')}<br>Carries ${nf(t.kaf * 1000)} acre-feet a year (${t.years})`;

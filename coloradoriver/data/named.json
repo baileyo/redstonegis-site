@@ -1,0 +1,28 @@
+{"seniors": [
+  [1861, "Ute Indian Tribe, Uinta Basin", "The date of the Uintah Valley reservation", "several rivers", -110, 40.3, "left"],
+  [1865, "Colorado River Indian Tribes", "The largest of five tribal rights on the lower river", "719,248 acre-feet", -114.35, 34, "left"],
+  [1877, "Palo Verde Irrigation District", "Farms around Blythe, California", "219,780 acre-feet", -114.51, 33.73, "right"],
+  [1882, "Grand Valley Canal", "Farms around Grand Junction, Colorado", "521 cubic feet a second", -108.35, 39.101, "right"],
+  [1901, "Imperial Irrigation District", "The largest right in the lower river’s decree", "2,600,000 acre-feet", -115.5, 32.85, "top"],
+  [1901, "Gunnison Tunnel", "Carries the Gunnison to farms around Montrose, Colorado", "1,175 cubic feet a second", -107.65, 38.524, "left"],
+  [1902, "Shoshone Power Plant", "Keeps water in the river through Glenwood Canyon", "1,250 cubic feet a second", -107.194, 39.588, "left"],
+  [1921, "Moffat Tunnel", "Carries Fraser River water to Denver", "928 cubic feet a second", -105.761, 39.887, "right"],
+  [1968, "Central Arizona Project", "Authorized last, and behind California in a shortage", "what is left of Arizona’s share", -114.16, 34.29, "left"]],
+"tribes": [
+  ["Colorado River Indian Tribes", 719248, 1865, -114.35, 34],
+  ["Fort Mojave", 132789, 1890, -114.6, 34.9],
+  ["Fort Yuma (Quechan)", 77966, 1884, -114.58, 32.8],
+  ["Chemehuevi", 11340, 1907, -114.42, 34.52],
+  ["Cocopah", 9707, 1917, -114.76, 32.6]],
+"draws": {
+  "aac": ["All-American Canal", "Imperial Irrigation District, Coachella Valley Water District", "Measured below Pilot Knob, near Yuma.", "Imperial and Coachella hold some of the oldest rights on the lower river. Their draw has eased since 2003, when they agreed to save water and sell it to San Diego and other cities, and again since 2023, when the federal government began paying for more."],
+  "mex": ["Mexico, at Morelos Dam", "Irrigation District 014, Mexicali, Tecate, Tijuana", "Deliveries counted toward the treaty. In wet years Mexico may be given up to 1.7 million. Flood water that reached the border is left out.", "The treaty of 1944 promises Mexico 1.5 million acre-feet a year. Mexico has taken less since 2020 under agreements on shortage and on saving water in Lake Mead."],
+  "cap": ["Central Arizona Project", "Phoenix, Tucson, central Arizona farms and tribes", "Measured at the intake on Lake Havasu.", "The canal to Phoenix and Tucson started in 1985 and reached about 1.5 million acre-feet a year. Under the 2022 shortage it dropped by almost 30% in one year."],
+  "cra": ["Colorado River Aqueduct", "Metropolitan Water District: Los Angeles, San Diego and 24 other agencies", "Measured at the intake on Lake Havasu to 2021, then from Reclamation’s accounts.", "The aqueduct to Southern California ran nearly full into 2002, partly on water that Arizona was not yet using. It was cut back in 2003 and has swung up and down since."],
+  "pvid": ["Palo Verde Canal", "Palo Verde Irrigation District, around Blythe", "Water diverted. More than half of it drains back to the river.", "Palo Verde’s right dates from 1877, the oldest of California’s large ones. Its draw has fallen as Metropolitan pays farmers to leave some fields dry."],
+  "gila": ["Gila Gravity Main Canal", "Wellton-Mohawk, Yuma Mesa and other Arizona farm districts near Yuma", "Water diverted. Some of it drains back to the river.", "This canal leaves the Arizona side of Imperial Dam and feeds the winter vegetable fields around Yuma."],
+  "crit": ["Colorado River Indian Reservation canal", "Colorado River Indian Tribes, around Parker", "Water diverted. Some of it drains back to the river.", "The tribes hold one of the largest rights on the lower river and one of the oldest, from 1865. In Arizona they farm around Parker."],
+  "snwa": ["Las Vegas intake, Lake Mead", "Southern Nevada Water Authority: Las Vegas, Henderson, North Las Vegas", "", ""]},
+"lines": {
+  "coach": ["Coachella Canal", "Coachella Valley Water District", "Branches off the All-American Canal. 123 miles."],
+  "sd": ["San Diego Aqueduct", "San Diego County Water Authority", "Branches off the Colorado River Aqueduct. No separate figure here."]}}
