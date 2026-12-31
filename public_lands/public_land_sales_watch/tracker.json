@@ -1,13 +1,70 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "tracking_started": "2026-11-17",
   "plan_date": "2026-11-10",
   "events": [
     {
+      "id": "d-2026-12-30-signings",
+      "date": "2026-12-30",
+      "cat": "decision",
+      "kind": "White House action (bills signed)",
+      "title": "President signs H.R. 2317 (Northern Nevada lands and the 1,691-acre Utah sale), H.R. 197 and eight other federal land conveyance, exchange and trust bills",
+      "place": "White House, Washington, DC",
+      "state": "DC",
+      "lat": 38.8977,
+      "lon": -77.0365,
+      "precision": "building",
+      "acres": null,
+      "authority": "",
+      "recipient": "",
+      "deadline": "",
+      "status": "Signed 2026-12-30",
+      "link": "https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/",
+      "note": "Two White House lists dated 2026-12-30 (65 bills and 103 bills, https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/). Land bills signed: H.R. 2317, H.R. 197, H.R. 3187, H.R. 10136, S. 277, S. 1262 (65-bill list); H.R. 226, H.R. 4284, S. 2754, S. 3219 (103-bill list). S. 1514 (Quinault) is on neither list. None of these bills rests on the strategic plan."
+    },
+    {
+      "id": "d-2026-12-30-vetoes",
+      "date": "2026-12-30",
+      "cat": "decision",
+      "kind": "White House action (vetoes)",
+      "title": "President vetoes H.R. 5682 (Pechanga land into trust), S. 5848 (BAAJA technical changes) and S. 296 (Arkansas Valley Conduit)",
+      "place": "White House, Washington, DC",
+      "state": "DC",
+      "lat": 38.8977,
+      "lon": -77.0365,
+      "precision": "building",
+      "acres": null,
+      "authority": "",
+      "recipient": "",
+      "deadline": "",
+      "status": "Vetoed 2026-12-30",
+      "link": "https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/",
+      "note": "Veto reasons as summarized by MLQ (2026-12-30), https://mlq.ai/news/trump-vetoes-permitting-law-fix-and-2-other-bills-signs-103-into-law/ ; veto messages themselves not read. None of these is a land sale."
+    },
+    {
+      "id": "p-2026-12-31-falkirk-coal",
+      "date": "2026-12-31",
+      "cat": "parcel",
+      "kind": "Coal lease sale (not a sale)",
+      "title": "BLM offers a 208.72-acre federal coal lease (Falkirk Mine lease-by-application NDMT 106782389) in McLean County, ND",
+      "place": "McLean County, ND (T. 145 N., R. 83 W., sec. 32 and T. 144 N., R. 84 W., sec. 2, Fifth Principal Meridian)",
+      "state": "ND",
+      "lat": 47.2894,
+      "lon": -101.0291,
+      "precision": "county (plotted at the county seat, Washburn; the PLSS service could not be reached to place the sections)",
+      "acres": 208.72,
+      "authority": "Mineral Leasing Act of 1920 (competitive coal lease)",
+      "recipient": "Highest qualified bidder (application by Falkirk Mining Company)",
+      "deadline": "",
+      "status": "Sealed-bid sale 2027-01-20, 10 a.m. MT, BLM Montana State Office, Billings",
+      "link": "https://www.federalregister.gov/documents/2026/12/31/2026-26629/lease-for-sale-falkirk-mining-company-falkirk-mine-lease-by-application-ndmt-106782389-mclean-county",
+      "note": "FR 2026-26629. A lease of federal coal, not a transfer of land ownership; does not cite the strategic plan. Case NDMT 106782389."
+    },
+    {
       "id": "p-2026-12-17-hr197-winnie",
       "date": "2026-12-17",
       "cat": "parcel",
-      "kind": "Land exchange (bill; cleared Congress)",
+      "kind": "Legislated exchange (enacted 2026-12-30; not a sale)",
       "title": "Congress clears H.R. 197, the Lake Winnibigoshish Land Exchange Act: about 17.5 acres of Chippewa National Forest land traded for about 36.7 private acres",
       "place": "Lake Winnibigoshish, Itasca County, MN (Chippewa National Forest)",
       "state": "MN",
@@ -15,12 +72,12 @@
       "lon": -93.5302,
       "precision": "county (plotted at Grand Rapids, the Itasca County seat; the bill's map was not viewed and no legal description is in the text)",
       "acres": 17.5,
-      "authority": "Act of Congress (H.R. 197); equal-value exchange with cash equalization",
+      "authority": "H.R. 197, Lake Winnibigoshish Land Exchange Act (law)",
       "recipient": "Big Winnie Land and Timber, LLC (Bowen Lodge owner)",
       "deadline": "",
-      "status": "Passed House 2025-01-21; passed Senate by unanimous consent 2026-12-17; presented to the President 2026-12-22; not yet signed",
+      "status": "Enacted: signed into law 2026-12-30 (H.R. 197)",
       "link": "https://www.govinfo.gov/bulkdata/BILLS/uslm/119/2/hr/BILLS-119hr197enr.xml",
-      "note": "Enrolled text: the federal parcel goes to BWLT with a reserved road easement; about 36.7 acres return to the Chippewa National Forest; independent appraisal; BWLT pays costs. Action dates per FastDemocracy; Sen. Smith's release (2026-12-22) says it is headed to the President. Logged late. Does not cite the strategic plan."
+      "note": "Enrolled text: the federal parcel goes to BWLT with a reserved road easement; about 36.7 acres return to the Chippewa National Forest; independent appraisal; BWLT pays costs. Action dates per FastDemocracy; Sen. Smith's release (2026-12-22) says it is headed to the President. Logged late. Does not cite the strategic plan. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen. The same bill appears as two entries on this map (p-2026-12-17-hr197-winnie and p-2026-12-17-winnie-mn)."
     },
     {
       "id": "d-2026-12-10-burgum-notforsale",
@@ -94,9 +151,9 @@
       "authority": "",
       "recipient": "",
       "deadline": "",
-      "status": "Cleared Congress 2026-12-18; presented to the President 2026-12-22; awaiting signature",
+      "status": "Cleared Congress 2026-12-18; presented 2026-12-22; signed into law 2026-12-30",
       "link": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-dailydigest.pdf",
-      "note": "KOLO/FOX5 (Noah Bond, 2026-12-18) and News 4/Fox 11 (2026-12-18) report final Senate approval on Friday; ByteWire (2026-12-19) says Sen. Rosen got unanimous consent with no objection (Senate record not read). None of these accounts mentions Sen. Hoeven's reported hold or the Utah sale. Rosen and Amodei call it historic and look to the President's signature. Does not rest on the strategic plan. 2026-12-20: still no report of a signature. The govinfo bill status record (copy stored 2026-12-19 10:33 UTC) still ends at 2026-12-17 (House message received in the Senate) and the More Than Just Parks tracker (copy stored 2026-12-19) has not caught up with the 2026-12-18 Senate action, so the Senate vote rests on press reports. 2026-12-21: now confirmed by the official record. The govinfo bill status and the Daily Digest of 2026-12-18 show the Senate agreeing to the House amendment by unanimous consent. No signature seen; More Than Just Parks (as of 2026-12-20) says no signing day is set. Hoeven's own bill (H.R. 2252) passed the Senate the same day. 2026-12-25: BillTrack50 lists \"Presented to President\" on 2026-12-22 (enrolled text dated 2026-12-24 there), and KOLO (Noah Bond, 2026-12-23, https://www.kolotv.com/2026/12/23/groups-react-northern-nevada-lands-bill-awaits-presidents-signature/) reports the same presentment date and no signing date set; congress.gov not read. No signature found as of the morning of 2026-12-25."
+      "note": "KOLO/FOX5 (Noah Bond, 2026-12-18) and News 4/Fox 11 (2026-12-18) report final Senate approval on Friday; ByteWire (2026-12-19) says Sen. Rosen got unanimous consent with no objection (Senate record not read). None of these accounts mentions Sen. Hoeven's reported hold or the Utah sale. Rosen and Amodei call it historic and look to the President's signature. Does not rest on the strategic plan. 2026-12-20: still no report of a signature. The govinfo bill status record (copy stored 2026-12-19 10:33 UTC) still ends at 2026-12-17 (House message received in the Senate) and the More Than Just Parks tracker (copy stored 2026-12-19) has not caught up with the 2026-12-18 Senate action, so the Senate vote rests on press reports. 2026-12-21: now confirmed by the official record. The govinfo bill status and the Daily Digest of 2026-12-18 show the Senate agreeing to the House amendment by unanimous consent. No signature seen; More Than Just Parks (as of 2026-12-20) says no signing day is set. Hoeven's own bill (H.R. 2252) passed the Senate the same day. 2026-12-25: BillTrack50 lists \"Presented to President\" on 2026-12-22 (enrolled text dated 2026-12-24 there), and KOLO (Noah Bond, 2026-12-23, https://www.kolotv.com/2026/12/23/groups-react-northern-nevada-lands-bill-awaits-presidents-signature/) reports the same presentment date and no signing date set; congress.gov not read. No signature found as of the morning of 2026-12-25. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen. Sen. Rosen's office confirmed the Wednesday signing to KOLO (2026-12-30)."
     },
     {
       "id": "d-2026-12-18-ut-monument-rmps",
@@ -140,7 +197,7 @@
       "id": "p-2026-12-16-abq-indian-school",
       "date": "2026-12-16",
       "cat": "parcel",
-      "kind": "Legislated trust transfer to Tribes (passed Congress; not a sale)",
+      "kind": "Legislated trust transfer to Tribes (enacted 2026-12-30; not a sale)",
       "title": "S. 3219, Albuquerque Indian School Act: about 9.89 acres of federal land in Albuquerque into trust for the 19 Pueblos of New Mexico",
       "place": "Albuquerque, Bernalillo County, NM (T. 10 N., R. 3 E., secs. 7 and 8, New Mexico Principal Meridian)",
       "state": "NM",
@@ -148,12 +205,12 @@
       "lon": -106.66,
       "precision": "approximate (plotted near Menaul Blvd and 12th Street NW, the location given in press reports)",
       "acres": 9.89,
-      "authority": "S. 3219 (awaiting signature)",
+      "authority": "S. 3219, Albuquerque Indian School Act of 2026 (law)",
       "recipient": "19 Pueblos of New Mexico, in trust (Interior); buildings to the Indian Pueblo Cultural Center",
       "deadline": "",
-      "status": "Passed the House by voice vote 2026-12-16; reported as cleared by both chambers and going to the President",
+      "status": "Enacted: signed into law 2026-12-30 (S. 3219)",
       "link": "https://www.abqjournal.com/news/bill-to-return-albuquerque-indian-school-land-to-tribal-control-clears-senate-and-house/3182534",
-      "note": "Three tracts (3.57, 5.78 and 0.54 acres) of the former Albuquerque Indian School, now held by the General Services Administration. Acreage and legal description are from the Senate committee text; the final text was not read. Land stays in federal trust. Does not rest on the strategic plan."
+      "note": "Three tracts (3.57, 5.78 and 0.54 acres) of the former Albuquerque Indian School, now held by the General Services Administration. Acreage and legal description are from the Senate committee text; the final text was not read. Land stays in federal trust. Does not rest on the strategic plan. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 103 Congressional Bills Into Law and Issued 3 Vetoes\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/); public law number not seen."
     },
     {
       "id": "s-2026-12-12-nv-officials",
@@ -178,7 +235,7 @@
       "id": "p-2026-12-03-washco-ut",
       "date": "2026-12-03",
       "cat": "parcel",
-      "kind": "Legislated conveyance (bill cleared Congress 2026-12-18; awaiting signature)",
+      "kind": "Legislated sale (enacted 2026-12-30)",
       "title": "About 1,691.4 acres in eight parcels to be sold on request to the Washington County Water Conservancy District or St. George (H.R. 2317, secs. 901-903)",
       "place": "Washington County, UT (eight parcels; no legal description in the bill)",
       "state": "UT",
@@ -186,18 +243,18 @@
       "lon": -113.5684,
       "precision": "city (plotted at St. George; the eight parcels are spread across the county and no township or section is given)",
       "acres": 1691.4,
-      "authority": "H.R. 2317 as passed by the Senate, Title IX Subtitle A (not law)",
+      "authority": "H.R. 2317, Title IX Subtitle A, secs. 901-903 (law; public law number not seen)",
       "recipient": "Washington County Water Conservancy District or City of St. George",
       "deadline": "",
-      "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); presented to the President 2026-12-22 (BillTrack50; KOLO); awaiting signature; not enacted",
+      "status": "Enacted: signed into law 2026-12-30 (H.R. 2317). The sale happens only on request of the district or St. George, at appraised fair market value",
       "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
-      "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan. 2026-12-16: the House text (secs. 901-903) keeps the sale at about 1,691.4 acres in eight parcels at fair market value, with proceeds of 5% to the State for education, 10% to the district for water conservation and the rest to a Treasury special account. 2026-12-17: the House passed this text on 2026-12-16 with the sale still in it. Center for Western Priorities notes the text does not require water use and has no reversion clause. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. The House text the Senate accepted keeps the Utah sale; none of the 2026-12-18 reports read mentions it. 2026-12-21: not signed in anything read. The Salt Lake Tribune (2026-12-20) reports the water district may use the land for a well in Diamond Valley, a pump station in Hurricane and reservoirs; Rep. Maloy defends the sale as narrow; Southern Utah Wilderness Alliance says the parcels include desert tortoise habitat, mountain bike trails and cultural resources and that there was no public process."
+      "note": "Fair market value by appraisal; no reverter or NEPA language found in the subtitle; bars use for a facility moving surface water across state lines. A bill, not a realty notice; does not rest on the strategic plan. 2026-12-16: the House text (secs. 901-903) keeps the sale at about 1,691.4 acres in eight parcels at fair market value, with proceeds of 5% to the State for education, 10% to the district for water conservation and the rest to a Treasury special account. 2026-12-17: the House passed this text on 2026-12-16 with the sale still in it. Center for Western Priorities notes the text does not require water use and has no reversion clause. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. The House text the Senate accepted keeps the Utah sale; none of the 2026-12-18 reports read mentions it. 2026-12-21: not signed in anything read. The Salt Lake Tribune (2026-12-20) reports the water district may use the land for a well in Diamond Valley, a pump station in Hurricane and reservoirs; Rep. Maloy defends the sale as narrow; Southern Utah Wilderness Alliance says the parcels include desert tortoise habitat, mountain bike trails and cultural resources and that there was no public process. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen. The White House summary describes the act as authorizing disposal of specified lands; the Nevada Independent (Mini Racker, 2026-12-30) notes the Utah land goes to St. George and the water district. No sale date or conveyance seen yet."
     },
     {
       "id": "p-2026-12-03-nv-hr2317",
       "date": "2026-12-03",
       "cat": "parcel",
-      "kind": "Legislated sales and conveyances (bill cleared Congress 2026-12-18; awaiting signature)",
+      "kind": "Legislated sales and conveyances (enacted 2026-12-30)",
       "title": "Northern Nevada sales, conveyances, Tribal trust land and wilderness in H.R. 2317 (Douglas, Pershing, Washoe, Elko, Lyon counties and Carson City)",
       "place": "Northern Nevada (several counties)",
       "state": "NV",
@@ -205,12 +262,12 @@
       "lon": null,
       "precision": "unknown (many tracts in several counties; not plotted)",
       "acres": null,
-      "authority": "H.R. 2317 as passed by the Senate, Titles I-VIII (not law)",
+      "authority": "H.R. 2317, Titles I-VIII (law; public law number not seen)",
       "recipient": "Counties, cities, Tribes and buyers named in the bill",
       "deadline": "",
-      "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); presented to the President 2026-12-22 (BillTrack50; KOLO); awaiting signature; not enacted",
+      "status": "Enacted: signed into law 2026-12-30 (H.R. 2317)",
       "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm",
-      "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item. 2026-12-17: the Fallon Post (2026-12-16) gives about 12,085 acres to be sold to Fernley at appraised value, 644 acres to the City of Elko and 3,475 acres to Elko County on similar terms (press figures, not checked against the text). 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. 2026-12-21: Rep. Amodei's release (2026-12-18) lists over 15,200 acres in Washoe County made eligible for sale, over 12,000 acres to Fernley, over 600 acres to the City of Elko, 3,500 acres to Elko County, 7,777 acres to Douglas County, nearly 1,300 acres to Carson City, over 3,700 acres to Washoe-area local governments and about 480 acres (Jean Prison site) to the State. Not signed in anything read."
+      "note": "Acreage by county has been reported only by an advocacy group (about 12,085 acres for sale at Fernley and about 4,100 at Elko) and was not checked against the text. Does not rest on the strategic plan. 2026-12-16: the Nevada Independent reports about 16,000 acres in Washoe County available for sale and nearly 23,000 acres into trust for Tribes. The Clark County conveyances in secs. 913-914 are shown as a separate item. 2026-12-17: the Fallon Post (2026-12-16) gives about 12,085 acres to be sold to Fernley at appraised value, 644 acres to the City of Elko and 3,475 acres to Elko County on similar terms (press figures, not checked against the text). 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. 2026-12-21: Rep. Amodei's release (2026-12-18) lists over 15,200 acres in Washoe County made eligible for sale, over 12,000 acres to Fernley, over 600 acres to the City of Elko, 3,500 acres to Elko County, 7,777 acres to Douglas County, nearly 1,300 acres to Carson City, over 3,700 acres to Washoe-area local governments and about 480 acres (Jean Prison site) to the State. Not signed in anything read. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen. KOLO (2026-12-30) lists over 15,200 acres in Washoe County made eligible for sale, 7,777 acres to Douglas County and nearly 1,300 acres to Carson City (press figures)."
     },
     {
       "id": "p-2026-12-03-lv-15",
@@ -881,7 +938,7 @@
       "id": "p-2026-12-09-ouray-crystal",
       "date": "2026-12-09",
       "cat": "parcel",
-      "kind": "Legislated conveyance (bill passed House; not a sale)",
+      "kind": "Legislated conveyance (enacted 2026-12-30; not a sale)",
       "title": "House passes S. 2754, Crystal Reservoir Conveyance Act: about 45 acres of Forest Service land to the City of Ouray, CO",
       "place": "Ouray County, CO",
       "state": "CO",
@@ -892,9 +949,9 @@
       "authority": "Act of Congress (S. 2754); quitclaim deed at no cost to the city",
       "recipient": "City of Ouray, Colorado",
       "deadline": "",
-      "status": "Passed House by voice vote under suspension 2026-12-09; a Senate bill, so it goes to the President if the House text matches the Senate's (not confirmed)",
+      "status": "Enacted: signed into law 2026-12-30 (S. 2754)",
       "link": "https://www.congress.gov/119/bills/s2754/BILLS-119s2754is.htm",
-      "note": "Reservoir, Full Moon Dam and about 45 acres, per the introduced text; land to stay open space with public access, reverts at the Secretary's discretion if misused. Map dated 2025-06-23, no legal description. Floor action from the House Clerk's bill list for 2026-12-09. Does not cite the strategic plan."
+      "note": "Reservoir, Full Moon Dam and about 45 acres, per the introduced text; land to stay open space with public access, reverts at the Secretary's discretion if misused. Map dated 2025-06-23, no legal description. Floor action from the House Clerk's bill list for 2026-12-09. Does not cite the strategic plan. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 103 Congressional Bills Into Law and Issued 3 Vetoes\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/); public law number not seen."
     },
     {
       "id": "p-2026-12-09-geese-house",
@@ -949,9 +1006,9 @@
       "authority": "",
       "recipient": "",
       "deadline": "",
-      "status": "Passed House; awaiting signature",
+      "status": "Vetoed 2026-12-30",
       "link": "https://www.deseret.com/politics/2026/12/09/baaja-amendment-passes-congress/",
-      "note": "Deseret News (2026-12-09) reports House approval on Wednesday 2026-12-09 under suspension, no tally given; one aggregator dates the voice vote 2026-12-10. Changes concern historic-preservation review (NHPA sec. 106); no account read mentions a land sale, disposal or FLPMA provision. Text not read."
+      "note": "Deseret News (2026-12-09) reports House approval on Wednesday 2026-12-09 under suspension, no tally given; one aggregator dates the voice vote 2026-12-10. Changes concern historic-preservation review (NHPA sec. 106); no account read mentions a land sale, disposal or FLPMA provision. Text not read. 2026-12-31: S. 5848, the BAAJA technical-changes bill, was vetoed 2026-12-30 (White House list, https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/). Per MLQ (2026-12-30), the veto message says it would weaken the permitting law's handling of Section 106 historic-preservation review. BAAJA itself remains law."
     },
     {
       "id": "d-2026-12-09-cr",
@@ -1090,7 +1147,7 @@
       "id": "p-2026-12-14-clark-hr2317",
       "date": "2026-12-14",
       "cat": "parcel",
-      "kind": "Legislated conveyance (bill cleared Congress 2026-12-18, awaiting signature; not a sale)",
+      "kind": "Legislated conveyance (enacted 2026-12-30; not a sale)",
       "title": "H.R. 2317, secs. 913-914: about 151 acres in Clark County, Nevada, to the County (police and fire facilities) and the City of North Las Vegas (fire training)",
       "place": "Clark County, NV (several tracts)",
       "state": "NV",
@@ -1098,12 +1155,12 @@
       "lon": -115.1391,
       "precision": "county (plotted at the county seat, Las Vegas; the tracts are described only by map name)",
       "acres": 151.1,
-      "authority": "H.R. 2317, House amendment posted 2026-12-14, secs. 913-914 (not law)",
+      "authority": "H.R. 2317, secs. 913-914 (law; public law number not seen)",
       "recipient": "Clark County; City of North Las Vegas",
       "deadline": "",
-      "status": "Cleared Congress 2026-12-18 (Senate agreed to the House text, which the House passed by voice vote 2026-12-16); presented to the President 2026-12-22 (BillTrack50; KOLO); awaiting signature; not enacted",
+      "status": "Enacted: signed into law 2026-12-30 (H.R. 2317)",
       "link": "https://docs.house.gov/billsthisweek/20261214/H2317_SUS_xml.pdf",
-      "note": "No payment; land can revert if it stops serving the public purpose. Pieces: about 12 acres (Mount Charleston Public Safety Complex), 1.5 acres (Lee Canyon Fire Station), 127.6 acres (Metro Parcels, police training) and 10 acres (North Las Vegas). The total is our sum. First itemized 2026-12-16; not a new response to the strategic plan. 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. 2026-12-21: not signed in anything read."
+      "note": "No payment; land can revert if it stops serving the public purpose. Pieces: about 12 acres (Mount Charleston Public Safety Complex), 1.5 acres (Lee Canyon Fire Station), 127.6 acres (Metro Parcels, police training) and 10 acres (North Las Vegas). The total is our sum. First itemized 2026-12-16; not a new response to the strategic plan. 2026-12-17: the bill stalled in the Senate after a reported hold by Sen. Hoeven. 2026-12-18: the Senate agreed to the House amendment, clearing the bill for the President (KOLO/FOX5, News 4/Fox 11, 2026-12-18); not yet signed as of the morning of 2026-12-19. 2026-12-21: not signed in anything read. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen."
     },
     {
       "id": "s-2026-12-16-cortezmasto-lee",
@@ -1204,7 +1261,7 @@
       "id": "p-2026-12-15-hr4284-cemeteries",
       "date": "2026-12-15",
       "cat": "parcel",
-      "kind": "Legislated conveyance (bill passed Congress, awaiting signature; not a sale)",
+      "kind": "Legislated conveyance (enacted 2026-12-30; not a sale)",
       "title": "Small Cemetery Conveyance Act (H.R. 4284): Forest Service could transfer cemetery parcels of up to 40 acres to states, localities, Tribes and land grant-mercedes",
       "place": "Nationwide (Forest Service land; 129 potentially eligible cemeteries)",
       "state": "US",
@@ -1212,12 +1269,12 @@
       "lon": null,
       "precision": "unknown (nationwide; no parcels listed)",
       "acres": null,
-      "authority": "H.R. 4284 (not law as of this run)",
+      "authority": "H.R. 4284, Small Cemetery Conveyance Act (law)",
       "recipient": "States, local governments, federally recognized Tribes, land grant-mercedes",
       "deadline": "",
-      "status": "Cleared Congress (Senate passed it without amendment 2026-12-11); awaiting the President's signature",
+      "status": "Enacted: signed into law 2026-12-30 (H.R. 4284)",
       "link": "https://www.newsfromthestates.com/node/442562",
-      "note": "Logged late (found 2026-12-20). Up to 40 acres per existing cemetery; the Forest Service has identified 129 potentially eligible cemeteries nationwide (per Source NM). Bill text and votes not read. Does not rest on the strategic plan. 2026-12-21: the Senate floor record shows it passed without amendment on 2026-12-11, which confirms it cleared Congress. Signature not seen."
+      "note": "Logged late (found 2026-12-20). Up to 40 acres per existing cemetery; the Forest Service has identified 129 potentially eligible cemeteries nationwide (per Source NM). Bill text and votes not read. Does not rest on the strategic plan. 2026-12-21: the Senate floor record shows it passed without amendment on 2026-12-11, which confirms it cleared Congress. Signature not seen. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 103 Congressional Bills Into Law and Issued 3 Vetoes\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/); public law number not seen."
     },
     {
       "id": "d-2026-12-02-trust-transfers-signed",
@@ -1337,7 +1394,7 @@
       "id": "p-2026-12-17-crossett-ar",
       "date": "2026-12-17",
       "cat": "parcel",
-      "kind": "Legislated conveyance (bill cleared Congress, awaiting signature; not a sale)",
+      "kind": "Legislated conveyance (enacted 2026-12-30; not a sale)",
       "title": "H.R. 10136: about 1,685 acres of the Crossett Experimental Forest to the State of Arkansas",
       "place": "Ashley County, AR (near Crossett)",
       "state": "AR",
@@ -1345,18 +1402,18 @@
       "lon": -91.9612,
       "precision": "city (plotted at Crossett)",
       "acres": 1685,
-      "authority": "H.R. 10136 (awaiting signature)",
+      "authority": "H.R. 10136, Crossett Experimental Forest Act of 2026 (law)",
       "recipient": "State of Arkansas",
       "deadline": "",
-      "status": "House passed it 2026-11-17; Senate passed it without amendment 2026-12-17, which clears it for the President; signature not seen",
+      "status": "Enacted: signed into law 2026-12-30 (H.R. 10136)",
       "link": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm",
-      "note": "No payment; Arkansas must request it within 180 days, keep it as a research forest, and could lose it if it does not meet the terms. Acreage and terms are from Arkansas Outside (https://arkansasoutside.com/crossett-experimental-forest-state-transfer/) and the CRS summary; the final text was not read. Does not cite or rest on the strategic plan."
+      "note": "No payment; Arkansas must request it within 180 days, keep it as a research forest, and could lose it if it does not meet the terms. Acreage and terms are from Arkansas Outside (https://arkansasoutside.com/crossett-experimental-forest-state-transfer/) and the CRS summary; the final text was not read. Does not cite or rest on the strategic plan. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen."
     },
     {
       "id": "p-2026-12-17-perry-ar",
       "date": "2026-12-17",
       "cat": "parcel",
-      "kind": "Legislated conveyance (bill cleared Congress, awaiting signature; not a sale)",
+      "kind": "Legislated conveyance (enacted 2026-12-30; not a sale)",
       "title": "H.R. 3187: 0.81-acre Forest Service property in Perryville to Perry County, Arkansas",
       "place": "1069 Fourche Avenue, Perryville, Perry County, AR",
       "state": "AR",
@@ -1364,18 +1421,18 @@
       "lon": -92.8032,
       "precision": "town (plotted at Perryville, not at the street address)",
       "acres": 0.81,
-      "authority": "H.R. 3187 (awaiting signature)",
+      "authority": "H.R. 3187 (law)",
       "recipient": "Perry County, Arkansas",
       "deadline": "",
-      "status": "Senate passed the House bill without amendment 2026-12-17, which clears it for the President; signature not seen",
+      "status": "Enacted: signed into law 2026-12-30 (H.R. 3187)",
       "link": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt292/html/CRPT-119hrpt292.htm",
-      "note": "No payment; public uses such as education and youth development only, or the land can revert. Does not cite or rest on the strategic plan."
+      "note": "No payment; public uses such as education and youth development only, or the land can revert. Does not cite or rest on the strategic plan. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen."
     },
     {
       "id": "p-2026-12-17-winnie-mn",
       "date": "2026-12-17",
       "cat": "parcel",
-      "kind": "Legislated exchange (bill cleared Congress, awaiting signature; not a sale)",
+      "kind": "Legislated exchange (enacted 2026-12-30; not a sale)",
       "title": "H.R. 197: about 17.5 acres of Chippewa National Forest for about 36.7 private acres, with Big Winnie Land and Timber, LLC",
       "place": "Itasca County, MN (Lake Winnibigoshish area)",
       "state": "MN",
@@ -1383,18 +1440,18 @@
       "lon": -93.5302,
       "precision": "county (plotted at the county seat, Grand Rapids; the parcel is described only by map name)",
       "acres": 17.5,
-      "authority": "H.R. 197 (awaiting signature)",
+      "authority": "H.R. 197, Lake Winnibigoshish Land Exchange Act (law)",
       "recipient": "Big Winnie Land and Timber, LLC",
       "deadline": "",
-      "status": "Senate passed the House bill without amendment 2026-12-17, which clears it for the President; signature not seen",
+      "status": "Enacted: signed into law 2026-12-30 (H.R. 197)",
       "link": "https://www.govinfo.gov/content/pkg/BILLS-119hr197ih/html/BILLS-119hr197ih.htm",
-      "note": "The company pays any shortfall and all costs. Acreage is from the bill as introduced; CBO rounds it to 18 and 37 acres. Does not cite or rest on the strategic plan."
+      "note": "The company pays any shortfall and all costs. Acreage is from the bill as introduced; CBO rounds it to 18 and 37 acres. Does not cite or rest on the strategic plan. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen. The same bill appears as two entries on this map (p-2026-12-17-hr197-winnie and p-2026-12-17-winnie-mn)."
     },
     {
       "id": "p-2026-12-11-cherokee-tn",
       "date": "2026-12-11",
       "cat": "parcel",
-      "kind": "Legislated trust transfer to a Tribe (cleared Congress; not a sale)",
+      "kind": "Legislated trust transfer to a Tribe (enacted 2026-12-30; not a sale)",
       "title": "H.R. 226: 76.1 acres of Tennessee Valley Authority land into trust for the Eastern Band of Cherokee Indians",
       "place": "Monroe County, TN",
       "state": "TN",
@@ -1402,12 +1459,12 @@
       "lon": -84.3638,
       "precision": "county (plotted at the county seat, Madisonville)",
       "acres": 76.1,
-      "authority": "H.R. 226 (awaiting signature)",
+      "authority": "H.R. 226 (law)",
       "recipient": "Eastern Band of Cherokee Indians, in trust",
       "deadline": "",
-      "status": "Senate passed it without amendment 2026-12-11, which clears it for the President; signature not seen",
+      "status": "Enacted: signed into law 2026-12-30 (H.R. 226)",
       "link": "https://www.local3news.com/local-news/congress-approves-76-acre-transfer-of-tva-land-to-cherokee-tribe/article_bc38f1e1-7651-466d-98bb-ed37b08cb008.html",
-      "note": "Logged late (found 2026-12-21). Includes the Sequoyah Birthplace Museum and the Chota and Tanasi memorials; gaming is barred. Does not cite or rest on the strategic plan."
+      "note": "Logged late (found 2026-12-21). Includes the Sequoyah Birthplace Museum and the Chota and Tanasi memorials; gaming is barred. Does not cite or rest on the strategic plan. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 103 Congressional Bills Into Law and Issued 3 Vetoes\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/); public law number not seen."
     },
     {
       "id": "p-2026-12-21-quinault-wa",
@@ -1426,13 +1483,13 @@
       "deadline": "",
       "status": "Passed the House by voice vote 2026-12-21, clearing Congress; sent to the President; signature not seen",
       "link": "https://nativenewsonline.net/currents/congress-passes-10-bills-advancing-tribal-priorities-restoring-native-lands-and-improving-health-care/",
-      "note": "Acreage from Interior's 2026-06-03 testimony (https://www.doi.gov/sites/default/files/documents/2026-06/20260603-6-bills-scia-mercier.pdf) and Native News Online (2026-12-22); bill text not read. Does not cite or rest on the strategic plan."
+      "note": "Acreage from Interior's 2026-06-03 testimony (https://www.doi.gov/sites/default/files/documents/2026-06/20260603-6-bills-scia-mercier.pdf) and Native News Online (2026-12-22); bill text not read. Does not cite or rest on the strategic plan. 2026-12-31: not on either White House signing list of 2026-12-30; govinfo bill status (copy stored 2026-12-26) ends at \"Presented to President\" 2026-12-22. Still unsigned as far as anything read shows."
     },
     {
       "id": "p-2026-12-21-blackriver-wi",
       "date": "2026-12-21",
       "cat": "parcel",
-      "kind": "Release of a federal reversionary interest (cleared Congress; not a sale)",
+      "kind": "Release of a federal reversionary interest (enacted 2026-12-30; not a sale)",
       "title": "S. 1262: federal reversionary interest released on 32 acres of Black River State Forest, Wisconsin, so the State can trade it",
       "place": "Millston, Jackson County, WI",
       "state": "WI",
@@ -1440,18 +1497,18 @@
       "lon": -90.6468,
       "precision": "town (plotted at Millston)",
       "acres": 32,
-      "authority": "S. 1262 (not law)",
+      "authority": "S. 1262 (law)",
       "recipient": "State of Wisconsin",
       "deadline": "",
-      "status": "Passed the Senate 2026-12-11; passed the House and headed to the President, per Rep. Van Orden's office (WisPolitics, 2026-12-21; date of the House vote not given); signature not seen",
+      "status": "Enacted: signed into law 2026-12-30 (S. 1262)",
       "link": "https://www.cbo.gov/publication/62195",
-      "note": "The State already owns the land and would swap it for 37 private acres. Only the federal right to take it back is given up. Does not cite or rest on the strategic plan. 2026-12-24: House passage reported by WisPolitics from Rep. Van Orden's release; clerk's record not read."
+      "note": "The State already owns the land and would swap it for 37 private acres. Only the federal right to take it back is given up. Does not cite or rest on the strategic plan. 2026-12-24: House passage reported by WisPolitics from Rep. Van Orden's release; clerk's record not read. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen."
     },
     {
       "id": "p-2026-12-21-chester-tn",
       "date": "2026-12-21",
       "cat": "parcel",
-      "kind": "Release of a federal reversionary interest (House vote listed; not a sale)",
+      "kind": "Release of a federal reversionary interest (enacted 2026-12-30; not a sale)",
       "title": "S. 277: federal reversionary and mineral interests released on 0.62 acre in Chickasaw State Forest, Tennessee",
       "place": "Henderson, Chester County, TN",
       "state": "TN",
@@ -1459,12 +1516,12 @@
       "lon": -88.6414,
       "precision": "town (plotted at Henderson)",
       "acres": 0.62,
-      "authority": "S. 277 (not law)",
+      "authority": "S. 277 (law)",
       "recipient": "State of Tennessee",
       "deadline": "",
-      "status": "Passed the Senate 2026-12-15; on the House suspension list for 2026-12-21; no result found in sources read on 2026-12-22 (a bill tracker still lists it as pending in the House)",
+      "status": "Enacted: signed into law 2026-12-30 (S. 277), so the House passed it",
       "link": "https://www.cbo.gov/publication/62476",
-      "note": "Settles a church building that extends onto the parcel; the State pays the costs. Does not cite or rest on the strategic plan."
+      "note": "Settles a church building that extends onto the parcel; the State pays the costs. Does not cite or rest on the strategic plan. 2026-12-31: signed into law 2026-12-30, per the White House list \"President Trump Signed 65 Congressional Bills Into Law\" (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/); public law number not seen."
     },
     {
       "id": "d-2026-12-21-house-suspensions",
@@ -1481,9 +1538,9 @@
       "authority": "",
       "recipient": "",
       "deadline": "",
-      "status": "S. 2440 failed 159-173; S. 1514 passed by voice vote; results for S. 1262 and S. 277 not found",
+      "status": "S. 2440 failed 159-173; S. 1514 and S. 1262 passed by voice vote; S. 277 passed (signed into law 2026-12-30, so the House must have passed it)",
       "link": "https://repcloakroom.house.gov/leader_weekly/12218/",
-      "note": "Suspension needs two-thirds. Sources: Roll Call (S. 2440), https://rollcall.com/2026/12/21/mississippi-lands-bill-rejected-amid-united-democratic-opposition ; Native News Online (S. 1514), https://nativenewsonline.net/currents/congress-passes-10-bills-advancing-tribal-priorities-restoring-native-lands-and-improving-health-care/ . H.R. 2252, H.R. 3937 and H.R. 1829, which the Senate changed on 2026-12-18, were not on the list. Does not cite or rest on the strategic plan."
+      "note": "Suspension needs two-thirds. Sources: Roll Call (S. 2440), https://rollcall.com/2026/12/21/mississippi-lands-bill-rejected-amid-united-democratic-opposition ; Native News Online (S. 1514), https://nativenewsonline.net/currents/congress-passes-10-bills-advancing-tribal-priorities-restoring-native-lands-and-improving-health-care/ . H.R. 2252, H.R. 3937 and H.R. 1829, which the Senate changed on 2026-12-18, were not on the list. Does not cite or rest on the strategic plan. 2026-12-31: S. 277 and S. 1262 were signed 2026-12-30 (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-65-congressional-bills-into-law/)."
     },
     {
       "id": "d-2026-12-18-farmbill-8303",
@@ -1546,7 +1603,7 @@
       "id": "p-2026-12-14-pechanga-ca",
       "date": "2026-12-14",
       "cat": "parcel",
-      "kind": "Legislated trust transfer to a Tribe (cleared Congress, awaiting signature; not a sale)",
+      "kind": "Legislated trust transfer to a Tribe (vetoed 2026-12-30; not a sale)",
       "title": "H.R. 5682: about 860 acres of BLM land in Riverside County, California, into trust for the Pechanga Band of Indians",
       "place": "Riverside County, CA",
       "state": "CA",
@@ -1554,12 +1611,12 @@
       "lon": -117.3962,
       "precision": "county (plotted at the county seat, Riverside; the land is next to a Pechanga sacred site and is not further located in sources read)",
       "acres": 860,
-      "authority": "H.R. 5682 (awaiting signature)",
+      "authority": "H.R. 5682 (vetoed)",
       "recipient": "Pechanga Band of Indians, in trust",
       "deadline": "",
-      "status": "Cleared Congress (Senate by unanimous consent on 2026-12-11 or 2026-12-14; Native News Online does not say which); sent to the President; signature not seen",
+      "status": "Vetoed 2026-12-30 (H.R. 5682); Congress would have to override",
       "link": "https://nativenewsonline.net/currents/congress-passes-10-bills-advancing-tribal-priorities-restoring-native-lands-and-improving-health-care/",
-      "note": "Land stays open space, for protection of cultural, archaeological and wildlife resources; gaming barred (CRS summary, https://www.govinfo.gov/bulkdata/BILLSUM/119/hr/BILLSUM-119hr5682.xml). Date of final passage approximate. Logged late. Does not cite or rest on the strategic plan."
+      "note": "Land stays open space, for protection of cultural, archaeological and wildlife resources; gaming barred (CRS summary, https://www.govinfo.gov/bulkdata/BILLSUM/119/hr/BILLSUM-119hr5682.xml). Date of final passage approximate. Logged late. Does not cite or rest on the strategic plan. 2026-12-31: vetoed 2026-12-30 per the White House list (https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/). MLQ (2026-12-30) summarizes the veto message as citing the Tribe's opposition to the permitting law and its joining litigation against the border wall, and saying it can afford to pay for the land."
     },
     {
       "id": "p-2026-12-03-camas-valley-or",
@@ -1937,12 +1994,16 @@
       "what": "Comments due: 10-acre Clark County direct sale (FR 2026-23080)"
     },
     {
+      "date": "2026-12-30",
+      "what": "President signed H.R. 2317 (Nevada lands; 1,691-acre Utah sale), H.R. 197 and eight other land bills; vetoed H.R. 5682 (Pechanga trust land) and S. 5848 (BAAJA technical changes)"
+    },
+    {
       "date": "2027-01-02",
       "what": "Appeal period ends: Camas Valley, OR R&PP fire station decision"
     },
     {
       "date": "2027-01-02",
-      "what": "President's action due (our count: 10 days excluding Sundays from presentment 2026-12-22) on H.R. 2317 (Nevada lands and 1,691-acre Utah sale) and H.R. 197 (Lake Winnibigoshish exchange)"
+      "what": "President's action had been due about now on H.R. 2317 and H.R. 197: both signed 2026-12-30"
     },
     {
       "date": "2027-01-03",
@@ -1963,6 +2024,10 @@
     {
       "date": "2027-01-19",
       "what": "Comments due: 15-acre Las Vegas direct sale (FR 2026-24524)"
+    },
+    {
+      "date": "2027-01-20",
+      "what": "BLM sealed-bid coal lease sale, Falkirk Mine, McLean County, ND (FR 2026-26629; a lease, not a land sale)"
     },
     {
       "date": "2027-02-04",
