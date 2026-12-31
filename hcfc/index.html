@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hawaiian Cloud Forest Coffee</title>
+<meta name="claude:search" content="A 3D model and asset register for Hawaiian Cloud Forest Coffee, a shade-grown coffee farm in Ahualoa on Hawaii Island. Orbit real terrain draped with satellite imagery, slide through time to see buildings, parcels and trees appear, click any building, field or tree to read its dated history. Also called a farm digital twin, asset tracker, inventory map or maintenance log.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Federo&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#10261a;--forest:#12331f;--leaf:#2f6b3a;--cherry:#b5182b;--bean:#e9d7ae;--cream:#f7f2e2;--line:#10261a2e}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--forest);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Federo,"Trebuchet MS",sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}h2{font-size:clamp(32px,4.4vw,50px)}
+h3{font-size:18px;margin:0}p{margin:0;max-width:66ch}img{max-width:100%;display:block}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
+.band{padding:clamp(44px,6vw,88px) max(5vw,16px)}.in{max-width:1240px;margin:auto}.lead{margin-top:14px;font-size:17px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.btn{flex:none;border:0;background:var(--forest);color:var(--cream);font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px}.btn:hover{background:var(--cherry)}.btn.alt{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}.btn.red{background:var(--cherry)}.btn:disabled{opacity:.45;cursor:default}
+input,select,textarea{min-height:44px;font-size:16px;padding:8px 12px;border-radius:8px;border:2px solid #10261a55;background:#fff}textarea{min-height:76px;resize:vertical;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+
+<style>
+.nav{position:absolute;z-index:5;inset:0 0 auto;background:#f7f2e2d9;display:flex;gap:4px;padding:4px max(1.6vw,8px);overflow-x:auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:8px}.nav a:hover{background:#ffffff90}
+#hero{position:relative;height:min(94svh,1000px);min-height:640px;background:linear-gradient(#b9d0cf,#dce6dc 46%,#c5d5c8);overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#gl:active{cursor:grabbing}#hero.placing #gl{cursor:crosshair}
+#ttl{position:absolute;left:max(2.6vw,20px);top:66px;max-width:min(560px,calc(100% - 320px));pointer-events:none}#ttl h1{font-size:clamp(34px,4.6vw,52px)}#ttl p{margin-top:10px;font-size:17px;max-width:42ch}
+#hero.near #ttl{background:#f7f2e2f2;border-radius:10px;padding:8px 14px;left:max(2vw,14px);top:62px}#hero.near #ttl h1{font-size:22px}#hero.near #ttl p{display:none}
+#panel{position:absolute;right:14px;top:62px;width:262px;max-height:calc(100% - 200px);overflow:auto;background:#f7f2e2f2;border-radius:12px;padding:6px 14px 12px;font-size:15px}
+#panel summary{font-weight:700;padding:9px 0;cursor:pointer}#panel label{display:flex;align-items:center;gap:10px;min-height:33px;cursor:pointer}
+#panel input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;min-height:0;padding:0;border-radius:5px;border:2px solid var(--k);background:#fff;margin:0}#panel input[type=checkbox]:checked{background:var(--k);box-shadow:inset 0 0 0 3px #fff}
+#panel input[type=range]{width:100%;accent-color:var(--cherry);height:30px;padding:0;border:0;background:none}#panel output{margin-left:auto;font-weight:600}
+#views{position:absolute;left:0;right:0;bottom:14px;display:flex;gap:8px;padding:0 max(2vw,14px);overflow-x:auto}
+#views button,#zoom button{flex:none;border:0;background:var(--forest);color:var(--cream);font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px}#views button:hover{background:var(--cherry)}
+#views button[aria-pressed=true]{background:var(--cherry)}#views .add{background:#e0662a;margin-left:auto}
+#time{position:absolute;left:max(2vw,14px);right:124px;bottom:68px;display:flex;align-items:center;gap:12px;background:#f7f2e2f2;border-radius:24px;padding:4px 16px 4px 4px;font-size:15px}
+#time input{flex:1;accent-color:var(--cherry);height:36px;padding:0;border:0;background:none;min-width:120px}#time output{font-weight:700;min-width:6.5em}#time small{font-size:13px;opacity:.75;white-space:nowrap}
+#play{width:40px;height:40px;min-height:0;border-radius:50%;border:0;background:var(--forest);color:var(--cream);display:grid;place-items:center;padding:0}#play svg{width:16px;height:16px;fill:currentColor}
+#zoom{position:absolute;right:14px;bottom:68px;display:flex;gap:6px}#zoom button{width:44px;padding:0;font-size:22px}
+#card{position:absolute;left:max(2vw,14px);bottom:128px;width:min(330px,calc(100% - 130px));background:var(--cream);border-radius:12px;padding:14px 16px;font-size:15px}
+#card[hidden]{display:none}#card b{font:400 26px/1.1 Federo,sans-serif;display:block;padding-right:34px}#card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0 0}#card dt{color:#4a5d4f}#card dd{margin:0;font-weight:600;text-align:right}
+#x{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;font-size:22px}
+#hint{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:#e0662a;color:#fff;font-weight:700;border-radius:22px;padding:6px 8px 6px 18px;display:none;align-items:center;gap:12px;z-index:4}#hero.placing #hint{display:flex}#hint button{background:#fff;color:var(--ink);border:0;border-radius:18px;min-height:36px;padding:0 14px;font-weight:700}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}#tags span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:13px;line-height:1;will-change:transform}
+.f{background:var(--cherry);color:#fff;border-radius:12px;padding:5px 7px;min-width:23px;text-align:center}.b{background:var(--ink);color:var(--cream);border-radius:5px;padding:6px 8px}.q{background:#e0662a;color:#fff;border-radius:5px;padding:6px 8px}
+#load{position:absolute;inset:auto 0 42%;text-align:center;font-weight:600;pointer-events:none}#load i{display:block;width:220px;height:6px;margin:10px auto;background:#ffffffa0;border-radius:3px;overflow:hidden}#load u{display:block;height:100%;width:4%;background:var(--cherry)}
+@media(max-width:760px){#ttl{max-width:calc(100% - 40px)}#ttl p{font-size:16px}#panel{top:auto;bottom:182px;right:12px;width:232px;max-height:50%}#panel:not([open]){width:auto}#time{right:12px;bottom:66px}#time small{display:none}#zoom{bottom:122px;right:12px}#card{width:calc(100% - 24px);left:12px;bottom:122px;z-index:3}#views .add{margin-left:0}}
+</style>
+<nav class="nav" aria-label="Sections"><a href="#model">3D model</a><a href="#register">Assets</a><a href="#activity">Activity</a><a href="#parcels">Parcels</a><a href="#fields">Fields</a><a href="#koa">Koa</a><a href="#photos">Photos</a><a href="#sources">Sources</a></nav>
+<header id="hero"><span id="model"></span>
+<canvas id="gl" tabindex="0" aria-label="3D terrain model of the farm. Drag to turn, scroll to zoom, click a building, field, tree or asset to open its record. Arrow keys move the view."></canvas><div id="tags" aria-hidden="true"></div>
+<div id="ttl"><h1>Hawaiian Cloud Forest Coffee</h1><p>Every building, field and measured tree on the farm, with its history. Click anything to open its record, or slide the date to watch the farm change.</p></div>
+<div id="hint" role="status">Click the model where it is <button id="hintX">Cancel</button></div>
+<div id="load">Loading the farm<i><u></u></i></div>
+<details id="panel" open><summary>Layers</summary><div id="tog"></div>
+<label for="relief" style="margin-top:4px">Relief <output id="ro">1.5×</output></label><input id="relief" type="range" min="1" max="3" step="0.1" value="1.5" aria-describedby="ro"></details>
+<div id="card" hidden aria-live="polite"></div>
+<div id="time"><button id="play" aria-label="Play the farm's history"><svg viewBox="0 0 16 16"><path d="M3 1l12 7-12 7z"/></svg></button><label for="when" class="sr">Date shown on the model</label><input type="range" id="when" min="0" value="0"><output id="wo" for="when">Today</output><small>Imagery Jan 2024</small></div>
+<div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div>
+<div id="views" role="group" aria-label="Views"></div></header>
+
+<style>
+#rec{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--cream);box-shadow:-12px 0 40px #0004;overflow:auto;transform:translateX(105%);transition:transform .25s;padding:0 0 40px}
+#rec.open{transform:none}#rec.peek{transform:translateX(105%)}
+#rec header{position:sticky;top:0;background:var(--cream);padding:14px 18px 10px;border-bottom:1px solid var(--line);z-index:1}#rec header h2{font-size:30px;padding-right:44px}#rec .k{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:4px}#rec .k i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+#rx{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:26px}
+#rec section{padding:16px 18px;border-bottom:1px solid var(--line)}#rec h3{font-size:16px;margin-bottom:10px}
+#rec dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}#rec dt{color:#4a5d4f}#rec dd{margin:0;font-weight:600;text-align:right}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}.ph img.w{grid-column:1/-1;aspect-ratio:16/10}
+.fm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.fm label{display:grid;gap:4px;font-size:14px;font-weight:600}.fm .w{grid-column:1/-1}.fm input,.fm select{width:100%}
+.hl{list-style:none;margin:0;padding:0}.hl li{position:relative;padding:0 0 16px 22px;border-left:2px solid #10261a30;margin-left:6px}.hl li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--c,#10261a)}
+.hl b{display:block}.hl small{display:block;font-size:13px;color:#4a5d4f}.hl .del{border:0;background:none;color:var(--cherry);font-weight:600;font-size:13px;padding:4px 0;min-height:0}.hl img{margin-top:6px;border-radius:6px;max-height:160px}
+.note{font-size:14px;color:#4a5d4f;margin-top:8px}.err{color:var(--cherry);font-weight:600;font-size:14px;margin-top:8px}
+</style>
+<aside id="rec" aria-label="Asset record" tabindex="-1"><header><div class="k" id="rk"></div><h2 id="rn"></h2><button id="rx" aria-label="Close record">×</button></header><div id="rb"></div></aside>
+
+<style>
+#register{background:var(--cream)}.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:24px}.ctl label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}#kinds button{display:flex;align-items:center;gap:8px;border:0;background:#fff;border-radius:22px;min-height:44px;padding:0 14px 0 10px;font-weight:600}#kinds button[aria-pressed=true]{background:var(--forest);color:var(--cream)}#kinds i{width:14px;height:14px;border-radius:4px;background:var(--c)}#kinds b{font-weight:700;opacity:.65}
+#tbl{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}#tbl th{text-align:left;font-size:13px;padding:8px 10px;border-bottom:2px solid var(--ink)}#tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}#tbl tbody tr{cursor:pointer}#tbl tbody tr:hover{background:#fff}
+#tbl td:first-child button{border:0;background:none;padding:0;font-weight:700;text-align:left;min-height:0}#tbl .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:8px}
+.st{font-weight:600}.st.x{color:var(--cherry)}#more{margin-top:14px}#dbn{margin-top:10px;font-size:14px;color:#4a5d4f}
+</style>
+<section class="band" id="register"><div class="in"><h2>Everything on the farm, with its history</h2><p class="lead">Each row is one asset. Every mapped building, parcel, field, pond, waiawī patch and measured koa is here. Open one to read its history and see it on the model.</p>
+<div id="kinds" role="group" aria-label="Filter by kind"></div>
+<div class="ctl"><label for="q">Search<input id="q" type="search" placeholder="Name, field, note"></label><label for="fs">Status<select id="fs"><option value="">Any</option></select></label><button class="btn alt" id="exA" hidden>Export assets</button><button class="btn alt" id="exE" hidden>Export history</button></div>
+<p id="dbn"></p>
+<div class="scroll"><table id="tbl" class="stack"><thead><tr><th>Name</th><th>Kind</th><th>Where</th><th>Status</th><th>Latest entry</th></tr></thead><tbody></tbody></table></div><button class="btn alt" id="more" hidden>Show more</button></div></section>
+
+<style>
+#activity{background:var(--forest);color:var(--cream)}#hist{display:flex;align-items:end;gap:2px;height:180px;margin-top:30px;border-bottom:1px solid #f7f2e260}#hist button{flex:1;min-width:4px;border:0;padding:0;background:#5fa05f;border-radius:2px 2px 0 0}#hist button:hover,#hist button.on{background:#e0662a}
+#hx{display:flex;justify-content:space-between;font-size:13px;margin-top:6px;opacity:.8}#recent{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:0}#recent li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:4px 18px;padding:12px 0;border-top:1px solid #f7f2e230;align-items:baseline}
+#recent b{font-weight:700}#recent small{opacity:.8;font-size:14px}#recent button{border:0;background:none;color:var(--bean);font-weight:600;text-decoration:underline;padding:0;text-align:left}
+@media(max-width:600px){#recent li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="activity"><div class="in"><h2>What happened, and when</h2><p class="lead">Entries per year, from the map and from the log. Choose a year to set the model to it.</p><div id="hist" role="group" aria-label="Entries per year"></div><div id="hx"><span>1977</span><span id="hxe"></span></div><h3 style="margin-top:34px">Latest log entries</h3><ul id="recent"></ul></div></section>
+
+<style>
+#parcels{background:var(--leaf);color:var(--cream)}#pl{display:grid;margin-top:34px}
+#pl button{display:grid;grid-template-columns:74px minmax(0,230px) minmax(0,1fr);gap:8px 22px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #f7f2e240;padding:13px 0;min-height:60px}#pl button:hover .bar{background:var(--cherry)}
+#pl .y{font:400 28px/1 Federo,sans-serif;color:var(--bean)}#pl b{font-size:18px}#pl small{display:block;font-size:14px;opacity:.8}.tr{display:flex;align-items:center;gap:12px}.bar{height:26px;background:#9fd19a;flex:none}
+@media(max-width:600px){#pl button{grid-template-columns:62px minmax(0,1fr)}#pl .tr{grid-column:2}}
+</style>
+<section class="band" id="parcels"><div class="in"><h2>Seven parcels, 104 acres, gathered since 1977</h2><p class="lead">The homestead and its driveway came first. The largest piece, upslope to the west, arrived in 1999. Choose a parcel to open its record.</p><div id="pl"></div></div></section>
+
+<style>
+#fields{background:var(--bean)}#lad{position:relative;height:430px;display:flex;gap:3px;margin-top:30px;min-width:860px;padding:0 0 0 62px}
+#lad .g{position:absolute;left:0;right:0;border-top:1px solid #10261a38;font-size:13px}
+#lad button{position:relative;border:0;background:none;padding:0;min-width:19px}#lad i{position:absolute;left:0;right:0;background:var(--leaf);border-radius:3px}#lad button:hover i,#lad button.on i{background:var(--cherry)}
+#lad em{position:absolute;left:50%;transform:translate(-50%,-100%);font-style:normal;font-weight:700;font-size:14px;padding-bottom:2px}
+.scroll{overflow-x:auto}.row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:20px}.row select{border-color:var(--ink);background:var(--cream)}
+</style>
+<section class="band" id="fields"><div class="in"><h2>Twenty-nine fields climb almost 400 feet</h2><p class="lead">Each block spans a field’s lowest to highest ground, and its width is its acreage. Field 1 follows the driveway. Field 21 sits at the top against the forest.</p>
+<div class="row"><label for="pick">Go to <select id="pick"></select></label><label for="sort">Order by <select id="sort"><option value="e">elevation</option><option value="n">field number</option><option value="a">acreage</option></select></label></div>
+<div class="scroll"><div id="lad"></div></div></div></section>
+
+<style>
+#koa{background:var(--leaf);color:#fff;border-top:1px solid #ffffff30}.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}#koa img{width:100%;aspect-ratio:4/3;object-fit:cover}#koa svg{width:100%;height:330px;display:block;margin-top:20px}#koa text{fill:#fff;font-size:13px}
+.big{display:flex;flex-wrap:wrap;gap:14px 40px;margin:24px 0 0}.big b{display:block;font:400 42px/1 Federo,sans-serif}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="koa"><div class="in two"><div><h2>A koa canopy over the coffee</h2><div class="big" id="kn"></div><svg id="ks" role="img" aria-label="Trunk diameter against recorded age for the 84 koa measured in 2024"></svg><button class="btn" data-go="survey" style="margin-top:14px">See measured koa on the model</button></div><img src="img/grove.jpg" alt="Lichen-marked koa trunks above a block of stumped coffee"></div></section>
+
+<style>
+#photos{background:var(--ink);color:var(--cream)}#ga{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:30px}#ga figure{margin:0;grid-column:span 3}#ga figure.n{grid-column:span 2}#ga img{width:100%;aspect-ratio:16/9;object-fit:cover}#ga .n img{aspect-ratio:4/3}#ga figcaption{padding:8px 0 10px;font-size:15px}
+@media(max-width:700px){#ga figure,#ga figure.n{grid-column:span 6}}
+</style>
+<section class="band" id="photos"><div class="in"><h2>On the ground</h2><div id="ga"></div></div></section>
+
+<style>#sources{background:var(--bean)}#sources dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px 28px;margin:26px 0 0}#sources dt{font-weight:700}#sources dd{margin:0;max-width:75ch}@media(max-width:600px){#sources dl{grid-template-columns:minmax(0,1fr);gap:2px}#sources dd{margin-bottom:14px}}</style>
+<footer class="band" id="sources"><div class="in"><h2>What is measured, and what is drawn</h2><dl>
+<dt>Measured</dt><dd>Field, parcel, building, pond, road, stream, coffee-row and tree positions come from the farm’s Redstone GIS web maps (HCFC and Koa Survey 2024). Most field boundaries were walked with GPS in 2006; some were updated in 2014 and later from imagery. Mapped fields total <span id="fa"></span> acres.</dd>
+<dt>History</dt><dd>Entries marked “from the map” come from the map’s attributes: year built, year acquired, year mapped and the 2024 koa measurements. A koa tree appears on the model from the year its recorded age implies.</dd>
+<dt>Terrain</dt><dd>USGS 1/3 arc-second elevation, about 10 m between points, so small gullies and pond banks are smoothed. Relief starts at 1.5 times true height; set the slider to 1× for true scale.</dd>
+<dt>Imagery</dt><dd>Pléiades satellite, 12 January 2024, about 0.5 m, color balanced. Contains © CNES 2024, distributed by Airbus DS, supplied through SkyWatch. The ground image stays the same at every date on the time slider.</dd>
+<dt>Drawn</dt><dd>Coffee shrubs are spaced every 8 feet along the mapped rows; they are not a tree count. Koa are sized by the age recorded for their field. Building heights, roofs and tree shapes are simplified. Trees outside the mapped points are placed wherever the imagery shows canopy. The mist is decoration.</dd>
+<dt>Made by</dt><dd><a href="https://redstonegis.com/" style="color:inherit;font-weight:700">Redstone GIS</a>, for Hawaiian Cloud Forest Coffee.</dd>
+<dt>Photos</dt><dd>HCFC All Photos album and the farm’s photo folder.</dd></dl></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=matchMedia('(max-width:760px)').matches||matchMedia('(pointer:coarse)').matches;
+if(small)$('#panel').open=false;
+const KIND={'Building':'#8d2a27','Parcel':'#b98a00','Coffee field':'#c9a227','Pond':'#3d8fb5','Koa tree':'#5d8a3a','Waiawī patch':'#a83b98','Equipment':'#e0662a','Vehicle':'#2a6fdb','Infrastructure':'#5b5b5b','Tree':'#2f6b3a','Other':'#7a6a55'};
+const ADDK=['Equipment','Vehicle','Infrastructure','Building','Tree','Other'],STAT=['Active','Needs repair','In storage','Retired','Sold'],TYPES=['Note','Inspection','Maintenance','Repair','Moved','Planted','Stumped','Pruned','Fertilized','Harvested','Measured','Cleared','Purchased','Retired'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const nm=n=>n.replace('Drymill','Dry mill').replace('Wetmill','Wet mill').replace('Greenhouse','Drying greenhouse');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const key=d=>d?(String(d)+'-01-01').slice(0,10):'';const fmtD=d=>{if(!d)return'';const[y,m,dd]=String(d).split('-');return m?(MON[+m-1]||m)+(dd?' '+(+dd)+',':'')+' '+y:y};
+const inR=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>z)!=(r[j][1]>z)&&x<(r[j][0]-r[i][0])*(z-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c};
+const hit=(x,z,ps)=>ps.some(p=>inR(x,z,p[0])&&!p.slice(1).some(h=>inR(x,z,h)));
+const cen=r=>{let x=0,z=0;for(const p of r){x+=p[0];z+=p[1]}return[Math.round(x/r.length*10)/10,Math.round(z/r.length*10)/10]};
+let D,B=new Map(),A=new Map(),E=[],db=null,usr=null,st=null,dl=null,canW=null,me=null,curId=null,placing=null,M=null,tK='9999',names={};
+let go=()=>{};const toHero=()=>scrollTo({top:0,behavior:calm?'auto':'smooth'});
+
+// ---- asset model ----
+const get=id=>{const b=B.get(id),a=A.get(id);if(!b&&!a)return null;return Object.assign({id,map:!!b},b||{},a||{})};
+const alive=a=>!a||((!a.start||key(a.start)<=tK)&&(!a.end||key(a.end)>tK));
+const evOf=id=>{const b=B.get(id),m=(b&&b.ev||[]).map(e=>({date:e[0],type:e[1],note:e[2],map:1}));return m.concat(E.filter(e=>e.asset==id)).sort((p,q)=>key(q.date).localeCompare(key(p.date))||(q.at||0)-(p.at||0))};
+const moves=a=>{const p=[[a.x,a.z]];E.filter(e=>e.asset==a.id&&e.x!=null&&key(e.date)<=tK).sort((p,q)=>key(p.date).localeCompare(key(q.date))||(p.at||0)-(q.at||0)).forEach(e=>p.push([e.x,e.z]));return p};
+const pos=a=>{const m=moves(a);return m[m.length-1]};
+const pinList=()=>{const o=[];if(0)for(const id of A.keys())if(!B.has(id)){const a=get(id);if(a.x!=null&&alive(a))o.push(a)}return o};
+const cleared=i=>{const a=get('waiawi-'+i);return (D.waiawi[i].cl&&tK>='2024')||E.some(e=>e.asset==a.id&&e.type=='Cleared'&&key(e.date)<=tK)};
+const where=(x,z)=>{if(x==null)return'';const f=D.fields.find(f=>hit(x,z,f.p));if(f)return'Field '+f.n;const p=D.props.find(p=>hit(x,z,p.p));return p?p.name:'Outside the parcels'};
+const ft=e=>`${e[0].toLocaleString()}–${e[1].toLocaleString()} ft`;
+function base(){
+ D.bld.forEach((b,i)=>{const[x,z]=cen(b.p);B.set('bld-'+i,{kind:'Building',name:nm(b.name),start:b.yr?String(b.yr):'',x,z,poly:[[b.p]],facts:[['Floor area',b.sf?b.sf.toLocaleString()+' sq ft':null],['Use',b.use]],ev:b.yr?[[String(b.yr),'Built','']]:[],img:b.name=='Bunkhouse'?'img/cabin.jpg':null})});
+ D.props.forEach((p,i)=>{const[x,z]=cen(p.p[0][0]);B.set('parcel-'+i,{kind:'Parcel',name:p.name,start:String(p.yr),x,z,poly:p.p,facts:[['Size',p.ac.toFixed(1)+' acres'],['Elevation',ft(p.e)]],ev:[[String(p.yr),'Acquired','']]})});
+ D.fields.forEach(f=>{const ks=D.koa.filter(q=>q[4]==f.n),ys=[...new Set((f.note||'').match(/\b(19|20)\d\d\b/g)||[])];B.set('field-'+f.n,{kind:'Coffee field',name:'Field '+f.n,x:f.c[0],z:f.c[1],poly:f.p,facts:[['Size',f.ac+' acres'],['Elevation',ft(f.e)],['Mapped rows',Math.round(f.row*3.28084).toLocaleString()+' ft'],['Koa measured 2024',ks.length||null],['Average koa trunk',ks.length?Math.round(ks.reduce((s,q)=>s+q[2],0)/ks.length)+' cm':null]],ev:ys.map(y=>[y,'Mapped','Boundary: '+f.note])})});
+ D.ponds.forEach((p,i)=>{const[x,z]=cen(p.p[0]);B.set('pond-'+i,{kind:'Pond',name:'Pond '+(i+1),x,z,poly:[p.p],facts:[['Size',p.ac+' acres']],ev:[]})});
+ D.waiawi.forEach((w,i)=>{const[x,z]=cen(w.p[0][0]);B.set('waiawi-'+i,{kind:'Waiawī patch',name:'Waiawī patch '+(i+1),x,z,poly:w.p,facts:[['Size',w.ac+' acres'],['On the map',w.cl?'Cleared':'Not cleared']],ev:[]})});
+ D.koa.forEach((k,i)=>B.set('koa-'+i,{kind:'Koa tree',name:'Koa '+(i+1)+', field '+k[4],x:k[0],z:k[1],start:k[3]!=null?String(2024-k[3]):'',facts:[['Trunk diameter, 2024',k[2]+' cm'],['Recorded age, 2024',k[3]!=null?k[3]+' years':null]],ev:[['2024','Measured',`Trunk ${k[2]} cm`+(k[3]!=null?`, recorded age ${k[3]} years`:''),k[2]]]}));
+}
+
+// ---- register ----
+let kf='',shown=150;
+function rows(){const ids=new Set(B.keys()),q=$('#q').value.trim().toLowerCase(),s=$('#fs').value;const o=[];
+ for(const id of ids){const a=get(id);if(!a||(kf&&a.kind!=kf))continue;const st=a.status||'Active';if(s&&st!=s)continue;const p=a.poly?[a.x,a.z]:pos(a),w=a.kind=='Parcel'?'':where(p[0],p[1]),ev=evOf(id)[0];
+  const r={id,a,st,w,ev};if(q&&![a.name,a.kind,w,a.notes,ev&&ev.note].join(' ').toLowerCase().includes(q))continue;o.push(r)}
+ const ord=Object.keys(KIND);return o.sort((p,q)=>ord.indexOf(p.a.kind)-ord.indexOf(q.a.kind)||(B.has(p.id)?0:-1)-(B.has(q.id)?0:-1)||p.a.name.localeCompare(q.a.name,undefined,{numeric:true}))}
+function renderReg(){const all=[...new Set(B.keys())].map(get).filter(Boolean),cnt={};all.forEach(a=>cnt[a.kind]=(cnt[a.kind]||0)+1);
+ $('#kinds').innerHTML=`<button data-k="" aria-pressed="${!kf}">All <b>${all.length}</b></button>`+Object.keys(KIND).filter(k=>cnt[k]).map(k=>`<button data-k="${esc(k)}" aria-pressed="${kf==k}" style="--c:${KIND[k]}"><i></i>${esc(k)} <b>${cnt[k]}</b></button>`).join('');
+ const R=rows();$('#tbl tbody').innerHTML=R.slice(0,shown).map(r=>`<tr data-id="${esc(r.id)}"><td><button>${esc(r.a.name||'Untitled')}</button></td><td><span class="sw" style="--c:${KIND[r.a.kind]||'#777'}"></span>${esc(r.a.kind)}</td><td>${esc(r.w)}</td><td class="st${/repair|Retired|Sold/.test(r.st)?' x':''}">${esc(r.st)}</td><td>${r.ev?esc(r.ev.type)+', '+esc(fmtD(r.ev.date)):''}</td></tr>`).join('')||'<tr><td colspan="5">Nothing matches.</td></tr>';
+ $('#more').hidden=R.length<=shown;$('#more').textContent=`Show all ${R.length}`}
+$('#kinds').onclick=e=>{const b=e.target.closest('button');if(b){kf=b.dataset.k;shown=150;renderReg()}};$('#q').oninput=()=>{shown=150;renderReg()};$('#fs').onchange=renderReg;$('#more').onclick=()=>{shown=1e9;renderReg()};
+$('#fs').insertAdjacentHTML('beforeend',STAT.map(s=>`<option>${s}</option>`).join(''));
+$('#tbl').onclick=e=>{const t=e.target.closest('tr[data-id]');if(t)openRec(t.dataset.id)};
+
+// ---- activity ----
+function renderAct(){const y0=1977,y1=new Date().getFullYear(),c=new Array(y1-y0+1).fill(0);for(const id of B.keys())for(const e of B.get(id).ev||[]){const y=+String(e[0]).slice(0,4);if(y>=y0&&y<=y1)c[y-y0]++}for(const e of E){const y=+String(e.date).slice(0,4);if(y>=y0&&y<=y1)c[y-y0]++}
+ const mx=Math.max(1,...c),ty=tK=='9999'?y1:+tK.slice(0,4);$('#hist').innerHTML=c.map((v,i)=>`<button data-y="${y0+i}" class="${y0+i==ty&&tK!='9999'?'on':''}" style="height:${v?Math.max(3,v/mx*100):1}%" aria-label="${y0+i}: ${v} entries" title="${y0+i}: ${v}"></button>`).join('');$('#hxe').textContent=y1;
+ const L=E.slice().sort((p,q)=>key(q.date).localeCompare(key(p.date))||(q.at||0)-(p.at||0)).slice(0,15);
+ $('#recent').innerHTML=L.length?L.map(e=>{const a=get(e.asset);return`<li><span>${esc(fmtD(e.date))}</span><span><b>${esc(e.type)}</b> · <button data-id="${esc(e.asset)}">${esc(a?a.name:'Removed asset')}</button><br><small>${esc(e.note||'')}</small></span><small data-u="${esc(e.by||'')}"></small></li>`}).join(''):'<li><span></span><span>Entries logged against any asset show up here.</span></li>';fillNames()}
+$('#hist').onclick=e=>{const b=e.target.closest('button');if(b){setYear(+b.dataset.y);toHero()}};$('#recent').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openRec(b.dataset.id)};
+async function fillNames(){if(!usr||!usr.profiles)return;const ids=[...new Set([...document.querySelectorAll('[data-u]')].map(e=>e.dataset.u).filter(Boolean))];if(!ids.length)return;try{const ps=await usr.profiles(ids);for(const e of document.querySelectorAll('[data-u]')){const p=ps&&ps[e.dataset.u];if(p)e.textContent=p.name||'Someone'}}catch(_){}}
+
+// ---- time ----
+const m0=1977*12,mNow=new Date().getFullYear()*12+new Date().getMonth(),tr=$('#when');tr.max=mNow-m0;tr.value=tr.max;
+const setT=v=>{tr.value=v;const n=m0+ +v,y=Math.floor(n/12),mo=n%12;tK=v>=+tr.max?'9999':y+'-'+String(mo+1).padStart(2,'0')+'-31';$('#wo').textContent=tK=='9999'?'Today':MON[mo]+' '+y;if(M)M.refresh();renderAct()};
+const setYear=y=>setT(Math.min(+tr.max,(y-1977)*12+11));
+tr.oninput=()=>{stop();setT(+tr.value)};let pl=null;const stop=()=>{if(pl){clearInterval(pl);pl=null;$('#play').setAttribute('aria-label',"Play the farm's history");$('#play').innerHTML='<svg viewBox="0 0 16 16"><path d="M3 1l12 7-12 7z"/></svg>'}};
+$('#play').onclick=()=>{if(pl)return stop();let v=+tr.value>=+tr.max?0:+tr.value;if(calm){setT(+tr.max);return}$('#play').setAttribute('aria-label','Pause');$('#play').innerHTML='<svg viewBox="0 0 16 16"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>';setT(v);pl=setInterval(()=>{v=Math.min(+tr.max,v+4);setT(v);if(v>=+tr.max)stop()},90)};
+
+// ---- record sheet ----
+const rec=$('#rec');let lastFocus=null;
+function closeRec(){rec.classList.remove('open');curId=null;if(M)M.select(null);if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$('#rx').onclick=closeRec;document.addEventListener('keydown',e=>{if(e.key=='Escape'&&rec.classList.contains('open')&&!placing)closeRec()});
+const fact=a=>'<dl>'+[['Where',a.kind=='Parcel'?null:(a.poly?where(a.x,a.z):where(...pos(a)))],...(a.facts||[]),['In service',fmtD(a.start)],['Retired or removed',fmtD(a.end)]].filter(r=>r[1]!=null&&r[1]!=='').map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>';
+const canEdit=()=>db&&canW!==false;
+function openRec(id,fromModel){const a=get(id);if(!a)return;if(!rec.classList.contains('open'))lastFocus=document.activeElement;curId=id;rec.classList.add('open');rec.classList.remove('peek');
+ $('#rk').innerHTML=`<i style="--c:${KIND[a.kind]||'#777'}"></i>${esc(a.kind)}`;$('#rn').textContent=a.name||'Untitled';
+ const ed=canEdit();
+ $('#rb').innerHTML=`<section id="rf"></section>
+ <section><h3>History</h3><ul class="hl" id="rh"></ul></section>
+ ${ed?`<section><h3>Add an entry</h3><form class="fm" id="ef"><label>Date<input type="date" id="ed" required value="${today()}"></label><label>Type<select id="et">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+ <label class="w">What happened<textarea id="en" maxlength="2000" placeholder="Replaced the blade, 4 hours"></textarea></label><label>Measurement<input id="ev" inputmode="decimal" placeholder="optional"></label><label>Unit<input id="eu" placeholder="hours, cm, lb"></label>
+ 
+ ${st?'<label class="w">Photo<input type="file" id="ep" accept="image/*"></label>':''}
+ <div class="w"><button class="btn red" id="es">Save entry</button><p class="err" id="ee" role="alert"></p></div></form></section>
+ <section><h3>Details</h3><form class="fm" id="af"><label class="w">Name<input id="an" maxlength="120" value="${esc(a.name)}"></label>${a.map?'':`<label>Kind<select id="ak">${ADDK.concat(ADDK.includes(a.kind)?[]:[a.kind]).map(k=>`<option ${k==a.kind?'selected':''}>${esc(k)}</option>`).join('')}</select></label>`}
+ <label>Status<select id="as">${STAT.map(s=>`<option ${s==(a.status||'Active')?'selected':''}>${s}</option>`).join('')}</select></label><label>In service<input id="a1" placeholder="2019 or 2019-05-02" value="${esc(a.start||'')}"></label><label>Retired or removed<input id="a2" placeholder="leave blank if still here" value="${esc(a.end||'')}"></label>
+ <label class="w">Notes<textarea id="ao" maxlength="4000">${esc(a.notes||'')}</textarea></label>${st?'<label class="w">Add a photo<input type="file" id="aph" accept="image/*"></label>':''}
+ <div class="w acts"><button class="btn" id="asv">Save details</button>${a.map?'':'<button type="button" class="btn alt" id="adel">Delete asset</button>'}</div><p class="err" id="ae" role="alert"></p></form></section>`:''}`;
+ drawRec();if(ed)bindRec(a);if(M){M.select(id);if(fromModel!==1)M.flyTo(get(id))}if(!fromModel)rec.focus()}
+function drawRec(){const a=get(curId);if(!a)return;$('#rn').textContent=a.name||'Untitled';
+ const ph=(a.img?[`<img class="w" src="${a.img}" alt="${esc(a.name)}">`]:[]).concat((a.photos||[]).map(p=>`<img src="/_blob/${encodeURIComponent(p)}" alt="Photo of ${esc(a.name)}">`));
+ $('#rf').innerHTML=fact(a)+(a.notes?`<p style="margin-top:10px;white-space:pre-wrap">${esc(a.notes)}</p>`:'')+(ph.length?`<div class="ph">${ph.join('')}</div>`:'')+`<div class="acts"><button class="btn alt" id="rshow">Show on the model</button></div>`;
+ $('#rshow').onclick=()=>{toHero();M&&M.flyTo(get(curId))};
+ const ev=evOf(curId),ed=canEdit();
+ $('#rh').innerHTML=ev.length?ev.map(e=>`<li style="--c:${e.map?'#b98a00':'#e0662a'}"><b>${esc(e.type)} · ${esc(fmtD(e.date))}</b>${e.note?`<span style="white-space:pre-wrap">${esc(e.note)}</span>`:''}${e.value!=null&&e.value!==''&&!e.map?`<small>${esc(e.value)} ${esc(e.unit||'')}</small>`:''}${e.x!=null?`<small>Moved to ${esc(where(e.x,e.z))}</small>`:''}${e.photo?`<img src="/_blob/${encodeURIComponent(e.photo)}" alt="Entry photo">`:''}<small>${e.map?'From the map':`<span data-u="${esc(e.by||'')}"></span>`}</small>${!e.map&&ed?`<button class="del" data-del="${esc(e.id)}">Delete entry</button>`:''}</li>`).join(''):'<li>No entries yet.</li>';
+ fillNames()}
+$('#rb').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c!='1'){b.dataset.c='1';b.textContent='Delete this entry for good?';return}
+ b.disabled=true;try{await db.doc('events/'+b.dataset.del).delete()}catch(x){b.textContent='Could not delete';denied(x)}});
+const denied=x=>{if(x&&x.code=='invalid_argument'){canW=false}};
+const errMsg=x=>x&&x.code=='quota_exceeded'?'The database is full. Delete old photos or entries, then try again.':x&&x.code=='invalid_argument'?'You don’t have permission to save here.':'That didn’t save. Check your connection and try again.';
+async function upload(inp){const f=inp&&inp.files&&inp.files[0];if(!f||!st)return null;const r=await st.upload(f);return r.id}
+function bindRec(a){let loc=null;
+ const L=$('#eloc');if(L)L.onclick=()=>pickPlace(g=>{loc=g;$('#elo').textContent='New location: '+where(g[0],g[1]);$('#et').value='Moved'});
+ $('#ef').onsubmit=async e=>{e.preventDefault();const s=$('#es');s.disabled=true;$('#ee').textContent='';
+  try{const d={asset:curId,date:$('#ed').value||today(),type:$('#et').value,note:$('#en').value.trim(),at:Date.now(),by:me||null};const v=$('#ev').value.trim();if(v){d.value=isNaN(+v)?v:+v;d.unit=$('#eu').value.trim()}if(loc){d.x=loc[0];d.z=loc[1]}
+   const p=await upload($('#ep'));if(p)d.photo=p;await db.collection('events').doc().set(d);$('#en').value='';$('#ev').value='';$('#eu').value='';if($('#ep'))$('#ep').value='';loc=null;if($('#elo'))$('#elo').textContent='';$('#ee').textContent=''}
+  catch(x){denied(x);$('#ee').textContent=errMsg(x)}s.disabled=false};
+ $('#af').onsubmit=async e=>{e.preventDefault();const s=$('#asv');s.disabled=true;$('#ae').textContent='';
+  try{const cur=Object.assign({},A.get(curId)||{});cur.name=$('#an').value.trim()||a.name;if($('#ak'))cur.kind=$('#ak').value;cur.status=$('#as').value;cur.start=$('#a1').value.trim();cur.end=$('#a2').value.trim();cur.notes=$('#ao').value.trim();
+   if(!B.has(curId)){const g=get(curId);cur.x=g.x;cur.z=g.z}const p=await upload($('#aph'));if(p)cur.photos=(cur.photos||[]).concat(p);cur.updated=Date.now();await db.doc('assets/'+curId).set(cur);if($('#aph'))$('#aph').value='';$('#ae').textContent='Saved.'}
+  catch(x){denied(x);$('#ae').textContent=errMsg(x)}s.disabled=false};
+ const del=$('#adel');if(del)del.onclick=async()=>{if(del.dataset.c!='1'){del.dataset.c='1';del.textContent=`Delete it and its ${E.filter(e=>e.asset==curId).length} entries?`;del.classList.add('red');return}
+  del.disabled=true;const id=curId;try{for(const e of E.filter(e=>e.asset==id))await db.doc('events/'+e.id).delete();await db.doc('assets/'+id).delete();closeRec()}catch(x){denied(x);$('#ae').textContent=errMsg(x);del.disabled=false}}}
+function pickPlace(cb){placing=g=>{rec.classList.remove('peek');cb(g)};if(rec.classList.contains('open'))rec.classList.add('peek');$('#hero').classList.add('placing');toHero()}
+$('#hintX').onclick=()=>{placing=null;$('#hero').classList.remove('placing');rec.classList.remove('peek')};
+function newAsset(){if(!canEdit()){$('#dbn').textContent=db?'You need Contributor access to add assets.':'Adding assets needs the shared log, which isn’t available in this view.';return}
+ pickPlace(g=>{lastFocus=document.activeElement;curId=null;if(M)M.select(null);rec.classList.add('open');$('#rk').innerHTML='<i style="--c:#e0662a"></i>New asset';$('#rn').textContent='Add an asset';
+  $('#rb').innerHTML=`<section><p class="note" style="margin:0 0 12px">Location: ${esc(where(g[0],g[1]))}</p><form class="fm" id="nf"><label class="w">Name<input id="nn" required maxlength="120" placeholder="Kubota tractor"></label><label>Kind<select id="nk">${ADDK.map(k=>`<option>${k}</option>`).join('')}</select></label><label>Status<select id="ns">${STAT.map(s=>`<option>${s}</option>`).join('')}</select></label><label>In service<input id="n1" placeholder="2016 or 2016-04-30"></label><label>Serial or ID<input id="nx" maxlength="80"></label><label class="w">Notes<textarea id="no" maxlength="4000"></textarea></label><div class="w"><button class="btn red" id="nsv">Add to the register</button><p class="err" id="ne" role="alert"></p></div></form></section>`;
+  $('#nn').focus();$('#nf').onsubmit=async e=>{e.preventDefault();$('#nsv').disabled=true;try{const r=db.collection('assets').doc(),x=$('#nx').value.trim(),d={kind:$('#nk').value,name:$('#nn').value.trim(),status:$('#ns').value,start:$('#n1').value.trim(),notes:$('#no').value.trim(),x:g[0],z:g[1],by:me||null,created:Date.now()};if(x)d.facts=[['Serial or ID',x]];await r.set(d);A.set(r.id,d);openRec(r.id,1)}catch(x){denied(x);$('#ne').textContent=errMsg(x);$('#nsv').disabled=false}}})}
+
+
+// ---- export ----
+const csv=rs=>rs.map(r=>r.map(v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+async function save(name,rs){if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv(rs)],{type:'text/csv'}));a.download=name;document.body.append(a);a.click();a.remove();return}try{await dl.save({filename:name,data:csv(rs)})}catch(_){}}
+$('#exA').onclick=()=>save('hcfc-assets.csv',[['id','name','kind','status','where','in_service','retired','notes','x_m','z_m']].concat(rows().map(r=>{const p=r.a.poly?[r.a.x,r.a.z]:pos(r.a);return[r.id,r.a.name,r.a.kind,r.st,r.w,r.a.start,r.a.end,r.a.notes,p[0],p[1]]})));
+$('#exE').onclick=()=>{const o=[['asset_id','asset','date','type','note','value','unit','source']];for(const id of new Set(B.keys())){const a=get(id);for(const e of evOf(id))o.push([id,a.name,e.date,e.type,e.note,e.value,e.unit,e.map?'map':'log'])}save('hcfc-history.csv',o)};
+
+// ---- other sections ----
+const ph=[['cabin','The Bunkhouse, built in 1983, with cloud coming down','','Bunkhouse'],['monkeypod','A broad-crowned tree above young koa'],['lilies','Coffee rows under the trees','n'],['kipuka','A stumped block beside the slatted drying house','n'],['shed','Tractor and mower in the equipment shed, 2016','n']];
+$('#ga').innerHTML=ph.map(p=>`<figure class="${p[2]||''}"><img src="img/${p[0]}.jpg" alt="${p[1]}"><figcaption>${p[1]}${p[3]?`<br><button class="btn" data-go="${p[3]}" style="margin-top:10px;background:var(--leaf)">Open its record</button>`:''}</figcaption></figure>`).join('');
+function page(){
+ const mx=Math.max(...D.props.map(p=>p.ac));
+ $('#pl').innerHTML=D.props.slice().sort((a,b)=>a.yr-b.yr||b.ac-a.ac).map(p=>`<button data-go="P${D.props.indexOf(p)}"><span class="y">${p.yr}</span><span><b>${esc(p.name)}</b><small>${p.e[0].toLocaleString()}–${p.e[1].toLocaleString()} ft</small></span><span class="tr"><span class="bar" style="width:${p.ac/mx*78}%"></span>${p.ac.toFixed(1)} ac</span></button>`).join('');
+ $('#fa').textContent=D.fields.reduce((s,f)=>s+f.ac,0).toFixed(1);
+ $('#pick').innerHTML='<option value="">choose a field</option>'+D.fields.map(f=>`<option value="F${f.n}">Field ${f.n}, ${f.ac} acres</option>`).join('');
+ const lad=()=>{const k=$('#sort').value,fs=D.fields.slice().sort((a,b)=>k=='n'?a.n-b.n:k=='a'?b.ac-a.ac:a.e[0]-b.e[0]),lo=2270,hi=2710,y=v=>(hi-v)/(hi-lo)*100;
+  $('#lad').innerHTML=[2300,2400,2500,2600,2700].map(v=>`<span class="g" style="top:${y(v)}%">${v.toLocaleString()} ft</span>`).join('')+fs.map(f=>`<button data-go="F${f.n}" style="flex:${f.ac} 1 0" aria-label="Field ${f.n}, ${f.ac} acres, ${f.e[0]} to ${f.e[1]} feet"><i style="top:${y(f.e[1])}%;height:${Math.max(1.2,y(f.e[0])-y(f.e[1]))}%"></i><em style="top:${y(f.e[1])}%">${f.n}</em></button>`).join('')};
+ lad();$('#sort').onchange=lad;$('#pick').onchange=e=>{if(e.target.value){toHero();go(e.target.value)}};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){if(!b.closest('#views'))toHero();go(b.dataset.go)}});
+ const K=D.koa,top=K.reduce((a,b)=>b[2]>a[2]?b:a);
+ $('#kn').innerHTML=[[D.trees.filter(t=>t[2]==0).length.toLocaleString(),'koa mapped on the farm'],[K.length,'measured in the 2024 survey'],[top[2]+' cm',`largest trunk, in field ${top[4]}`]].map(a=>`<div><b>${a[0]}</b>${a[1]}</div>`).join('');
+ const sv=$('#ks'),draw=()=>{const w=sv.clientWidth,h=330,X=a=>44+a/28*(w-60),Y=d=>h-40-d/95*(h-62);sv.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  sv.innerHTML=[0,25,50,75].map(v=>`<line x1="44" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff45"/><text x="36" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0,5,10,15,20,25].map(v=>`<text x="${X(v)}" y="${h-20}" text-anchor="middle">${v}</text>`).join('')+`<text x="0" y="12">Trunk diameter, cm</text><text x="${w}" y="${h-2}" text-anchor="end">Recorded age, years</text>`+K.filter(k=>k[3]!=null).map((k,i)=>`<circle cx="${X(k[3])+(i%5-2)*2.2}" cy="${Y(k[2])}" r="5" fill="#f3dfb0" fill-opacity=".8" stroke="#10261a"/>`).join('')+`<text x="${X(top[3])-12}" y="${Y(top[2])+4}" text-anchor="end">91 cm, field ${top[4]}</text>`};
+ const ro=new ResizeObserver(draw);ro.observe(sv);
+}
+const fail=m=>{const l=$('#load');if(l)l.textContent=m};const prog=v=>{const u=$('#load u');if(u)u.style.width=v+'%'};
+const refreshAll=()=>{renderReg();renderAct();if(curId&&rec.classList.contains('open')){if(get(curId))drawRec();else closeRec()}if(M)M.refresh()};
+
+// ---- shared log ----
+async function connect(){const n=$('#dbn');n.textContent='Connecting to the shared log…';
+ if(!window.claude){n.textContent='';$('#exA').hidden=$('#exE').hidden=false;return}const tm=setTimeout(()=>{n.textContent='The shared log can’t be reached yet, so only records from the farm map are shown.'},10000);
+ try{db=window.claude&&await window.claude.use('db')}catch(_){db=null}
+ if(!db){clearTimeout(tm);n.textContent='';$('#exA').hidden=$('#exE').hidden=false;return}
+ try{usr=await window.claude.use('user');if(usr){me=await usr.id();canW=usr.can?await usr.can('data.write'):null}}catch(_){}
+ try{st=await window.claude.use('assets')}catch(_){st=null}
+ try{dl=await window.claude.use('downloads')}catch(_){dl=null}
+ $('#exA').hidden=$('#exE').hidden=!dl;
+ let got=0;const ok=s=>{if(!s.metadata.fromCache&&++got>=2){clearTimeout(tm);n.textContent=canW===false?'You can read the log. Ask the page’s owner for Contributor access to add to it.':'Shared with everyone who can open this page. Changes save as you make them.'}};
+ const er=x=>{clearTimeout(tm);n.textContent=x&&x.code=='revoked'?'The shared log is no longer available on this page.':'The shared log stopped updating. Reload to reconnect.'};
+ db.collection('assets').onSnapshot(s=>{A=new Map(s.docs.map(d=>[d.id,d.data()]));ok(s);refreshAll()},er);
+ db.collection('events').onSnapshot(s=>{E=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);refreshAll()},er)}
+
+(async()=>{try{const r=await fetch('farm.json');if(!r.body)D=await r.json();else{const rd=r.body.getReader(),cs=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;cs.push(value);n+=value.length;prog(Math.min(50,n/13000))}D=JSON.parse(await new Blob(cs).text())}}catch(e){fail('The farm data did not load. Reload the page to try again.');return}
+ base();page();setT(+tr.max);renderReg();connect();
+ if(!window.THREE||!THREE.OrbitControls){fail('The 3D library did not load. Reload the page to try again.');return}
+ try{await model(D)}catch(e){console.error(e);fail('3D is not available in this browser. The register below still works.')}})();
+
+async function model(D){
+ const T=THREE,cv=$('#gl'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));R.outputEncoding=T.sRGBEncoding;
+ const S=new T.Scene();S.fog=new T.Fog(0xcddbd2,1900,5200);const C=new T.PerspectiveCamera(36,1,4,9000);
+ S.add(new T.HemisphereLight(0xeaf4ff,0x6b7a50,.75));const sun=new T.DirectionalLight(0xfff1d6,.75);sun.position.set(600,1200,700);S.add(sun);
+ const O=new T.OrbitControls(C,cv);Object.assign(O,{enableDamping:!calm,dampingFactor:.08,maxPolarAngle:1.5,minDistance:45,maxDistance:5200,autoRotate:!calm,autoRotateSpeed:.28,enableZoom:small,screenSpacePanning:false});
+ let ex=1.5,dirty=true;const dem=D.dem,hh=dem.h,H0=Math.min(...hh)/100;
+ const H=(x,z)=>{const a=Math.max(0,Math.min(dem.nx-1.001,(x-dem.x0)/dem.step)),b=Math.max(0,Math.min(dem.nz-1.001,(z-dem.z0)/dem.step)),i=a|0,j=b|0,u=a-i,v=b-j,k=j*dem.nx+i;return((hh[k]*(1-u)+hh[k+1]*u)*(1-v)+(hh[k+dem.nx]*(1-u)+hh[k+dem.nx+1]*u)*v)/100-H0};
+ const hom=(m,x,y)=>{const w=m[6]*x+m[7]*y+m[8];return[(m[0]*x+m[1]*y+m[2])/w,(m[3]*x+m[4]*y+m[5])/w]},uv=(x,z)=>hom(D.uv,x,z),inQ=(x,z)=>{const t=uv(x,z);return t[0]>=0&&t[0]<=1&&t[1]>=0&&t[1]<=1};
+ // ground
+ const nu=small?180:280,nv=small?124:196,P=[],U=[],I=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const p=hom(D.xy,i/nu,j/nv);P.push(p[0],H(p[0],p[1]),p[1]);U.push(i/nu,1-j/nv)}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;I.push(a,c,b,b,c,d)}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('uv',new T.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();
+ const land=new T.Group();S.add(land);
+ const tex=await new Promise((ok,no)=>new T.TextureLoader().load(small?'img/ground-small.jpg':'img/ground.jpg',ok,undefined,no));prog(80);tex.encoding=T.sRGBEncoding;tex.anisotropy=R.capabilities.getMaxAnisotropy();
+ land.add(new T.Mesh(G,new T.MeshLambertMaterial({map:tex,color:0xc4c6c0})));
+ const oc=document.createElement('canvas');oc.width=small?2048:4096;oc.height=Math.round(oc.width*.705);const g=oc.getContext('2d'),ot=new T.CanvasTexture(oc);ot.encoding=T.sRGBEncoding;ot.anisotropy=8;
+ const ov=new T.Mesh(G,new T.MeshBasicMaterial({map:ot,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));ov.renderOrder=1;land.add(ov);
+ // cut sides
+ const sp=[],sc=[],si=[],c1=new T.Color('#5d3b22'),c2=new T.Color('#2d1c12'),edge=[];for(let i=0;i<=nu;i++)edge.push([i/nu,0]);for(let j=1;j<=nv;j++)edge.push([1,j/nv]);for(let i=nu-1;i>=0;i--)edge.push([i/nu,1]);for(let j=nv-1;j>=0;j--)edge.push([0,j/nv]);
+ edge.forEach((e,i)=>{const p=hom(D.xy,e[0],e[1]);sp.push(p[0],H(p[0],p[1]),p[1],p[0],-46,p[1]);sc.push(c1.r,c1.g,c1.b,c2.r,c2.g,c2.b);if(i){const a=2*i;si.push(a-2,a,a-1,a-1,a,a+1)}});
+ const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));sg.setAttribute('color',new T.Float32BufferAttribute(sc,3));sg.setIndex(si);land.add(new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+ // merged low-poly shapes
+ const merge=a=>{const p=[],n=[],c=[];for(const[q,hex]of a){const o=q.index?q.toNonIndexed():q;o.computeVertexNormals();p.push(...o.attributes.position.array);n.push(...o.attributes.normal.array);const k=new T.Color(hex);for(let i=0;i<o.attributes.position.count;i++)c.push(k.r,k.g,k.b)}const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(p,3));m.setAttribute('normal',new T.Float32BufferAttribute(n,3));m.setAttribute('color',new T.Float32BufferAttribute(c,3));return m};
+ const ico=(r,x,y,z,sy=1)=>new T.IcosahedronGeometry(r,0).scale(1,sy,1).translate(x,y,z),trunk=(r,h)=>new T.CylinderGeometry(r*.6,r,h,4,1,true).translate(0,h/2,0);
+ const shape={koa:merge([[trunk(.35,5),'#cdc3b0'],[ico(2.7,.4,6.6,0,.62),'#fff'],[ico(2,-1.7,5.6,.8,.62),'#dfe6d8'],[ico(1.8,1.6,5.4,-1.3,.62),'#e8eee0']]),wild:merge([[trunk(.4,4),'#a89a84'],[ico(3.4,0,6.4,0,1.1),'#fff'],[ico(2.5,1.5,4.6,1.2,.9),'#dfe4da']]),shrub:merge([[ico(1.02,0,1.05,0,1.15),'#fff']])};
+ const M4=new T.Matrix4(),Qn=new T.Quaternion(),V=new T.Vector3(),Sc=new T.Vector3(),Up=new T.Vector3(0,1,0);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const plant=(geo,list,col)=>{const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({vertexColors:true}),list.length);m.frustumCulled=false;const it=list.map(t=>({x:t[0],z:t[1],s:t[2],h:t[3]||1,r:rnd()*6.28}));list.forEach((t,i)=>m.setColorAt(i,col(t,i)));m.place=()=>{it.forEach((t,i)=>{M4.compose(V.set(t.x,H(t.x,t.z)*ex-.15,t.z),Qn.setFromAxisAngle(Up,t.r),Sc.set(t.s,t.s*t.h,t.s));m.setMatrixAt(i,M4)});m.instanceMatrix.needsUpdate=true};m.place();S.add(m);return m};
+ const cc=new T.Color(),tint=(h,s,l)=>cc.setHSL(h,s,l).clone();
+ const shr=[];for(const[l]of D.rows)for(let i=1;i<l.length;i++){const[a,b]=[l[i-1],l[i]],d=Math.hypot(b[0]-a[0],b[1]-a[1]),st=small?4.88:2.44;for(let t=rnd()*st;t<d;t+=st)shr.push([a[0]+(b[0]-a[0])*t/d+(rnd()-.5)*.4,a[1]+(b[1]-a[1])*t/d+(rnd()-.5)*.4,small?1.25:.85+rnd()*.3])}
+ const shrubs=plant(shape.shrub,shr,()=>tint(.33+rnd()*.03,.42,.17+rnd()*.07));
+ const sCol=[[.27,.4,.2],[.03,.45,.26],[.36,.25,.2],[.3,.4,.16],[.28,.42,.19],[.22,.5,.26],[.31,.45,.17]];
+ const inR=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>z)!=(r[j][1]>z)&&x<(r[j][0]-r[i][0])*(z-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c},age=(x,z)=>{const f=D.fields.find(f=>f.p.some(p=>inR(x,z,p[0]))),k=f&&D.koa.find(k=>k[4]==f.n&&k[3]!=null);return k?k[3]:20};
+ const trees=plant(shape.koa,D.trees.map(t=>[t[0],t[1],t[2]==4?2.3:t[2]==0?(.36+.6*Math.min(1,age(t[0],t[1])/20))*(.85+rnd()*.35):1,t[2]==4?.8:1,t[2]]),t=>{const k=sCol[t[4]];return tint(k[0]+rnd()*.03,k[1],k[2]+rnd()*.06)});
+ const fo=small?D.forest.filter((_,i)=>i%2):D.forest;
+ const forest=plant(shape.wild,fo.map(t=>[t[0],t[1],.95+rnd()*.75,.9+rnd()*.5,t]),t=>{const k=t[4];return cc.setRGB(k[2]/255,k[3]/255,k[4]/255).convertSRGBToLinear().multiply(new T.Color(1.15,1.45,1)).clone()});
+ // buildings
+ const blds=new T.Group();S.add(blds);const style={Greenhouse:['#7d6a55','#cfd4d2',3.4,2.8],'Water Tank':['#56715d','#3d5244',4],'Solar Shed':['#8a2f2a','#23406e',2.6,1.2],Drymill:['#8d2a27','#c3c8c6',4.2,2.4],Wetmill:['#8d2a27','#b4bab8',3.4,1.8]};
+ const bx=D.bld.map(b=>{let bi=0,bl=0;b.p.forEach((p,i)=>{if(i){const d=Math.hypot(p[0]-b.p[i-1][0],p[1]-b.p[i-1][1]);if(d>bl){bl=d;bi=i}}});const a=b.p[bi-1],c=b.p[bi],an=Math.atan2(c[1]-a[1],c[0]-a[0]),co=Math.cos(an),s=Math.sin(an),us=b.p.map(p=>p[0]*co+p[1]*s),vs=b.p.map(p=>-p[0]*s+p[1]*co),u0=Math.min(...us),u1=Math.max(...us),v0=Math.min(...vs),v1=Math.max(...vs),cu=(u0+u1)/2,cw=(v0+v1)/2;
+  const st=style[b.name]||['#8d2a27','#8f9896',3,1.9],L=u1-u0,W=v1-v0,h=st[2],m=new T.Group(),mat=c=>new T.MeshLambertMaterial({color:new T.Color(c).convertSRGBToLinear(),side:T.DoubleSide});b.c=[cu*co-cw*s,cu*s+cw*co];b.top=h+3;
+  if(b.name=='Water Tank'){m.add(new T.Mesh(new T.CylinderGeometry(L/2,L/2,h+3,28).translate(0,(h-3)/2,0),mat(st[0])))}else{m.add(new T.Mesh(new T.BoxGeometry(L,h+3,W).translate(0,(h-3)/2,0),mat(st[0])));
+   const r=st[3],o=.6,l=L/2+o,w=W/2+o,y=h-.15,rf=new T.BufferGeometry();rf.setAttribute('position',new T.Float32BufferAttribute([-l,y,-w,l,y,-w,l,y+r,0,-l,y,-w,l,y+r,0,-l,y+r,0,-l,y,w,l,y+r,0,l,y,w,-l,y,w,-l,y+r,0,l,y+r,0],3));rf.computeVertexNormals();m.add(new T.Mesh(rf,mat(st[1])));
+   const gb=new T.BufferGeometry();gb.setAttribute('position',new T.Float32BufferAttribute([-L/2,h,-W/2,-L/2,h+r*.93,0,-L/2,h,W/2,L/2,h,-W/2,L/2,h,W/2,L/2,h+r*.93,0],3));gb.computeVertexNormals();m.add(new T.Mesh(gb,mat(st[0])))}
+  m.rotation.y=-an;m.place=()=>{m.position.set(b.c[0],Math.max(...b.p.map(p=>H(p[0],p[1])))*ex,b.c[1])};m.place();blds.add(m);return m});
+ // koa survey markers
+ const sv=new T.InstancedMesh(merge([[new T.CylinderGeometry(.35,.35,20,5).translate(0,10,0),'#f7f2e2'],[new T.IcosahedronGeometry(1,1).translate(0,21,0),'#fff']]),new T.MeshLambertMaterial({vertexColors:true}),D.koa.length);sv.frustumCulled=false;
+ const ages=k=>k==null?cc.set('#999').clone():cc.set('#ffe9a8').lerp(new T.Color('#b5182b'),Math.min(1,k/26)).convertSRGBToLinear().clone();D.koa.forEach((k,i)=>sv.setColorAt(i,ages(k[3])));
+ sv.place=()=>{D.koa.forEach((k,i)=>{const s=alive(get('koa-'+i))?.8+k[2]/24:0;M4.compose(V.set(k[0],H(k[0],k[1])*ex,k[1]),Qn.identity(),Sc.set(s,s?1:0,s));sv.setMatrixAt(i,M4)});sv.instanceMatrix.needsUpdate=true};sv.place();S.add(sv);
+ // tracked asset pins
+ const tags=[];
+ const pinGeo=merge([[new T.CylinderGeometry(.3,.3,9,5).translate(0,4.5,0),'#f7f2e2'],[new T.IcosahedronGeometry(1.9,1).translate(0,10.4,0),'#fff']]);let pins=null,pinIds=[];const ptag=[];
+ const ring=new T.Mesh(new T.RingGeometry(3.6,5.2,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xd6203a,depthTest:false,transparent:true}));ring.renderOrder=3;ring.visible=false;S.add(ring);
+ let track=null;
+ const drawPins=()=>{if(pins){S.remove(pins);pins.geometry=null}const L=pinList();pinIds=L.map(a=>a.id);pins=new T.InstancedMesh(pinGeo,new T.MeshLambertMaterial({vertexColors:true}),Math.max(1,L.length));pins.count=L.length;pins.frustumCulled=false;
+  L.forEach((a,i)=>{const p=pos(a);M4.compose(V.set(p[0],H(p[0],p[1])*ex,p[1]),Qn.identity(),Sc.set(1,1,1));pins.setMatrixAt(i,M4);pins.setColorAt(i,cc.set(KIND[a.kind]||'#777').convertSRGBToLinear().clone())});pins.visible=!!on.pins;S.add(pins);
+  for(const t of ptag.splice(0))t.e.remove();for(let i=tags.length-1;i>=0;i--)if(tags[i].kk=='pins')tags.splice(i,1);
+  L.forEach(a=>{const p=pos(a);const e=document.createElement('span');e.className='q';e.textContent=a.name||a.kind;$('#tags').append(e);const t={e,x:p[0],z:p[1],up:15,max:1e6,kk:'pins'};tags.push(t);ptag.push(t)});
+  if(track){S.remove(track);track=null}const s=curId&&get(curId);ring.visible=false;
+  if(s&&!s.poly&&alive(s)){const p=pos(s);ring.position.set(p[0],H(p[0],p[1])*ex+.6,p[1]);ring.visible=true;
+   const pts=moves(s);if(pts.length>1){const v=[];for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/5));for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n;v.push(x,H(x,z)*ex+1.2,z)}}
+    const gl=new T.BufferGeometry();gl.setAttribute('position',new T.Float32BufferAttribute(v,3));track=new T.Line(gl,new T.LineBasicMaterial({color:0xd6203a,depthTest:false,transparent:true}));track.renderOrder=3;S.add(track)}}
+  dirty=true};
+ // mist
+ const mc=document.createElement('canvas');mc.width=mc.height=128;const mg=mc.getContext('2d');for(let i=0;i<26;i++){const x=26+rnd()*76,y=44+rnd()*40,r=14+rnd()*24,q=mg.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(255,255,255,.17)');q.addColorStop(1,'rgba(255,255,255,0)');mg.fillStyle=q;mg.fillRect(0,0,128,128)}
+ const mist=new T.Group(),mt=new T.CanvasTexture(mc);for(let i=0;i<13;i++){const s=new T.Sprite(new T.SpriteMaterial({map:mt,transparent:true,depthWrite:false,opacity:.75,fog:false})),p=hom(D.xy,(i+.5)/13,.86+rnd()*.13);s.position.set(p[0],0,p[1]);s.userData={x:p[0],z:p[1],y:75+rnd()*55,v:4+rnd()*5};const w=380+rnd()*260;s.scale.set(w,w*.5,1);mist.add(s)}S.add(mist);
+ // overlay
+ const on={pins:0,fields:1,shrubs:1,trees:1,forest:1,bld:1,props:1,water:1,roads:0,waiawi:0,survey:0,mist:1};let sel=null;
+ const path=ps=>{g.beginPath();for(const poly of ps)for(const r of poly)r.forEach((p,i)=>{const t=uv(p[0],p[1]);g[i?'lineTo':'moveTo'](t[0]*oc.width,t[1]*oc.height)})},k=oc.width/4096;
+ const ink=()=>{g.clearRect(0,0,oc.width,oc.height);g.lineJoin='round';
+  const dots=(L,r,a)=>{g.fillStyle=`rgba(12,28,14,${a})`;g.beginPath();for(const t of L){const q=uv(t[0]-r*.28,t[1]-r*.5);g.moveTo(q[0]*oc.width+r*2.1*k,q[1]*oc.height);g.arc(q[0]*oc.width,q[1]*oc.height,r*2.1*k,0,6.3)}g.fill()};
+  if(on.trees)dots(D.trees,3,.34);if(on.shrubs)dots(shr,1.1,.4);
+  if(on.waiawi)D.waiawi.forEach((w,i)=>{const cl=cleared(i);path(w.p);g.fillStyle=cl?'rgba(240,190,90,.5)':'rgba(196,60,170,.42)';g.fill('evenodd');g.strokeStyle=cl?'#f0c468':'#e58be0';g.lineWidth=4*k;g.stroke()})
+  if(on.roads)for(const r of D.roads){path([r]);g.fillStyle='rgba(247,238,214,.85)';g.fill('evenodd')}
+  if(on.water){g.strokeStyle='#69bfe0';g.lineWidth=5*k;for(const l of D.drain){g.beginPath();l.forEach((p,i)=>{const t=uv(p[0],p[1]);g[i?'lineTo':'moveTo'](t[0]*oc.width,t[1]*oc.height)});g.stroke()}for(const p of D.ponds){path([p.p]);g.fillStyle='#3d8fb5';g.fill();g.strokeStyle='#d5eef6';g.lineWidth=3*k;g.stroke()}}
+  if(on.fields)for(const f of D.fields){if(!alive(get('field-'+f.n)))continue;path(f.p);g.fillStyle='rgba(255,236,170,.16)';g.fill('evenodd');g.strokeStyle='#fff1c4';g.lineWidth=5*k;g.stroke()}
+  if(on.props)D.props.forEach((p,i)=>{if(!alive(get('parcel-'+i)))return;path(p.p);g.strokeStyle='#10261a';g.lineWidth=8*k;g.stroke();g.strokeStyle='#ffd166';g.lineWidth=4*k;g.stroke()})
+  if(sel&&sel.p){path(sel.p);g.fillStyle='rgba(214,32,54,.34)';g.fill('evenodd');g.strokeStyle='#fff';g.lineWidth=12*k;g.stroke();g.strokeStyle='#d6203a';g.lineWidth=8*k;g.stroke()}
+  ot.needsUpdate=true;dirty=true};
+ const apply=()=>{shrubs.visible=!!on.shrubs;trees.visible=!!on.trees;forest.visible=!!on.forest;blds.visible=!!on.bld;bx.forEach((b,i)=>b.visible=alive(get('bld-'+i)));if(pins)pins.visible=!!on.pins;sv.visible=!!on.survey;mist.visible=!!on.mist;ink()};
+ const relief=()=>{land.scale.y=ex;for(const m of[shrubs,trees,forest,sv,...bx])m.place();drawPins();dirty=true};relief();apply();
+ const names=[['fields','Coffee fields','#c9a227'],['shrubs','Coffee rows','#1f5a2c'],['trees','Koa and other mapped trees','#5d8a3a'],['forest','Surrounding trees','#3f5b40'],['bld','Buildings','#8d2a27'],['props','Parcels','#b98a00'],['water','Ponds and streams','#3d8fb5'],['roads','Farm roads','#8d7c5c'],['waiawi','Waiawī (strawberry guava)','#a83b98'],['survey','2024 koa survey','#b5182b'],['mist','Mist','#7d9a98']];
+ $('#tog').innerHTML=names.map(n=>`<label for="t-${n[0]}"><input type="checkbox" id="t-${n[0]}" style="--k:${n[2]}" ${on[n[0]]?'checked':''}>${n[1]}</label>`).join('');
+ const set=(k,v)=>{on[k]=v?1:0;$('#t-'+k).checked=!!v;apply()};$('#tog').onchange=e=>set(e.target.id.slice(2),e.target.checked);
+ $('#relief').oninput=e=>{const o=ex;ex=+e.target.value;$('#ro').textContent=ex.toFixed(1)+'×';O.target.y*=ex/o;relief()};
+ // labels
+ const tag=(c,t,x,z,up,max,kk)=>{const e=document.createElement('span');e.className=c;e.textContent=t;$('#tags').append(e);tags.push({e,x,z,up,max,kk})};
+ D.fields.forEach(f=>tag('f',f.n,f.c[0],f.c[1],9,5000,'fields'));D.bld.forEach((b,i)=>{if(!/Shed|Garage/.test(b.name)){tag('b',nm(b.name),b.c[0],b.c[1],b.top+3,b.name=='Nene Cabin'?1500:420,'bld');tags[tags.length-1].vis=()=>bx[i].visible}});
+ // fly
+ let fl=null;const fly=(x,z,d,az=.35,el=.62)=>{const t=new T.Vector3(x,H(x,z)*ex,z),p=new T.Vector3(x+Math.sin(az)*Math.cos(el)*d,t.y+Math.sin(el)*d,z-Math.cos(az)*Math.cos(el)*d);O.autoRotate=false;if(calm){O.target.copy(t);C.position.copy(p);O.update();C.updateMatrixWorld();dirty=true}else fl={a:O.target.clone(),b:C.position.clone(),t,p,s:performance.now()}};
+ const wide=()=>{const a=C.aspect,d=a<.85?Math.min(4900,2200/a+500):Math.max(2750,3900/Math.min(a,1.5)+250);return d},az0=()=>C.aspect<.85?-1.28:.18;
+ const bb=p=>{const q=p.flat(3);let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<q.length;i+=2){a=Math.min(a,q[i]);b=Math.max(b,q[i]);c=Math.min(c,q[i+1]);d=Math.max(d,q[i+1])}return[(a+b)/2,(c+d)/2,Math.hypot(b-a,d-c)]};
+ const dl=o=>'<dl>'+o.filter(r=>r[1]!=null&&r[1]!=='').map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>',card=(t,o)=>{$('#card').innerHTML=`<button id="x" aria-label="Close details">×</button><b>${esc(t)}</b>${dl(o)}`;$('#card').hidden=false;$('#x').onclick=()=>$('#card').hidden=true};
+ const select=id=>{curId=id;const a=id&&get(id);sel=a&&a.poly?{p:a.poly}:null;$('#card').hidden=true;ink();drawPins()};
+ const flyTo=a=>{if(!a)return;$('#hero').classList.add('near');if(a.poly){const b=bb(a.poly);fly(b[0],b[1],Math.max(a.kind=='Building'?120:230,b[2]*1.9),.5,.68)}else{const p=pos(a);fly(p[0],p[1],140,-.5,.55)}};
+ go=id=>{let m;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go==id));
+  $('#hero').classList.toggle('near',id!='all');if(id=='all'){fly(0,60,wide(),az0(),.6)}else if(id=='old'){fly(745,455,470,.5,.6)}else if(id=='new'){fly(-760,30,1150,.75,.62)}else if(id=='survey'){set('survey',1);fly(-760,120,1000,.7,.55)}
+  else if(m=/^F(\d+)$/.exec(id))openRec('field-'+m[1]);else if(m=/^P(\d)$/.exec(id)){set('props',1);openRec('parcel-'+m[1])}
+  else{const i=D.bld.findIndex(q=>q.name==id);if(i>=0)openRec('bld-'+i)}};
+ $('#views').innerHTML=[['all','Whole farm'],['old','Homestead and mills'],['new','Upper fields'],['Nene Cabin','Nene Cabin'],['survey','Koa survey']].map(v=>`<button data-go="${v[0]}" aria-pressed="${v[0]=='all'}">${v[1]}</button>`).join('');
+ // pick by walking the ray to the ground
+ const ray=new T.Raycaster();
+ const ground=()=>{const o=ray.ray.origin,d=ray.ray.direction;let t=0,x,z;for(;t<6000;t+=5){x=o.x+d.x*t;z=o.z+d.z*t;if(inQ(x,z)&&o.y+d.y*t<H(x,z)*ex)break}if(t>=6000)return null;for(let i=1;i<6;i++){x=o.x+d.x*(t-i);z=o.z+d.z*(t-i);if(o.y+d.y*(t-i)>H(x,z)*ex)break}return[Math.round(x*10)/10,Math.round(z*10)/10]};
+ const pick=(mx,my)=>{const r=cv.getBoundingClientRect();ray.setFromCamera({x:(mx-r.left)/r.width*2-1,y:1-(my-r.top)/r.height*2},C);
+  if(placing){const g=ground();if(g){const cb=placing;placing=null;$('#hero').classList.remove('placing');cb(g)}return}
+  if(on.pins&&pins&&pins.count){const q=ray.intersectObject(pins)[0];if(q)return openRec(pinIds[q.instanceId],1)}
+  if(on.bld){const q=ray.intersectObjects(blds.children.filter(b=>b.visible),true)[0];if(q)return openRec('bld-'+bx.indexOf(q.object.parent),1)}
+  if(on.survey){const q=ray.intersectObject(sv)[0];if(q&&alive(get('koa-'+q.instanceId)))return openRec('koa-'+q.instanceId,1)}
+  const gp=ground();if(!gp)return;const[x,z]=gp,el=Math.round((H(x,z)+H0)*3.28084).toLocaleString()+' ft';let i;
+  if(on.water&&(i=D.ponds.findIndex(p=>hit(x,z,[p.p])))>=0)return openRec('pond-'+i,1);
+  if(on.waiawi&&(i=D.waiawi.findIndex(p=>hit(x,z,p.p)))>=0)return openRec('waiawi-'+i,1);
+  if(on.fields&&(i=D.fields.findIndex(f=>hit(x,z,f.p)))>=0&&alive(get('field-'+D.fields[i].n)))return openRec('field-'+D.fields[i].n,1);
+  if((i=D.props.findIndex(p=>hit(x,z,p.p)))>=0&&alive(get('parcel-'+i)))return openRec('parcel-'+i,1);
+  select(null);card('Outside the farm',[['Elevation',el]])};
+ let dn=null;cv.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];O.autoRotate=false;O.enableZoom=true;fl=null;$('#hero').classList.add('near')});cv.addEventListener('pointerup',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6)pick(e.clientX,e.clientY);dn=null});
+ if(!small)cv.addEventListener('pointerleave',()=>{O.enableZoom=false});
+ const dolly=f=>{fl=null;$('#hero').classList.add('near');O.autoRotate=false;const v=C.position.clone().sub(O.target);v.setLength(Math.max(45,Math.min(4200,v.length()*f)));C.position.copy(O.target).add(v);dirty=true};$('#zi').onclick=()=>dolly(.7);$('#zo').onclick=()=>dolly(1.42);
+ cv.onkeydown=e=>{const a={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.07],ArrowDown:[0,.07]}[e.key];if(a){e.preventDefault();O.autoRotate=false;const s=new T.Spherical().setFromVector3(C.position.clone().sub(O.target));s.theta+=a[0];s.phi=Math.max(.1,Math.min(1.5,s.phi+a[1]));C.position.setFromSpherical(s).add(O.target);dirty=true}else if(e.key=='+'||e.key=='=')dolly(.8);else if(e.key=='-')dolly(1.25);else if(e.key=='Escape')closeRec()};
+ O.addEventListener('change',()=>dirty=true);let seen=true;const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;dirty=true});io.observe(cv);
+ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;if(w>760)C.setViewOffset(w,h,w>1000?125:70,-26,w,h);else C.setViewOffset(w,h,0,-40,w,h);C.updateProjectionMatrix();dirty=true};const rs=new ResizeObserver(size);rs.observe($('#hero'));size();
+ {const d=wide(),a=az0();O.target.set(0,H(0,60)*ex-(C.aspect>1.1?60:0),60);C.position.set(Math.sin(a)*Math.cos(.6)*d,O.target.y+Math.sin(.6)*d,60-Math.cos(a)*Math.cos(.6)*d);O.update()}
+ const pv=new T.Vector3();let last=0;
+ const frame=now=>{requestAnimationFrame(frame);if(!seen||document.hidden)return;
+  if(fl){const t=Math.min(1,(now-fl.s)/1500),e=t<.5?4*t*t*t:1-((-2*t+2)**3)/2;O.target.lerpVectors(fl.a,fl.t,e);C.position.lerpVectors(fl.b,fl.p,e);C.position.y+=Math.sin(Math.PI*t)*fl.a.distanceTo(fl.t)*.18;if(t==1)fl=null;dirty=true}
+  O.update();const gy=H(C.position.x,C.position.z)*ex+6;if(inQ(C.position.x,C.position.z)&&C.position.y<gy){C.position.y=gy;dirty=true}
+  if(on.mist&&!calm&&now-last>40){dirty=true}if(!dirty)return;
+  const dt=Math.min(.1,(now-last)/1000);last=now;dirty=false;const far=Math.min(1,Math.max(0,(C.position.distanceTo(O.target)-450)/900));
+  for(const s of mist.children){const u=s.userData;if(!calm)u.x+=u.v*dt;if(u.x>1000)u.x=-1150;s.position.set(u.x,H(u.x,u.z)*ex+u.y,u.z);s.material.opacity=.75*far*Math.min(1,(u.x+1150)/150,(1000-u.x)/150)}
+  {const d=C.position.distanceTo(O.target);S.fog.near=Math.max(1500,d*.95);S.fog.far=Math.max(4600,d*2.6)}
+  R.render(S,C);const w=cv.clientWidth,h=cv.clientHeight,used=[];for(const t of tags){const d=pv.set(t.x,H(t.x,t.z)*ex+t.up,t.z).distanceTo(C.position);pv.project(C);let x=(pv.x+1)/2*w,y=(1-pv.y)/2*h,v=on[t.kk]&&(!t.vis||t.vis())&&pv.z<1&&d<t.max*(small?1.7:1.2)&&x>0&&x<w&&y>50&&y<h;if(v){const q=t.kk=='f'?15:t.kk=='fields'?15:58;v=!used.some(o=>Math.abs(o[0]-x)<q+o[2]-4&&Math.abs(o[1]-y)<21);if(v)used.push([x,y,q])}t.e.style.display=v?'':'none';if(v)t.e.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-50%)`}};
+ $('#load').remove();M={refresh:()=>{apply();sv.place();drawPins()},select,flyTo,toTop:()=>{}};window.__m={C,O,R,S,go,M};requestAnimationFrame(frame);
+}
+}</script></body></html>
