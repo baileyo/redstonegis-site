@@ -70,10 +70,19 @@ def date(v):
     if not v or v in ("NA", "NaN", "0"):
         return None
     try:
-        if re.fullmatch(r"-?\d{9,14}(\.0)?", v):  # epoch milliseconds
+        if re.fullmatch(r"-?\d{9,14}(\.0)?|-\d+", v):  # epoch milliseconds (any negative number: just before 1970)
             return _ms_old(float(v))
         if re.fullmatch(r"\d{8}", v):  # YYYYMMDD
             v = f"{v[:4]}-{v[4:6]}-{v[6:]}"
+        m = re.fullmatch(r"(\d{4})(\d{2})?(?:\s+\d{0,2})?", v)
+        if m:  # year only (1856) or year and month (187605), as Utah and Arizona give many old rights
+            y, mo = m.group(1), m.group(2) or "01"
+            if int(y) < 1000 or int(y) > 2100:
+                return None
+            return f"{y}-{mo if '01' <= mo <= '12' else '01'}-01"
+        m = re.fullmatch(r"(\d{1,2})/(\d{4})", v)
+        if m and 1 <= int(m.group(1)) <= 12:  # month/year
+            return f"{m.group(2)}-{int(m.group(1)):02d}-01"
         m = re.match(r"(\d{4})-(\d{2})-(\d{2})", v)
         if m:  # month/day 00 means "unknown": keep the year, use 01
             y, mo, d = m.group(1), m.group(2), m.group(3)

@@ -169,7 +169,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--border);b
     <h2>How to read it</h2>
     <p class="small"><b>Decreed</b> rights were confirmed by a court or an adjudication. <b>Permits and certificates</b> were granted by a state engineer or water board. <b>Claims</b> are uses older than a state's permit system that were filed but not yet proved: Montana's Statements of Claim, Washington's claims registry, California's riparian and pre-1914 statements, Arizona's Statements of Claim and Utah's diligence claims. <b>Reserved</b> rights are tribal or federal (Montana's compacts, Nevada and Utah federal reserved rights). <b>Registrations</b> are Arizona's well registry and stockponds and California's small-use registrations.</p>
     <p class="small"><b>In force</b> shows rights each state lists as active; <b>All on record</b> adds pending, cancelled, withdrawn and expired filings where a state publishes them. Idaho, Oregon, Washington and Colorado publish current rights only.</p>
-    <p class="small">New Mexico and Alaska publish no priority dates, and most California points have none; rights without a date are drawn in grey in every year of the cumulative view, and are left out of the decade and custom periods and of the bar graph. Dates before 1800 (Arizona Statements of Claim back to the 1690s, Montana tribal compacts dated 1100 for time immemorial) are counted in 1800. Washington points are the centres of mapped places of use. Wyoming rights without a priority date, or without a location, are not included.</p>
+    <p class="small">New Mexico and Alaska publish no priority dates, and most California points have none; rights without a date are drawn in grey in every year of the cumulative view, and are left out of the decade and custom periods and of the bar graph. Where a state gives only a year, as Utah does for many old rights, the date is shown as January 1 of that year. Dates before 1800 (Arizona Statements of Claim back to the 1690s, Montana tribal compacts dated 1100 for time immemorial) are counted in 1800. Washington points are the centres of mapped places of use. Wyoming rights without a priority date, or without a location, are not included.</p>
     <p class="small">Sources: Colorado Division of Water Resources; Utah Division of Water Rights; Arizona Department of Water Resources; Alaska Department of Natural Resources; California State Water Resources Control Board (eWRIMS, last export June 2025); Idaho Department of Water Resources; Montana DNRC; Nevada Division of Water Resources; New Mexico Office of the State Engineer; Oregon Water Resources Department; Washington Department of Ecology; Wyoming State Engineer’s Office (e-Permit, December 2026). Basemap © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenStreetMap contributors. Built by Redstone GIS.</p>
   </aside>
 </main>
@@ -274,16 +274,17 @@ styleReady.then(() => addCoarse(firstSymbol()));
   let man;
   try { man = await timeout(fetch(TILES + 'manifest.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw r.status; return r.json(); }), 20000); }
   catch(e){ console.warn('manifest', e); hint.textContent = 'The water-right points could not be loaded; the overview grid still works.'; hint.hidden = false; return; }
+  const ver = '?v=' + (man.built || '');     // new tiles get a new address, so browsers do not mix old and new pieces
   const files = Object.entries(man.states).flatMap(([st, fs]) => fs.map(e => ({st, e})));
   const heads = await Promise.allSettled(files.map(({e}) => {
-    const pm = new pmtiles.PMTiles(TILES + e.file); protocol.add(pm);
+    const pm = new pmtiles.PMTiles(TILES + e.file + ver); protocol.add(pm);
     return timeout(pm.getHeader(), 20000);
   }));
   await styleReady;
   const before = firstSymbol();
   files.forEach(({st, e}, i) => {
     if (heads[i].status !== 'fulfilled') { console.warn('skipped', e.file, heads[i].reason); return; }   // a missing or slow file is skipped
-    const h = heads[i].value, id = 'w-' + e.file.replace('.pmtiles', ''), url = TILES + e.file;
+    const h = heads[i].value, id = 'w-' + e.file.replace('.pmtiles', ''), url = TILES + e.file + ver;
     const b = bounds[st] || [180, 90, -180, -90];
     bounds[st] = [Math.min(b[0], h.minLon), Math.min(b[1], h.minLat), Math.max(b[2], h.maxLon), Math.max(b[3], h.maxLat)];
     map.addSource(id, {type: 'vector', url: 'pmtiles://' + url, promoteId: 'fid'});
@@ -326,7 +327,7 @@ function addCoarse(before){
     map.addLayer({id: 'coarse-' + k, type: 'raster', source: 'coarse-' + k, maxzoom: ZS,
       paint: {'raster-resampling': 'linear', 'raster-opacity': 0.9, 'raster-fade-duration': 0}}, before);
   }
-  fetch('water_coarse.json').then(r => r.json()).then(d => {
+  fetch('water_coarse.json?v=20261231').then(r => r.json()).then(d => {
     const n = d.rows.length, rk = new Uint8Array(n), ra = new Uint8Array(n), und = new Uint32Array(n), yrs = [], cnt = [];
     const cx = [], cy = [], start = [];
     const tot = new Map();
@@ -509,7 +510,7 @@ hist.onmousemove = e => {
 hist.onmouseleave = () => htip.hidden = true;
 hist.onclick = e => { const r = hist.getBoundingClientRect(); if (playing) stop(); setYear(Math.max(Y0, Math.min(Y1, Math.round(Y0 + (e.clientX - r.left) / r.width * (Y1 - Y0))))); };
 new ResizeObserver(drawHist).observe(hist);
-fetch('water_years.json').then(r => r.json()).then(d => {
+fetch('water_years.json?v=20261231').then(r => r.json()).then(d => {
   YD = d; Y0 = d.y0; Y1 = d.y1;
   for (const el of [elFrom, elTo]) { el.min = Y0; el.max = Y1; }
   document.getElementById('ylo').textContent = '≤' + Y0; document.getElementById('yhi').textContent = Y1;
