@@ -1,4 +1,4 @@
-import json, os
+import hashlib, json, os, re
 R=None
 INK='#1B1E23'; MUT='#565C65'; RED='#A3242A'; GROUND='#F7F6F2'; LINE='#DEDBD3'; CARD='#FFFFFF'
 PAGES=[('Main','Home'),('Leases','Leases'),('History','Historical Leases'),('Sales','Upcoming Sales'),('Noms','Nominations'),('Review','Sale Review')]
@@ -313,6 +313,12 @@ review=f'''<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif;
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public_lands','leasing')
 os.makedirs(OUT,exist_ok=True)
 FN={'Main':'index.html','Leases':'leases.html','History':'history.html','Sales':'sales.html','Noms':'nominations.html','Review':'review.html'}
+# Browsers keep the site's scripts for 30 days, so each script's address carries a hash of its contents: a changed script is
+# a new address, and visitors get it right away. Run this file again after changing any script in public_lands/leasing.
+def fresh(html):
+    def tag(m):
+        with open(f'{OUT}/{m[1]}','rb') as f: return f'<script src="{m[1]}?v={hashlib.sha256(f.read()).hexdigest()[:8]}"'
+    return re.sub(r'<script src="([\w-]+\.js)"',tag,html)
 for n,t,b in [('Main','Home',home),('Leases','Leases',leases),('History','Historical Leases',history),('Sales','Upcoming Sales',sales),('Noms','Nominations',noms),('Review','Lease Sale Review',review)]:
-    open(f'{OUT}/{FN[n]}','w').write(page(n,t,b,0))
+    open(f'{OUT}/{FN[n]}','w').write(fresh(page(n,t,b,0)))
 print(os.listdir(OUT))
