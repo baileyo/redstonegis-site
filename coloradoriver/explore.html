@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c100f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore the Colorado River: water rights, reservoirs, canals and users</title>
+<meta name="description" content="A map of the Colorado River basin with every layer from the story. Search about 200,000 water rights by name, stream or number, move through the years, and download what you find.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/ol@10.11.0/ol.css">
+<script defer src="/analytics/rs.js"></script>
+<style>
+/* The explorer: one map with every layer of the story (index.html), a panel to search and choose, and the years along the bottom. */
+:root{
+  --bg:#0c100f; --panel:#141a19; --ink:#e4e8e2; --muted:#94a19a; --rule:#2d3835; --border:#47554f; --accent:#e9a24a;
+  --display:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --ui:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box} [hidden]{display:none!important}
+html,body{height:100%} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--ui);display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--accent)} button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;gap:4px 20px;padding:9px 20px;border-bottom:1px solid var(--rule)}
+header .name{font-family:var(--display);font-size:22px;color:var(--ink);text-decoration:none;white-space:nowrap}
+h1{font:500 16px var(--ui);color:var(--muted);margin:0} header .back{margin-left:auto;font-size:15px;white-space:nowrap}
+main{flex:1;min-height:0;display:grid;grid-template-columns:350px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+aside{grid-row:1/3;overflow-y:auto;border-right:1px solid var(--rule);padding:14px 18px 24px;scrollbar-width:thin}
+#stage{position:relative;min-height:0} #map{position:absolute;inset:0}
+.relief{filter:grayscale(1) brightness(.22) contrast(1.25)}   /* the relief tiles are pale; this turns them to the page's dark */
+h2{font-size:16px;font-weight:600;margin:20px 0 4px} aside p{margin:6px 0;font-size:14px;line-height:1.4;color:var(--muted)}
+#q{width:100%;min-height:42px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:8px 11px;font-size:16px} #q::placeholder{color:var(--muted);opacity:1}
+#found{border:1px solid var(--border);border-top:0;background:var(--panel);max-height:46vh;overflow-y:auto}
+#found .g{padding:7px 11px 2px;font-size:13px;color:var(--muted)} #found p{padding:2px 11px 8px;margin:4px 0}
+#found button{display:flex;gap:10px;justify-content:space-between;width:100%;text-align:left;background:none;border:0;padding:6px 11px;font-size:15px;line-height:1.3;cursor:pointer;overflow-wrap:anywhere} #found button:hover,#found button:focus-visible{background:#24302d;outline-offset:-2px}
+#found small{flex:none;font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:1px}
+#chip{display:flex;align-items:center;gap:8px;border:1px solid var(--accent);border-radius:3px;padding:4px 4px 4px 11px;margin-top:8px;font-size:15px} #chip span{flex:1;min-width:0;overflow-wrap:anywhere} #chip button{flex:none;background:none;border:0;color:var(--accent);min-height:32px;padding:4px 8px;cursor:pointer}
+.row{display:grid;grid-template-columns:18px 14px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:34px;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.25;cursor:pointer} .row input{margin:0;width:16px;height:16px;accent-color:var(--accent)} .row b{font:400 14px var(--mono);color:var(--muted)}
+.row i{width:12px;height:12px;border-radius:2px} .row i.c{border-radius:50%} .row i.l{height:3px} .row i.d{height:0;border-top:3px dashed}
+.pick{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:15px} .pick select{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:3px;min-height:36px;padding:4px 8px}
+.btn{background:var(--panel);border:1px solid var(--border);border-radius:3px;min-height:38px;padding:7px 13px;font-weight:500;font-size:15px;cursor:pointer} .btn:hover:enabled{background:#24302d} .btn:disabled{opacity:.5;cursor:default}
+.files{list-style:none;margin:6px 0;padding:0;font-size:15px} .files li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule);padding:6px 0} .files button{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
+.dock{border-top:1px solid var(--rule);padding:10px 20px 8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:center}
+.now{width:172px} .now b{display:block;font:500 25px/1.2 var(--mono);white-space:nowrap} .now span{display:block;font-size:14px;line-height:1.3;color:var(--muted);min-height:2.6em}
+#play{background:var(--accent);color:#1a1206;border:0;border-radius:3px;min-width:78px;min-height:34px;font:600 15px var(--ui);cursor:pointer;margin-top:4px}
+#years{position:relative;height:118px} #years svg{display:block;width:100%;height:118px} #years text{font:13px var(--ui);fill:var(--muted)}
+#years input{position:absolute;margin:0;height:28px;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+#years input::-webkit-slider-runnable-track{height:4px;background:none} #years input::-moz-range-track{height:4px;background:none}
+#years input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--ink);border:3px solid var(--accent);cursor:pointer}
+#years input::-moz-range-thumb{box-sizing:border-box;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--accent);cursor:pointer}
+#note{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:7px 13px;font-size:15px;z-index:3;max-width:calc(100% - 100px)}
+.pop{position:relative;width:max-content;max-width:300px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:10px 26px 10px 12px;font:14px/1.4 var(--ui);overflow-wrap:anywhere}
+.pop>button{position:absolute;top:0;right:0;border:0;background:none;font-size:18px;line-height:1;padding:8px 10px;cursor:pointer} .pop .many{max-height:260px;overflow-y:auto;margin-right:-18px;padding-right:12px} .pop .one{border-top:1px solid var(--rule);margin-top:7px;padding-top:7px} .pop .m{color:var(--muted)}
+#map .ol-zoom{left:auto;right:10px;top:10px;background:none;padding:0} #map .ol-control button{background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:3px;width:32px;height:32px;font-size:18px;cursor:pointer} #map .ol-control button:hover{background:#24302d}
+#map .ol-scale-line{left:10px;bottom:8px;background:rgba(12,16,15,.7)} #map .ol-scale-line-inner{color:var(--ink);border-color:var(--muted);font:12px var(--ui)}
+#map .ol-attribution{right:8px;bottom:6px;max-width:calc(100% - 130px);background:none} #map .ol-attribution:not(.ol-collapsed){background:rgba(12,16,15,.9)} #map .ol-attribution ul{color:var(--muted);text-shadow:none;font-size:12px}
+#open,#done{display:none}
+@media(max-width:900px){
+  header{padding:7px 12px;gap:4px 12px} header .name{font-size:18px} h1{display:none}
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;inset:0;z-index:30;background:var(--bg);border:0;padding:12px 16px 90px;display:none} aside.open{display:block}
+  #open{display:block;position:absolute;left:10px;top:10px;z-index:2} #done{display:block;position:fixed;z-index:31;left:16px;right:16px;bottom:14px;background:var(--accent);color:#1a1206;border:0;border-radius:3px;min-height:46px;font-weight:600;cursor:pointer}
+  #found{max-height:none} #note{top:58px;max-width:calc(100% - 24px)}
+  .dock{padding:8px 12px 6px;grid-template-columns:minmax(0,1fr);gap:4px} .now{width:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center} .now b{font-size:20px} .now span{font-size:13px} #play{margin:0;min-width:68px;min-height:40px}
+  #years,#years svg{height:88px}
+}
+@media(min-width:901px) and (max-height:640px){#years,#years svg{height:88px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="name" href="./">The Colorado River</a>
+  <h1>Explore the map</h1>
+  <a class="back" href="./">Read the story</a>
+</header>
+<main>
+  <aside id="panel" aria-label="Search, layers and downloads">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search for a name, stream, right number or place" aria-describedby="q-help">
+    <div id="found" hidden></div>
+    <p id="q-help">A name, a stream, a right number, a lake or a city.</p>
+    <div id="chip" hidden><span></span><button type="button">Clear</button></div>
+
+    <h2>Water rights</h2>
+    <div id="kinds"></div>
+    <div class="pick"><label for="state">State</label><select id="state"><option value="">All seven states</option></select></div>
+
+    <h2>River and basin</h2><div data-group="basin"></div>
+    <h2>Dams, canals and gages</h2><div data-group="works"></div>
+    <h2>Who holds and uses it</h2><div data-group="law"></div>
+
+    <h2>Download</h2>
+    <button class="btn" id="csv" type="button" disabled>Rights shown (CSV)</button>
+    <label class="row" style="border:0;grid-template-columns:18px 1fr"><input type="checkbox" id="inview"><span>Only those in the map’s view</span></label>
+    <ul class="files" id="files"></ul>
+    <p>Map files are GeoJSON, in longitude and latitude.</p>
+
+    <h2>About the rights</h2>
+    <p>Each dot is a place where a right takes its water. A right with several places is counted once. Dates are the ones each state publishes. Where Arizona or Wyoming gives January 1 or December 31, the true day is often unknown.</p>
+    <p><b>Confirmed</b> rights were granted by a state or decreed by a court. <b>Claimed</b> rights rest on a statement of early use that nobody has ruled on.</p>
+    <p>New Mexico and California publish no dates in the files used here, so their rights are in the grey layer. Arizona’s registered wells are left out because they hold no place in line. So are rights that have been cancelled or abandoned. Few tribal rights are in the state files.</p>
+    <p>Colorado’s file gives the name of the ditch, well or reservoir, not the owner. Nevada’s gives neither. The files are copies from December 2026: check the state’s own record before relying on one. <a href="./#history">Read about first rights</a></p>
+  </aside>
+  <div id="stage">
+    <div id="map" role="region" aria-label="Map of the Colorado River basin" tabindex="0"></div>
+    <button class="btn" id="open" type="button" aria-controls="panel">Search and layers</button>
+    <div id="note" role="status">Loading the map</div>
+  </div>
+  <div class="dock">
+    <div class="now"><b id="span"></b><span id="count"></span><button type="button" id="play" disabled>Play</button></div>
+    <div id="years"></div>
+  </div>
+</main>
+<button id="done" type="button" hidden>Show the map</button>
+<script src="https://unpkg.com/proj4@2.23.0/dist/proj4.js"></script>
+<script src="https://unpkg.com/ol@10.11.0/dist/ol.js"></script>
+<!-- browsers keep .js files for 30 days: change v whenever explore.js changes -->
+<script src="explore.js?v=20261231"></script>
+</body>
+</html>

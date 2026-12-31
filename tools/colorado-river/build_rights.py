@@ -8,9 +8,10 @@ Inputs (CSV or CSV.gz, UTF-8):
                     and no day, and the combined file loses those dates, so Utah is read from here.
 
 Writes rights.bin (one five-byte record per point, oldest first), rights.json (counts by year and what the page says
-about them) and rights_by_year.csv. Needs numpy, pandas, pyproj and shapely.
+about them) and rights_by_year.csv. For the explorer page (explore.html) it writes explore.json, explore_points.bin and
+explore_text.bin: every point with its number, name, stream, date, use and amount. Needs numpy, pandas, pyproj and shapely.
 """
-import glob, json, os, sys
+import glob, gzip, json, os, re, sys
 import numpy as np, pandas as pd, pyproj, shapely
 from shapely.geometry import shape
 
@@ -32,6 +33,7 @@ def in_basin(d):
 
 a = read('rights*.csv*').dropna(subset=['state'])
 a = in_basin(a[a.state.isin(['AZ', 'CO', 'NV', 'NM', 'CA', 'WY'])])
+a0 = a[a.state.isin(['NM', 'CA']) & a.status_class.eq('Active')].copy()      # no dates: the explorer can show them in grey
 missing = {s: int(a[a.state == s].right_id.nunique()) for s in ('NM', 'CA')}   # these two states publish no dates here
 num = lambda c: pd.to_numeric(a[c], errors='coerce').fillna(0)
 kind, rtype, rid = a.right_kind.fillna(''), a.right_type.fillna(''), a.right_id.fillna('')
@@ -60,8 +62,14 @@ u['owner'] = u.OWNER
 u = u[st.isin(OK) & ~ty.isin(['Water Company Shares', 'Temporary Application', ''])]
 
 cols = ['state', 'right_id', 'year', 'kind', 'basin', 'owner', 'x', 'y']
-d = pd.concat([a[cols], u[cols]])
+more = ['date', 'source', 'use', 'type', 'cfs', 'af', 'lon', 'lat']            # the explorer's columns
+for q in (a, a0):
+    q['date'], q['source'], q['type'], q['cfs'], q['af'] = q.priority_date.str.replace('-', ''), q.source_name, q.right_type, q.flow_cfs, q.volume_af
+u['date'], u['source'], u['use'], u['type'], u['cfs'], u['af'] = u.PRIORITY.str.strip(), u.SOURCE, u.USES, u.TYPE_OF_RIGHT, u.CFS, u.ACFT
+a0['year'], a0['kind'] = np.nan, 3
+d = pd.concat([a[cols + more], u[cols + more]])
 undated = d[d.year.isna()].groupby('state').right_id.nunique().to_dict()
+nodate = pd.concat([d[d.year.isna()], a0[cols + more]]).assign(kind=3)
 d = d[d.year.between(1500, Y1)].copy()
 early = int(d[d.year < Y0].right_id.nunique())
 d['yr'] = d.year.clip(lower=Y0).astype(int)
@@ -94,3 +102,47 @@ c.columns = ['stream_granted', 'well_granted', 'claimed']; c.rename_axis(['year'
 assert upto[-1] == len(p) and int(n.values.sum()) == len(r)
 print({k: v for k, v in out.items() if k not in ('n', 'upto')}); print(len(p), 'points', len(r), 'rights')
 print(n.groupby(n.index // 10 * 10).sum().to_string()); print(n.loc[:1921].sum().to_dict(), n.sum().to_dict())
+
+# ---------- the explorer: every point, oldest first, then those with no date ----------
+CO = {'0': 'Storage', '1': 'Irrigation', '2': 'Municipal', '3': 'Commercial', '4': 'Industrial', '5': 'Recreation', '6': 'Fish', '7': 'Fire fighting', '8': 'Domestic', '9': 'Livestock',
+      'A': 'Augmentation', 'B': 'Export from the basin', 'C': 'Return flow', 'E': 'Evaporation', 'F': 'Federal reserved', 'G': 'Geothermal', 'H': 'Household only', 'K': 'Snowmaking', 'M': 'Minimum streamflow',
+      'P': 'Power', 'Q': 'Other', 'R': 'Groundwater recharge', 'S': 'Export from the state', 'T': 'Transmountain export', 'W': 'Wildlife', 'X': 'All beneficial uses'}
+UT = {'D': 'Domestic', 'I': 'Irrigation', 'M': 'Municipal', 'S': 'Livestock', 'P': 'Power', 'X': 'Mining', 'O': 'Other'}
+WORDS = {'IRR': 'Irrigation', 'STK': 'Livestock', 'DOM': 'Domestic', 'MUN': 'Municipal', 'COM': 'Commercial', 'IND': 'Industrial', 'REC': 'Recreation', 'WLD': 'Wildlife', 'STO': 'Storage', 'FIS': 'Fish', 'FIR': 'Fire fighting',
+         'MON': 'Monitoring', 'OTH': 'Other', 'MIN': 'Mining', 'PWR': 'Power', 'POW': 'Power', 'WL': 'Wildlife', 'ACRES': 'Irrigation', 'COWS / HORSES': 'Livestock', 'SHEEP / PIGS': 'Livestock', 'FOWL': 'Livestock', 'WILDLIFE': 'Wildlife', 'OTHER': 'Other', 'UNKNOWN': ''}
+def use(state, v):   # plain words for the states' codes; a code with no published meaning stays as it is
+    if not isinstance(v, str): return ''
+    if state in ('CO', 'UT'): w = [{'CO': CO, 'UT': UT}[state].get(c, c) for c in v.strip()]
+    else: w = [WORDS.get(re.sub('_(SW|GW)$', '', t.strip().upper()), t.strip()) for t in v.split(';')]
+    return ', '.join(dict.fromkeys(t for t in w if t))
+AZ = {'Program 4A': 'Permit (program 4A)', 'Program 3R': 'Permit (program 3R)'}
+NV = {'CER': 'Certificate', 'PER': 'Permit', 'DEC': 'Decree', 'VST': 'Claim of vested right', 'RES': 'Reserved right'}
+NM = {'DCL': 'Declaration', 'ADJ': 'Adjudicated', 'PMT': 'Permit', 'LIC': 'License'}
+WORD = {'AZ': AZ, 'NV': NV, 'NM': NM}
+STATES = ['AZ', 'CA', 'CO', 'NM', 'NV', 'UT', 'WY']
+e = pd.concat([d.sort_values(['yr', 'kind', 'state', 'right_id'], kind='stable'), nodate.sort_values(['state', 'right_id'])]).reset_index(drop=True)
+clean = lambda q: q.fillna('').astype(str).str.replace(r'\s+', ' ', regex=True).str.strip()
+e['use'] = [use(s, v) for s, v in zip(e.state, e.use)]
+e['type'] = [WORD.get(s, {}).get(t, t) for s, t in zip(e.state, clean(e.type))]
+for q in ('owner', 'source', 'right_id'): e[q] = clean(e[q])
+e['cfs'], e['af'] = (pd.to_numeric(e[q], errors='coerce').fillna(0).map(lambda v: float(f'{v:.4g}')) for q in ('cfs', 'af'))
+date = pd.to_numeric(clean(e.date).str.replace(r'\D.*', '', regex=True).str.ljust(8, '0'), errors='coerce').fillna(0).astype(int).where(e.year.notna(), 0)   # yyyymmdd, 00 where not given
+e['date'] = date
+e['rx'], e['ry'] = (e.x - e.x.min()).round().astype(int), (e.y - e.y.min()).round().astype(int)    # metres
+e = e.drop_duplicates(['state', 'right_id', 'rx', 'ry', 'date', 'kind', 'owner', 'source', 'use']).reset_index(drop=True)
+right = pd.factorize(e.state + '|' + e.right_id)[0]
+planes = lambda v, k: b''.join(((np.asarray(v) >> 8 * i) & 255).astype('u1').tobytes() for i in range(k))
+raw = planes(e.rx, 3) + planes(e.ry, 3) + planes(right, 3) + planes(e.kind, 1) + planes(e.state.map(STATES.index), 1)
+def packed(name, b):
+    with open(os.path.join(OUT, name), 'wb') as f: f.write(gzip.compress(b, 9, mtime=0))
+packed('explore_points.bin', raw)
+first = ~pd.Series(right).duplicated()
+text = {'id': e.right_id[first].tolist(), 'date': e.date.tolist(), 'cfs': e.cfs.tolist(), 'af': e.af.tolist()}
+for q in ('owner', 'source', 'use', 'type'):
+    code, names = pd.factorize(e[q], sort=True); text[q], text[q + 's'] = code.tolist(), names.tolist()
+packed('explore_text.bin', json.dumps(text, separators=(',', ':'), ensure_ascii=False).replace('.0,', ',').encode())
+dated = int(e.year.notna().sum())
+json.dump({'n': len(e), 'dated': dated, 'rights': int(first.sum()), 'x': round(e.x.min(), 2), 'y': round(e.y.min(), 2), 'y0': Y0, 'y1': Y1, 'states': STATES,
+           'upto': np.searchsorted(e.yr.values[:dated], np.arange(Y0, Y1 + 1), side='right').tolist()}, open(os.path.join(OUT, 'explore.json'), 'w'), separators=(',', ':'))
+assert pd.Series(right[:dated]).nunique() == len(r)
+print(len(e), 'points for the explorer,', dated, 'dated;', e[dated:].groupby('state').right_id.nunique().to_dict(), 'rights without a date', [(q, os.path.getsize(os.path.join(OUT, q))) for q in ('explore_points.bin', 'explore_text.bin')])

@@ -1,6 +1,7 @@
 # Colorado River pages (redstonegis.com/coloradoriver)
 
-One scrolling page, `coloradoriver/index.html` with `story.js`, reading the files in `coloradoriver/data/`.
+Two pages read the files in `coloradoriver/data/`: the scrolling story, `coloradoriver/index.html` with `story.js`, and the
+explorer, `explore.html` with `explore.js`, which has every layer on one map with a search, a year slider and downloads.
 Phase 1 covers the river, how much water there is, and storage. Phase 2 adds the law: who was promised what, a timeline,
 use against shares, the ten-year flow at Lee Ferry, tribal rights and the 2027 and 2028 rules.
 The section on first rights shows the basin's water rights by date on a year slider, and a few large old ones by name.
@@ -24,9 +25,10 @@ Section 7 adds who uses the water: a flow chart from each state to each use and 
 - `export_rights.py <D:\Water_Ownership> <raw folder>` cuts the inputs for `build_rights.py` out of the combined western water rights file
   and Utah's own download. Run it on the PC that holds them; it only reads them. The copies made in December 2026 are in
   `D:\Water_Ownership\Colorado_River\rights_extract`.
-- `build_rights.py <repo>/coloradoriver/data <raw folder>` makes `rights.bin`, `rights.json` and `rights_by_year.csv`. Run it after
-  `build_map.py`. The rules for what counts as confirmed, claimed or left out are at the top of the script. The named rights
-  (`SENIORS` in `story.js`) are typed in by hand from the decree and Colorado's records.
+- `build_rights.py <repo>/coloradoriver/data <raw folder>` makes `rights.bin`, `rights.json` and `rights_by_year.csv`, and the explorer's
+  `explore.json`, `explore_points.bin` and `explore_text.bin` (gzip: the page unpacks them). Run it after
+  `build_map.py`. The rules for what counts as confirmed, claimed or left out are at the top of the script. The named rights,
+  the tribal rights and the words about each canal are typed in by hand in `named.json`, from the decree and Colorado's records.
 - `build_map.py <inputs> <repo>/coloradoriver/data` makes `map.json`. Rivers and lakes are fetched from the USGS National
   Hydrography Dataset map service (hydro.nationalmap.gov); basins, state lines and sea come from the files listed at the
   top of the script. Only needed if the map itself changes.
@@ -35,7 +37,7 @@ The map is drawn with OpenLayers and proj4 in Albers Equal Area Conic (parallels
 `map.json` is in those metres and carries the definition in `crs`; gages and reservoirs stay in longitude and latitude.
 
 The server tells browsers to keep `.js` files for 30 days, so change `v` in `story.js?v=` in `index.html` whenever `story.js`
-changes. The data files are checked for changes on every visit.
+changes, and in `explore.html` for `explore.js`. The data files are checked for changes on every visit.
 
 Update by hand when Reclamation publishes new ones: reservoir capacities (`RES`), the official natural flow workbook
 (`NF_OFFICIAL`), and the operating rules quoted in the page text and on the charts,

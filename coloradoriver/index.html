@@ -30,7 +30,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px 
 header .name{font-family:var(--display);font-size:22px;color:var(--ink);text-decoration:none;white-space:nowrap}
 header nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 header nav a{color:var(--muted);text-decoration:none;padding:6px 10px;font-size:15px;font-weight:500;white-space:nowrap}
-header nav a:hover,header nav a[aria-current=true]{color:var(--ink)}
+header nav a:hover,header nav a[aria-current=true]{color:var(--ink)} header nav a.x{color:var(--accent)}
 header nav a[aria-current=true]{box-shadow:inset 0 -2px var(--accent)}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(480px,44%)}
 #stage{position:sticky;top:52px;height:calc(100vh - 52px);height:calc(100svh - 52px);border-right:1px solid var(--rule)}
@@ -117,7 +117,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <body>
 <header>
   <a class="name" href="#top">The Colorado River</a>
-  <nav aria-label="Sections"><a href="#river">The river</a><a href="#history">First rights</a><a href="#law">The law</a><a href="#supply">Supply</a><a href="#storage">Storage</a><a href="#moving">Canals</a><a href="#users">Users</a></nav>
+  <nav aria-label="Sections"><a href="#river">The river</a><a href="#history">First rights</a><a href="#law">The law</a><a href="#supply">Supply</a><a href="#storage">Storage</a><a href="#moving">Canals</a><a href="#users">Users</a><a class="x" href="explore.html">Explore the map</a></nav>
 </header>
 <main id="top">
   <div id="stage">
@@ -165,7 +165,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
           <div class="now"><b id="race-n">1922</b><span id="race-s"></span><button type="button" id="race-play">Play</button></div>
           <fieldset class="kinds" id="race-kinds" aria-label="Kinds of right to show"></fieldset>
           <div id="c-race"></div>
-          <div class="under">Rights dated before 1850 are counted in 1850. <a href="data/rights_by_year.csv" download>Download the data (CSV)</a></div>
+          <div class="under">Rights dated before 1850 are counted in 1850. <a href="data/rights_by_year.csv" download>Download the data (CSV)</a> or <a href="explore.html">look up single rights on the full map</a></div>
           <details><summary>Show as a table</summary><div class="scroll" id="t-race"></div></details>
         </figure>
         <p>By 1922 there were <span data-k="rgr22">28,000</span> rights that a court or a state has since confirmed. Another <span data-k="rcl22">50,000</span> rest on a claim to early use that nobody has ruled on, nearly all in Arizona and Utah. More than half of those were filed by public agencies. Utah’s are nearly all for watering livestock. In Arizona, <span data-k="r83">7,000</span> carry the same year, 1883, and the State Land Department filed <span data-k="r83s">6,400</span> of them.</p>
@@ -441,7 +441,7 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
           <li>Basin boundary: U.S. Geological Survey, <a href="https://www.usgs.gov/national-hydrography/watershed-boundary-dataset">Watershed Boundary Dataset</a>. The area drawn includes the Great Divide Basin in Wyoming, which has no outlet, and leaves out streams in southern Arizona that reach the Gulf of California on their own. Only the upper part of the delta in Mexico is in the source.</li>
           <li>Dam completion years: National Inventory of Dams.</li>
         </ul>
-        <p class="small"><a href="/">Redstone GIS</a> · <a href="/usa_lands/water.html">Western water rights map</a></p>
+        <p class="small"><a href="/">Redstone GIS</a> · <a href="explore.html">Explore the map</a> · <a href="/usa_lands/water.html">Western water rights map</a></p>
       </footer>
     </section>
   </div>
@@ -449,6 +449,6 @@ footer{border-top:1px solid var(--rule);padding-top:28px} footer li{margin-botto
 <script src="https://unpkg.com/proj4@2.23.0/dist/proj4.js"></script>
 <script src="https://unpkg.com/ol@10.11.0/dist/ol.js"></script>
 <!-- browsers keep .js files for 30 days: change v whenever story.js changes -->
-<script src="story.js?v=20261230b"></script>
+<script src="story.js?v=20261231"></script>
 </body>
 </html>
