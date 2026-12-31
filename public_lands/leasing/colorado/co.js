@@ -145,7 +145,7 @@
     var m = basis(s), up = share(m, 'future') - share(m, 'current');
     return '<tr data-i="' + i + '"><th scope="row"><a href="species.html#' + encodeURIComponent(s.name) + '">' + esc(s.name) + '</a><div class="sub">' + (s.key ? 'Key habitat' : s.past ? 'Historic range' : 'Range') + ', ' + fmt(m.habitat) + ' acres</div>' + (key.length > 1 && share(key[0].m, 'current') ? '<div class="sub">Most leased now: ' + esc(key[0].activity) + ', ' + pct(share(key[0].m, 'current')) + '</div>' : '') + '</th>' +
       bar(share(m, 'historical'), STAGES.historical[1]) + bar(share(m, 'current'), STAGES.current[1]) + bar(share(m, 'future'), STAGES.proposed[1]) +
-      '<td class="n">' + (up ? '+' + (up < 0.1 ? '<0.1' : up.toFixed(1)) + ' pts' : 'None') + '<div class="sub">' + fmt(m.added) + ' acres</div></td></tr>';
+      '<td class="n">' + (up ? (up < 0.1 ? '&lt;0.1' : '+' + up.toFixed(1)) + ' pts' : 'None') + '<div class="sub">' + fmt(m.added) + ' acres</div></td></tr>';
   }
   function speciesTable(limit) {
     var by = $('sort') ? $('sort').value : 'current', use = $('use') ? $('use').value : 'key', grp = $('grp') ? $('grp').value : '', q = $('sq') ? $('sq').value.trim().toLowerCase() : '';
