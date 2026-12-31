@@ -122,8 +122,8 @@ st("Vermont","state","published","Town charter (plus 244 NY surveys)",
    [479, 490, 500, 520], 70, [1,1,1,1,1], [5,15,30], [150,250,450],
    note="Unit of first title is the town. 38,454 proprietors' lots drawn in 187 towns (about 73% of the state's towns), all on the parcels map (parcels.html) since 6 Dec 2026.", page=True)
 st("New Hampshire","state","published","First grant of a township",
-   [178, 178, 178, 180], 11, [1,1,1,1,1], [5,10,20], [300,500,900],
-   note="178 grants cover all 259 present places; since 11 Dec 2026 each fills its present towns on the main map. 30 town areas drawn lot by lot on the parcels map: 3,550 lots since 6 Dec 2026 and 1,802 more, in 13 towns, since 31 Dec.")
+   [178, 178, 178, 180], 14, [1,1,1,1,1], [5,10,20], [300,500,900],
+   note="178 grants cover all 259 present places; since 11 Dec 2026 each fills its present towns on the main map. 36 town areas drawn lot by lot on the parcels map: 3,550 lots since 6 Dec 2026 and 3,284 more, in 19 towns, since 31 Dec.")
 st("Massachusetts","state","published","Root town",
    [141, 141, 141, 141], 2.8, [1,1,1,.5,1], [5,15,30], [300,600,1200],
    note="All 141 root towns, each filling its present area. Lots traced in four towns (Athol, Westminster, Becket, Williamstown; 951 lots), on the parcels map since 6 Dec 2026. Lunenburg's 66 lots on a provisional page since 11 Dec, to be redrawn from Sanborn's 1940 plan.")
