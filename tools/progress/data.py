@@ -125,8 +125,8 @@ st("New Hampshire","state","published","First grant of a township",
    [178, 178, 178, 180], 10, [1,1,1,1,1], [5,10,20], [300,500,900],
    note="178 grants cover all 259 present places; since 11 Dec 2026 each fills its present towns on the main map. 26 town areas drawn lot by lot on the parcels map: 3,550 lots since 6 Dec 2026 and 1,517 more, in nine towns, since 31 Dec.")
 st("Massachusetts","state","published","Root town",
-   [141, 141, 141, 141], 2.8, [1,1,1,.5,1], [5,15,30], [300,600,1200],
-   note="All 141 root towns, each filling its present area. Lots traced in four towns (Athol, Westminster, Becket, Williamstown; 951 lots), on the parcels map since 6 Dec 2026. Lunenburg's 66 lots on a provisional page since 11 Dec, to be redrawn from Sanborn's 1940 plan.")
+   [141, 141, 141, 141], 4.6, [1,1,1,.5,1], [5,15,30], [300,600,1200],
+   note="All 141 root towns, each filling its present area. Lots drawn in seven towns on the parcels map: Athol, Westminster, Becket and Williamstown (951 lots) since 6 Dec 2026, and Lunenburg, Washington and Winchendon (616) since 31 Dec 2026.")
 st("Connecticut","state","published","Original town",
    [6054, 6054, 6500, 9000], 1, [1,1,1,1,1], [5,10,20], [300,600,1200],
    note="62 original towns, each with a lot-level list below it: 5,992 lot-level entries (house lots, land-book parcels, proprietors and first grants), so the 6,054 records on the map mix towns and lots. More lists may come from the proprietors' records, so the total is a rough estimate. Hartford's 135 traced house lots are on the parcels map.")
