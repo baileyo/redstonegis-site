@@ -24,7 +24,8 @@ Section 7 adds who uses the water: a flow chart from each state to each use and 
   report. Move `YEARS` on when a new report comes out; if Reclamation changes how it names a user, fix the pattern in `LOW`.
 - `export_rights.py <D:\Water_Ownership> <raw folder>` cuts the inputs for `build_rights.py` out of the combined western water rights file
   and Utah's own download. Run it on the PC that holds them; it only reads them. The copies made in December 2026 are in
-  `D:\Water_Ownership\Colorado_River\rights_extract`.
+  `D:\Water_Ownership\Colorado_River\rights_extract`. New Mexico's map files have no priority dates, so its dates are a separate input,
+  `nm_priority_dates.csv`, read in December 2026 from the State Engineer's page for each right.
 - `build_rights.py <repo>/coloradoriver/data <raw folder>` makes `rights.bin`, `rights.json` and `rights_by_year.csv`, and the explorer's
   `explore.json`, `explore_points.bin` and `explore_text.bin` (gzip: the page unpacks them). Run it after
   `build_map.py`. The rules for what counts as confirmed, claimed or left out are at the top of the script. The named rights,

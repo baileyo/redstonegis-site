@@ -496,7 +496,6 @@ const ULAB = {iid: ['Imperial', 'left'], cap: ['Central Arizona Project', 'left'
   cbt: ['Colorado-Big Thompson', 'right'], denver: ['Denver Water', 'right'], cup: ['Central Utah', 'right'], sjc: ['San Juan-Chama', 'left']};
 for (const u of usr.users) LAB['u_' + u.id] = [u.lon, u.lat, (ULAB[u.id] || [u.name])[0], '', (ULAB[u.id] || [, 'left'])[1], v2(u.maf), Math.sqrt(u.maf)];
 SENIORS.forEach((r, i) => LAB['r' + i] = [r[4], r[5], r[1].replace(' Irrigation District', '').replace(', ', ',\n'), '', r[6], String(r[0])]);
-LAB.nodates = [-108.05, 36.3, 'New Mexico:\nno dates', 'st', 'center'];
 const ORI = {1401: [-106.9, 39.75], 1402: [-107.4, 38.5], 1403: [-108.75, 38.1], 1404: [-109.3, 41.8], 1405: [-107.9, 40.35], 1406: [-110.3, 39.7], 1407: [-111.35, 38.15], 1408: [-108.6, 36.6], 1502: [-110.3, 35.3], 1501: [-113.6, 36.3], 1503: [-113.55, 34.75]};
 for (const k in ORI) LAB['o' + k] = [...ORI[k], '', '', 'center', nf(flow.origin[k], 1).replace('-', '−')];
 const oriKeys = Object.keys(ORI).map(k => 'o' + k);
@@ -556,7 +555,7 @@ const VIEWS = {
   divide: {b: boxOf([[-113.4, 35.7], [-109.8, 38.2]]), on: ['fill-basin', 'divide', ...BASE], lab: ['lees', 'canyon'], key: `<b>The Compact’s dividing line</b>${sw('#e9a24a', 'Edge between the two basins', 'l')}${sw(BLUE, 'Upper Basin')}${sw(ORANGE, 'Lower Basin')}`},
   gages: {b: boxOf([[-116.6, 31.4], [-109.6, 37.6]]), on: ['gages', ...BASE], lab: ['g_lees', 'g_hoover', 'g_imperial', 'g_border', 'delta'], key: `<b>Measured flow at river gages</b>${sw(AQUA, 'Average of the last ten years on record, million acre-feet', 'c')}`},
   supply: {b: boxOf([[-112.9, 35.6], [-105.6, 43.5]]), on: ['fill-basin', 'gages', ...BASE], lab: ['g_lees'], key: `<b>Everything above Lees Ferry</b>One gage measures what the whole Upper Basin sends down.${sw(AQUA, 'River gage', 'c')}`},
-  rights: {b: BASIN, on: ['rights', ...BASE], lab: ['nodates'], key: `<b>Water rights by date</b>${RKIND.map(([c, t]) => sw(c, t)).join('')}`},
+  rights: {b: BASIN, on: ['rights', ...BASE], lab: [], key: `<b>Water rights by date</b>${RKIND.map(([c, t]) => sw(c, t)).join('')}`},
   seniors: {pad: [30, 60, 12, 40], b: BASIN, on: ['fill-basin', 'seniors', ...BASE], lab: SENIORS.map((_, i) => 'r' + i), key: `<b>Large old rights</b>${sw(GOLD, 'Where the water is taken, and the date of the right', 'c')}`},
   shares: {b: BASIN, on: ['fill-basin', 'share-paper', 'share-use', ...BASE], lab: law.parties.filter(p => p.lon).map(p => 's' + p.id), key: `<b>Shares and use</b>Million acre-feet a year${sw('transparent;border:1.5px solid #e4e8e2', 'Share on paper', 'c')}${sw(AQUA, 'Used since 2021', 'c')}`},
   event: {b: BASIN, on: ['fill-basin', 'marks', ...BASE], lab: [], key: ''},
