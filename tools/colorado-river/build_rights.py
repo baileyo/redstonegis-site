@@ -6,6 +6,8 @@ Inputs (CSV or CSV.gz, UTF-8):
   rights*.csv(.gz)  written by export_rights.py: rows of Combined/Western_Water_Rights.gpkg in and around the basin, with its own column names
   ut_raw.csv(.gz)   Utah's points of diversion as downloaded. Utah gives many old rights a year or a year and month
                     and no day, and the combined file loses those dates, so Utah is read from here.
+  nm_priority_dates*.csv  optional: New Mexico's priority dates by right, read from the state's own page for each right,
+                    because its map files have none. Needs right_id and earliest_priority.
 
 Writes rights.bin (one five-byte record per point, oldest first), rights.json (counts by year and what the page says
 about them) and rights_by_year.csv. For the explorer page (explore.html) it writes explore.json, explore_points.bin and
@@ -33,21 +35,26 @@ def in_basin(d):
 
 a = read('rights*.csv*').dropna(subset=['state'])
 a = in_basin(a[a.state.isin(['AZ', 'CO', 'NV', 'NM', 'CA', 'WY'])])
-a0 = a[a.state.isin(['NM', 'CA']) & a.status_class.eq('Active')].copy()      # no dates: the explorer can show them in grey
-missing = {s: int(a[a.state == s].right_id.nunique()) for s in ('NM', 'CA')}   # these two states publish no dates here
+if glob.glob(os.path.join(RAW, 'nm_priority_dates*.csv*')):
+    dates = read('nm_priority_dates*.csv*').dropna(subset=['earliest_priority']).drop_duplicates('right_id').set_index('right_id').earliest_priority
+    inNM = a.state.eq('NM')
+    a.loc[inNM, 'priority_date'] = a.right_id[inNM].map(dates)
+blank = a.state.isin(['NM', 'CA']) & a.priority_date.isna()
+a0 = a[blank & a.status_class.eq('Active')].copy()      # no dates: the explorer can show them in grey
+missing = {s: int(a[blank & (a.state == s)].right_id.nunique()) for s in ('NM', 'CA')}
 num = lambda c: pd.to_numeric(a[c], errors='coerce').fillna(0)
 kind, rtype, rid = a.right_kind.fillna(''), a.right_type.fillna(''), a.right_id.fillna('')
 well = a.water_source_type.eq('Groundwater')
 keep = a.status_class.eq('Active')
-az, co, nv, wy = (a.state == s for s in ('AZ', 'CO', 'NV', 'WY'))
+az, co, nv, wy, nm = (a.state == s for s in ('AZ', 'CO', 'NV', 'WY', 'NM'))
 keep &= ~(az & rtype.str.startswith('Well registry'))                        # Arizona wells hold no place in line
 keep &= ~(co & (num('flow_cfs') + num('volume_af') <= 0))                    # nothing left under that decree
 keep &= ~(co & rtype.str.contains('Exchange Plan|Augmentation'))
 keep &= ~(wy & rid.str.startswith('OR '))                                    # orders that repeat a certificate
-keep &= a.state.isin(['AZ', 'CO', 'NV', 'WY'])
+keep &= a.state.isin(['AZ', 'CO', 'NV', 'WY']) | (nm & ~blank)
 a['year'] = pd.to_numeric(a.priority_date.str[:4], errors='coerce')
 # Arizona: 33, 4A and 3R are permits and certificates (ADWR); BB, T, 45 and 46 are not explained anywhere, so they count as claims
-granted = (az & (rtype.str.contains(r'\(33\)') | rtype.isin(['Program 4A', 'Program 3R']))) | co | (nv & rtype.isin(['PER', 'CER', 'DEC'])) | (wy & ~kind.eq('Claim'))
+granted = (az & (rtype.str.contains(r'\(33\)') | rtype.isin(['Program 4A', 'Program 3R']))) | co | (nv & rtype.isin(['PER', 'CER', 'DEC'])) | (wy & ~kind.eq('Claim')) | (nm & rtype.isin(['ADJ', 'LIC', 'PMT']))   # New Mexico's declarations are claims
 a['kind'] = np.where(~granted, 2, np.where(well, 1, 0))
 a = a[keep]
 

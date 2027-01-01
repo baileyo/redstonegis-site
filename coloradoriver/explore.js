@@ -123,7 +123,7 @@ layers.places = add('places', PLACES.map(([x, y, t], i) => new ol.Feature({geome
 }, DECL);
 
 // ---------- the rights: painted straight into the pixels of a canvas, as there are too many for a vector layer ----------
-const KIND = [[AQUA, 'Stream, spring or pond, confirmed'], [ORANGE, 'Well, confirmed'], ['#8d85a8', 'Claimed, not yet proved'], ['#6b736f', 'No date published']];
+const KIND = [[AQUA, 'Stream, spring or pond, confirmed'], [ORANGE, 'Well, confirmed'], ['#8d85a8', 'Claimed, not yet proved'], ['#6b736f', 'No date found']];
 const Y0 = info.y0, Y1 = info.y1, R = {n: 0};            // R holds the points once they are here: x, y, right, kind, state
 const S = {from: Y0, to: Y1, kinds: [true, true, true, false], state: '', find: null, playing: false};
 const col = KIND.map(([c], i) => { const n = parseInt(c.slice(1), 16); return ((i > 1 ? 0xd0 : 0xf0) << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; });
@@ -370,13 +370,13 @@ function record(st, id) {   // the state's own page for a right, where its addre
   let m; if (st === 'UT') return 'https://www.waterrights.utah.gov/search/?q=' + encodeURIComponent(id);
   if (st === 'CO' && (m = /^(\d{7})\b/.exec(id))) return 'https://dwr.state.co.us/Tools/Structures/' + m[1];
   if (st === 'NV' && (m = /^(\w+)/.exec(id))) return 'https://tools.water.nv.gov/permitinformation.aspx?app=' + m[1];
-  if (st === 'NM' && (m = /^([A-Z]+)-(\d+)$/.exec(id))) return `https://nmwrrs.ose.nm.gov/ReportDispatcher?type=WRHTML&name=WaterRightSummaryHTML.jrxml&basin=${m[1]}&nbr=${m[2]}&suffix=`;
+  if (st === 'NM' && (m = /^([A-Z]+)-(\d+)(?:-(\w+))?$/.exec(id))) return `https://nmwrrs.ose.nm.gov/ReportDispatcher?type=WRHTML&name=WaterRightSummaryHTML.jrxml&basin=${m[1]}&nbr=${m[2]}&suffix=${m[3] || ''}`;
 }
 function one(i) {
   const T = R.text, st = info.states[R.s[i]]; if (!T) return `<b>${KIND[R.k[i]][1]}</b><br>${i < info.dated ? 'Dated ' + (R.yearOf(i) === Y0 ? Y0 + ' or earlier' : R.yearOf(i)) : ''}<br><span class="m">Details are still loading.</span>`;
   const id = T.id[R.r[i]], own = T.owners[T.owner[i]], src = T.sources[T.source[i]], use = T.uses[T.use[i]], ty = T.types[T.type[i]], url = record(st, id);
   const amt = [T.cfs[i] && `${T.cfs[i].toLocaleString('en-US', {maximumFractionDigits: 4})} cubic feet a second`, T.af[i] && `${T.af[i].toLocaleString('en-US', {maximumFractionDigits: 2})} acre-feet`].filter(Boolean).join(', ');
-  return `<b>${esc(own || src || id)}</b><br>${T.date[i] ? 'Dated ' + when(T.date[i]) : 'No date published'}<br>${KIND[R.k[i]][1].replace('No date published', 'Right')}${own && src ? `<br>From ${esc(src)}` : ''}${use ? `<br>For ${esc(use.toLowerCase() === 'other' ? 'other uses' : use.toLowerCase())}` : ''}${amt ? '<br>Up to ' + amt : ''}<br><span class="m">${STATE[st]} ${esc(id)}${ty ? ', ' + esc(ty) : ''}</span>${url ? `<br><a href="${esc(url)}" target="_blank" rel="noopener">State record</a>` : ''}`;
+  return `<b>${esc(own || src || id)}</b><br>${T.date[i] ? 'Dated ' + when(T.date[i]) : 'No date found'}<br>${KIND[R.k[i]][1].replace('No date found', 'Right')}${own && src ? `<br>From ${esc(src)}` : ''}${use ? `<br>For ${esc(use.toLowerCase() === 'other' ? 'other uses' : use.toLowerCase())}` : ''}${amt ? '<br>Up to ' + amt : ''}<br><span class="m">${STATE[st]} ${esc(id)}${ty ? ', ' + esc(ty) : ''}</span>${url ? `<br><a href="${esc(url)}" target="_blank" rel="noopener">State record</a>` : ''}`;
 }
 function rightsAt([mx, my]) {
   if (!R.n || !layers.rights.getVisible()) return null; const r = view.getResolution() * (small.matches ? 9 : 6), x = mx - info.x, y = my - info.y, got = [], had = new Set(); let pts = 0;
