@@ -134,8 +134,8 @@ st("Rhode Island","state","published","Purchase or colony deed",
    [208, 213, 218, 238], 1, [1,1,1,1,1], [5,10,20], [150,300,600],
    note="Purchases split by present town; 1709–12 vacant-land deeds and Pettaquamscutt lots; the 48 East Greenwich grantees of 1677 as entries of their own. East Greenwich farms and Providence home lots drawn. On the parcels map (parcels.html) since 5–6 Dec 2026.")
 st("Maine","state","published","Town or township first title",
-   [533, 700, 750, 800], 0, [1,1,.5,.5,1], [40,80,160], [400,800,1500],
-   note="665 towns and townships dated. About 37 townships Massachusetts sold or granted, about forty not in Greenleaf's table of the divisions, ten coastal and island towns and the far north still undated; 176 townships are dated at the 1822–27 division, not their first sale. The 574 dated townships on the parcels map are shown as whole townships.")
+   [533, 700, 750, 800], 2, [1,1,.5,.5,1], [40,80,160], [400,800,1500],
+   note="665 towns and townships dated. About 37 townships Massachusetts sold or granted, about forty not in Greenleaf's table of the divisions, ten coastal and island towns and the far north still undated; 176 townships are dated at the 1822–27 division, not their first sale. On the parcels map 574 dated townships are shown as whole townships, with 3,083 lots in 23 Somerset County towns since 1 Jan 2027.")
 st("Hawaii","hawaii","published","Ahupuaʻa of 1848",
    [725, 15220, 16000, 20000], 0, [1,1,1,.5,1], [100,200,400], [2500,4000,7000],
    note="Ahupuaʻa, Land Commission awards and Royal Patent Grants on the main map since 30 Nov 2026; the King's conveyances and Government lands sold by deed added 1–2 Dec: 15,146 entries after 14 patent-index copies were dropped on 11 Dec. 179 index pages read against the scans; unchecked award pages may have one to ten faults in a hundred rows. Grants 6527–6595 are in neither source. No award or grant has its own outline.")
