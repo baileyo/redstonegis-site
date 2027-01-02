@@ -8,6 +8,7 @@
 // The lease shapes are put there by .github/lease-map/project.py, so the two must agree. Base map tiles are reshaped here as they load.
 window.projection = (function () {
   'use strict';
+  var HERE = document.currentScript.src;  // the pages in colorado/ use this file too
   var RAD = Math.PI / 180, A = 6378137, F = 1 / 298.257222101, E2 = F * (2 - F), E = Math.sqrt(E2);
   var SCALE = 1 / Math.cos(40 * RAD), SIDE = 2 * Math.PI * A;
   var ZONES = {}, BY_ZONE = { 5: 'AK HI', 10: 'OR WA', 11: 'CA ID NV', 12: 'AZ MT UT', 13: 'CO NM WY', 14: 'KS ND NE OK SD TX', 15: 'AR IA LA MN MO WI',
@@ -60,7 +61,7 @@ window.projection = (function () {
   // ---------- which one
   var areas = [], loading;
   function load() {
-    return loading || (loading = fetch(new URL('base_map/areas.json', location.href).href).then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (g) {
+    return loading || (loading = fetch(new URL('base_map/areas.json', HERE).href).then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (g) {
       areas = g.features.map(function (f) { return { st: f.properties.st, name: f.properties.name, box: f.properties.box, polys: f.geometry.coordinates, zone: ZONES[f.properties.st] }; });
     }));
   }

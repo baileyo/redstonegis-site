@@ -1,0 +1,86 @@
+name: Colorado wildlife review
+
+# Lays Colorado's federal leases, proposed parcels and nominations over Colorado Parks and Wildlife's Species Activity Mapping and uploads the
+# results straight to public_lands/leasing/colorado/review_data/ on DreamHost, behind the login. This repo and its logs are public, so the results
+# are never committed, printed or kept as an artifact. Runs after each weekly push of lease or sale data.
+
+on:
+  push:
+    branches: [main]
+    paths: ['public_lands/leasing/lease_data/**', 'public_lands/leasing/sale_data/**', '.github/leasing-colorado/**', '.github/workflows/colorado-review.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: colorado-review
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+            public_lands/leasing
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Get the lease shapes
+        run: |
+          git fetch --quiet --depth 1 origin lease-map-source
+          mkdir -p "$RUNNER_TEMP/src"
+          git archive FETCH_HEAD index.json $(git ls-tree --name-only FETCH_HEAD | grep -E '^(oil_gas|geothermal)-') | tar -x -C "$RUNNER_TEMP/src"
+
+      - name: Get the habitat layers from Colorado Parks and Wildlife
+        run: python .github/leasing-colorado/cpw.py "$RUNNER_TEMP/cpw"
+
+      - name: Measure and build tiles
+        run: |
+          pip install --quiet tippecanoe==2.72.0 numpy==2.5.3 shapely==2.2.0
+          python .github/leasing-colorado/build.py "$RUNNER_TEMP/src" "$RUNNER_TEMP/cpw" public_lands/leasing "$RUNNER_TEMP/out"
+
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      - name: Put the login in place
+        env:
+          COLORADO_LOGIN: ${{ secrets.COLORADO_LOGIN }}
+        run: |
+          python .github/leasing-colorado/accounts.py > "$RUNNER_TEMP/accounts"
+          SSH="ssh -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}"
+          $SSH 'cat > colorado-login.sh' < .github/leasing-colorado/login.sh
+          $SSH 'bash colorado-login.sh; r=$?; rm -f colorado-login.sh; exit $r' < "$RUNNER_TEMP/accounts"
+
+      # Nothing is uploaded unless a visitor without a login is turned away
+      - name: Check that the folder is closed to visitors
+        run: |
+          for path in "" review_data/assess.json; do
+            code=$(curl -s -o /dev/null -m 30 --retry 3 -w '%{http_code}' "https://redstonegis.com/public_lands/leasing/colorado/$path")
+            echo "/$path without a login: $code"
+            if [ "$code" != 401 ] && [ "$code" != 403 ]; then echo "::error::The Colorado folder is not protected. Nothing was uploaded."; exit 1; fi
+          done
+
+      # Tiles first and assess.json last, so the pages never point at tiles that are missing. The previous tiles stay for people with a page open.
+      - name: Upload to DreamHost
+        run: |
+          SSH="ssh -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
+          HOST="${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}"
+          DIR=redstonegis.com/public_lands/leasing/colorado/review_data
+          cd "$RUNNER_TEMP/out"
+          $SSH "$HOST" "mkdir -p $DIR/tiles"
+          rsync -lt --chmod=F644 -e "$SSH" tiles/*.pmtiles "$HOST:$DIR/tiles/"
+          $SSH "$HOST" "cd $DIR && if [ -f assess.json ]; then cp assess.json assess.prev.json; fi"
+          rsync -l --chmod=F644 -e "$SSH" current.json historical.json proposed.json nominated.json review.json "$HOST:$DIR/"
+          rsync -l --chmod=F644 -e "$SSH" assess.json "$HOST:$DIR/"
+          # remove tiles, in this folder only, that neither the new nor the previous assess.json names
+          $SSH "$HOST" "cd $DIR/tiles && for f in *.pmtiles; do cat ../assess.json ../assess.prev.json 2>/dev/null | grep -qF \"\$f\" || rm -f -- \"\$f\"; done"

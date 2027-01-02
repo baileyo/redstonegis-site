@@ -3,6 +3,7 @@
 // The state lines and cities are in base_map/, made by tools/leasing-basemap/build.js.
 window.baseMap = (function () {
   'use strict';
+  var HERE = document.currentScript.src;
   var INK = '#1B1E23', TNM = 'https://basemap.nationalmap.gov/arcgis/rest/services/';
   var BASES = [['relief', 'Relief', 'USGSShadedReliefOnly'], ['topo', 'Topo', 'USGSTopo'], ['imagery', 'Imagery', 'USGSImageryOnly']];
   // BLM's Surface Management Agency tiles go to about 1:36,000; closer in, the last level is enlarged
@@ -45,6 +46,6 @@ window.baseMap = (function () {
     return el;
   }
 
-  var file = function (name) { return new URL('base_map/' + name + '.json', location.href).href; };
+  var file = function (name) { return new URL('base_map/' + name + '.json', HERE).href; };
   return { BASES: BASES, TNM: TNM, LANDS: LANDS, CREDIT: CREDIT, INK: INK, bar: bar, key: key, states: file('states'), cities: file('cities') };
 })();

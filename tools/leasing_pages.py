@@ -322,3 +322,5 @@ def fresh(html):
 for n,t,b in [('Main','Home',home),('Leases','Leases',leases),('History','Historical Leases',history),('Sales','Upcoming Sales',sales),('Noms','Nominations',noms),('Review','Lease Sale Review',review)]:
     open(f'{OUT}/{FN[n]}','w').write(fresh(page(n,t,b,0)))
 print(os.listdir(OUT))
+# the Colorado pages use the same look and scripts
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'colorado_pages.py')) as f: exec(compile(f.read(),'colorado_pages.py','exec'))
