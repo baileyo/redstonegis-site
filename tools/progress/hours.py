@@ -58,7 +58,7 @@ def model():
             cat["db"]["ai"] = add(cat["db"]["ai"], mul(f, RATES["fed_base_ai"]))
         on = r["rec"][0]
         polys = {"Vermont":38454,"New Hampshire":7207,"Connecticut":501,"Rhode Island":152,"New Jersey":146,
-                 "Pennsylvania":10907,"Massachusetts":1853,"Maine":3083,"Delaware":79,"District of Columbia":15,"Maryland":2209,"West Virginia":755,"Tennessee":6687,"New York":2718,
+                 "Pennsylvania":10907,"Massachusetts":2971,"Maine":3083,"Delaware":79,"District of Columbia":15,"Maryland":2209,"West Virginia":755,"Tennessee":6687,"New York":2718,
                  "Kentucky":8270,"Georgia":0,"Ohio":915+120}.get(r["name"], 0)
         grid_lots = r["name"] in ("Vermont","New Hampshire","Tennessee","Kentucky","New York","Ohio","Maine")
         place = RATES["m_place_fed"] if r["kind"] == "federal" else RATES["m_place_state"]
