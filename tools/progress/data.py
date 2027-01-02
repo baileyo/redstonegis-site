@@ -107,8 +107,8 @@ st("New Jersey","state","published","Proprietors' first title or survey",
    [40745, 42000, 46000, 50000], 0.4, [1,1,1,.5,1], [10,20,40], [7000,11000,18000],
    note="1664–1703 calendar plus 1704+ State Archives surveys. 146 tracts drawn in Bergen, Somerset and Newton. On the parcels map (parcels.html) since 5–6 Dec 2026.")
 st("New York","state","published","Patent, Military Tract lot or Land Papers survey",
-   [12920, 25000, 35000, 60000], 9, [1,.5,1,.5,1], [150,300,600], [5000,9000,16000],
-   note="Big tracts filled; 2,665 Military Tract lots drawn. Quit-rent patents, Dutch patents, forfeited-estate sales, Oneida lot sales and 44 of French's undated State tracts added 29 Nov–3 Dec 2026. Macomb resales, Chenango Twenty Towns buyers, 579 Land Office sales and water grants of 1882–1900 and 227 refugee grantees added 10 Dec 2026; 61 of French's 78 undated State tracts now dated. 2,718 Military Tract lot outlines in all 28 townships on the parcels map (parcels.html): 269 in Ovid, Hector and Ulysses since 6 Dec, and since 14 Dec 2026 the 632 surveyed Cayuga County great lots and 1,817 lots drawn from the 1790s survey maps. Total is a low-confidence estimate.")
+   [12920, 25000, 35000, 60000], 16, [1,.5,1,.5,1], [150,300,600], [5000,9000,16000],
+   note="Big tracts filled; 2,665 Military Tract lots drawn. Quit-rent patents, Dutch patents, forfeited-estate sales, Oneida lot sales and 44 of French's undated State tracts added 29 Nov–3 Dec 2026. Macomb resales, Chenango Twenty Towns buyers, 579 Land Office sales and water grants of 1882–1900 and 227 refugee grantees added 10 Dec 2026; 61 of French's 78 undated State tracts now dated. 2,718 Military Tract lot outlines in all 28 townships on the parcels map (parcels.html): 269 in Ovid, Hector and Ulysses since 6 Dec, and since 14 Dec 2026 the 632 surveyed Cayuga County great lots and 1,817 lots drawn from the 1790s survey maps. 2,015 Holland Purchase lots in Chautauqua County added to the parcels map 2 Jan 2027. Total is a low-confidence estimate.")
 st("South Carolina","state","published","State grant (grant-book index line)",
    [28992, 60000, 67000, 95000], 0, [1,.5,1,.5,1], [100,200,400], [15000,25000,45000],
    note="1790–1874 indexes (29,191 grants); colonial index (9,276 royal and 838 proprietary grants and 245 town lots shown, about 13,650 dated grants held); first three 1784–89 state grant volumes (372 of 496, 409 of 543 and 325 of 484 shown; the second and third added 10–11 Dec 2026). The later volumes of 1784–1789 grants, from film 22545 on, are not read and not counted volume by volume, so the total is an estimate.", page=True)
@@ -125,8 +125,8 @@ st("New Hampshire","state","published","First grant of a township",
    [178, 178, 178, 180], 16, [1,1,1,1,1], [5,10,20], [300,500,900],
    note="178 grants cover all 259 present places; since 11 Dec 2026 each fills its present towns on the main map. 38 town areas drawn lot by lot on the parcels map: 3,550 lots since 6 Dec 2026 and 3,612 more, in 21 towns, since 31 Dec, plus 45 outlines of single-owner grants of 1765 to 1775.")
 st("Massachusetts","state","published","Root town",
-   [141, 141, 141, 141], 5.7, [1,1,1,.5,1], [5,15,30], [300,600,1200],
-   note="All 141 root towns, each filling its present area. Lots drawn in eleven towns on the parcels map: Athol, Westminster, Becket and Williamstown (951 lots) since 6 Dec 2026, Lunenburg, Washington and Winchendon (616) since 31 Dec 2026, and Ware, Northfield, Hadley and Sunderland (286) since 1 Jan 2027.")
+   [141, 141, 141, 141], 9.7, [1,1,1,.5,1], [5,15,30], [300,600,1200],
+   note="All 141 root towns, each filling its present area. Lots drawn in nineteen towns on the parcels map: Athol, Westminster, Becket and Williamstown (951 lots) since 6 Dec 2026, Lunenburg, Washington and Winchendon (616) since 31 Dec 2026, Ware, Northfield, Hadley and Sunderland (286) since 1 Jan 2027, and Watertown, Amherst, Springfield, Pittsfield, North Brookfield, Dedham, Hatfield and Oxford (1,118) since 2 Jan 2027.")
 st("Connecticut","state","published","Original town",
    [6054, 6054, 6500, 9000], 1, [1,1,1,1,1], [5,10,20], [300,600,1200],
    note="62 original towns, each with a lot-level list below it: 5,992 lot-level entries (house lots, land-book parcels, proprietors and first grants), so the 6,054 records on the map mix towns and lots. More lists may come from the proprietors' records, so the total is a rough estimate. Hartford's 135 traced house lots are on the parcels map.")
@@ -134,8 +134,8 @@ st("Rhode Island","state","published","Purchase or colony deed",
    [208, 213, 218, 238], 1, [1,1,1,1,1], [5,10,20], [150,300,600],
    note="Purchases split by present town; 1709–12 vacant-land deeds and Pettaquamscutt lots; the 48 East Greenwich grantees of 1677 as entries of their own. East Greenwich farms and Providence home lots drawn. On the parcels map (parcels.html) since 5–6 Dec 2026.")
 st("Maine","state","published","Town or township first title",
-   [533, 700, 750, 800], 0, [1,1,.5,.5,1], [40,80,160], [400,800,1500],
-   note="665 towns and townships dated. About 37 townships Massachusetts sold or granted, about forty not in Greenleaf's table of the divisions, ten coastal and island towns and the far north still undated; 176 townships are dated at the 1822–27 division, not their first sale. The 574 dated townships on the parcels map are shown as whole townships.")
+   [533, 700, 750, 800], 2, [1,1,.5,.5,1], [40,80,160], [400,800,1500],
+   note="665 towns and townships dated. About 37 townships Massachusetts sold or granted, about forty not in Greenleaf's table of the divisions, ten coastal and island towns and the far north still undated; 176 townships are dated at the 1822–27 division, not their first sale. On the parcels map 574 dated townships are shown as whole townships, with 3,083 lots in 23 Somerset County towns since 1 Jan 2027.")
 st("Hawaii","hawaii","published","Ahupuaʻa of 1848",
    [725, 15220, 16000, 20000], 0, [1,1,1,.5,1], [100,200,400], [2500,4000,7000],
    note="Ahupuaʻa, Land Commission awards and Royal Patent Grants on the main map since 30 Nov 2026; the King's conveyances and Government lands sold by deed added 1–2 Dec: 15,146 entries after 14 patent-index copies were dropped on 11 Dec. 179 index pages read against the scans; unchecked award pages may have one to ten faults in a hundred rows. Grants 6527–6595 are in neither source. No award or grant has its own outline.")
